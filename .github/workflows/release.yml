@@ -1,0 +1,33 @@
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is this version out already?
+        id: v
+        run: |
+          V=$(sed -n 's/^config\/version="\(.*\)"/\1/p' game/project.godot)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "new=no" >> "$GITHUB_OUTPUT"; else echo "new=yes" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.new == 'yes'
+        uses: ./.github/actions/godot
+      - if: steps.v.outputs.new == 'yes'
+        run: tools/package.sh
+      - if: steps.v.outputs.new == 'yes'
+        name: Fly two stages in the built game
+        run: tools/play_through.sh build/Fleet/Fleet.x86_64 1 6
+      - if: steps.v.outputs.new == 'yes'
+        run: |
+          V=${{ steps.v.outputs.version }}
+          gh release create "v$V" "build/Fleet-$V-Linux.zip" --title "Fleet $V" --notes-file "docs/changelog/$V.md" --target "$GITHUB_SHA"

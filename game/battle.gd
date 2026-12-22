@@ -1,0 +1,539 @@
+class_name Battle
+extends Node3D
+## The first mission from launch to landing. Each stage is a checkpoint; a lost fight starts again from its stage.
+
+signal finished(won: bool)
+signal lost(why: String)
+
+enum Stage {PATROL, SCOUTS, WAVE, BOMBERS, GUNSHIP, ACE, HOME}
+const STAGE_NAMES := ["Patrol", "First contact", "The wave", "Bombers", "The gunship", "Their leader", "Home"]
+const LEVELS := {
+	"easy": {hurt = 0.55, foe_damage = 1.0, foe_rate = 0.75, skill = -0.2, hunters = 2, torpedo = 5.0},
+	"normal": {hurt = 1.0, foe_damage = 1.0, foe_rate = 1.0, skill = 0.0, hunters = 3, torpedo = 8.0},
+	"hard": {hurt = 1.35, foe_damage = 1.15, foe_rate = 1.3, skill = 0.2, hunters = 5, torpedo = 11.0},
+}
+const HANGAR := Vector3(0, -56, -40)
+
+var world: World
+var fx: Fx
+var bolts: Bolts
+var player: Player
+var wings: Array[Ship] = []
+var targets: Array[Target] = []
+var gunship: Gunship
+var carrier := Target.new() # stands for the carrier's own guns
+var level: Dictionary
+var stage := Stage.PATROL
+var carrier_hull := 100.0
+var clock := 0.0
+var stats := {kills = 0, shots = 0, hits = 0, missiles = 0, missile_hits = 0, torpedoes = 0, time = 0.0, retries = 0, hurt = 0.0}
+var hit_mark := 0.0
+var goal := "" # what to do now
+var goal_note := "" # progress, such as 2 of 4
+var goal_point: Variant = null
+var radio: Array[Dictionary] = []
+var torpedo_damage := 8.0
+var over := false
+var robot := false
+var one_stage := false # for tests: stop after the first stage played
+var carrier_alarm := 0.0
+var stray_time := 0.0
+
+var _beacon: MeshInstance3D
+var _flak := 0.0
+var _rng := RandomNumberGenerator.new()
+var _warned := {}
+
+const TURRETS := [Vector3(0, 21, -248), Vector3(0, 26, -176), Vector3(-41, 26, -60), Vector3(41, 26, -60), Vector3(-49, 27, 144), Vector3(49, 27, 144), Vector3(-33, -11, -184), Vector3(33, -11, -184), Vector3(-42, -19, 80), Vector3(42, -19, 80)]
+
+func _ready() -> void:
+	level = LEVELS[Settings.data.level]
+	torpedo_damage = level.torpedo
+	_rng.randomize()
+	carrier.team = 0
+	carrier.battle = self
+	add_child(carrier)
+	fx = Fx.new()
+	fx.battle = self
+	add_child(fx)
+	bolts = Bolts.new()
+	bolts.battle = self
+	add_child(bolts)
+	player = Player.new()
+	player.setup("fighter", self, 0, "You")
+	player.position = HANGAR
+	player.throttle = 0.0
+	player.speed = 0.0
+	add_child(player)
+	targets.append(player)
+	player.camera.current = true
+	for i in 2:
+		var w := Ship.make("fighter", self, 0, ["Ines", "Tobin"][i])
+		w.position = Vector3([-70, 70][i], -30, -420)
+		w.regen = 20.0
+		w.damage_scale = 0.55
+		add_child(w)
+		var p := Pilot.attach(w, 0.55)
+		var slot := Vector3([-34, 34][i], 4, 26)
+		p.hold_at = func() -> Vector3: return player.position + player.basis * slot + player.vel * 0.8
+		wings.append(w)
+		targets.append(w)
+	if robot:
+		var r := Pilot.new()
+		r.ship = player
+		r.battle = self
+		r.skill = 0.75
+		player.robot = r
+		player.add_child(r)
+		r.set_physics_process(false)
+		r.hold_at = func() -> Vector3: return goal_point if goal_point != null else Vector3(0, 60, -600)
+	_run.call_deferred()
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+# ------------------------------------------------------------------ the story of the mission
+
+func _run() -> void:
+	await wait(0.6)
+	if stage == Stage.PATROL:
+		await _launch()
+	else:
+		player.position = Vector3(120, 40, -480)
+		player.speed = 90.0
+		player.free = true
+	while stage <= Stage.HOME and not over:
+		_supply()
+		match stage:
+			Stage.PATROL: await _patrol()
+			Stage.SCOUTS: await _scouts()
+			Stage.WAVE: await _wave()
+			Stage.BOMBERS: await _bombers()
+			Stage.GUNSHIP: await _the_gunship()
+			Stage.ACE: await _ace()
+			Stage.HOME: await _home()
+		if over:
+			return
+		if robot:
+			print("STAGE %s done at %.0f s, hull %d, carrier %d, kills %d, hits %d of %d, darts %d of %d, damage taken %d" % [STAGE_NAMES[stage], stats.time, player.hull, carrier_hull, stats.kills, stats.hits, stats.shots, stats.missile_hits, stats.missiles, stats.hurt])
+			if one_stage:
+				break
+		stage = (stage + 1) as Stage
+	if over: # left from the pause menu in the meantime
+		return
+	over = true
+	finished.emit(true)
+
+func _launch() -> void:
+	goal = ""
+	Sound.music("calm")
+	say("Captain Adeyemi", "Good morning, Lark One. The bay is clear. Take her out gently.")
+	await wait(3.4)
+	Sound.play("boost", -4.0)
+	player.throttle = 0.9
+	while player.position.z > -230.0 and not over:
+		await get_tree().physics_frame
+	player.free = true
+	player.throttle = 0.6
+
+func _patrol() -> void:
+	say("Ines", "Larks Two and Three on your wing. Let's fly the morning circuit.")
+	var stops := [Vector3(120, 20, -820), Vector3(520, 70, -160), Vector3(260, 120, 560), Vector3(0, 98, 104), Vector3(-140, 130, -620)]
+	for i in stops.size():
+		goal = "Fly through the beacons"
+		goal_note = "%d of %d" % [i + 1, stops.size()]
+		_set_beacon(stops[i], stops[i + 1] if i + 1 < stops.size() else stops[i] + Vector3(-100, 0, -500))
+		if i == 1:
+			say("Ines", "Hold boost on the long stretches. Ease off when you turn.")
+		elif i == 3:
+			say("Tobin", "Now through the big ring, over the top of the hull. Go on, everyone does it once.")
+		while player.position.distance_to(stops[i]) > (75.0 if robot else 38.0) and not over:
+			await get_tree().physics_frame
+		if over:
+			return
+		Sound.play("beacon", -6.0)
+	_set_beacon(null)
+	say("Captain Adeyemi", "I saw that, Lark One. Very nice.")
+	await wait(2.5)
+
+func _scouts() -> void:
+	_quiet_goal()
+	say("Captain Adeyemi", "Contacts ahead, no greeting, weapons warm. Raiders. Larks, keep them off my ship.")
+	await wait(3.0)
+	Sound.music("battle")
+	goal = "Stop the raider scouts"
+	_arrive("raider", 3, Vector3(300, 120, -1700), 0.25)
+	say("Ines", "Lead your shots. Put the crosshair on the small circle, not on the ship.")
+	await _clear_foes()
+	if not over:
+		say("Tobin", "They all got out in pods. The carrier will pick them up.")
+		await wait(4.0)
+
+func _wave() -> void:
+	goal = "Break up the attack"
+	say("Captain Adeyemi", "That was only their scouts. Six more, coming through the rocks.")
+	_arrive("raider", 3, Vector3(1500, 100, -1200), 0.4)
+	await wait(6.0)
+	_arrive("raider", 3, Vector3(-1500, 160, -900), 0.4)
+	say("Ines", "You have darts. Keep one in front of you until it locks, then let go.")
+	await _clear_foes(1)
+	if not over:
+		_arrive("raider", 2, Vector3(200, 700, 1300), 0.5)
+		say("Tobin", "Two more behind the engines!")
+	await _clear_foes()
+	await wait(2.0)
+
+func _bombers() -> void:
+	goal = "Protect the carrier from the bombers"
+	say("Captain Adeyemi", "Bombers. Their torpedoes can crack the ring. Stop them, or shoot the torpedoes down.")
+	_arrive("bomber", 2, Vector3(1500, 200, 300), 0.4)
+	_arrive("raider", 2, Vector3(1550, 260, 200), 0.45)
+	await _clear_foes(1)
+	if not over:
+		say("Ines", "Second flight, other side!")
+		_arrive("bomber", 3, Vector3(-1600, -120, 100), 0.4)
+		_arrive("raider", 2, Vector3(-1650, -40, 200), 0.5)
+	await _clear_foes()
+	if not over:
+		say("Captain Adeyemi", "The ring is holding. Thank you, all of you.")
+	await wait(3.5)
+
+func _the_gunship() -> void:
+	Sound.music("calm")
+	say("Tobin", "Something big is dropping in. Really big.")
+	await wait(3.0)
+	Sound.music("battle")
+	gunship = Gunship.new()
+	gunship.battle = self
+	var spot := Vector3(-620, 90, -260)
+	gunship.position = spot + Vector3(-7000, 400, -2500)
+	gunship.set_physics_process(false)
+	add_child(gunship)
+	gunship.look_at(spot)
+	Sound.at("jump", spot, 8.0)
+	var tw := create_tween()
+	tw.tween_property(gunship, "position", spot, 0.55).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	gunship.set_physics_process(true)
+	fx.shock(spot, 380.0)
+	shake(0.5)
+	goal = "Break the gunship's four shield posts"
+	say("Ines", "A gunship. Its shield comes from those four glowing posts. Break them first.")
+	_arrive("raider", 2, Vector3(-1500, 200, -900), 0.4)
+	var fresh := 24.0
+	while is_instance_valid(gunship) and not over:
+		await get_tree().physics_frame
+		if not is_instance_valid(gunship):
+			break
+		if not gunship.open:
+			goal_note = "%d left" % gunship.posts_left()
+		else:
+			goal_note = "%d%%" % ceili(maxf(gunship.hull, 0.0) / gunship.hull_max * 100.0)
+		fresh -= get_physics_process_delta_time()
+		if fresh <= 0.0 and gunship.dying < 0.0:
+			fresh = 26.0
+			if fighters().size() < 2:
+				_arrive("raider", 2, Vector3(-1300, 300, -1100), 0.4)
+		if gunship.open and gunship.dying < 0.0 and _flak <= 0.02 and randf() < 0.5:
+			gunship.hurt(4.0, gunship.position + Vector3(randf_range(-20, 20), 10, randf_range(-60, 60)))
+	gunship = null
+	goal_note = ""
+	await wait(2.0)
+
+func gunship_open() -> void:
+	goal = "Its shield is down. Hit the hull"
+	say("Captain Adeyemi", "Its shield is gone. All guns, on that ship!")
+	Sound.play("beacon", -3.0, 0.7)
+
+func gunship_dying() -> void:
+	goal = "Get clear!"
+	goal_note = ""
+	say("Ines", "It's coming apart. Pull away, pull away!")
+	for t in theirs():
+		if t is Gunship.Part:
+			t.alive = false
+
+func gunship_gone() -> void:
+	stats.kills += 1
+	targets = _living(0) + _living(1, true)
+	if not robot:
+		Engine.time_scale = 0.4
+		get_tree().create_timer(0.7, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+
+func _ace() -> void:
+	goal = "Drive off their leader"
+	say("Raider leader", "Enough. I will finish this myself.")
+	_arrive("ace", 1, Vector3(-900, 420, -1400), 0.85)
+	_arrive("raider", 2, Vector3(-950, 380, -1500), 0.5)
+	say("Tobin", "That one can fly. Stay together.")
+	await _clear_foes()
+	if not over:
+		say("Captain Adeyemi", "They're running. It's over. Come home, Larks.")
+	Sound.music("calm")
+	await wait(3.0)
+
+func _home() -> void:
+	goal = "Fly back to the hangar"
+	var door := Vector3(0, -58, -470)
+	_set_beacon(door, door + Vector3(0, 0, 400))
+	while player.position.distance_to(door) > (110.0 if robot else 55.0) and not over:
+		await get_tree().physics_frame
+	if over:
+		return
+	_set_beacon(null)
+	goal = ""
+	say("Captain Adeyemi", "We have you, Lark One. Hands off, we'll bring you in.")
+	player.free = false
+	player.gliding = true
+	player.fire = false
+	var from := player.transform
+	var mid := Transform3D(Basis(Vector3.UP, PI), Vector3(0, -57, -300))
+	var end := Transform3D(Basis(Vector3.UP, PI), Vector3(0, -60, -36))
+	var t := 0.0
+	while t < 1.0 and not over:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time() / 7.5
+		var k := smoothstep(0.0, 1.0, t)
+		var a := from.interpolate_with(mid, smoothstep(0.0, 0.65, k))
+		var b := mid.interpolate_with(end, k)
+		player.transform = a.interpolate_with(b, smoothstep(0.35, 0.8, k)).orthonormalized()
+		player.speed = lerpf(player.speed, 20.0, 0.02)
+	Sound.play("thud", -8.0)
+	say("Ines", "Not bad at all. Breakfast?")
+	await wait(3.5)
+
+# ------------------------------------------------------------------ helpers for the stages
+
+func wait(seconds: float) -> void:
+	var until := clock + seconds
+	while clock < until and not over and is_inside_tree():
+		await get_tree().physics_frame
+
+func _quiet_goal() -> void:
+	goal = ""
+	goal_note = ""
+	goal_point = null
+
+func _supply() -> void:
+	goal_note = ""
+	if stage > Stage.PATROL:
+		player.hull = minf(player.hull + 50.0, player.hull_max)
+		if player.darts < Player.DARTS:
+			player.darts = Player.DARTS
+			if stage > Stage.SCOUTS:
+				say("", "Darts reloaded, hull patched")
+	for w in wings:
+		w.hull = w.hull_max
+
+func _clear_foes(until := 0) -> void:
+	while not over:
+		await get_tree().physics_frame
+		var left := theirs().size()
+		goal_note = "%d left" % left if left > 0 else ""
+		if left <= until:
+			return
+
+func _arrive(kind: String, count: int, at: Vector3, sharp: float) -> void:
+	for i in count:
+		var off := Vector3((i - (count - 1) * 0.5) * 60.0, _rng.randf_range(-20, 20), absf(i - (count - 1) * 0.5) * 40.0)
+		var s := Ship.make(kind, self, 1, {"raider": "Raider", "bomber": "Bomber", "ace": "Their leader"}[kind])
+		var spot := at + off
+		s.position = spot
+		s.damage_scale = level.foe_damage
+		add_child(s)
+		s.look_at(Vector3.ZERO)
+		s.speed = s.kind.boost
+		s.vel = s.ahead() * s.speed
+		s.reset_physics_interpolation()
+		Pilot.attach(s, clampf(sharp + level.skill, 0.05, 1.0), Pilot.BOMB if kind == "bomber" else Pilot.HUNT)
+		s.died.connect(_foe_down)
+		targets.append(s)
+	fx.shock(at, 160.0)
+	Sound.at("jump", at, 2.0, 1.4)
+	Sound.play("warn", -12.0)
+
+func _foe_down(t: Target) -> void:
+	if t is Torpedo:
+		if t.position.distance_to((t as Torpedo).goal) > 20.0:
+			stats.torpedoes += 1
+	else:
+		stats.kills += 1
+
+func launch_torpedo(from: Ship, to: Vector3) -> void:
+	var t := Torpedo.make(self, from.position + from.basis * Vector3(4.3, -2, -6), from.vel, to)
+	add_child(t)
+	t.died.connect(_foe_down)
+	targets.append(t)
+	Sound.at("dart", from.position, 2.0, 0.6)
+	if not _warned.has("torp"):
+		_warned.torp = true
+		say("Tobin", "Torpedo away! You can shoot it down.")
+
+func ring_point(id: int) -> Vector3:
+	var a := float(id % 97) / 97.0 * TAU
+	return Vector3(cos(a) * World.RING.x, 8.0 + sin(a) * World.RING.y, World.RING_Z)
+
+func carrier_hit(much: float, _at: Vector3, small := false) -> void:
+	if over or stage == Stage.HOME:
+		return
+	carrier_hull -= much
+	if not small:
+		carrier_alarm = 1.0
+		Sound.play("alarm", -10.0, 0.7)
+		var c := int(carrier_hull)
+		if c < 60 and not _warned.has("c60"):
+			_warned.c60 = true
+			say("Captain Adeyemi", "We can't take many more of those!")
+	if carrier_hull <= 0.0:
+		carrier_hull = 0.0
+		_fail("The carrier was lost")
+
+func player_down() -> void:
+	_fail("Your ship was shot down")
+
+func _fail(why: String) -> void:
+	if over:
+		return
+	over = true
+	goal = ""
+	Sound.music("")
+	get_tree().create_timer(2.6).timeout.connect(func() -> void: lost.emit(why))
+
+func stray(dt: float) -> void:
+	stray_time = 1.0
+	if player.position.length() > 3600.0:
+		player.position = player.position.limit_length(3600.0)
+	var home := -player.position.normalized()
+	if player.ahead().dot(home) < 0.0:
+		var axis := player.ahead().cross(home)
+		if axis.length() > 0.01:
+			player.basis = (Basis(axis.normalized(), dt * 0.6) * player.basis).orthonormalized()
+
+func shake(much: float) -> void:
+	if player and is_instance_valid(player):
+		player.jolt(much)
+
+func say(who: String, line: String) -> void:
+	radio.append({who = who, line = line, left = 2.4 + line.length() * 0.052, new = true})
+
+func ray(a: Vector3, b: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
+	q.hit_back_faces = false
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+## Everyone still flying on one side. Lists can hold ships that were just freed, so check each before use.
+func _living(side: int, ships_only := false) -> Array[Target]:
+	var found: Array[Target] = []
+	for t: Variant in targets:
+		if is_instance_valid(t) and t.alive and t.team == side and (not ships_only or t is Ship):
+			found.append(t)
+	return found
+
+func theirs() -> Array[Target]:
+	return _living(1)
+
+func fighters() -> Array[Target]:
+	return _living(1, true)
+
+func ours() -> Array[Target]:
+	return _living(0)
+
+func may_fire(_s: Ship) -> bool:
+	return true
+
+## Shares targets out, so that only a few raiders go for the player at once.
+func pick_target(s: Ship) -> Target:
+	if s.team == 1:
+		var on_player := 0
+		for t in fighters():
+			for c in t.get_children():
+				if c is Pilot and t != s and c.target == player:
+					on_player += 1
+		if player.alive and player.free and on_player < level.hunters:
+			return player
+		return wings.pick_random()
+	var best: Target = null
+	var score := INF
+	for t in theirs():
+		var gap := t.global_position.distance_to(s.position)
+		if s == player:
+			if t is Torpedo: gap -= 700.0
+			elif t is Gunship.Part: gap += 0.0 if (t as Gunship.Part).post else 900.0
+			elif t is Gunship.Core: gap -= 200.0
+		elif not (t is Ship):
+			continue
+		elif t == player.target:
+			gap += 500.0
+		if gap < score:
+			score = gap
+			best = t
+	return best
+
+func _set_beacon(at: Variant, next := Vector3.ZERO) -> void:
+	goal_point = at
+	if _beacon == null:
+		_beacon = MeshInstance3D.new()
+		var ring := TorusMesh.new()
+		ring.inner_radius = 27.0
+		ring.outer_radius = 28.0
+		ring.rings = 64
+		ring.ring_segments = 8
+		_beacon.mesh = ring
+		_beacon.material_override = ShipMaterials.glow(Color(1.0, 0.72, 0.35), 4.0)
+		_beacon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_beacon)
+	_beacon.visible = at != null
+	if at != null:
+		var dir := (next - (at as Vector3)).normalized()
+		_beacon.transform = Transform3D(Basis(Quaternion(Vector3.UP, dir)), at)
+		_beacon.reset_physics_interpolation()
+
+func _physics_process(dt: float) -> void:
+	clock += dt
+	if not over:
+		stats.time += dt
+	targets = _living(0) + _living(1)
+	# wingmates never die here: a beaten one falls back, patches up and returns
+	for w in wings:
+		if w.hull < 25.0 and not w.has_meta("back"):
+			w.set_meta("back", clock)
+			w.hittable = false
+			if clock - float(_warned.get("fallback", -60.0)) > 50.0:
+				_warned.fallback = clock
+				say(w.label, "I'm hit. Falling back to patch up.")
+		if w.has_meta("back") and clock - float(w.get_meta("back")) > 14.0:
+			w.remove_meta("back")
+			w.hittable = true
+			w.hull = w.hull_max
+			w.shield = w.shield_max
+	# the carrier's own guns
+	_flak -= dt
+	if _flak <= 0.0:
+		_flak = 0.16
+		var t: Vector3 = TURRETS[_rng.randi() % TURRETS.size()]
+		var aim: Target = null
+		if gunship and is_instance_valid(gunship) and gunship.open and _rng.randf() < 0.6:
+			aim = gunship.core
+		else:
+			for f in theirs():
+				if (f is Ship or f is Torpedo) and f.global_position.distance_to(t) < 900.0 and _rng.randf() < 0.5:
+					aim = f
+		if aim:
+			var to := aim.global_position + aim.vel * (aim.global_position.distance_to(t) / Bolts.SPEED) + Vector3(_rng.randfn(), _rng.randfn(), _rng.randfn()) * 16.0
+			var dir := (to - t).normalized()
+			if dir.y * signf(t.y) > -0.15:
+				bolts.shoot(carrier, t + dir * 9.0, dir, 5.0, 1.7)
+
+func _process(dt: float) -> void:
+	hit_mark = maxf(hit_mark - dt * 5.0, 0.0)
+	carrier_alarm = maxf(carrier_alarm - dt * 0.4, 0.0)
+	stray_time = maxf(stray_time - dt, 0.0)
+	if not radio.is_empty():
+		var r := radio[0]
+		if r.new:
+			r.new = false
+			Sound.play("radio", -14.0)
+		# hurry along when lines are waiting
+		r.left -= dt * (1.5 if radio.size() > 2 else 1.0)
+		if r.left <= 0.0:
+			radio.pop_front()

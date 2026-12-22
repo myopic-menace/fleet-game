@@ -1,0 +1,19 @@
+name: Check
+on:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - name: Build the zip
+        run: tools/package.sh
+      - name: Fly every stage in the built game
+        run: tools/play_through.sh build/Fleet/Fleet.x86_64
+      - name: Try the installer
+        run: |
+          export HOME=$(mktemp -d)
+          bash release/install-fleet.sh --native --no-steam "$PWD"/build/Fleet-*-Linux.zip
+          test -x "$HOME/Games/Fleet/Fleet.x86_64"

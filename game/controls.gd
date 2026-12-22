@@ -1,0 +1,56 @@
+class_name Controls
+## The control list, and the right button names for whatever was touched last.
+
+static var pad := false
+const PAD := {"fire": "RT", "dart": "LT", "boost": "A", "view": "Y", "near_target": "X", "next_target": "B", "look_back": "R3", "steer": "Right stick", "speed": "Left stick up and down", "roll": "Left stick sideways", "pause": "Menu"}
+const KEYS := {"fire": "Left click", "dart": "Right click", "boost": "Shift", "view": "V", "near_target": "T", "next_target": "Tab", "look_back": "C", "steer": "Mouse", "speed": "W and S", "roll": "A and D", "pause": "Esc"}
+
+static func names() -> Dictionary:
+	return PAD if pad else KEYS
+
+static func setup() -> void:
+	_add("fire", [_mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1), _key(KEY_SPACE)], 0.3)
+	_add("dart", [_mouse(MOUSE_BUTTON_RIGHT), _axis(JOY_AXIS_TRIGGER_LEFT, 1), _key(KEY_F)], 0.5)
+	_add("boost", [_key(KEY_SHIFT), _button(JOY_BUTTON_A), _button(JOY_BUTTON_LEFT_SHOULDER), _button(JOY_BUTTON_LEFT_STICK)])
+	_add("view", [_key(KEY_V), _button(JOY_BUTTON_Y)])
+	_add("near_target", [_key(KEY_T), _button(JOY_BUTTON_X), _button(JOY_BUTTON_RIGHT_SHOULDER)])
+	_add("next_target", [_key(KEY_TAB), _button(JOY_BUTTON_B)])
+	_add("look_back", [_key(KEY_C), _button(JOY_BUTTON_RIGHT_STICK)])
+	_add("steer_left", [_axis(JOY_AXIS_RIGHT_X, -1), _key(KEY_LEFT)], 0.12)
+	_add("steer_right", [_axis(JOY_AXIS_RIGHT_X, 1), _key(KEY_RIGHT)], 0.12)
+	_add("steer_up", [_axis(JOY_AXIS_RIGHT_Y, -1), _key(KEY_UP)], 0.12)
+	_add("steer_down", [_axis(JOY_AXIS_RIGHT_Y, 1), _key(KEY_DOWN)], 0.12)
+	_add("roll_left", [_key(KEY_A), _axis(JOY_AXIS_LEFT_X, -1)], 0.25)
+	_add("roll_right", [_key(KEY_D), _axis(JOY_AXIS_LEFT_X, 1)], 0.25)
+	_add("faster", [_key(KEY_W), _axis(JOY_AXIS_LEFT_Y, -1)], 0.25)
+	_add("slower", [_key(KEY_S), _axis(JOY_AXIS_LEFT_Y, 1)], 0.25)
+	_add("pause", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
+
+static func _add(n: String, events: Array, dead := 0.5) -> void:
+	if InputMap.has_action(n):
+		return
+	InputMap.add_action(n, dead)
+	for e: InputEvent in events:
+		e.device = -1
+		InputMap.action_add_event(n, e)
+
+static func _key(k: Key) -> InputEvent:
+	var e := InputEventKey.new()
+	e.physical_keycode = k
+	return e
+
+static func _mouse(b: MouseButton) -> InputEvent:
+	var e := InputEventMouseButton.new()
+	e.button_index = b
+	return e
+
+static func _button(b: JoyButton) -> InputEvent:
+	var e := InputEventJoypadButton.new()
+	e.button_index = b
+	return e
+
+static func _axis(a: JoyAxis, v: float) -> InputEvent:
+	var e := InputEventJoypadMotion.new()
+	e.axis = a
+	e.axis_value = v
+	return e

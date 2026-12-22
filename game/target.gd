@@ -1,0 +1,43 @@
+class_name Target
+extends Node3D
+## Anything that can be shot: ships, torpedoes, and the working parts of the big ones.
+
+signal died(who: Target)
+
+var battle: Battle
+var team := 0 # 0 ours, 1 theirs
+var label := ""
+var radius := 7.0
+var hull := 50.0
+var hull_max := 50.0
+var shield := 0.0
+var shield_max := 0.0
+var alive := true
+var vel := Vector3.ZERO
+var last_hit := -100.0
+var hittable := true
+var on_map := true
+
+func take_hit(damage: float, at: Vector3, from: Target) -> void:
+	if not alive or not hittable:
+		return
+	last_hit = battle.clock
+	if shield > 0.0:
+		shield -= damage
+		_shield_flash(at)
+		if shield >= 0.0:
+			return
+		damage = -shield
+		shield = 0.0
+	hull -= damage
+	battle.fx.sparks(at, vel)
+	if hull <= 0.0:
+		alive = false
+		_die(from)
+		died.emit(self)
+
+func _shield_flash(_at: Vector3) -> void:
+	pass
+
+func _die(_from: Target) -> void:
+	pass

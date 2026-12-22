@@ -1,0 +1,125 @@
+class_name Pilot
+extends Node
+## Flies a ship: hunt, shoot, break away, come around again. Used by raiders, wingmates and the test robot.
+
+enum {HUNT, BREAK, BOMB, HOLD}
+
+var ship: Ship
+var battle: Battle
+var target: Target
+var mode := HUNT
+var skill := 0.6 # 0 clumsy, 1 sharp
+var hold_at := Callable() # for wingmates and escorts: where to be when there is nothing to fight
+var bombs := 2
+var _timer := 0.0
+var _way := Vector3.ZERO
+var _burst := 0.0
+var _wander := Vector3.ZERO
+var _rethink := 0.0
+
+static func attach(s: Ship, sharp: float, start := HUNT) -> Pilot:
+	var p := Pilot.new()
+	p.ship = s
+	p.battle = s.battle
+	p.skill = sharp
+	p.mode = start
+	s.add_child(p)
+	return p
+
+func _physics_process(dt: float) -> void:
+	think(dt)
+	ship.fly(dt)
+
+func think(dt: float) -> void:
+	_timer -= dt
+	_rethink -= dt
+	ship.fire = false
+	ship.want_boost = false
+	ship.roll = 0.0
+	if mode == BOMB:
+		_bomb()
+		return
+	if _rethink <= 0.0 or not is_instance_valid(target) or not target.alive:
+		_rethink = randf_range(1.5, 3.0)
+		target = battle.pick_target(ship)
+		_wander = Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * (1.0 - skill) * 14.0
+	if mode == BREAK:
+		ship.throttle = 1.0
+		ship.want_boost = _timer > 1.2 and ship.energy > 0.4
+		steer(_way, 1.0)
+		if _timer <= 0.0 or ship.position.distance_to(_way) < 80.0:
+			mode = HUNT
+		return
+	if target == null:
+		if hold_at.is_valid():
+			var spot: Vector3 = hold_at.call()
+			var gap := ship.position.distance_to(spot)
+			ship.throttle = clampf(gap / 150.0, 0.25, 1.0)
+			ship.want_boost = gap > 500.0
+			steer(spot, 0.8)
+		else:
+			ship.throttle = 0.5
+			steer(ship.position + ship.ahead() * 300.0, 0.5)
+		return
+	var to := target.global_position - ship.position
+	var dist := to.length()
+	var lead := lead_point(target, ship, 1.0 if ship == battle.player else 0.6 + skill * 0.35) + _wander * clampf(dist / 400.0, 0.3, 1.5)
+	ship.throttle = clampf((dist - 60.0) / 260.0, 0.35, 1.0)
+	ship.want_boost = dist > 900.0
+	steer(lead, 1.0)
+	var off := ship.ahead().angle_to(lead - ship.position)
+	_burst -= dt
+	if off < 0.075 + target.radius / maxf(dist, 1.0) and dist < 480.0 + skill * 260.0 and battle.may_fire(ship):
+		if _burst < -(1.3 - skill * 0.8):
+			_burst = 0.5 + skill * 0.6
+		ship.fire = _burst > 0.0
+		ship.aim_at = lead + _wander * 0.6
+	if dist < 70.0 + target.radius * 2.0 + ship.vel.length() * 0.35:
+		break_off(target.global_position)
+	elif ship != battle.player and battle.clock - ship.last_hit < 0.2 and randf() < 0.025 + skill * 0.03:
+		break_off(ship.position + ship.ahead() * 200.0)
+
+func break_off(from: Vector3) -> void:
+	mode = BREAK
+	_timer = randf_range(1.8, 3.2)
+	var side := Vector3(randfn(0, 1), randfn(0, 0.7), randfn(0, 1)).normalized()
+	_way = from + (ship.ahead() + side * 1.4).normalized() * randf_range(420.0, 650.0)
+
+func _bomb() -> void:
+	# line up on the carrier's ring from a distance, let go, turn away, come again
+	var goal := battle.ring_point(ship.get_instance_id())
+	var gap := ship.position.distance_to(goal)
+	if _timer > 0.0 and _way != Vector3.ZERO:
+		ship.throttle = 1.0
+		steer(_way, 1.0)
+		return
+	ship.throttle = 0.85
+	steer(goal, 1.0)
+	if gap < 640.0 and ship.ahead().angle_to(goal - ship.position) < 0.25:
+		battle.launch_torpedo(ship, goal)
+		var away := (ship.position - goal).normalized()
+		_way = ship.position + (away + Vector3(randfn(0, 0.6), randfn(0, 0.5), randfn(0, 0.6))).normalized() * 750.0
+		_timer = 11.0
+
+static func lead_point(t: Target, by: Ship, share := 1.0) -> Vector3:
+	var at := t.global_position
+	var time := at.distance_to(by.global_position) / Bolts.SPEED
+	return at + t.vel * time * share
+
+func steer(to: Vector3, hard: float) -> void:
+	var want := (to - ship.position).normalized()
+	var push := battle.world.avoid(ship.position, ship.vel * 1.1 + ship.ahead() * 30.0, 90.0)
+	if battle.gunship and is_instance_valid(battle.gunship):
+		var off := ship.position + ship.vel * 0.6 - battle.gunship.position
+		var gap := off.length() - 105.0
+		if gap < 90.0:
+			push += off.normalized() * clampf(1.0 - gap / 90.0, 0.0, 1.0)
+	if ship.position.length() > 2300.0:
+		push -= ship.position.normalized() * 0.6
+	want = (want + push * 2.6).normalized()
+	var local := ship.basis.inverse() * want
+	var err := Vector2(atan2(local.x, -local.z), atan2(local.y, Vector2(local.x, local.z).length()))
+	if absf(err.x) > 2.6: # directly behind: loop instead of dithering
+		err = Vector2(signf(err.x), 0.6)
+	ship.stick = (err * 3.2 * hard).limit_length(1.0)
+	ship.roll = clampf(ship.basis.x.y * -0.9, -0.5, 0.5) * (1.0 if absf(ship.basis.z.y) < 0.8 else 0.0) * -1.0

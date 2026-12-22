@@ -1,0 +1,179 @@
+class_name Ship
+extends Target
+## A craft that flies. A pilot, a player or the test robot sets the stick; fly() does the rest.
+
+const KINDS := {
+	"fighter": {model = "fighter", panels = [22.0, 5.0], radius = 7.5, hull = 100.0, shield = 100.0, speed = 125.0, boost = 285.0, turn = Vector3(1.45, 1.15, 2.6), grip = 2.6,
+		guns = [Vector3(3.48, 0, -2.2), Vector3(-3.48, 0, -2.2)], rate = 0.115, damage = 10.0, engines = [[Vector3(0, 0, 5.7), 0.62]], tips = [Vector3(3.6, 0, 4.4), Vector3(-3.6, 0, 4.4)]},
+	"raider": {model = "raider", panels = [22.0, 5.0], radius = 8.0, hull = 42.0, shield = 24.0, speed = 112.0, boost = 210.0, turn = Vector3(1.1, 0.95, 2.2), grip = 2.2,
+		guns = [Vector3(2.64, -0.1, -2.4), Vector3(-2.64, -0.1, -2.4)], rate = 0.2, damage = 6.0, engines = [[Vector3(0.53, 0, 5.3), 0.36], [Vector3(-0.53, 0, 5.3), 0.36]], tips = [Vector3(4.2, 0, 3.4), Vector3(-4.2, 0, 3.4)]},
+	"ace": {model = "raider", panels = [22.0, 5.0], radius = 8.0, hull = 110.0, shield = 110.0, speed = 130.0, boost = 250.0, turn = Vector3(1.35, 1.1, 2.6), grip = 2.6,
+		guns = [Vector3(2.64, -0.1, -2.4), Vector3(-2.64, -0.1, -2.4)], rate = 0.15, damage = 7.0, engines = [[Vector3(0.53, 0, 5.3), 0.42], [Vector3(-0.53, 0, 5.3), 0.42]], tips = [Vector3(4.2, 0, 3.4), Vector3(-4.2, 0, 3.4)]},
+	"bomber": {model = "bomber", panels = [30.0, 7.0], radius = 12.0, hull = 130.0, shield = 50.0, speed = 72.0, boost = 110.0, turn = Vector3(0.6, 0.55, 1.2), grip = 1.6,
+		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.2, 0, 10.4), 0.6], [Vector3(-1.2, 0, 10.4), 0.6]], tips = [Vector3(6.6, 0, 6.0), Vector3(-6.6, 0, 6.0)]},
+}
+const PLUME := preload("res://shaders/plume.gdshader")
+const SHIELD := preload("res://shaders/shield.gdshader")
+
+var kind: Dictionary
+var body: Node3D # the model, free to lean without turning the ship
+var spin := Vector3.ZERO
+var speed := 0.0
+var energy := 1.0
+var boosting := false
+var regen_wait := 4.0
+var regen := 12.0
+var damage_scale := 1.0
+# the stick
+var stick := Vector2.ZERO # x right, y up
+var roll := 0.0
+var throttle := 0.6
+var want_boost := false
+var fire := false
+var aim_at := Vector3.ZERO # where the guns converge; zero means straight ahead
+
+var _cool := 0.0
+var _gun := 0
+var _plumes: Array[MeshInstance3D] = []
+var _shell: MeshInstance3D
+var _flash := 0.0
+static var _plume_mesh: CylinderMesh
+static var _mats := {}
+
+static func make(kind_name: String, b: Battle, side: int, title := "") -> Ship:
+	var s := Ship.new()
+	s.setup(kind_name, b, side, title)
+	return s
+
+func setup(kind_name: String, b: Battle, side: int, title := "") -> void:
+	battle = b
+	team = side
+	label = title
+	kind = KINDS[kind_name]
+	radius = kind.radius
+	hull = kind.hull
+	hull_max = hull
+	shield = kind.shield
+	shield_max = shield
+	speed = kind.speed * 0.6
+
+func _ready() -> void:
+	body = load("res://models/%s.glb" % kind.model).instantiate()
+	ShipMaterials.dress(body, kind.panels[0], kind.panels[1])
+	add_child(body)
+	var tint := ShipMaterials.BLUE if team == 0 else Color(1.0, 0.22, 0.05)
+	if _plume_mesh == null:
+		_plume_mesh = CylinderMesh.new()
+		_plume_mesh.top_radius = 0.12
+		_plume_mesh.bottom_radius = 1.0
+		_plume_mesh.height = 1.0
+		_plume_mesh.radial_segments = 16
+		_plume_mesh.rings = 4
+		_plume_mesh.cap_top = false
+		_plume_mesh.cap_bottom = false
+	for e in kind.engines:
+		var p := MeshInstance3D.new()
+		p.mesh = _plume_mesh
+		p.material_override = _mat("plume", PLUME, tint)
+		p.rotation.x = PI / 2 # the cone's thin end points aft
+		var r: float = e[1]
+		p.scale = Vector3(r, r * 9.0, r)
+		p.position = e[0] + Vector3(0, 0, r * 4.5)
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		body.add_child(p)
+		_plumes.append(p)
+	for t in kind.tips:
+		var tr := Trail3D.new()
+		tr.width = 0.14 if self is Player else 0.24
+		tr.lifetime = 0.1 if self is Player else 0.45
+		tr.min_section_length = 2.0
+		tr.material_mode = LineBase3D.MATERIAL_MODE_ADD
+		var g := Gradient.new()
+		g.colors = PackedColorArray([Color(tint.r, tint.g, tint.b, 0.4), Color(tint.r, tint.g, tint.b, 0.0)])
+		tr.color_gradient = g
+		tr.position = t
+		body.add_child(tr)
+	_shell = MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = radius * 0.95
+	ball.height = radius * 1.5
+	ball.radial_segments = 32
+	ball.rings = 16
+	_shell.mesh = ball
+	_shell.material_override = _mat("shield", SHIELD, Color(0.25, 0.65, 1.0) if team == 0 else Color(1.0, 0.4, 0.15))
+	_shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shell.visible = false
+	add_child(_shell)
+
+static func _mat(what: String, shader: Shader, c: Color) -> ShaderMaterial:
+	var key := what + str(c)
+	if not _mats.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = shader
+		m.set_shader_parameter("color", c)
+		m.set_shader_parameter("noise", ShipMaterials.NOISE)
+		_mats[key] = m
+	return _mats[key]
+
+func ahead() -> Vector3:
+	return -basis.z
+
+func fly(dt: float) -> void:
+	boosting = want_boost and energy > 0.02
+	if boosting:
+		energy = maxf(energy - dt * 0.22, 0.0)
+	elif not want_boost:
+		energy = minf(energy + dt * 0.14, 1.0)
+	var goal: float = kind.boost if boosting else kind.speed * clampf(throttle, 0.0, 1.0)
+	speed = move_toward(speed, goal, dt * (190.0 if boosting else 80.0))
+	# ships turn best at middling speed
+	var ease: float = lerpf(1.0, 0.62, clampf((speed - kind.speed * 0.65) / (kind.boost - kind.speed * 0.65), 0.0, 1.0))
+	var s := stick.limit_length(1.0)
+	var t: Vector3 = kind.turn
+	spin = spin.lerp(Vector3(s.y * t.x * ease, -s.x * t.y * ease, -clampf(roll, -1, 1) * t.z), 1.0 - exp(-6.0 * dt))
+	var angle := spin.length() * dt
+	if angle > 0.00001:
+		basis = (basis * Basis(spin.normalized(), angle)).orthonormalized()
+	vel = vel.lerp(ahead() * speed, 1.0 - exp(-kind.grip * dt))
+	position += vel * dt
+	# lean into turns
+	body.rotation.z = lerpf(body.rotation.z, -s.x * 0.5, 1.0 - exp(-4.0 * dt))
+	body.rotation.x = lerpf(body.rotation.x, s.y * 0.12, 1.0 - exp(-4.0 * dt))
+	if battle.clock - last_hit > regen_wait and shield < shield_max:
+		shield = minf(shield + regen * dt, shield_max)
+	_cool -= dt
+	if fire and _cool <= 0.0 and not kind.guns.is_empty():
+		_cool = kind.rate
+		_shoot()
+
+func _shoot() -> void:
+	_gun = (_gun + 1) % kind.guns.size()
+	var from := global_transform * (kind.guns[_gun] as Vector3)
+	var to := aim_at if aim_at != Vector3.ZERO else position + ahead() * 700.0
+	battle.bolts.shoot(self, from, (to - from).normalized(), kind.damage * damage_scale)
+
+func _process(dt: float) -> void:
+	var push := clampf(speed / kind.speed, 0.15, 1.0) * 0.75 + (0.9 if boosting else 0.0)
+	for p in _plumes:
+		var now: float = p.get_meta("p", 0.5)
+		now = lerpf(now, push, 1.0 - exp(-8.0 * dt))
+		p.set_meta("p", now)
+		p.set_instance_shader_parameter("power", now)
+	if _flash > 0.0:
+		_flash = maxf(_flash - dt * 2.6, 0.0)
+		_shell.visible = _flash > 0.0 and body.visible
+		_shell.set_instance_shader_parameter("power", _flash)
+
+func _shield_flash(at: Vector3) -> void:
+	_flash = 1.0
+	if _shell:
+		_shell.visible = body.visible
+		_shell.set_instance_shader_parameter("power", 1.0)
+		_shell.set_instance_shader_parameter("hit", (global_basis.inverse() * (at - global_position)).normalized())
+
+func _die(_from: Target) -> void:
+	battle.fx.explode(global_position, radius * 1.5, vel * 0.4)
+	Sound.at("explode", global_position, -2.0, randf_range(0.9, 1.15))
+	if team == 1 and kind.model != "":
+		battle.fx.pod(global_position, vel * 0.3 + Vector3(randf_range(-9, 9), randf_range(4, 12), randf_range(-9, 9)))
+	queue_free()

@@ -1,0 +1,106 @@
+extends Node
+## Player choices, saved between runs, and the picture quality for each kind of machine.
+
+const PATH := "user://settings.cfg"
+const LOOKS := {
+	# scale: share of the screen's pixels drawn before upscaling. rocks: how much far-off rubble. fire: how full explosions are.
+	"deck": {name = "Steam Deck", scale = 0.77, msaa = 0, ssao = false, shadow = 2048, shadow_far = 900.0, rocks = 0.6, fire = 0.6, fsr = true},
+	"high": {name = "High", scale = 1.0, msaa = 2, ssao = true, shadow = 4096, shadow_far = 1600.0, rocks = 1.0, fire = 1.0, fsr = false},
+	"ultra": {name = "Ultra", scale = 1.0, msaa = 3, ssao = true, shadow = 8192, shadow_far = 2400.0, rocks = 1.5, fire = 1.4, fsr = false},
+}
+const LEVELS := {"easy": "Relaxed", "normal": "Normal", "hard": "Hard"}
+
+signal changed
+
+var data := {
+	look = "", level = "normal", invert_y = false, cockpit = true, aim_help = true, shake = true,
+	stick = 1.0, mouse = 1.0, volume = 0.8, music = 0.6, vsync = true, smooth = true, best = 0.0,
+}
+var auto_scale := 1.0
+var _slow := 0.0
+var _fast := 0.0
+var _average := 0.016
+var _before := 0.016
+var _no_help := false
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	var f := ConfigFile.new()
+	if f.load(PATH) == OK:
+		for k in data:
+			data[k] = f.get_value("s", k, data[k])
+	if not LOOKS.has(data.look):
+		data.look = guess_look()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--look=") and LOOKS.has(a.get_slice("=", 1)):
+			data.look = a.get_slice("=", 1)
+	apply()
+
+func is_deck() -> bool:
+	if OS.get_environment("SteamDeck") == "1":
+		return true
+	var f := FileAccess.open("/sys/devices/virtual/dmi/id/product_name", FileAccess.READ)
+	return f != null and f.get_line().strip_edges() in ["Jupiter", "Galileo"]
+
+func guess_look() -> String:
+	if is_deck():
+		return "deck"
+	return "high" if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU else "deck"
+
+func look() -> Dictionary:
+	return LOOKS[data.look]
+
+func put(key: String, value: Variant) -> void:
+	data[key] = value
+	save()
+	apply()
+
+func save() -> void:
+	var f := ConfigFile.new()
+	for k in data:
+		f.set_value("s", k, data[k])
+	f.save(PATH)
+
+func apply() -> void:
+	var q := look()
+	auto_scale = 1.0
+	_no_help = false
+	var v := get_viewport()
+	v.msaa_3d = q.msaa as Viewport.MSAA
+	v.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q.fsr else Viewport.SCALING_3D_MODE_BILINEAR
+	v.scaling_3d_scale = q.scale
+	v.mesh_lod_threshold = 2.0 if q.fsr else 1.0
+	RenderingServer.directional_shadow_atlas_set_size(q.shadow, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if q.fsr else RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if data.vsync else DisplayServer.VSYNC_DISABLED)
+	changed.emit()
+
+## Keeps play smooth: when frames run long for a few seconds, draw fewer pixels, and win them back slowly.
+## If fewer pixels did not help (a frame cap, or a busy processor), the full picture comes back and stays.
+func _process(delta: float) -> void:
+	if not data.smooth or _no_help or get_tree().paused or DisplayServer.get_name() == "headless":
+		return
+	if delta > 0.25: # a hitch while loading says nothing about the graphics card
+		return
+	_average = lerpf(_average, delta, 0.02)
+	var goal := 1.0 / (45.0 if data.look == "deck" else 55.0)
+	if delta > goal:
+		_slow += delta
+		_fast = 0.0
+	else:
+		_fast += delta
+		_slow = maxf(_slow - delta * 0.5, 0.0)
+	if _slow > 2.5 and auto_scale > 0.66:
+		_slow = 0.0
+		if auto_scale == 1.0:
+			_before = _average
+		auto_scale = maxf(auto_scale - 0.08, 0.65)
+		if auto_scale < 0.8 and _average > _before * 0.94:
+			auto_scale = 1.0
+			_no_help = true
+		get_viewport().scaling_3d_scale = look().scale * auto_scale
+	elif _fast > 25.0 and auto_scale < 1.0:
+		_fast = 0.0
+		auto_scale = minf(auto_scale + 0.05, 1.0)
+		get_viewport().scaling_3d_scale = look().scale * auto_scale
