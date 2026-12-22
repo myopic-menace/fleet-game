@@ -1,0 +1,177 @@
+class_name Gunship
+extends Node3D
+## The raiders' big ship. Four shield posts keep it safe; once they are gone its hull can be broken.
+
+const NODES := [Vector3(0, 23, 18), Vector3(0, -21, 18), Vector3(31, 4, 52), Vector3(-31, 4, 52)]
+const TURRETS := [Vector3(0, 9.8, -60), Vector3(-13, 12.5, 0), Vector3(13, 12.5, 0), Vector3(0, -10.5, -47), Vector3(-9, -12.2, 39), Vector3(9, -12.2, 39)]
+
+class Part extends Target:
+	var ship: Gunship
+	var post := false
+	var cool := 2.0
+	var ball: Node3D
+	func _die(_from: Target) -> void:
+		battle.fx.explode(global_position, 15.0, ship.vel)
+		Sound.at("boom", global_position, 0.0, 1.2)
+		if ball:
+			ball.queue_free()
+		ship.part_lost(self)
+
+class Core extends Target:
+	var ship: Gunship
+	func take_hit(damage: float, at: Vector3, _from: Target) -> void:
+		ship.hurt(damage, at)
+
+var battle: Battle
+var vel := Vector3.ZERO
+var hull := 1100.0
+var hull_max := 1100.0
+var posts: Array[Part] = []
+var turrets: Array[Part] = []
+var core: Target
+var open := false
+var dying := -1.0
+var _angle := 0.0
+var _boom := 0.0
+
+func _ready() -> void:
+	var m: Node3D = preload("res://models/gunship.glb").instantiate()
+	ShipMaterials.dress(m, 70.0, 15.0, 1.6)
+	add_child(m)
+	var body := AnimatableBody3D.new()
+	body.sync_to_physics = false
+	body.collision_layer = 1
+	body.set_meta("gunship", self)
+	add_child(body)
+	for n: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		if String(n.name).begins_with("glow"):
+			continue
+		var cs := CollisionShape3D.new()
+		var sh := n.mesh.create_trimesh_shape()
+		sh.backface_collision = true
+		cs.shape = sh
+		body.add_child(cs)
+	for at in NODES:
+		var p := _part("Shield post", at, 9.0, 150.0)
+		p.post = true
+		p.ball = preload("res://models/shield_node.glb").instantiate()
+		ShipMaterials.dress(p.ball, 20.0, 6.0)
+		p.add_child(p.ball)
+		p.ball.scale = Vector3.ONE * 0.9
+		var up: Vector3 = Vector3(at.x, at.y if absf(at.x) < 1.0 else 0.0, 0).normalized()
+		p.ball.basis = Basis(Quaternion(Vector3.UP, up)).scaled(Vector3.ONE * 0.9)
+		posts.append(p)
+	for at in TURRETS:
+		var t := _part("Turret", at, 5.0, 60.0)
+		t.on_map = false
+		turrets.append(t)
+	core = Core.new()
+	(core as Core).ship = self
+	core.battle = battle
+	core.team = 1
+	core.label = "Gunship"
+	core.radius = 26.0
+	core.hittable = false
+	add_child(core)
+
+func _part(title: String, at: Vector3, r: float, hp: float) -> Part:
+	var p := Part.new()
+	p.battle = battle
+	p.ship = self
+	p.team = 1
+	p.label = title
+	p.radius = r
+	p.hull = hp
+	p.hull_max = hp
+	p.position = at
+	add_child(p)
+	battle.targets.append(p)
+	return p
+
+func posts_left() -> int:
+	return posts.filter(func(p: Part) -> bool: return p.alive).size()
+
+func part_lost(p: Part) -> void:
+	if p.post and posts_left() == 0:
+		open = true
+		core.hull = hull
+		core.hull_max = hull_max
+		battle.targets.append(core)
+		battle.gunship_open()
+	elif p.post:
+		battle.say("Ines", ["That's one post down.", "Halfway through its shield.", "One post left."][clampi(3 - posts_left(), 0, 2)])
+
+func body_hit(damage: float, at: Vector3, _by: Target, mine: bool) -> void:
+	if dying >= 0.0:
+		return
+	if mine:
+		battle.hit_mark = 1.0 if open else 0.45
+	if open:
+		if mine:
+			battle.stats.hits += 1
+		hurt(damage, at)
+	else:
+		battle.fx.shield_glint(at)
+
+func hurt(damage: float, at: Vector3) -> void:
+	hull -= damage
+	core.hull = hull
+	battle.fx.sparks(at, vel)
+	if hull <= 0.0 and dying < 0.0:
+		dying = 0.0
+		core.alive = false
+		for t in turrets:
+			t.alive = false
+		battle.gunship_dying()
+
+func _physics_process(dt: float) -> void:
+	# a slow circle beside the carrier
+	_angle += dt * 0.022
+	var want := Vector3(-620.0 * cos(_angle), 90.0 + 40.0 * sin(_angle * 1.7), -260.0 - 420.0 * sin(_angle))
+	vel = vel.lerp((want - position).limit_length(28.0), 1.0 - exp(-0.8 * dt))
+	if dying < 0.0:
+		position += vel * dt
+	else:
+		position += vel * dt * 0.4
+		rotate_object_local(Vector3(0.3, 0.1, 1).normalized(), dt * 0.05 * dying)
+		dying += dt
+		_boom -= dt
+		if _boom <= 0.0:
+			_boom = randf_range(0.16, 0.42)
+			var at := global_transform * Vector3(randf_range(-14, 14), randf_range(-8, 10), randf_range(-70, 80))
+			battle.fx.explode(at, randf_range(9, 22), vel)
+			Sound.at("explode", at, 0.0, randf_range(0.7, 1.0))
+		if dying > 4.6:
+			for k in 5:
+				battle.fx.explode(global_transform * Vector3(0, 0, -60 + k * 32), 46.0, vel)
+			battle.fx.shock(global_position, 420.0)
+			Sound.at("boom", global_position, 10.0, 0.7)
+			battle.shake(1.0)
+			battle.gunship_gone()
+			queue_free()
+		return
+	var face := vel.slide(Vector3.UP)
+	if face.length() > 2.0:
+		var b := Basis.looking_at(face, Vector3.UP)
+		basis = basis.slerp(b, 1.0 - exp(-0.35 * dt)).orthonormalized()
+	for p in posts + turrets:
+		p.vel = vel
+	core.vel = vel
+	for t in turrets:
+		if not t.alive:
+			continue
+		t.cool -= dt
+		if t.cool > 0.0:
+			continue
+		t.cool = randf_range(1.5, 2.8) / battle.level.foe_rate
+		var aim: Target = battle.player if randf() < 0.55 else null
+		if aim == null:
+			var near := battle.ours().filter(func(o: Target) -> bool: return o != battle.player)
+			aim = near.pick_random() if not near.is_empty() else null
+		var from := t.global_position
+		if aim and aim.alive and from.distance_to(aim.global_position) < 850.0:
+			var out := (global_basis * (Vector3(0, signf(t.position.y), 0)))
+			var to := aim.global_position + aim.vel * (from.distance_to(aim.global_position) / Bolts.SPEED) * 0.85 + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 13.0
+			var dir := (to - from).normalized()
+			if out.dot(dir) > -0.1:
+				battle.bolts.shoot(t, from + out * 5.0, dir, 9.0 * battle.level.foe_damage, 2.0)

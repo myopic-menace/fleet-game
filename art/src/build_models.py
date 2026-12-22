@@ -1,0 +1,201 @@
+"""Builds every ship model and writes game/models/*.glb.
+
+    python3.13 -m venv v && v/bin/pip install bpy==5.3.1 numpy pillow
+    v/bin/python art/src/build_models.py
+
+Models are drawn nose towards -Y with Z up, then turned so that they fly along -Z in Godot.
+Material names matter: game/ship_materials.gd gives each one its look in the game.
+"""
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from shapes import *
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/models/')
+def M(n):
+    m=bpy.data.materials.get(n)
+    if not m: m=bpy.data.materials.new(n); m.use_nodes=True
+    return m
+GLOW={'glow_blue','glow_warm','glow_red','glow_amber'}
+def finish(p,scale,name,bevel=.015,smooth=45):
+    """bevel the solid parts, apply scale, turn to face -Z and write the file"""
+    for k,(b,m) in list(p.b.items()):
+        bmesh.ops.recalc_face_normals(b,faces=b.faces); me=bpy.data.meshes.new(k)
+        for f in b.faces: f.smooth=True
+        for e in b.edges:
+            if len(e.link_faces)==2 and e.calc_face_angle(0)>math.radians(smooth): e.smooth=False
+        b.to_mesh(me); b.free(); me.materials.append(m); o=link(bpy.data.objects.new(k,me))
+        if bevel and k not in GLOW and not k.startswith('screen') and k!='greeble':
+            d=o.modifiers.new('b','BEVEL'); d.width=bevel; d.segments=1; d.limit_method='ANGLE'; d.angle_limit=math.radians(50); d.harden_normals=True
+        o.rotation_euler=(0,0,math.pi); o.scale=(scale,)*3
+    bpy.ops.object.select_all(action='SELECT'); bpy.context.view_layer.objects.active=bpy.context.scene.objects[0]
+    bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
+    bpy.ops.export_scene.gltf(filepath=OUT+name+'.glb',export_format='GLB',export_apply=True,export_yup=True,export_animations=False,export_texcoords=name=='cockpit')
+    n=0
+    for o in bpy.context.scene.objects: n+=len(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.loop_triangles) if o.type=='MESH' else 0
+    print('MODEL',name,n,'triangles',round(os.path.getsize(OUT+name+'.glb')/1e6,1),'MB',flush=True)
+hull,white,win,dark,gold,greeb='hull','hull','hull_windows','dark','gold','greeble'
+blue,warm,red,amber='glow_blue','glow_warm','glow_red','glow_amber'
+def body(t): return 2.1*(t**.55)*(1-t**6)**.5+.02, .95*(t**.6)*(1-t**5)**.5+.015
+def carrier():
+    p=Part('c'); R=random.Random(3); H,W_,D,G,X=M(hull),M(win),M(dark),M(gold),M(greeb); B,A=M(blue),M(warm)
+    secs=[(-10+18*i/64,0,.15*math.sin(3*i/64),*body(i/64),2.2) for i in range(65)]
+    p.loft(H,secs,80); p.loft(D,[(y,0,z+h*.93,w*.2,h*.12,2.2) for (y,x,z,w,h,e) in secs[10:54]],32)
+    p.loft(H,[(-3.4,0,1.0,.05,.05),(-2.6,0,1.12,.4,.22),(-1,0,1.18,.62,.32),(1,0,1.12,.5,.28),(3.2,0,.9,.08,.05)],40)
+    for (y,w,z) in((-2.45,.43,1.2),(-1.9,.52,1.27),(-1.3,.6,1.33)):
+        for i in range(-6,7):
+            a=i*.13+math.pi/2; p.box(A,(w*math.cos(a)*1.0+0,y,z+.12*math.sin(a)),(.045,.05,.03))
+    def side(t,zf,m,d,sg):
+        w,h=body(t); xx=w*(1-abs(zf)**2.2)**(1/2.2); p.box(m,(sg*xx,-10+18*t,.15*math.sin(3*t)+zf*h),d)
+    for zf in(.5,.42,.2,.13,-.1,-.17,-.4):
+        for i in range(150):
+            for sg in(1,-1):
+                if R.random()<.62: side(.16+i*.0052,zf,A,(.03,R.choice([.035,.035,.07]),.022),sg)
+    for sg in(1,-1): # recessed gold and dark service bands
+        p.sweep(D,[(sg*body(t)[0]*.997,-10+18*t,.15*math.sin(3*t)+.01) for t in [.12+.03*i for i in range(28)]],.05,.05)
+        p.sweep(G,[(sg*body(t)[0]*.955,-10+18*t,.15*math.sin(3*t)+body(t)[1]*.33) for t in [.1+.03*i for i in range(28)]],.02,.018)
+    # spine machinery
+    for i in range(260):
+        t=R.uniform(.22,.82); w,h=body(t); z=.15*math.sin(3*t)+h*1.0; 
+        if -3.3<-10+18*t<3 and abs(z)>0: x=R.choice([1,-1])*R.uniform(.62,.95)*w*.5; z=.15*math.sin(3*t)+h*(1-abs(x/w)**2.2)**(1/2.2)
+        else: x=R.uniform(-.17,.17)*w
+        p.box(R.choice([X,X,D]),(x,-10+18*t,z+.015),(R.choice([.04,.08,.14]),R.choice([.06,.12,.24]),R.uniform(.03,.11)))
+    # hangar under the belly: a tunnel open at the front
+    y0,y1,hw,z0,z1=-3.1,.3,.72,-1.72,-1.02
+    p.box(H,(0,(y0+y1)/2,z0-.05),(2*hw+.3,y1-y0,.1)); p.box(H,(0,(y0+y1)/2+.1,z1+.1),(2*hw+.3,y1-y0-.2,.22))
+    for s in(1,-1):
+        p.box(H,(s*(hw+.1),(y0+y1)/2,(z0+z1)/2),(.18,y1-y0,z1-z0+.18)); p.box(W_,(s*(hw+.2),(y0+y1)/2+.1,(z0+z1)/2),(.04,(y1-y0)*.86,.4))
+        for k in range(12): p.box(B,(s*(hw-.03),y0+.1+k*.27,z0+.02),(.02,.13,.015)); p.box(A,(s*(hw-.005),y0+.2+k*.27,z1-.16),(.012,.16,.05)); p.box(X,(s*(hw-.02),y0+.32+k*.27,(z0+z1)/2-.06),(.05,.05,.5))
+        p.box(G,(s*(hw+.1),y0-.005,(z0+z1)/2),(.2,.02,z1-z0+.2))
+    # the wall at the far end, with a closed cargo door
+    p.box(H,(0,y1-.05,(z0+z1)/2),(2*hw+.1,.1,z1-z0+.1)); p.box(X,(0,y1-.11,z0+.27),(.72,.03,.5))
+    for s in(1,-1): p.box(B,(s*.38,y1-.12,z0+.27),(.012,.02,.5)); p.box(H,(s*.17,y1-.13,z0+.27),(.3,.02,.42)); p.box(A,(s*.56,y1-.11,z1-.16),(.18,.02,.05))
+    p.box(A,(0,y1-.12,z0+.565),(.5,.02,.03));
+    p.box(G,(0,y0-.005,z0-.05),(2*hw+.3,.02,.11)); p.box(G,(0,y0-.005,z1+.07),(2*hw+.3,.02,.1))
+    for k in range(11): p.box(D,(0,y0+.15+k*.3,z1-.02),(2*hw,.06,.06)); p.box(B,(0,y0+.15+k*.3,z0+.004),(.03,.16,.008))
+    for s in(1,-1):
+        for k in(0,1): p.box(X,(s*.5,-.35-k*.55,z0+.07),(.2,.3,.13)); p.box(A,(s*.5,-.51-k*.55,z0+.1),(.12,.01,.03))
+    # the great ring on four blades
+    c=(0,2.6,.2); p.torus(H,c,4.6,.34,.8,w=2.6,ms=32,seg=192); p.torus(D,c,4.3,.07,.795,w=9,ms=12,seg=192); p.torus(B,c,4.235,.03,.795,w=3,ms=8,seg=192)
+    p.torus(G,(0,1.72,.2),4.6,.12,.8,w=1,ms=12,seg=192); p.torus(G,(0,3.48,.2),4.6,.12,.8,w=1,ms=12,seg=192)
+    for i in range(220):
+        a=2*math.pi*i/220; ca,sa=math.cos(a),math.sin(a)
+        for yy in(2.15,2.3,2.62,2.95,3.1):
+            if R.random()<.55: rr=4.6+.34*(1-((yy-2.6)/.884)**2)**.5; p.box(A,(rr*ca,yy,.2+rr*.8*sa),(.02,.05,.055),rot=(0,-a,0))
+        if i%11==0: rr=4.95; p.box(X,(rr*ca,2.45,.2+rr*.8*sa),(.06,.16,.3),rot=(0,-a,0)); p.box(D,(rr*ca,2.8,.2+rr*.8*sa),(.05,.3,.12),rot=(0,-a,0))
+    for a in(22,158,202,338):
+        a=math.radians(a); ca,sa=math.cos(a),math.sin(a)*.8; mid=(ca*2.9,2.9,.2+sa*2.9); r=(0,-math.atan2(sa,ca),0)
+        p.box(H,mid,(3.2,1.5,.13),rot=r); p.box(B,(mid[0],2.13,mid[2]),(2.6,.03,.04),rot=r); p.box(D,(mid[0],2.9,mid[2]),(2.7,.5,.15),rot=r); p.box(W_,(mid[0],3.3,mid[2]),(2.5,.24,.145),rot=r); p.box(G,(mid[0],3.66,mid[2]),(3.0,.02,.14),rot=r)
+    for s in(1,-1):
+        p.loft(H,[(3.6,s*1.5,-.35,.05,.05),(4.4,s*1.55,-.35,.42,.36),(7.2,s*1.6,-.3,.46,.4),(9.2,s*1.6,-.3,.34,.3)],40)
+        p.cyl(G,(s*1.6,9.2,-.3),.34,.38,.16,'Y',40); p.cyl(B,(s*1.6,9.29,-.3),.3,.3,.02,'Y',40); p.loft(D,[(4.6,s*1.55,.0,.12,.06),(7,s*1.6,.09,.16,.05)],20)
+        for k in range(7): p.torus(D,(s*1.6,5+k*.5,-.31),.455,.018,.88,ms=6,seg=40)
+    # defence domes; the same spots are listed in game/capital.gd
+    for x,y,z in TURRETS:
+        sg=1 if z>0 else -1; p.cyl(G,(x,y,z),.13,.13,.05,'Z',20); p.sph(H,(x,y,z+sg*.03),.1,seg=16)
+    for x,h in((.25,.9),(-.25,.6),(0,.45)): p.cyl(D,(x,2.4,1.1+h/2),.014,.006,h,'Z',6); p.sph(B,(x,2.4,1.1+h),.018,seg=8)
+    p.sph(B,(0,-9.6,.02),.1,seg=16)
+    finish(p,40,'carrier',.008,50)
+def on_hull(y,zf,side):
+    t=(y+10)/18; w,h=body(t); return (side*w*max(0,1-abs(zf)**2.2)**(1/2.2)*(0 if side==0 else 1),y,.15*math.sin(3*t)+zf*h)
+TURRETS=[on_hull(-6.2,1,0),on_hull(-4.4,1,0),on_hull(-1.5,.72,1),on_hull(-1.5,.72,-1),on_hull(3.6,.72,1),on_hull(3.6,.72,-1),on_hull(-4.6,-.72,1),on_hull(-4.6,-.72,-1),on_hull(2.0,-.8,1),on_hull(2.0,-.8,-1)]
+def fighter():
+    p=Part('f'); H,D,G,B,X=M(hull),M(dark),M(gold),M(blue),M(greeb); A=M(warm); R=random.Random(2)
+    S=[(-1.6+3*t,0,0,.36*(t**.5)*(1-t**6)**.5+.004,.2*(t**.6)*(1-t**5)**.5+.004,2.1) for t in [i/36 for i in range(37)]]
+    p.loft(H,S,40); p.loft(M('canopy'),[(-.95,0,.1,.03,.02),(-.75,0,.135,.09,.07),(-.55,0,.155,.13,.1),(-.1,0,.19,.16,.1),(.2,0,.18,.11,.07),(.4,0,.17,.05,.03)],28)
+    p.sweep(G,[(.075,-.86,.13),(.135,-.6,.165),(.165,-.1,.195),(.09,.33,.2)],.018,.02,mirror=True)
+    p.torus(H,(0,.8,0),.85,.055,.62,w=3,ms=20,seg=96); p.torus(D,(0,.8,0),.803,.012,.617,w=9,ms=8,seg=96); p.torus(B,(0,.8,0),.79,.008,.615,w=5,ms=8,seg=96)
+    p.torus(G,(0,.645,0),.85,.02,.62,ms=8,seg=96); p.torus(G,(0,.955,0),.85,.02,.62,ms=8,seg=96)
+    for s in(1,-1):
+        p.box(H,(s*.58,.8,0),(.5,.34,.035)); p.box(D,(s*.58,.8,0),(.4,.12,.045)); p.box(B,(s*.58,.62,0),(.4,.012,.012))
+        p.cyl(G,(s*.87,.3,0),.022,.028,.8,'Y',14); p.cyl(D,(s*.87,-.08,0),.03,.03,.12,'Y',14); p.loft(H,[(.35,s*.87,0,.03,.03),(.6,s*.87,0,.075,.07),(1.0,s*.87,0,.07,.06),(1.2,s*.87,0,.02,.02)],16)
+        p.loft(D,[(-.1,s*.3,-.02,.02,.02),(.05,s*.32,-.02,.055,.05),(.7,s*.27,-.01,.05,.05),(.9,s*.2,0,.02,.02)],14); p.box(A,(s*.3,-1.0+.35,.03),(.012,.09,.012))
+        p.poly(H,[(.02,.75,.19),(.02,1.3,.17),(.02,1.42,.42),(.02,1.2,.42)],.03) if False else None
+        for k in range(8): p.box(X,(s*R.uniform(.05,.2),.45+R.uniform(0,.6),.175-.03*(k%2)),(.03,R.uniform(.04,.12),.03))
+    p.box(H,(0,1.0,.3),(.03,.4,.3),taper=(1,.55)); p.box(H,(0,1.0,-.3),(.03,.4,.3)); p.box(B,(0,1.21,.33),(.012,.012,.16))
+    p.cyl(G,(0,1.36,0),.13,.17,.12,'Y',32); p.cyl(D,(0,1.41,0),.125,.15,.06,'Y',32,False); p.cyl(B,(0,1.4,0),.125,.125,.02,'Y',32)
+    finish(p,4,'fighter',.004,50)
+def raider(name='raider',bomber=False):
+    p=Part('r'); H,D,G,B=M('raider'),M(dark),M('copper'),M(red); X=M(greeb); R=random.Random(4)
+    if not bomber:
+        p.loft(H,[(-1.7,0,0,.01,.01),(-1.2,0,0,.1,.06),(-.4,0,.01,.22,.14),(.5,0,.02,.27,.17),(1.1,0,0,.16,.11)],12,2.1)
+        p.loft(M('canopy'),[(-.95,0,.06,.02,.02),(-.55,0,.12,.09,.06),(-.1,0,.16,.1,.05),(.15,0,.16,.02,.02)],14)
+        for a0,a1 in((-52,52),(128,232)):
+            p.arc(H,(0,.55,0),.95,.06,.72,a0,a1,w=3.2); p.arc(D,(0,.55,0),.9,.02,.72,a0+6,a1-6,w=6); p.arc(B,(0,.55,0),.885,.01,.72,a0+10,a1-10,w=4)
+        for s in(1,-1):
+            p.poly(H,[(.18,.2,0),(.92,.25,0),(.95,.85,0),(.2,.9,0)],.05,False) if s>0 else p.poly(H,[(-.18,.2,0),(-.92,.25,0),(-.95,.85,0),(-.2,.9,0)],.05)
+            p.cyl(G,(s*.6,-.05,-.02),.022,.026,.8,'Y',10); p.box(B,(s*.13,-.95,.0),(.012,.2,.014)); p.cyl(D,(s*.12,1.12,0),.085,.1,.16,'Y',20); p.cyl(B,(s*.12,1.195,0),.075,.075,.02,'Y',20)
+        for k in range(16): p.box(X,(R.uniform(-.2,.2),R.uniform(.1,1),.17),(.04,R.uniform(.04,.14),.05))
+        finish(p,4.4,name,.005)
+    else:
+        p.loft(H,[(-1.5,0,0,.12,.08),(-1.1,0,0,.34,.2),(0,0,0,.46,.3),(1.2,0,0,.42,.26),(1.6,0,0,.26,.18)],14,2.6)
+        p.loft(M('canopy'),[(-1.35,0,.08,.05,.03),(-1.0,0,.17,.16,.08),(-.6,0,.24,.15,.06),(-.4,0,.26,.03,.02)],14)
+        for y in(-.1,.95):
+            for a0,a1 in((-40,40),(140,220)):
+                p.arc(H,(0,y,0),1.15,.07,.75,a0,a1,w=3); p.arc(B,(0,y,0),1.07,.012,.75,a0+8,a1-8,w=5)
+        for s in(1,-1):
+            p.box(H,(s*.75,.45,0),(.75,1.0,.07)); p.loft(D,[(-1.0,s*.72,-.2,.03,.03),(-.85,s*.72,-.2,.12,.12),(.7,s*.72,-.2,.12,.12),(.85,s*.72,-.2,.06,.06)],16); p.cyl(B,(s*.72,-1.0,-.2),.03,.05,.05,'Y',12)
+            p.cyl(D,(s*.2,1.62,0),.12,.15,.2,'Y',20); p.cyl(B,(s*.2,1.71,0),.11,.11,.02,'Y',20)
+        for k in range(40): p.box(X,(R.uniform(-.33,.33),R.uniform(-.3,1.3),.27),(.06,R.uniform(.05,.2),.09))
+        finish(p,6,name,.006)
+def gunship():
+    p=Part('g'); H,D,G,B=M('raider'),M(dark),M('copper'),M(red); X=M(greeb); A=M(amber); R=random.Random(9)
+    p.loft(H,[(-8,0,0,.05,.05),(-6.8,0,0,.5,.3),(-3,0,.05,1.15,.7),(1.5,0,.1,1.4,.85),(5,0,.05,1.2,.75),(6.8,0,0,.7,.5)],16,2.5)
+    p.loft(D,[(-5.5,0,.45,.1,.06),(-2,0,.78,.4,.14),(3,0,.95,.5,.14),(5.8,0,.7,.2,.08)],12,3)
+    for a0,a1 in((15,75),(105,165),(195,255),(285,345)):
+        p.arc(H,(0,1.6,0),3.6,.3,.8,a0,a1,w=2.8,seg=48); p.arc(D,(0,1.6,0),3.32,.06,.8,a0+4,a1-4,w=9,seg=48); p.arc(B,(0,1.6,0),3.25,.03,.8,a0+7,a1-7,w=5,seg=48); p.arc(G,(0,.85,0),3.6,.1,.8,a0+3,a1-3,seg=48)
+        a=math.radians((a0+a1)/2); ca,sa=math.cos(a),math.sin(a)*.8; p.box(H,(ca*2.3,1.7,sa*2.3),(2.4,1.1,.14),rot=(0,-math.atan2(sa,ca),0))
+    for s in(1,-1):
+        p.loft(H,[(-1,s*1.3,-.3,.1,.1),(0,s*1.4,-.3,.45,.4),(5,s*1.4,-.3,.5,.42),(7.4,s*1.35,-.3,.36,.32)],20); p.cyl(D,(s*1.35,7.5,-.3),.32,.4,.3,'Y',28); p.cyl(B,(s*1.35,7.66,-.3),.3,.3,.02,'Y',28)
+        for i in range(60):
+            y=-5.5+i*.19; 
+            if R.random()<.55: p.box(A,(s*(1.02+.0*y)*max(.35,min(1.36,(y+8.5)/6.5)),y,.1),(.05,.07,.03))
+        for k in range(70): y=R.uniform(-4,5); p.box(X,(s*R.uniform(.3,.8),y,.62+.06*R.random()+.02*y),(R.choice([.06,.12,.2]),R.choice([.1,.2,.35]),R.uniform(.05,.22)))
+    p.cyl(G,(0,-7,0),.16,.12,1.4,'Y',16)
+    for x,y,z in G_TURRETS: sg=1 if z>0 else -1; p.cyl(G,(x,y,z),.24,.24,.12,'Z',18); p.sph(H,(x,y,z+sg*.06),.18,seg=14)
+    finish(p,13,'gunship',.012)
+def node():
+    p=Part('n'); H,B=M('copper'),M(blue); p.cyl(M(dark),(0,0,-.3),.7,.5,.5,'Z',20); p.torus(H,(0,0,.0),.6,.08,axis='Z',seg=32,ms=8); p.sph(M('glow_shield'),(0,0,.1),.45,seg=24)
+    finish(p,8,'shield_node',.02)
+G_TURRETS=[(0,-4.6,.62),(1.0,0,.82),(-1.0,0,.82),(0,-3.6,-.68),(.7,3,-.8),(-.7,3,-.8)]
+def cockpit():
+    """camera sits at the origin looking along -Y; sizes in metres"""
+    p=Part('k'); F,D,G,L,B,A,W_=M('cabin'),M('cabin_dark'),M(gold),M('cabin_soft'),M('glow_blue'),M(warm),M(hull)
+    arch=lambda y,w,h,z0,n=24:[(w*math.cos(a),y+.10*math.sin(a),z0+h*math.sin(a)) for a in [math.pi*i/n for i in range(n+1)]]
+    p.sweep(F,arch(-1.18,.98,.92,-.3),.075,.06,up=(0,1,0)); p.sweep(G,arch(-1.145,.945,.885,-.3),.008,.02,up=(0,1,0))
+    p.sweep(F,arch(-.15,1.0,1.02,-.3),.1,.07,up=(0,1,0))
+    for x in(.55,): p.sweep(F,[(x*.98,-1.15,.44),(x*1.08,-.65,.55),(x*1.1,-.15,.58)],.045,.04,mirror=True)
+    p.sweep(F,[(.98,-1.18,-.3),(1.02,-.6,-.31),(1.02,.3,-.33)],.13,.11,mirror=True); p.sweep(B,[(.915,-1.05,-.285),(.945,-.6,-.29),(.945,.2,-.3)],.008,.008,mirror=True)
+    # nose seen through the front window
+    # dashboard: a curved shelf with three screens
+    dash=[(-1.0+2.0*i/28) for i in range(29)]
+    p.sweep(L,[(x,-1.04-.12*(1-x*x),-.375) for x in dash],.26,.09); p.sweep(G,[(x*.97,-.905-.12*(1-x*x),-.352) for x in dash],.006,.01); p.sweep(D,[(x,-1.0-.12*(1-x*x),-.62) for x in dash],.24,.46)
+    th=math.radians(24); V=Vector((0,-math.sin(th),math.cos(th))); N=Vector((0,math.cos(th),math.sin(th)))
+    for i,(cx,yaw,w,h) in enumerate(((-.44,.24,.34,.2),(0,0,.36,.24),(.44,-.24,.34,.2))):
+        C=Vector((cx,-.86+abs(cx)*.10,-.45+(.0 if cx else -.005))); Rz=Matrix.Rotation(-yaw,3,'Z'); u=Rz@Vector((1,0,0)); v=Rz@V; n=Rz@N
+        b=p.bm(M(F.name)); r=bmesh.ops.create_cube(b,size=1); T=Matrix((u,v,n)).transposed().to_4x4(); T.translation=C-n*.015
+        for q in r['verts']: q.co=T@(Matrix.Diagonal((w+.03,h+.03,.03,1))@q.co)
+        b=p.bm(M('screen_%d'%i)); uv=b.loops.layers.uv.new('UVMap'); q=[b.verts.new(C+u*x*w/2+v*y*h/2+n*.004) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]; f=b.faces.new(q)
+        for l,t in zip(f.loops,((1,0),(0,0),(0,1),(1,1))): l[uv].uv=t
+        if cx==0:
+            pass
+        for k in range(6): p.box(A if k%3 else B,C+u*(-.12+k*.048)-v*(h/2+.035)+n*.006,(.022,.008,.008),rot=(th,0,-yaw))
+    for s in(1,-1): # side consoles
+        p.box(L,(s*.72,-.45,-.52),(.34,.9,.12)); p.box(D,(s*.72,-.45,-.455),(.26,.76,.02))
+        for k in range(7):
+            for j in range(4): p.box(random.Random(k*9+j+s).choice([A,B,G,F,F]),(s*(.64+j*.05),-.75+k*.09,-.44),(.024,.03,.012))
+        p.sweep(D,[(s*.58,-.56,-.62),(s*.58,-.56,-.46)],.04,.04,up=(0,1,0)); p.sph(D,(s*.58,-.56,-.44),.032,sc=(1,1,1.5),seg=16)
+    p.cyl(D,(0,-1.12,-.3),.035,.05,.06,'Z',20); p.cyl(B,(0,-1.12,-.268),.02,.02,.004,'Z',20)
+    finish(p,1,'cockpit',.004,50)
+def rocks():
+    from mathutils import noise as nz
+    for k in range(5):
+        b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=6,radius=1)
+        for v in b.verts:
+            q=v.co*1.1+Vector((k*7,0,0)); f=.95+.6*nz.noise(q)+.35*abs(nz.noise(q*2.1))-.22*abs(nz.noise(q*4.7))+.07*nz.noise(q*11); v.co=Vector((v.co.x*1.25,v.co.y,v.co.z*.8))*f
+        m=max(v.co.length for v in b.verts)
+        for v in b.verts: v.co/=m
+        p=Part('r'); p.b={'rock':(b,M('rock'))}; finish(p,1,'rock%d'%k,0,80); clear()
+if __name__=='__main__':
+    print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
+    want=sys.argv[1:]
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,node=node,cockpit=cockpit,rocks=rocks).items():
+        if want and n not in want: continue
+        clear(); f()

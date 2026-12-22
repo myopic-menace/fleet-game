@@ -1,0 +1,266 @@
+class_name Player
+extends Ship
+## The player's fighter: reads the controls, runs the camera, the lock and the darts.
+
+const DARTS := 8
+
+var camera: Camera3D
+var cabin: Node3D
+var cockpit := true
+var target: Target
+var lock := 0.0
+var darts := DARTS
+var cursor := Vector2.ZERO # mouse stick
+var gliding := false # the carrier is bringing us in
+var free := false # false while the launch or landing flies itself
+var lead := Vector3.ZERO
+var robot: Pilot
+var hurt_from := Vector3.ZERO
+var hurt_glow := 0.0
+var out := false # shot down
+var _dart_cool := 0.0
+var _shake := 0.0
+var _look := Basis.IDENTITY
+var _sway := Vector2.ZERO
+var _fov := 65.0
+var _sticky := 0.0
+var _hum := 0.0
+var _behind := 0.0
+
+func _ready() -> void:
+	super()
+	regen_wait = 3.5
+	regen = 16.0
+	camera = Camera3D.new()
+	camera.near = 0.08
+	camera.far = 40000.0
+	camera.top_level = true
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(camera)
+	cabin = preload("res://models/cockpit.glb").instantiate()
+	ShipMaterials.dress(cabin, 3.0, 1.0)
+	camera.add_child(cabin)
+	for m: MeshInstance3D in cabin.find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(0, -0.32, -0.62)
+	glow.light_color = Color(0.4, 0.72, 1.0)
+	glow.light_energy = 0.16
+	glow.omni_range = 1.6
+	cabin.add_child(glow)
+	cockpit = Settings.data.cockpit
+	_look = basis
+	_show_view()
+
+func screens() -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	for i in 3:
+		found.append(cabin.find_child("screen_%d" % i, true, false))
+	return found
+
+func _show_view() -> void:
+	cabin.visible = cockpit
+	body.visible = not cockpit
+
+func swap_view() -> void:
+	cockpit = not cockpit
+	Settings.data.cockpit = cockpit
+	Settings.save()
+	_show_view()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		cursor += e.relative * 0.0032 * float(Settings.data.mouse)
+		cursor = cursor.limit_length(1.0)
+	if not free or robot:
+		return
+	if e.is_action_pressed("view"):
+		swap_view()
+	elif e.is_action_pressed("next_target"):
+		pick(true)
+	elif e.is_action_pressed("near_target"):
+		pick(false)
+	elif e.is_action_pressed("dart"):
+		launch_dart()
+
+func pick(cycle: bool) -> void:
+	var foes := battle.theirs().filter(func(t: Target) -> bool: return t.on_map)
+	if foes.is_empty():
+		target = null
+		return
+	if cycle and is_instance_valid(target) and target in foes:
+		target = foes[(foes.find(target) + 1) % foes.size()]
+	else: # whatever is closest to where the nose points
+		var best := INF
+		for t: Target in foes:
+			var to := t.global_position - position
+			var score := ahead().angle_to(to) * 900.0 + to.length() * 0.4 - (250.0 if t is Torpedo else 0.0)
+			if score < best:
+				best = score
+				target = t
+	lock = 0.0
+	Sound.play("click", -10.0)
+
+func launch_dart() -> void:
+	if darts <= 0 or _dart_cool > 0.0:
+		return
+	if lock < 1.0:
+		Sound.play("deny", -10.0)
+		return
+	darts -= 1
+	_dart_cool = 0.7
+	var m := Missile.new()
+	m.battle = battle
+	m.target = target
+	m.position = global_transform * Vector3(0, -1.2, -2)
+	m.vel = vel + ahead() * 60.0
+	battle.add_child(m)
+	battle.stats.missiles += 1
+	Sound.play("dart", -4.0)
+
+func _physics_process(dt: float) -> void:
+	if out or gliding:
+		stick = Vector2.ZERO
+		return
+	if free:
+		if robot:
+			_robot(dt)
+		else:
+			_sticks(dt)
+	_dart_cool -= dt
+	_aim(dt)
+	var before := position
+	fly(dt)
+	_bump(before)
+	if position.length() > 2900.0:
+		battle.stray(dt)
+
+func _sticks(dt: float) -> void:
+	var pad := Vector2(Input.get_axis("steer_left", "steer_right"), Input.get_axis("steer_down", "steer_up"))
+	pad = pad.limit_length(1.0)
+	pad *= pad.length() * float(Settings.data.stick) # gentle near the middle
+	var s := pad + Vector2(cursor.x, -cursor.y)
+	if Settings.data.invert_y:
+		s.y = -s.y
+	stick = s.limit_length(1.0)
+	cursor = cursor.lerp(Vector2.ZERO, 1.0 - exp(-0.55 * dt))
+	roll = Input.get_axis("roll_left", "roll_right")
+	throttle = clampf(throttle + Input.get_axis("slower", "faster") * dt * 0.9, 0.12, 1.0)
+	want_boost = Input.is_action_pressed("boost")
+	fire = Input.is_action_pressed("fire")
+
+func _robot(dt: float) -> void:
+	if not is_instance_valid(target):
+		target = null
+	robot.think(dt)
+	if is_instance_valid(robot.target) and robot.target.alive:
+		target = robot.target
+	if lock >= 1.0 and darts > 0 and not (target is Torpedo) and randf() < dt * 0.6:
+		launch_dart()
+
+## Picks where the guns converge. Aim help pulls shots onto the lead point when it is close to the crosshair.
+func _aim(dt: float) -> void:
+	if not is_instance_valid(target) or not target.alive:
+		target = null
+		lock = 0.0
+		_sticky += dt
+		if _sticky > 0.6 and free and not battle.theirs().is_empty():
+			_sticky = 0.0
+			pick(false)
+	aim_at = Vector3.ZERO
+	if target == null:
+		return
+	lead = Pilot.lead_point(target, self)
+	var to := target.global_position - position
+	var dist := to.length()
+	var off := ahead().angle_to(lead - position)
+	if Settings.data.aim_help and dist < 1400.0 and off < 0.055 + target.radius / dist:
+		aim_at = lead
+	var seen := ahead().angle_to(to) < 0.16 and dist < 1500.0 and not (target is Torpedo)
+	var was := lock
+	lock = clampf(lock + (dt / 1.1 if seen else -dt * 1.5), 0.0, 1.0)
+	if lock >= 1.0 and was < 1.0 and darts > 0:
+		Sound.play("lock", -10.0)
+
+func _bump(before: Vector3) -> void:
+	var step := position - before
+	if step.length() < 0.001:
+		return
+	var q := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 3.6
+	q.shape = ball
+	q.transform = Transform3D(Basis.IDENTITY, before)
+	q.motion = step
+	q.collision_mask = 1
+	var space := get_world_3d().direct_space_state
+	var free_part := space.cast_motion(q)
+	if free_part[1] >= 1.0:
+		return
+	position = before + step * maxf(free_part[0] - 0.02, 0.0)
+	q.transform.origin = before + step * free_part[1]
+	q.motion = Vector3.ZERO
+	var rest := space.get_rest_info(q)
+	var n: Vector3 = rest.normal if rest else -vel.normalized()
+	var into := -vel.dot(n)
+	position += n * 0.6
+	if into > 0.0:
+		vel = vel.slide(n) * 0.92 + n * minf(into * 0.35, 30.0)
+		speed = maxf(speed * 0.72, 20.0)
+		if into > 14.0 and free and not robot:
+			take_hit(into * 0.22, position - n * 3.0, null)
+			battle.shake(clampf(into / 90.0, 0.2, 0.8))
+			Sound.play("thud", -4.0)
+
+func take_hit(damage: float, at: Vector3, from: Target) -> void:
+	if out or not free:
+		return
+	damage *= battle.level.hurt
+	hurt_from = (from.global_position - position).normalized() if from and is_instance_valid(from) else (at - position).normalized()
+	hurt_glow = 1.0
+	battle.stats.hurt += damage
+	battle.shake(0.16)
+	Sound.play("shield_hit" if shield > 0.0 else "hull_hit", -7.0, randf_range(0.92, 1.08))
+	var was := shield
+	super(damage, at, from)
+	if was > 0.0 and shield <= 0.0:
+		Sound.play("alarm", -8.0)
+
+func _die(_from: Target) -> void:
+	out = true
+	fire = false
+	battle.fx.explode(position, 16.0, vel * 0.3)
+	Sound.play("boom", 0.0)
+	body.visible = false
+	cabin.visible = false
+	cockpit = false
+	battle.player_down()
+
+func jolt(much: float) -> void:
+	if Settings.data.shake:
+		_shake = minf(_shake + much, 1.0)
+
+func _process(dt: float) -> void:
+	super(dt)
+	hurt_glow = maxf(hurt_glow - dt * 1.4, 0.0)
+	_shake = maxf(_shake - dt * 1.7, 0.0)
+	var now := get_global_transform_interpolated()
+	_behind = lerpf(_behind, 1.0 if free and not robot and Input.is_action_pressed("look_back") else 0.0, 1.0 - exp(-14.0 * dt))
+	var goal_fov := (68.0 if cockpit else 62.0) + clampf((speed - kind.speed) / (kind.boost - kind.speed), 0.0, 1.0) * 14.0
+	_fov = lerpf(_fov, goal_fov, 1.0 - exp(-4.0 * dt))
+	camera.fov = _fov
+	_sway = _sway.lerp(stick if not out else Vector2.ZERO, 1.0 - exp(-5.0 * dt))
+	var jig := Vector3(randfn(0, 1), randfn(0, 1), 0) * _shake * _shake
+	if cockpit:
+		_look = now.basis.orthonormalized()
+		camera.global_transform = Transform3D(now.basis * Basis.from_euler(Vector3(_sway.y * 0.035 + jig.x * 0.01, -_sway.x * 0.045 + _behind * PI + jig.y * 0.01, 0)), now * Vector3(0, 0.9, -1.0))
+		cabin.position = Vector3(-_sway.x * 0.02, -_sway.y * 0.012 + 0.045, clampf((speed - 110.0) / 5000.0, -0.02, 0.03)) + jig * 0.004
+		cabin.rotation = Vector3(-_sway.y * 0.03, _sway.x * 0.04, 0)
+	else:
+		_look = _look.slerp(now.basis.orthonormalized(), 1.0 - exp(-7.0 * dt)).orthonormalized()
+		var rear := _look * Basis(Vector3.UP, _behind * PI)
+		var back := 21.0 + clampf(speed / kind.boost, 0.0, 1.0) * 5.0
+		camera.global_transform = Transform3D(rear * Basis.from_euler(Vector3(-0.045 + jig.x * 0.012, jig.y * 0.012, 0)), now.origin + rear * Vector3(_sway.x * 1.6, 5.6 + _sway.y * 1.2, back) + jig * 0.2)
+	battle.fx.dust(camera.global_position, vel)
+	_hum = lerpf(_hum, clampf(speed / kind.boost, 0.0, 1.0), 1.0 - exp(-5.0 * dt))
+	Sound.engine(_hum if not out else 0.0, boosting)

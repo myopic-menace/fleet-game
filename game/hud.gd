@@ -1,0 +1,269 @@
+class_name Hud
+extends Control
+## Everything drawn over the view: crosshair, brackets, orders, radio. In the cockpit the gauges move to its screens.
+
+const INK := Color(0.8, 0.93, 1.0)
+const BLUE := Color(0.35, 0.72, 1.0)
+const FOE := Color(1.0, 0.42, 0.3)
+const GOLD := Color(1.0, 0.78, 0.42)
+
+var battle: Battle
+var font: Font
+var bold: Font
+var draws := true
+var hint := ""
+var hint_left := 0.0
+var _hints_shown := {}
+var _t := 0.0
+var _goal := ""
+var _goal_fresh := 0.0
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	font = Hud.face(480)
+	bold = Hud.face(640)
+
+static func face(weight: int) -> Font:
+	var f := FontVariation.new()
+	f.base_font = preload("res://fonts/Saira.ttf")
+	var ts := TextServerManager.get_primary_interface()
+	f.variation_opentype = {ts.name_to_tag("wght"): weight, ts.name_to_tag("wdth"): 100} # names as text are ignored
+	return f
+
+func _process(dt: float) -> void:
+	_t += dt
+	if battle.goal != _goal:
+		_goal = battle.goal
+		_goal_fresh = 3.0
+	_goal_fresh = maxf(_goal_fresh - dt, 0.0)
+	hint_left = maxf(hint_left - dt, 0.0)
+	_teach()
+	queue_redraw()
+
+func _teach() -> void:
+	if hint_left > 0.0 or not battle.player.free or battle.robot or battle.over:
+		return
+	var k := Controls.names()
+	var tips := [
+		["steer", "%s to steer    %s to change speed" % [k.steer, k.speed], battle.stage == Battle.Stage.PATROL],
+		["boost", "Hold %s to boost    %s to roll" % [k.boost, k.roll], battle.stage == Battle.Stage.PATROL and _hints_shown.has("steer")],
+		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
+		["fire", "%s to fire    %s to target what is ahead of you" % [k.fire, k.near_target], battle.stage == Battle.Stage.SCOUTS and not battle.theirs().is_empty()],
+		["dart", "%s to launch a dart once the diamond closes" % k.dart, battle.stage == Battle.Stage.WAVE and battle.player.lock >= 1.0],
+	]
+	for t in tips:
+		if t[2] and not _hints_shown.has(t[0]):
+			_hints_shown[t[0]] = true
+			hint = t[1]
+			hint_left = 7.5
+			return
+
+func text(at: Vector2, s: String, size_ := 20, c := INK, align := HORIZONTAL_ALIGNMENT_LEFT, f: Font = null, width := -1.0) -> void:
+	if f == null:
+		f = font
+	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x
+	if align == HORIZONTAL_ALIGNMENT_CENTER:
+		at.x -= w * 0.5
+	elif align == HORIZONTAL_ALIGNMENT_RIGHT:
+		at.x -= w
+	draw_string_outline(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, width, size_, 5, Color(0, 0.02, 0.05, 0.55 * c.a))
+	draw_string(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, width, size_, c)
+
+func bar(at: Vector2, w: float, h: float, much: float, c: Color) -> void:
+	draw_rect(Rect2(at, Vector2(w, h)), Color(0.02, 0.06, 0.12, 0.55))
+	draw_rect(Rect2(at, Vector2(w * clampf(much, 0, 1), h)), c)
+
+func _spot(p: Vector3) -> Variant:
+	var cam := battle.player.camera
+	if cam.is_position_behind(p):
+		return null
+	var q := cam.unproject_position(p) * (size / Vector2(get_viewport_rect().size))
+	return q if q.length() < 20000.0 else null # nearly side-on, far off the screen
+
+static func where(t: Target) -> Vector3:
+	return t.get_global_transform_interpolated().origin
+
+func _draw() -> void:
+	var pl := battle.player
+	if not draws or pl == null or not is_instance_valid(pl):
+		return
+	var s := size
+	var mid := s * 0.5
+	if not pl.out:
+		_edges(pl, s)
+		if not pl.gliding:
+			_marks(pl, s, mid)
+		if not pl.cockpit:
+			_gauges(pl, s)
+	_orders(s)
+	_radio(s)
+	if hint_left > 0.0:
+		var a := minf(hint_left, 1.0)
+		var w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
+		var y := s.y * 0.66
+		draw_style_box(_pill(0.62 * a), Rect2(mid.x - w * 0.5, y - 27, w, 40))
+		text(Vector2(mid.x, y), hint, 21, Color(INK, a), HORIZONTAL_ALIGNMENT_CENTER)
+	if battle.stray_time > 0.0:
+		text(Vector2(mid.x, s.y * 0.3), "Too far out. Turning you back", 24, FOE, HORIZONTAL_ALIGNMENT_CENTER, bold)
+
+func _pill(a: float) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = Color(0.015, 0.04, 0.08, a)
+	b.set_corner_radius_all(20)
+	return b
+
+func _edges(pl: Player, s: Vector2) -> void:
+	# a red glow on the side the hit came from
+	if pl.hurt_glow > 0.0:
+		var local := pl.camera.global_basis.inverse() * pl.hurt_from
+		var d := Vector2(local.x, -local.y)
+		d = d.normalized() if d.length() > 0.2 else Vector2.DOWN
+		var c := Color(0.3, 0.65, 1.0) if pl.shield > 0.0 else Color(1.0, 0.2, 0.1)
+		draw_arc(s * 0.5, s.y * 0.3, d.angle() - 0.42, d.angle() + 0.42, 24, Color(c, pl.hurt_glow * 0.85), 7.0, true)
+	if pl.hull < 35.0:
+		var a := (0.5 + 0.5 * sin(_t * 6.0)) * 0.22
+		for k in 6:
+			draw_rect(Rect2(Vector2.ONE * k * 9, s - Vector2.ONE * k * 18), Color(1, 0.1, 0.05, a * (1.0 - k / 6.0)), false, 9.0)
+
+func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
+	var now := pl.get_global_transform_interpolated()
+	var nose: Variant = _spot(now.origin - now.basis.z * 700.0)
+	if nose != null:
+		var n: Vector2 = nose
+		var hot := battle.hit_mark
+		draw_arc(n, 15, 0, TAU, 40, Color(INK, 0.9), 1.8, true)
+		draw_circle(n, 2.0, INK)
+		for k in 4:
+			var d := Vector2.from_angle(k * PI / 2)
+			draw_line(n + d * 15, n + d * 22, Color(INK, 0.9), 1.8, true)
+		if hot > 0.0:
+			for k in 4:
+				var d := Vector2.from_angle(k * PI / 2 + PI / 4)
+				draw_line(n + d * 9, n + d * (13 + 7 * hot), Color(1, 1, 1, hot), 2.6, true)
+		if pl.cursor.length() > 0.04 and not Controls.pad:
+			var c := n + pl.cursor * 90.0
+			draw_line(n + pl.cursor.normalized() * 24, c, Color(BLUE, 0.35), 1.5, true)
+			draw_arc(c, 5, 0, TAU, 16, Color(BLUE, 0.9), 1.8, true)
+	for t in battle.theirs():
+		if not t.on_map and t != pl.target:
+			continue
+		if t != pl.target:
+			_bracket(pl, t, s, mid, false)
+	for w in battle.wings:
+		var p: Variant = _spot(where(w) + pl.camera.global_basis.y * 9.0)
+		if p != null:
+			var q: Vector2 = p
+			draw_colored_polygon(PackedVector2Array([q + Vector2(-6, -8), q + Vector2(6, -8), q]), Color(BLUE, 0.85))
+			if pl.position.distance_to(w.position) < 420.0:
+				text(q + Vector2(0, -14), w.label, 16, Color(BLUE, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
+	if pl.target and is_instance_valid(pl.target):
+		_bracket(pl, pl.target, s, mid, true)
+	if battle.goal_point != null:
+		_pointer(battle.goal_point, GOLD, s, mid, "%d m" % int(pl.position.distance_to(battle.goal_point)))
+
+func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> void:
+	var c := Color(1.0, 0.66, 0.2) if t is Torpedo else FOE
+	var p := where(t)
+	var dist := pl.position.distance_to(p)
+	var at: Variant = _spot(p)
+	var inside: bool = at != null and Rect2(Vector2(26, 26), s - Vector2(52, 52)).has_point(at)
+	if not inside:
+		if main or dist < 900.0:
+			_arrow(p, Color(c, 1.0 if main else 0.5), s, mid, 1.0 if main else 0.7)
+		return
+	var q: Vector2 = at
+	var r := clampf(t.radius * 1.35 * s.y / (dist * 2.0 * tan(deg_to_rad(pl.camera.fov) * 0.5)), 13.0 if main else 8.0, 150.0)
+	var a := 1.0 if main else 0.6
+	var w := 2.4 if main else 1.6
+	for sx in [-1, 1]:
+		for sy in [-1, 1]:
+			var k := q + Vector2(sx, sy) * r
+			draw_polyline(PackedVector2Array([k + Vector2(-sx * r * 0.45, 0), k, k + Vector2(0, -sy * r * 0.45)]), Color(c, a), w, true)
+	if not main:
+		return
+	text(q + Vector2(r + 12, -r + 14), t.label, 18, c, HORIZONTAL_ALIGNMENT_LEFT, bold)
+	text(q + Vector2(r + 12, -r + 34), "%d m" % int(dist), 17, Color(INK, 0.85))
+	if t.shield_max > 0.0:
+		bar(q + Vector2(-26, r + 9), 52, 3, t.shield / t.shield_max, BLUE)
+	bar(q + Vector2(-26, r + 14), 52, 4, t.hull / t.hull_max, c)
+	if dist < 1500.0:
+		var l: Variant = _spot(p + t.vel * (dist / Bolts.SPEED))
+		if l != null and t.vel.length() > 5.0:
+			draw_line(q, l, Color(c, 0.35), 1.2, true)
+			draw_arc(l, 9, 0, TAU, 24, Color(1, 1, 1, 0.95), 2.2, true)
+			draw_circle(l, 2.2, Color.WHITE)
+	if pl.lock > 0.02 and pl.darts > 0:
+		var g := 34.0 + (1.0 - pl.lock) * 46.0
+		var full := pl.lock >= 1.0
+		var dc := GOLD if full else Color(GOLD, 0.6)
+		var pts := PackedVector2Array()
+		for k in 5:
+			pts.append(q + Vector2.from_angle(k * PI / 2 + (0.0 if full else (1.0 - pl.lock) * 1.2)) * g)
+		draw_polyline(pts, dc, 2.6 if full else 1.6, true)
+
+func _arrow(p: Vector3, c: Color, s: Vector2, mid: Vector2, big: float) -> void:
+	var local := battle.player.camera.global_transform.affine_inverse() * p
+	var d := Vector2(local.x, -local.y)
+	d = d.normalized() if d.length() > 0.001 else Vector2.DOWN
+	var at := mid + d * s.y * 0.36
+	var n := Vector2(-d.y, d.x)
+	draw_colored_polygon(PackedVector2Array([at + d * 17 * big, at + n * 9 * big, at - d * 4 * big, at - n * 9 * big]), c)
+
+func _pointer(p: Vector3, c: Color, s: Vector2, mid: Vector2, note: String) -> void:
+	var at: Variant = _spot(p)
+	if at == null or not Rect2(Vector2(30, 30), s - Vector2(60, 60)).has_point(at):
+		_arrow(p, c, s, mid, 1.2)
+		return
+	var q: Vector2 = at
+	draw_polyline(PackedVector2Array([q + Vector2(0, -12), q + Vector2(12, 0), q + Vector2(0, 12), q + Vector2(-12, 0), q + Vector2(0, -12)]), c, 2.2, true)
+	text(q + Vector2(0, 34), note, 17, c, HORIZONTAL_ALIGNMENT_CENTER)
+
+func _orders(s: Vector2) -> void:
+	if battle.goal != "":
+		var y := 46.0
+		var glow := _goal_fresh / 3.0
+		text(Vector2(s.x * 0.5, y), battle.goal, 25, INK.lerp(GOLD, glow), HORIZONTAL_ALIGNMENT_CENTER, bold)
+		if battle.goal_note != "":
+			text(Vector2(s.x * 0.5, y + 28), battle.goal_note, 20, Color(GOLD, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
+	if battle.stage >= Battle.Stage.SCOUTS and battle.stage < Battle.Stage.HOME:
+		var c := FOE if battle.carrier_alarm > 0.0 and fmod(_t, 0.3) < 0.15 else (BLUE if battle.carrier_hull > 40.0 else FOE)
+		text(Vector2(s.x - 32, 42), "Carrier %d%%" % ceili(battle.carrier_hull), 19, INK, HORIZONTAL_ALIGNMENT_RIGHT)
+		bar(Vector2(s.x - 212, 52), 180, 6, battle.carrier_hull / 100.0, c)
+	if battle.gunship and is_instance_valid(battle.gunship) and battle.gunship.open and battle.gunship.dying < 0.0:
+		bar(Vector2(s.x * 0.5 - 170, 84), 340, 7, battle.gunship.hull / battle.gunship.hull_max, FOE)
+
+func _radio(s: Vector2) -> void:
+	if battle.radio.is_empty():
+		return
+	var r := battle.radio[0]
+	var a := clampf(minf(r.left * 3.0, 1.0), 0.0, 1.0)
+	var y := 128.0
+	var line: String = r.line
+	var size_ := 21
+	var limit := minf(s.x * 0.62, 860.0)
+	var words := line.split(" ")
+	var rows: Array[String] = [""]
+	for w in words:
+		var test := (rows[-1] + " " + w).strip_edges()
+		if font.get_string_size(test, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x > limit:
+			rows.append(w)
+		else:
+			rows[-1] = test
+	var wide := 0.0
+	for row in rows:
+		wide = maxf(wide, font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x)
+	var head := 27.0 if r.who != "" else 0.0
+	draw_style_box(_pill(0.5 * a), Rect2(s.x * 0.5 - wide * 0.5 - 24, y - 26, wide + 48, 18 + head + rows.size() * 27))
+	if r.who != "":
+		text(Vector2(s.x * 0.5, y), r.who, 18, Color(FOE if r.who == "Raider leader" else BLUE, a), HORIZONTAL_ALIGNMENT_CENTER, bold)
+	for k in rows.size():
+		text(Vector2(s.x * 0.5, y + head + k * 27), rows[k], size_, Color(INK, a), HORIZONTAL_ALIGNMENT_CENTER)
+
+func _gauges(pl: Player, s: Vector2) -> void:
+	var y := s.y - 40
+	for x in [18.0, s.x - 300.0]:
+		draw_style_box(_pill(0.42), Rect2(x, y - 72, 282, 94))
+	Gauges.shields(self, pl, Rect2(34, y - 62, 250, 74), font, bold)
+	Gauges.flight(self, pl, Rect2(s.x - 284, y - 62, 250, 74), font, bold)
+	Gauges.radar(self, battle, Vector2(s.x * 0.5, s.y - 92), 76.0, true)

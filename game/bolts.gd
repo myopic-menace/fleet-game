@@ -1,0 +1,99 @@
+class_name Bolts
+extends MultiMeshInstance3D
+## Every laser bolt in flight, drawn together in one go.
+
+const MAX := 260
+const SPEED := 950.0
+const LIFE := 1.6
+
+var battle: Battle
+var _b: Array[Dictionary] = []
+
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var c := CapsuleMesh.new()
+	c.radius = 0.17
+	c.height = 13.0
+	c.radial_segments = 8
+	c.rings = 2
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.mesh = c
+	multimesh.instance_count = MAX
+	multimesh.visible_instance_count = 0
+	multimesh.custom_aabb = AABB(Vector3.ONE * -6000, Vector3.ONE * 12000)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/bolt.gdshader")
+	material_override = m
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func shoot(by: Target, from: Vector3, dir: Vector3, damage: float, size := 1.0) -> void:
+	if _b.size() >= MAX:
+		return
+	var c := Color(0.12, 0.5, 1.0) if by.team == 0 else Color(1.0, 0.14, 0.03)
+	_b.append({at = from, dir = dir, left = LIFE, damage = damage, by = by, team = by.team, color = c, size = size, mine = by == battle.player})
+	battle.fx.muzzle(from, c)
+	if by == battle.player:
+		battle.stats.shots += 1
+		Sound.play("laser", -9.0, randf_range(0.96, 1.05))
+	else:
+		Sound.at("laser_far", from, -4.0, randf_range(0.85, 1.1))
+
+func clear() -> void:
+	_b.clear()
+
+func _physics_process(dt: float) -> void:
+	var i := _b.size()
+	while i > 0:
+		i -= 1
+		var b := _b[i]
+		var a: Vector3 = b.at
+		var z: Vector3 = a + b.dir * SPEED * dt
+		b.left -= dt
+		var gone: bool = b.left <= 0.0
+		var best := 2.0
+		var who: Target = null
+		for t: Variant in battle.targets:
+			if not is_instance_valid(t) or t.team == b.team or not t.alive or not t.hittable:
+				continue
+			var r: float = t.radius * (1.25 if b.mine else 1.0)
+			var c: Vector3 = t.global_position
+			var p := Geometry3D.get_closest_point_to_segment(c, a, z)
+			if p.distance_squared_to(c) < r * r:
+				var f := a.distance_to(p) / (SPEED * dt)
+				if f < best:
+					best = f
+					who = t
+		var by: Target = b.by if is_instance_valid(b.by) else null
+		var wall := battle.ray(a, z)
+		if wall and a.distance_to(wall.position) / (SPEED * dt) < best:
+			gone = true
+			battle.fx.sparks(wall.position + wall.normal * 0.5, Vector3.ZERO)
+			var owner_: Node = wall.collider
+			if owner_.has_meta("gunship") and b.team == 0:
+				(owner_.get_meta("gunship") as Gunship).body_hit(b.damage, wall.position, by, b.mine)
+			elif b.team == 1 and owner_.get_parent() is MeshInstance3D:
+				battle.carrier_hit(b.damage * 0.02, wall.position, true)
+		elif who:
+			gone = true
+			if b.mine:
+				battle.stats.hits += 1
+				battle.hit_mark = 1.0
+				Sound.play("tick", -8.0, randf_range(0.95, 1.05))
+			who.take_hit(b.damage, a.lerp(z, minf(best, 1.0)), by)
+		if gone:
+			_b.remove_at(i)
+		else:
+			b.at = z
+
+func _process(_dt: float) -> void:
+	var lead := Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second * SPEED - SPEED / Engine.physics_ticks_per_second
+	multimesh.visible_instance_count = _b.size()
+	for i in _b.size():
+		var b := _b[i]
+		var y: Vector3 = b.dir
+		var x := y.cross(Vector3.UP if absf(y.y) < 0.95 else Vector3.RIGHT).normalized()
+		var s: float = b.size
+		multimesh.set_instance_transform(i, Transform3D(Basis(x * s, y * minf(s, 1.6), x.cross(y) * s), b.at + y * lead))
+		multimesh.set_instance_color(i, b.color)

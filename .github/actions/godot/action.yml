@@ -1,0 +1,28 @@
+name: Godot
+description: Installs Godot 4.8 and its Linux export template
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/godot
+        key: godot-4.8-stable-linux
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        mkdir -p ~/godot /tmp/g && cd /tmp/g
+        base=https://github.com/godotengine/godot/releases/download/4.8-stable
+        curl -fsSLO $base/Godot_v4.8-stable_linux.x86_64.zip
+        curl -fsSLO $base/Godot_v4.8-stable_export_templates.tpz
+        sha512sum -c "$GITHUB_ACTION_PATH/sums"
+        unzip -q Godot_v4.8-stable_linux.x86_64.zip
+        mv Godot_v4.8-stable_linux.x86_64 ~/godot/godot
+        unzip -qj Godot_v4.8-stable_export_templates.tpz templates/linux_release.x86_64 templates/version.txt -d ~/godot
+        rm -rf /tmp/g
+    - shell: bash
+      run: |
+        t=~/.local/share/godot/export_templates/4.8.stable
+        mkdir -p "$t" && cp ~/godot/linux_release.x86_64 ~/godot/version.txt "$t/"
+        sudo install -m 755 ~/godot/godot /usr/local/bin/godot
+        godot --version

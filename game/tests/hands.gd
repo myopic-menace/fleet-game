@@ -1,0 +1,152 @@
+extends Node
+## Plays with pretend buttons, stick and mouse: menus, flying, pausing, losing, trying again, winning.
+## godot --headless --fixed-fps 60 res://tests/hands.tscn
+
+var m: Node
+var bad := 0
+
+func check(ok: bool, what: String) -> void:
+	print(("ok    " if ok else "WRONG ") + what)
+	if not ok:
+		bad += 1
+
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func press(b: JoyButton) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = b
+		e.pressed = down
+		Input.parse_input_event(e)
+		await frames(3)
+	var o := get_viewport().gui_get_focus_owner()
+	print("      pad ", b, ", on: ", o.text if o is Button else "nothing")
+
+func key(k: Key) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.pressed = down
+		Input.parse_input_event(e)
+		await frames(3)
+
+func axis(a: JoyAxis, v: float) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.axis = a
+	e.axis_value = v
+	Input.parse_input_event(e)
+	await frames(2)
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	m = load("res://main.tscn").instantiate()
+	add_child(m)
+	await frames(10)
+	if "--mouse" in OS.get_cmdline_user_args(): # needs a screen, real or pretend
+		RenderingServer.render_loop_enabled = false
+		await mouse()
+		get_tree().quit(bad)
+		return
+	check(m.menu != null and m.battle == null, "title is showing")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	await press(JOY_BUTTON_A)
+	await frames(5)
+	var was: String = Settings.data.look
+	await press(JOY_BUTTON_DPAD_RIGHT)
+	check(Settings.data.look != was, "settings change with the pad")
+	await press(JOY_BUTTON_DPAD_LEFT)
+	check(Settings.data.look == was, "and change back")
+	await press(JOY_BUTTON_B)
+	await frames(5)
+	await press(JOY_BUTTON_A)
+	await frames(5)
+	check(Controls.pad and Controls.names().fire == "RT", "briefing shows pad names")
+	await press(JOY_BUTTON_A)
+	await frames(5)
+	check(m.battle != null and m.menu == null, "launched")
+	for i in 200:
+		if not m.battle.player.free:
+			await frames(5)
+	check(m.battle.player.free, "out of the hangar at %.0f s" % m.battle.clock)
+	var p: Player = m.battle.player
+	var before := p.basis
+	await axis(JOY_AXIS_RIGHT_X, 1.0)
+	await frames(40)
+	check((before.inverse() * -p.basis.z).x > 0.2, "right stick turns right")
+	await axis(JOY_AXIS_RIGHT_X, 0.0)
+	await frames(30)
+	before = p.basis
+	await axis(JOY_AXIS_RIGHT_Y, -1.0)
+	await frames(40)
+	var up := (before.inverse() * -p.basis.z).y
+	check(up > 0.2, "right stick up goes up")
+	await axis(JOY_AXIS_RIGHT_Y, 0.0)
+	await frames(20)
+	before = p.basis
+	await axis(JOY_AXIS_LEFT_X, 1.0)
+	await frames(30)
+	check((before.inverse() * p.basis.x).y < -0.2, "left stick rolls right")
+	await axis(JOY_AXIS_LEFT_X, 0.0)
+	var t := p.throttle
+	await axis(JOY_AXIS_LEFT_Y, 1.0)
+	await frames(30)
+	check(p.throttle < t, "left stick back slows down")
+	await axis(JOY_AXIS_LEFT_Y, 0.0)
+	await axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await frames(30)
+	check(m.battle.stats.shots > 0, "right trigger fires")
+	await axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	var inside := p.cockpit
+	await press(JOY_BUTTON_Y)
+	check(p.cockpit != inside, "Y switches view")
+	await key(KEY_V)
+	check(p.cockpit == inside and not Controls.pad, "V switches back, and names follow the keyboard")
+	await press(JOY_BUTTON_START)
+	check(get_tree().paused and m.menu != null, "pause")
+	await press(JOY_BUTTON_B)
+	check(not get_tree().paused and m.menu == null, "back resumes")
+	m.start(Battle.Stage.WAVE)
+	await frames(60)
+	m.battle.stats.kills = 5
+	m.battle.player.take_hit(9999.0, m.battle.player.position + Vector3.UP * 5, null)
+	await frames(260)
+	check(m.battle.over and m.menu != null, "being shot down shows the retry menu")
+	await press(JOY_BUTTON_A)
+	await frames(30)
+	check(not m.battle.over and m.battle.stage == Battle.Stage.WAVE and m.battle.stats.retries == 1, "try again starts the same stage")
+	m.battle.carrier_hit(500.0, Vector3.ZERO)
+	await frames(260)
+	check(m.battle.carrier_hull == 0.0 and m.menu != null, "losing the carrier shows the retry menu")
+	await press(JOY_BUTTON_A)
+	await frames(30)
+	check(m.battle.carrier_hull >= 70.0, "the carrier is patched up for the retry")
+	m.pause()
+	m.title()
+	await frames(90)
+	check(m.battle == null and m.menu != null and not get_tree().paused, "leaving the mission returns to the title")
+	m.start(Battle.Stage.HOME)
+	await frames(60)
+	m.battle.player.position = Vector3(0, -58, -500)
+	m.battle.player.reset_physics_interpolation()
+	await frames(60 * 15)
+	check(m.menu != null and m.battle.over, "landing shows the results")
+	print("HANDS ", "PASSED" if bad == 0 else "FAILED %d" % bad)
+	get_tree().quit(bad)
+
+func mouse() -> void:
+	m.start(Battle.Stage.SCOUTS)
+	await frames(60)
+	var p: Player = m.battle.player
+	var before := p.basis
+	for i in 20:
+		var e := InputEventMouseMotion.new()
+		e.relative = Vector2(20, -12)
+		Input.parse_input_event(e)
+		await frames(1)
+	await frames(20)
+	var nose := before.inverse() * -p.basis.z
+	check(nose.x > 0.1, "mouse right turns right")
+	check(nose.y > 0.05, "mouse up goes up")

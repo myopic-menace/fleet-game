@@ -1,0 +1,76 @@
+class_name ShipMaterials
+## Gives every part of the ship models its look, by the part's name from art/src/build_models.py.
+
+const HULL := preload("res://shaders/hull.gdshader")
+const GLOW := preload("res://shaders/glow.gdshader")
+const PANELS := preload("res://textures/panels.png")
+const PANELS_N := preload("res://textures/panels_normal.png")
+const NOISE := preload("res://textures/noise.png")
+const BLUE := Color(0.16, 0.55, 1.0)
+const RED := Color(1.0, 0.12, 0.04)
+
+static var _made := {}
+
+## size: metres that one copy of the panel picture covers, big and small
+static func dress(root: Node, big: float, small: float, windows := 0.0) -> void:
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = m.mesh
+		for i in mesh.get_surface_count():
+			var src := mesh.surface_get_material(i)
+			var part: String = src.resource_name if src else ""
+			m.set_surface_override_material(i, get_material(part, big, small, windows))
+		if String(m.name).begins_with("glow") or String(m.name).begins_with("screen"):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+static func get_material(part: String, big: float, small: float, windows := 0.0) -> Material:
+	var key := "%s %s %s %s" % [part, big, small, windows]
+	if not _made.has(key):
+		_made[key] = _make(part, big, small, windows)
+	return _made[key]
+
+static func _make(part: String, big: float, small: float, windows: float) -> Material:
+	match part:
+		"glow_blue": return glow(BLUE, 5.0)
+		"glow_warm": return glow(Color(1.0, 0.78, 0.48), 2.6)
+		"glow_red": return glow(RED, 6.0)
+		"glow_amber": return glow(Color(1.0, 0.45, 0.12), 3.0)
+		"glow_shield": return glow(Color(1.0, 0.3, 0.1), 5.0)
+		"hull": return hull(Color(0.83, 0.86, 0.89), 0.05, 0.32, big, small, 0.5, 0.2, 0.22, windows, 0.5)
+		"hull_windows": return hull(Color(0.7, 0.75, 0.8), 0.1, 0.32, big, small, 0.45, 0.25, 0.2, maxf(windows * 1.6, 0.0), 0.5)
+		"raider": return hull(Color(0.17, 0.155, 0.17), 0.55, 0.4, big, small, 0.6, 0.45, 0.4, windows * 0.6, 0.3)
+		"greeble": return hull(Color(0.42, 0.45, 0.5), 0.45, 0.45, small, small * 0.4, 0.5, 0.4, 0.5, 0.0, 0.0)
+		"dark": return plain(Color(0.03, 0.042, 0.062), 0.4, 0.28, 0.6)
+		"canopy": return plain(Color(0.012, 0.02, 0.035), 0.3, 0.06, 1.0)
+		"gold": return plain(Color(0.86, 0.55, 0.24), 1.0, 0.27)
+		"copper": return plain(Color(0.6, 0.26, 0.13), 1.0, 0.35)
+		"cabin": return plain(Color(0.5, 0.53, 0.57), 0.1, 0.45, 0.2)
+		"cabin_soft": return plain(Color(0.085, 0.095, 0.115), 0.0, 0.8)
+		"cabin_dark": return plain(Color(0.02, 0.023, 0.03), 0.2, 0.55)
+	return plain(Color(0.5, 0.5, 0.5), 0.0, 0.5)
+
+static func glow(c: Color, strength: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = GLOW
+	m.set_shader_parameter("color", c)
+	m.set_shader_parameter("strength", strength)
+	return m
+
+static func plain(c: Color, metal: float, rough: float, coat := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.metallic = metal
+	m.roughness = rough
+	if coat > 0.0:
+		m.clearcoat_enabled = true
+		m.clearcoat = coat
+		m.clearcoat_roughness = 0.08
+	return m
+
+static func hull(c: Color, metal: float, rough: float, big: float, small: float, seams: float, tone: float, grime: float, windows: float, coat: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = HULL
+	var looks := {panels = PANELS, panels_n = PANELS_N, noise = NOISE, color = c, metal = metal, rough = rough, size_big = big,
+		size_small = small, seams = seams, tone = tone, grime = grime, windows = windows, coat = coat}
+	for k in looks:
+		m.set_shader_parameter(k, looks[k])
+	return m
