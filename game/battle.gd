@@ -290,6 +290,7 @@ func _home() -> void:
 	var mid := Transform3D(Basis(Vector3.UP, PI), Vector3(0, -57, -300))
 	var end := Transform3D(Basis(Vector3.UP, PI), Vector3(0, -60, -36))
 	var t := 0.0
+	var pace := player.speed
 	while t < 1.0 and not over:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time() / 7.5
@@ -297,7 +298,12 @@ func _home() -> void:
 		var a := from.interpolate_with(mid, smoothstep(0.0, 0.65, k))
 		var b := mid.interpolate_with(end, k)
 		player.transform = a.interpolate_with(b, smoothstep(0.35, 0.8, k)).orthonormalized()
-		player.speed = lerpf(player.speed, 20.0, 0.02)
+		player.speed = lerpf(pace, 0.0, k)
+		player.vel = player.ahead() * player.speed
+		player.stick = Vector2.ZERO
+		player.body.rotation = player.body.rotation.lerp(Vector3.ZERO, 0.04)
+	player.speed = 0.0
+	player.vel = Vector3.ZERO
 	Sound.play("thud", -8.0)
 	say("Ines", "Not bad at all. Breakfast?")
 	await wait(3.5)

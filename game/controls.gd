@@ -9,6 +9,11 @@ static func names() -> Dictionary:
 	return PAD if pad else KEYS
 
 static func setup() -> void:
+	# this engine leaves the pad's A and B out of the menus
+	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var e := _button(pair[1])
+		e.device = -1
+		InputMap.action_add_event(pair[0], e)
 	_add("fire", [_mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1), _key(KEY_SPACE)], 0.3)
 	_add("dart", [_mouse(MOUSE_BUTTON_RIGHT), _axis(JOY_AXIS_TRIGGER_LEFT, 1), _key(KEY_F)], 0.5)
 	_add("boost", [_key(KEY_SHIFT), _button(JOY_BUTTON_A), _button(JOY_BUTTON_LEFT_SHOULDER), _button(JOY_BUTTON_LEFT_STICK)])

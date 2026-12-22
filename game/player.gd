@@ -252,12 +252,12 @@ func _process(dt: float) -> void:
 	_sway = _sway.lerp(stick if not out else Vector2.ZERO, 1.0 - exp(-5.0 * dt))
 	var jig := Vector3(randfn(0, 1), randfn(0, 1), 0) * _shake * _shake
 	if cockpit:
-		_look = now.basis
+		_look = now.basis.orthonormalized()
 		camera.global_transform = Transform3D(now.basis * Basis.from_euler(Vector3(_sway.y * 0.035 + jig.x * 0.01, -_sway.x * 0.045 + _behind * PI + jig.y * 0.01, 0)), now * Vector3(0, 0.9, -1.0))
 		cabin.position = Vector3(-_sway.x * 0.02, -_sway.y * 0.012 + 0.045, clampf((speed - 110.0) / 5000.0, -0.02, 0.03)) + jig * 0.004
 		cabin.rotation = Vector3(-_sway.y * 0.03, _sway.x * 0.04, 0)
 	else:
-		_look = _look.slerp(now.basis, 1.0 - exp(-7.0 * dt)).orthonormalized()
+		_look = _look.slerp(now.basis.orthonormalized(), 1.0 - exp(-7.0 * dt)).orthonormalized()
 		var rear := _look * Basis(Vector3.UP, _behind * PI)
 		var back := 21.0 + clampf(speed / kind.boost, 0.0, 1.0) * 5.0
 		camera.global_transform = Transform3D(rear * Basis.from_euler(Vector3(-0.045 + jig.x * 0.012, jig.y * 0.012, 0)), now.origin + rear * Vector3(_sway.x * 1.6, 5.6 + _sway.y * 1.2, back) + jig * 0.2)

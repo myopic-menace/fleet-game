@@ -12,6 +12,10 @@ jobs:
         run: tools/package.sh
       - name: Fly every stage in the built game
         run: tools/play_through.sh build/Fleet/Fleet.x86_64
+      - name: Menus, controller, losing and trying again
+        run: |
+          timeout 200 godot --headless --fixed-fps 60 --path game res://tests/hands.tscn 2>&1 | tee hands.log
+          grep -q "HANDS PASSED" hands.log && ! grep -q "SCRIPT ERROR" hands.log
       - name: Try the installer
         run: |
           export HOME=$(mktemp -d)
