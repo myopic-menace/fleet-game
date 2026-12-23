@@ -22,6 +22,8 @@ CAST = {
     'Rook': ({'am_onyx': 0.6, 'bm_lewis': 0.4}, 0.95),
     'Wick': ({'af_nicole': 0.25, 'am_echo': 0.75}, 1.1),
     'Sefa': ({'af_kore': 0.7, 'bf_isabella': 0.3}, 0.98),
+    'Pell': ({'af_heart': 0.45, 'am_puck': 0.55}, 1.12),
+    'Commodore Aune': ({'bf_emma': 0.8, 'af_sarah': 0.2}, 0.9),
     'The Lamplighter': ({'bf_lily': 0.5, 'bm_daniel': 0.5}, 0.76),
 }
 

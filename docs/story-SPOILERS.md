@@ -42,3 +42,18 @@ song; explains the tune Tobin's cousin hums), toby (Tobin's cousin in seven pods
 Sefa), patience (Sefa's hauler flies again), lesson (Rook teaches in the canyon).
 Chapter three: kettles (haulers in the storm). After the finale: landing (runway lights for the first shuttle to the
 ground), flypast (the school paints your ship, with the wings right this time).
+
+## Act four: the far end (after any finale)
+**The truth.** The order to close the lane came from the other end. 150 years ago there was a fever in the Reach; the far
+end shut the ring, told its keeper to put out the lamps, and struck everyone off. Nine weeks later the Reach wrote that
+the fever was over. The letter was stamped "received" and filed. The Cordon has guarded the door against nobody since.
+It mirrors Hollow Station: nobody was wicked, somebody signed a paper.
+
+**New people.** Pell (counts the post at the far end; saw the lamps come on; talks too much). Commodore Aune (kind,
+proud, thirty years at the door). Oda (the ring's last human keeper, long dead, known by a letter).
+
+15. knock (explore), 16. courier (escort), 17. papers (sneak). CHOICE: the letter to the Commodore, or to every ship.
+18. proof (skim), 19. cordon (grand battle), 20. neighbours (rescue the ones we just fought).
+    CHOICE: open all the way, or give the ring a keeper and a bell.
+21. across: through the ring to The Rings; break the Bolt; light the visitors' lamps.
+Side jobs: coat (Oda's letter to the Lamplighter), firstpost (150 years of post), friendly (the Commodore flies), slalom.

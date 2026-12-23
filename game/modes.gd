@@ -12,9 +12,9 @@ const KINDS := {
 	"hunt": {name = "Giant hunt", what = "One gunship, one stopwatch.", place = true},
 	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},
 }
-const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "canyon": "Canyon run"}
-const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "canyon": 66}
-const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "ace": "Aces", "giant": "A gunship", "fleet": "Their fleet"}
+const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "canyon": "Canyon run"}
+const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "canyon": 66}
+const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "ace": "Aces", "giant": "A gunship", "fleet": "Their fleet"}
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8
 const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Gunship", "skim": "Stay low"}
@@ -232,8 +232,8 @@ static func _skirmish(m: Dictionary, rng: RandomNumberGenerator) -> Array:
 	if m.foes == "mixed":
 		steps.append({goal = "Clear the area", gather = groups(rng, 9, 5.0 + depth * 2.6, not World.PLACES[m.place].has("ground"), 0.5, "none")})
 		return steps
-	var many: int = {"raider": [4, 9, 18], "wasp": [10, 24, 44], "bomber": [2, 5, 9], "lancer": [2, 5, 9], "ace": [1, 2, 4]}[m.foes][["few", "many", "lots"].find(m.size)]
-	var each: int = {"raider": 3, "wasp": 6, "bomber": 2, "lancer": 2, "ace": 1}[m.foes]
+	var many: int = {"raider": [4, 9, 18], "wasp": [10, 24, 44], "bomber": [2, 5, 9], "lancer": [2, 5, 9], "pike": [3, 8, 15], "ace": [1, 2, 4]}[m.foes][["few", "many", "lots"].find(m.size)]
+	var each: int = {"raider": 3, "wasp": 6, "bomber": 2, "lancer": 2, "pike": 3, "ace": 1}[m.foes]
 	var found := []
 	while many > 0:
 		found.append(_group(rng, m.foes, mini(each, many), 0.5))
@@ -245,12 +245,13 @@ static func _group(rng: RandomNumberGenerator, kind: String, count: int, sharp: 
 	var a := rng.randf() * TAU
 	return {kind = kind, count = count, sharp = sharp, at = [cos(a) * 1550.0, rng.randf_range(-260, 620), sin(a) * 1550.0]}
 
-const COST := {"raider": 1.0, "wasp": 0.42, "bomber": 1.7, "lancer": 1.6, "warden": 2.2, "ace": 3.6}
+const COST := {"raider": 1.0, "wasp": 0.42, "bomber": 1.7, "lancer": 1.6, "pike": 1.3, "warden": 2.2, "ace": 3.6}
 ## Spends a budget on groups of raiders. Deeper means more kinds.
 static func groups(rng: RandomNumberGenerator, depth: int, budget: float, carrier: bool, sharp: float, twist := "none") -> Array:
 	var pool := ["raider", "raider"]
 	if depth >= 2: pool.append_array(["wasp", "wasp"] if twist != "swarm" else ["wasp", "wasp", "wasp", "wasp", "wasp"])
 	if depth >= 3 and carrier: pool.append("bomber")
+	if depth >= 3: pool.append("pike")
 	if depth >= 4: pool.append("lancer")
 	if depth >= 5: pool.append("warden")
 	if depth >= 7: pool.append("ace")
@@ -264,7 +265,7 @@ static func groups(rng: RandomNumberGenerator, depth: int, budget: float, carrie
 			if one.has(kind) and one[kind] >= 1 + depth / 8:
 				continue
 			one[kind] = int(one.get(kind, 0)) + 1
-		var most: int = {"raider": 3, "wasp": 6, "bomber": 2, "lancer": 2, "warden": 1, "ace": 1}[kind]
+		var most: int = {"raider": 3, "wasp": 6, "bomber": 2, "lancer": 2, "pike": 3, "warden": 1, "ace": 1}[kind]
 		var n := clampi(int(budget / COST[kind]), 1, most)
 		if n > 1 and kind != "wasp":
 			n = rng.randi_range(1, n) if budget < 4.0 else n

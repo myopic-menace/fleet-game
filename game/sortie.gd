@@ -12,6 +12,7 @@ extends Node
 ##   ships [{kind: frigate or cruiser, count, at, label}]: large ones, ours or theirs
 ##   friends {kind, count, at, label}: others who fly on our side       come {scene piece}: something arrives
 ##   skim [points], alarm: stay below the canyon rim, or be seen
+##   go {place, start, face, scene}: a flash, and we are somewhere else
 ##   siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
@@ -50,6 +51,10 @@ func fly() -> void:
 	for piece: Dictionary in plan.get("scene", []):
 		if campaign == null or campaign.allows(piece.get("if", [])):
 			_piece(piece)
+	for i in range(at - 1, -1, -1): # starting again after a journey: straight to where it led
+		if plan.steps[i].has("go"):
+			_arrive_at(plan.steps[i].go)
+			break
 	for i in at: # starting again part way: whoever had come is still here
 		var before: Dictionary = plan.steps[i]
 		if campaign == null or campaign.allows(before.get("if", [])):
@@ -93,6 +98,17 @@ func _piece(p: Dictionary) -> Node3D:
 	n.rotation.y = deg_to_rad(p.get("turn", 0.0))
 	n.scale = Vector3.ONE * float(p.get("size", 1.0))
 	n.set_meta("model", p.model)
+	if p.get("open", false): # a ring that leads somewhere
+		var skin := QuadMesh.new()
+		skin.size = Vector2.ONE * 580.0
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/way.gdshader")
+		var q := MeshInstance3D.new()
+		q.name = "glow_way"
+		q.mesh = skin
+		q.material_override = m
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(q)
 	_pieces.append(n)
 	if not p.get("ghost", false):
 		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
@@ -143,9 +159,55 @@ func _friends(f: Dictionary) -> void:
 	battle.fx.shock(v(f.at), 160.0)
 	Sound.at("jump", v(f.at), 2.0, 1.2)
 
+## To another place in the middle of a mission.
+func _go(g: Dictionary) -> void:
+	var white := ColorRect.new()
+	white.color = Color(0.75, 0.9, 1.0, 0.0)
+	white.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var over := CanvasLayer.new()
+	over.layer = 3
+	over.add_child(white)
+	battle.add_child(over)
+	white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Sound.play("jump", 0.0, 0.8)
+	var t := battle.create_tween()
+	t.tween_property(white, "color:a", 1.0, 0.45)
+	await t.finished
+	_arrive_at(g)
+	for i in 3:
+		await _tick()
+	battle.shake(0.6)
+	t = battle.create_tween()
+	t.tween_property(white, "color:a", 0.0, 1.6)
+	t.tween_callback(over.queue_free)
+
+func _arrive_at(g: Dictionary) -> void:
+	for n in _pieces:
+		if is_instance_valid(n):
+			n.queue_free()
+	_pieces.clear()
+	_solid.clear() # the old place's rocks go with it
+	battle.world.go(g.place, true)
+	for piece: Dictionary in g.get("scene", []):
+		_piece(piece)
+	var p := battle.player
+	p.position = v(g.start)
+	p.look_at(v(g.face))
+	p.vel = p.ahead() * p.speed
+	p.reset_physics_interpolation()
+	var i := 0
+	for s: Ship in battle.wings + battle.guests:
+		if is_instance_valid(s):
+			i += 1
+			s.position = p.position + p.basis * Vector3(35.0 * (1 if i % 2 else -1) * ceilf(i / 2.0), 6, 30)
+			s.basis = p.basis
+			s.reset_physics_interpolation()
+
 func _step(s: Dictionary) -> void:
 	if s.get("check", false) and at > 0:
 		battle._supply()
+	if s.has("go"):
+		await _go(s.go)
 	if s.has("goal"):
 		battle.goal = s.goal
 		battle.goal_note = ""
@@ -237,7 +299,7 @@ func _escort(e: Dictionary) -> void:
 	var home := 0
 	var waves: Array = e.get("waves", []).duplicate(true)
 	for i in count:
-		var h := Ship.make("hauler", battle, 0, "Hauler")
+		var h := Ship.make("hauler", battle, 0, e.get("label", "Hauler"))
 		h.position = v(path[0]) + Vector3((i - (count - 1) * 0.5) * 75.0, (i % 2) * 30.0, i * 60.0)
 		h.set_meta("leg", 1)
 		h.set_meta("off", h.position - v(path[0]))
@@ -271,7 +333,7 @@ func _escort(e: Dictionary) -> void:
 		battle.goal_point = mid / flying.size() if not flying.is_empty() else null
 		battle.goal_note = "%d of %d still flying" % [flying.size() + home, count]
 		if flying.size() + home < keep:
-			battle._fail("Too many haulers were lost")
+			battle._fail("Too many haulers were lost" if count > 1 else "The %s was lost" % String(e.get("label", "Hauler")).to_lower())
 			return
 		if battle.guests_flying().filter(func(g: Ship) -> bool: return g.title == "hauler").is_empty():
 			break

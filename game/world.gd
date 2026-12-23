@@ -101,6 +101,8 @@ const PLACES := {
 		drifts = [[Vector3(-800, 0, -700), Vector3(800, 300, 800)], [Vector3(500, 100, 1000), Vector3(900, 300, 600)]]},
 	"storm": {name = "The Storm Front", sun = Vector3(-0.55, 0.5, 0.6), turn = Vector2(0.42, 0.95), planet = Vector3(-15000, -3000, 9000), radius = 5200.0, spin = Vector3(0.2, 3.1, 0.9), look = "teal", seed = 63, rocks = 150, storm = true, bright = 1.5,
 		drifts = [[Vector3(0, 200, -1200), Vector3(1200, 400, 600)], [Vector3(1100, -100, 500), Vector3(600, 400, 900)]]},
+	"rings": {name = "The Rings", sun = Vector3(0.45, 0.34, -0.82), turn = Vector2(0.9, 0.5), planet = Vector3(-7600, 1500, -14500), radius = 4300.0, spin = Vector3(0.2, 1.4, 0.42), tilt = Vector3(0.36, 0.0, -0.3), look = "gold", seed = 71, rocks = 260, warm = 0.3, tint = Color(0.82, 0.78, 0.72),
+		drifts = [[Vector3(600, -60, -1000), Vector3(1100, 130, 700)], [Vector3(-900, 40, 500), Vector3(900, 130, 1000)], [Vector3(1000, 20, 900), Vector3(900, 130, 700)]]},
 	"canyon": {name = "Canyon World", sun = Vector3(0.75, 0.42, -0.5), turn = Vector2(0.66, -0.1), warm = 0.45, ground = true, haze = Color(0.3, 0.42, 0.62)},
 	"shaft": {name = "Inside", sun = Vector3(0.2, 0.9, 0.3), turn = Vector2(0, 0), shaft = true, hidden = true}, # only used by the story
 }
@@ -110,6 +112,7 @@ const LOOKS := { # sea, sea, land, land, cloud, air, cover
 	"ice": [Color(0.2, 0.36, 0.48), Color(0.42, 0.58, 0.68), Color(0.5, 0.62, 0.7), Color(0.75, 0.82, 0.88), Color(0.9, 0.94, 0.98), Color(0.35, 0.75, 1.0), 0.6],
 	"violet": [Color(0.03, 0.015, 0.09), Color(0.09, 0.03, 0.16), Color(0.1, 0.05, 0.12), Color(0.24, 0.12, 0.2), Color(0.75, 0.66, 0.85), Color(0.62, 0.35, 1.0), 0.85],
 	"slate": [Color(0.03, 0.035, 0.045), Color(0.07, 0.08, 0.1), Color(0.05, 0.05, 0.05), Color(0.13, 0.12, 0.11), Color(0.4, 0.42, 0.46), Color(0.25, 0.4, 0.6), 0.3],
+	"gold": [Color(0.2, 0.12, 0.06), Color(0.42, 0.28, 0.14), Color(0.3, 0.18, 0.1), Color(0.6, 0.42, 0.24), Color(0.92, 0.82, 0.66), Color(1.0, 0.72, 0.42), 0.9],
 	"teal": [Color(0.01, 0.09, 0.09), Color(0.02, 0.2, 0.18), Color(0.03, 0.12, 0.1), Color(0.1, 0.24, 0.18), Color(0.6, 0.88, 0.82), Color(0.15, 0.9, 0.75), 1.3],
 }
 static var with_carrier := true
@@ -232,6 +235,21 @@ func _planet(p: Dictionary) -> void:
 		if layer == 1:
 			n.scale = Vector3.ONE * 1.037
 		_here.add_child(n)
+	if p.has("tilt"): # rings round it
+		var flat := PlaneMesh.new()
+		flat.size = Vector2.ONE * p.radius * 5.0
+		var rm := ShaderMaterial.new()
+		rm.shader = preload("res://shaders/rings.gdshader")
+		rm.set_shader_parameter("sun_dir", sun_dir)
+		rm.set_shader_parameter("center", p.planet)
+		rm.set_shader_parameter("radius", p.radius)
+		var r := MeshInstance3D.new()
+		r.mesh = flat
+		r.material_override = rm
+		r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		r.position = p.planet
+		r.rotation = p.tilt
+		_here.add_child(r)
 
 ## Old ships, long dead: dark hulks to fly between.
 func _wrecks() -> void:

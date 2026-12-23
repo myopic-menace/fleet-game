@@ -32,9 +32,9 @@ const CALLS := {
 	"order2": [["Ines", "On your wing."], ["Tobin", "Right beside you, Lark One."], ["Wick", "Close as paint."], ["Sefa", "Right here."]],
 	"order3": [["Ines", "Falling back."], ["Tobin", "Backing off, backing off."], ["Wick", "Pulling back."], ["Sefa", "I am out, for now."]],
 }
-const FOE_NAMES := {"raider": "Raider", "bomber": "Bomber", "ace": "Their leader", "wasp": "Drone", "lancer": "Lancer", "warden": "Warden"}
+const FOE_NAMES := {"raider": "Raider", "bomber": "Bomber", "ace": "Their leader", "wasp": "Drone", "lancer": "Lancer", "pike": "Pike", "warden": "Warden"}
 ## What each is worth in the scored modes.
-const WORTH := {"cruiser": 900, "raider": 100, "wasp": 40, "bomber": 220, "lancer": 180, "warden": 240, "ace": 500}
+const WORTH := {"cruiser": 900, "raider": 100, "wasp": 40, "bomber": 220, "lancer": 180, "pike": 130, "warden": 240, "ace": 500}
 const HANGAR := Vector3(0, -56, -40)
 
 var world: World

@@ -10,6 +10,8 @@ const PEOPLE := {
 	"Rook": {skin = Color(0.7, 0.52, 0.42), hair = Color(0.33, 0.31, 0.32), cut = "short", suit = Color(0.17, 0.15, 0.17), trim = Color(1.0, 0.3, 0.14), beard = true, wall = Color(0.14, 0.06, 0.05)},
 	"Sefa": {skin = Color(0.5, 0.33, 0.23), hair = Color(0.1, 0.08, 0.09), cut = "tied", suit = Color(0.55, 0.38, 0.2), trim = Color(0.98, 0.8, 0.4), wall = Color(0.14, 0.12, 0.07)},
 	"The Lamplighter": {lamp = true, suit = Color(0.1, 0.09, 0.09), trim = Color(1.0, 0.66, 0.3), wall = Color(0.03, 0.025, 0.03)},
+	"Pell": {skin = Color(0.86, 0.66, 0.5), hair = Color(0.86, 0.72, 0.42), cut = "messy", suit = Color(0.3, 0.42, 0.4), trim = Color(0.95, 0.85, 0.5), wall = Color(0.1, 0.14, 0.12)},
+	"Commodore Aune": {skin = Color(0.88, 0.76, 0.68), hair = Color(0.86, 0.87, 0.9), cut = "tied", suit = Color(0.8, 0.8, 0.78), trim = Color(0.95, 0.35, 0.3), wall = Color(0.13, 0.1, 0.12)},
 	"Raider leader": {mask = true, suit = Color(0.17, 0.15, 0.17), trim = Color(1.0, 0.3, 0.14), wall = Color(0.14, 0.05, 0.05)},
 }
 

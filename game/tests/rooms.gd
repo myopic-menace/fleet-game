@@ -81,20 +81,28 @@ func _ready() -> void:
 			"map":
 				c.finish("haulers")
 				m.map()
-			"two", "three", "end", "ending", "credits": # later chapters, and how it all ends
+			"jobs":
+				for i in 9:
+					c.finish(c.open()[0])
+					if c.state.asked != "":
+						c.answer(0)
+				m.map()
+				m.side_jobs()
+			"two", "three", "four", "end", "ending", "credits": # later chapters, and how it all ends
 				c.state.flags.append_array(["core_given", "wick_stayed", "told_all", "keep"])
 				for i in {"two": 10, "three": 14}.get(words[0], 40):
-					if not c.open().is_empty():
+					if not c.open().is_empty() and not (words[0] == "four" and "cordon" in c.open()):
 						c.finish(c.open()[0])
 					if c.state.asked != "":
 						c.answer(1 if c.state.asked == "inside" else 0)
-				if words[0] in ["two", "three"]:
+				if words[0] in ["two", "three", "four"]:
+					c.state.flags.append("end_seen")
 					m.map()
 				elif words[0] == "end":
 					c.state.flags.append("end_seen")
 					m.map()
 				else:
-					m._ending()
+					m._ending(1 if words.size() > 1 else 0)
 					if words[0] == "credits":
 						m._call.lines = [["Ines", "."]]
 						m._call._over = true

@@ -1190,7 +1190,19 @@
    "steps": [
     {
      "say": ["Captain Adeyemi", "All ships, this is the carrier. Behind us is Hollow Station. In front of us is a machine that does not know better. Nobody passes."],
-     "wait": 8.5
+     "wait": 8.5,
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [480, 120, -300],
+       "label": "Daybreak"
+      },
+      {
+       "kind": "frigate",
+       "at": [-420, 180, -520],
+       "label": "Good Company"
+      }
+     ]
     },
     {
      "friends": {
@@ -1329,7 +1341,15 @@
         "label": "Cutter"
        }
       ]
-     }
+     },
+     "ships": [
+      {
+       "kind": "cruiser",
+       "count": 1,
+       "at": [-900, 260, -1700],
+       "label": "Old escort"
+      }
+     ]
     },
     {
      "check": true,
@@ -1688,7 +1708,7 @@
       "size": 1.7,
       "sleeps": true,
       "core": 80,
-      "wide": 400,
+      "wide": 170,
       "posts": [
        [113, 37, -76],
        [-113, 37, -76],
@@ -1725,7 +1745,7 @@
      "home": true
     }
    ],
-   "par": 480
+   "par": 400
   },
   "post": {
    "side": true,
@@ -2574,6 +2594,1392 @@
     }
    ],
    "par": 110
+  },
+  "knock": {
+   "chapter": 4,
+   "parts": 30,
+   "name": "Somebody knocks",
+   "kind": "explore",
+   "place": "quiet",
+   "needs": [
+    "lamps|watch|fall"
+   ],
+   "at": [-2.7, 1.3, 0.8],
+   "about": "There is a light past Beacon Nine that nobody built. It has been blinking since breakfast.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [1150, 160, -1250],
+     "turn": -43,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "There is a light out here with no number. Nobody built it. Three short, then a wait. Three short, then a wait."],
+     "wait": 7
+    },
+    {
+     "say": ["Tobin", "That is not a light. That is somebody knocking."],
+     "wait": 4.5
+    },
+    {
+     "goal": "See what is knocking",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [900, 330, -900],
+       [1300, -110, -1000],
+       [1330, 430, -1480]
+      ],
+      "lines": [
+       ["Ines", "It is a ring. It is older than the beacons. You could fly the carrier through it."],
+       ["Tobin", "There is a house on it. A little one. There is a hook inside, for a coat."],
+       ["Ines", "There are words here. Lane closed, by order. So somebody told the keeper to do it. It had orders."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "say": ["Captain Adeyemi", "I always thought it never heard the news. It never crossed my mind that somebody had sent it."],
+     "wait": 7
+    },
+    {
+     "say": ["Ines", "The ring is waking up. Something is coming through."],
+     "wait": 4
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "ships": [
+      {
+       "kind": "cruiser",
+       "at": [700, 220, -1500],
+       "label": "Patrol cruiser"
+      }
+     ],
+     "say": ["Commodore Aune", "Unknown ship. This lane is closed. Put out that light, and go back to where you came from."],
+     "goal": "Fight them off",
+     "gather": [
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [600, 300, -1500],
+       "sharp": 0.45,
+       "label": "Patrol"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-1100, 200, -900],
+       "sharp": 0.45,
+       "label": "Patrol"
+      },
+      {
+       "kind": "pike",
+       "count": 2,
+       "at": [1500, 300, 300],
+       "sharp": 0.55,
+       "label": "Patrol"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Ines", "Those were not raiders, Captain. Those were uniforms."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 240
+  },
+  "courier": {
+   "chapter": 4,
+   "parts": 30,
+   "name": "Please do not be dead",
+   "kind": "escort",
+   "place": "storm",
+   "needs": [
+    "knock"
+   ],
+   "at": [-1.2, -0.6, 1.3],
+   "about": "One very small ship came through behind the others. It has been apologising on every channel.",
+   "steps": [
+    {
+     "say": ["Pell", "Hello? Is anybody there? Oh, please be there. Please do not be dead."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Tobin", "We are extremely not dead. Who is asking?"],
+     "wait": 4
+    },
+    {
+     "music": "battle",
+     "say": ["Pell", "You sound alive! They said you were all dead! They have been saying it for a hundred and fifty years!"],
+     "goal": "Protect the little ship",
+     "escort": {
+      "count": 1,
+      "keep": 1,
+      "label": "Courier",
+      "path": [
+       [1700, 350, -1000],
+       [900, 420, -1200],
+       [-200, 420, -1100],
+       [-1000, 380, -500],
+       [-1000, 380, 500]
+      ],
+      "waves": [
+       {
+        "when": 5,
+        "kind": "pike",
+        "count": 3,
+        "at": [1500, 500, -2000],
+        "sharp": 0.45,
+        "label": "Patrol"
+       },
+       {
+        "when": 20,
+        "kind": "pike",
+        "count": 3,
+        "at": [-300, 600, -2200],
+        "sharp": 0.45,
+        "label": "Patrol"
+       },
+       {
+        "when": 34,
+        "kind": "lancer",
+        "count": 2,
+        "at": [-1900, 600, -900],
+        "sharp": 0.45
+       },
+       {
+        "when": 48,
+        "kind": "pike",
+        "count": 4,
+        "at": [-1700, 300, 900],
+        "sharp": 0.5,
+        "label": "Patrol"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Pell", "My name is Pell. I count the post. Eleven days ago a lamp came on that has been dark my whole life, and I was the only one looking."],
+     "wait": 9
+    },
+    {
+     "say": ["Pell", "They told us there was a fever here, and nobody left. So they shut the door. I brought medicine. It is quite a small box."],
+     "wait": 8
+    },
+    {
+     "say": ["Sefa", "Sit down, Pell. Eat something. Then start again, from the beginning."],
+     "wait": 5.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 170
+  },
+  "papers": {
+   "chapter": 4,
+   "parts": 30,
+   "name": "Received, and filed",
+   "kind": "sneak",
+   "place": "ice",
+   "needs": [
+    "courier"
+   ],
+   "at": [0.4, 1.6, 1.0],
+   "about": "The patrols keep a listening post on the ice. Pell knows which drawer to look in.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [1240, 120, 760],
+     "turn": 200,
+     "size": 0.5,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Pell", "It is called the Cordon. It has kept that door shut since before my grandmother. The papers are all in there. Nobody throws paper away."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Get to the listening post without being seen",
+     "sneak": {
+      "path": [
+       [420, 120, -850],
+       [1000, 260, -1100],
+       [1500, 180, -650],
+       [1650, 300, 0],
+       [1350, 330, 480]
+      ],
+      "eyes": [
+       [800, 230, -820],
+       [1420, 260, -1000],
+       [1820, 220, -300],
+       [1300, 200, 150]
+      ],
+      "alarm": {
+       "kind": "pike",
+       "count": 4,
+       "at": [1600, 500, 1300],
+       "sharp": 0.45,
+       "label": "Patrol"
+      }
+     }
+    },
+    {
+     "check": true,
+     "goal": "Read the old papers",
+     "scan": {
+      "points": [
+       [1100, 260, 600],
+       [1420, 240, 900],
+       [1050, 60, 900]
+      ],
+      "lines": [
+       ["Pell", "Here. Fever in the Blue Reach. No survivors. Close the lane. Put out the lights."],
+       ["Ines", "And this one came from our side, nine weeks later. The fever is over. We are all right. Please open the door."],
+       ["Pell", "It is stamped. It says received. And then it says filed."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "They have noticed that their filing is being read!"],
+     "goal": "Fight your way out",
+     "gather": [
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [1900, 300, 1500],
+       "sharp": 0.45,
+       "label": "Patrol"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-300, 500, 1500],
+       "sharp": 0.5,
+       "label": "Patrol"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [600, 700, -1500],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "say": ["Captain Adeyemi", "Somebody signs a paper, and a whole people stops existing. I know how easy that is. I have held that pen."],
+     "wait": 8.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Pell", "I can send them that old letter. I could send it to the Commodore, quietly, and let her do the right thing. Or I could send it to every ship in the Cordon at once."],
+    "options": [
+     {
+      "name": "Send it to the Commodore",
+      "flags": "told_aune"
+     },
+     {
+      "name": "Send it to everybody",
+      "flags": "told_cordon"
+     }
+    ]
+   },
+   "par": 200
+  },
+  "proof": {
+   "chapter": 4,
+   "parts": 30,
+   "name": "One warm loaf",
+   "kind": "skim",
+   "place": "canyon",
+   "needs": [
+    "papers"
+   ],
+   "at": [1.9, 0.3, 0.8],
+   "start": "canyon:8:70",
+   "face": "canyon:16:50",
+   "about": "The Cordon says there is nobody alive down there. There are two hundred people, and a bakery.",
+   "steps": [
+    {
+     "say": ["Pell", "I need something no doctor can argue with. A drop of blood from everyone, please. And a loaf. The loaf is not for the doctor."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Rook", "They have put watchers along the rim. They think you are a ghost story, Lark One. So be one."],
+     "goal": "Follow the canyon, below the rim",
+     "skim": [
+      "canyon:20:36",
+      "canyon:32:36",
+      "canyon:44:36",
+      "canyon:56:36",
+      "canyon:68:36",
+      "canyon:80:36",
+      "canyon:92:36",
+      "canyon:104:36",
+      "canyon:116:36",
+      "canyon:128:36",
+      "canyon:140:36",
+      "canyon:152:36",
+      "canyon:164:36",
+      "canyon:176:36",
+      "canyon:188:36"
+     ],
+     "alarm": {
+      "kind": "pike",
+      "count": 4,
+      "at": [300, 500, 600],
+      "sharp": 0.45,
+      "label": "Patrol"
+     }
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "Collect the proof",
+     "scan": {
+      "points": [
+       "canyon:200:60",
+       "canyon:212:75",
+       "canyon:226:60"
+      ],
+      "lines": [
+       ["Rook", "Thirty-one students, thirty-one drops. Nobody cried. Well. I cried."],
+       ["Tobin", "The loaf is still warm! I am holding it on my knees!"],
+       ["Ines", "And there is a drawing. It is all of them, by the river. It says: we are here."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Ines", "Patrols, coming over the rim. Mind the bread."],
+     "goal": "Clear the canyon",
+     "gather": [
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": "canyon:250:300",
+       "sharp": 0.45,
+       "label": "Patrol"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": "canyon:215:320",
+       "sharp": 0.5,
+       "label": "Patrol"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": "canyon:260:340",
+       "sharp": 0.6,
+       "label": "Patrol leader"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Pell", "I have it all. I am going back through tonight. If I am not on the air by morning, please keep the lamp on anyway."],
+     "wait": 8
+    }
+   ],
+   "par": 180
+  },
+  "cordon": {
+   "chapter": 4,
+   "parts": 45,
+   "name": "The Cordon",
+   "kind": "hold",
+   "place": "quiet",
+   "needs": [
+    "proof"
+   ],
+   "at": [0.6, -2.1, 1.4],
+   "about": "They are coming to break the ring, so that nobody can ever knock again. We are standing in front of it.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [1150, 160, -1250],
+     "turn": -43,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [420, 140, -620],
+       "label": "Daybreak"
+      },
+      {
+       "kind": "frigate",
+       "at": [-350, 200, -760],
+       "label": "Good Company"
+      }
+     ],
+     "say": ["Captain Adeyemi", "All ships, this is the carrier. They have been afraid of this place for a hundred and fifty years. Today they get to meet it."],
+     "wait": 8.5
+    },
+    {
+     "if": [
+      "told_aune"
+     ],
+     "say": ["Commodore Aune", "Lark One. I have read your letter four times. My orders are still my orders. I can give you ten minutes, and I have told my gunners to be slow."],
+     "wait": 9
+    },
+    {
+     "if": [
+      "told_cordon"
+     ],
+     "friends": {
+      "kind": "pike",
+      "count": 4,
+      "at": [-700, 300, -1000],
+      "label": "Turned patrol"
+     },
+     "say": ["Pell", "It is Pell! I read it to everybody at breakfast! Some of them turned round! I have brought some of them with me!"],
+     "wait": 7.5
+    },
+    {
+     "friends": {
+      "count": 3,
+      "at": [-900, 200, 900],
+      "label": "Rook's pilot"
+     },
+     "say": ["Rook", "Rook here. We have been on the wrong side of a list ourselves. We would like a word."],
+     "wait": 6
+    },
+    {
+     "say": ["Captain Adeyemi", "Aim for engines. There are people in those ships, and tomorrow they will be our neighbours."],
+     "wait": 6
+    },
+    {
+     "if": [
+      "told_aune"
+     ],
+     "music": "grand",
+     "goal": "Hold the ring",
+     "hold": {
+      "seconds": 60,
+      "every": 15,
+      "most": 9,
+      "waves": [
+       {
+        "kind": "pike",
+        "count": 4,
+        "at": [1500, 200, -900],
+        "sharp": 0.45,
+        "label": "Patrol"
+       },
+       {
+        "kind": "pike",
+        "count": 3,
+        "at": [-1600, 100, 200],
+        "sharp": 0.45,
+        "label": "Patrol"
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [300, 600, 1500],
+        "sharp": 0.45
+       },
+       {
+        "kind": "pike",
+        "count": 4,
+        "at": [1400, 400, 800],
+        "sharp": 0.45,
+        "label": "Patrol"
+       }
+      ]
+     }
+    },
+    {
+     "if": [
+      "!told_aune"
+     ],
+     "music": "grand",
+     "goal": "Hold the ring",
+     "hold": {
+      "seconds": 75,
+      "every": 12,
+      "most": 11,
+      "waves": [
+       {
+        "kind": "pike",
+        "count": 4,
+        "at": [1500, 200, -900],
+        "sharp": 0.45,
+        "label": "Patrol"
+       },
+       {
+        "kind": "pike",
+        "count": 4,
+        "at": [-1600, 100, 200],
+        "sharp": 0.45,
+        "label": "Patrol"
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [300, 600, 1500],
+        "sharp": 0.45
+       },
+       {
+        "kind": "pike",
+        "count": 4,
+        "at": [1400, 400, 800],
+        "sharp": 0.5,
+        "label": "Patrol"
+       },
+       {
+        "kind": "bomber",
+        "count": 2,
+        "at": [-1500, 250, -900],
+        "sharp": 0.4,
+        "label": "Charge carrier"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "ships": [
+      {
+       "kind": "cruiser",
+       "count": 2,
+       "at": [250, 200, -1800],
+       "label": "Cordon cruiser"
+      }
+     ],
+     "say": ["Ines", "Cruisers. Two of them, coming straight in."],
+     "goal": "Stop the cruisers",
+     "gather": [
+      {
+       "kind": "pike",
+       "count": 4,
+       "at": [900, 400, -1800],
+       "sharp": 0.45,
+       "label": "Patrol"
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-900, 300, -1800],
+       "sharp": 0.45,
+       "label": "Charge carrier"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-1600, 200, 600],
+       "sharp": 0.5,
+       "label": "Patrol"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "ships": [
+      {
+       "kind": "cruiser",
+       "at": [-500, 260, -1900],
+       "label": "Flagship"
+      }
+     ],
+     "say": ["Commodore Aune", "This is the flagship. I am sorry. I am so very sorry. All ships, forward."],
+     "goal": "Stop the flagship",
+     "gather": [
+      {
+       "kind": "pike",
+       "count": 4,
+       "at": [-900, 500, -1800],
+       "sharp": 0.55,
+       "label": "Patrol"
+      },
+      {
+       "kind": "ace",
+       "count": 2,
+       "at": [600, 500, -1700],
+       "sharp": 0.6,
+       "label": "Commodore's guard"
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [1500, 200, 500],
+       "sharp": 0.45,
+       "label": "Charge carrier"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "say": ["Ines", "She has lost her engines. They are drifting. There are pods, Captain. There are so many pods."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Captain Adeyemi", "Then what are we waiting for?"],
+     "wait": 4
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 380
+  },
+  "neighbours": {
+   "chapter": 4,
+   "parts": 30,
+   "name": "Every last pod, again",
+   "kind": "rescue",
+   "place": "quiet",
+   "needs": [
+    "cordon"
+   ],
+   "at": [-1.4, 0.8, 1.2],
+   "about": "They came to shut us in. Now they are out there in the cold, and it is nearly dark.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [1150, 160, -1250],
+     "turn": -43,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ]
+    },
+    {
+     "model": "cruiser",
+     "at": [-760, 60, -900],
+     "turn": 70,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 34],
+      [0, 0, 0, 38],
+      [0, 0, 60, 34]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "You have done this once before, Lark One, when it was harder to want to."],
+     "wait": 5
+    },
+    {
+     "say": ["Rook", "My people are out already. They know what the inside of a pod smells like."],
+     "friends": {
+      "count": 2,
+      "at": [-900, 200, 900],
+      "label": "Rook's pilot"
+     },
+     "goal": "Bring them all in",
+     "rescue": {
+      "seconds": 80,
+      "keep": 6,
+      "pods": [
+       [300, 120, -900],
+       [-300, 220, -1100],
+       [-1100, 120, -1050],
+       [-1500, 260, -300],
+       [-1100, 80, 500],
+       [-300, 200, 1050],
+       [600, 100, 900],
+       [1250, 260, 300]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "Scrap crews. They have come for the wreck, and they are not counting pods."],
+     "goal": "Send them away",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1500, 300, -900],
+       "sharp": 0.5
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [1400, 500, 900],
+       "sharp": 0.5
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1500, 300, 900],
+       "sharp": 0.5
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-300, 300, -1900],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Commodore Aune", "That was my pod you picked up. I am sitting in your mess. Somebody called Tobin has given me a cup of something hot."],
+     "wait": 8
+    },
+    {
+     "say": ["Tobin", "It is tea! It is mostly tea."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Commodore Aune", "There is a drawing on your wall. It says: we are here. I have spent thirty years guarding a door against nobody."],
+     "wait": 8.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Commodore Aune", "I can give the order now, and it will be obeyed. But you have lived behind that door as well. How far should it open, Lark One?"],
+    "options": [
+     {
+      "name": "All the way",
+      "flags": "wide"
+     },
+     {
+      "name": "Let it have a keeper, and a bell",
+      "flags": "latch"
+     }
+    ]
+   },
+   "par": 160
+  },
+  "across": {
+   "chapter": 4,
+   "parts": 0,
+   "name": "The other side",
+   "kind": "giant",
+   "place": "quiet",
+   "needs": [
+    "neighbours"
+   ],
+   "at": [2.9, -1.2, 1.6],
+   "about": "The ring is open. Nobody from here has been through it in a hundred and fifty years.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [1150, 160, -1250],
+     "turn": -43,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ],
+     "open": true
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Commodore Aune", "There is one thing I can not call back. We left a machine on the far side, to hold the door shut. It does not read letters."],
+     "wait": 8
+    },
+    {
+     "say": ["Tobin", "Why does everybody keep building those?"],
+     "wait": 4
+    },
+    {
+     "goal": "Fly through the ring",
+     "music": "deep",
+     "beacons": [
+      [500, 120, -900],
+      [1150, 160, -1250]
+     ]
+    },
+    {
+     "go": {
+      "place": "rings",
+      "start": [-1150, 220, 1150],
+      "face": [0, 150, -400],
+      "scene": [
+       {
+        "model": "gate",
+        "at": [-1500, 200, 1500],
+        "turn": -45,
+        "balls": [
+         [300, 0, 0, 62],
+         [277, 115, 0, 62],
+         [212, 212, 0, 62],
+         [115, 277, 0, 62],
+         [0, 300, 0, 62],
+         [-115, 277, 0, 62],
+         [-212, 212, 0, 62],
+         [-277, 115, 0, 62],
+         [-300, 0, 0, 62],
+         [-277, -115, 0, 62],
+         [-212, -212, 0, 62],
+         [-115, -277, 0, 62],
+         [0, -300, 0, 62],
+         [115, -277, 0, 62],
+         [212, -212, 0, 62],
+         [277, -115, 0, 62]
+        ],
+        "open": true
+       }
+      ]
+     },
+     "check": true,
+     "say": ["Ines", "Oh. Oh, look at that."],
+     "wait": 5
+    },
+    {
+     "say": ["Pell", "That is home! That is my home! I mean, hello. Welcome."],
+     "wait": 5
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "Good morning. You are holding the lane shut. I did that too, for a long time. You may stop now. No. It will not listen. I am sorry. I tried."],
+     "wait": 10
+    },
+    {
+     "check": true,
+     "say": ["Commodore Aune", "There it is. We called it the Bolt. Break it, Lark One, with my blessing."],
+     "wait": 5
+    },
+    {
+     "giant": {
+      "model": "bolt",
+      "name": "The Bolt",
+      "hull": 1500,
+      "size": 1.5,
+      "sleeps": false,
+      "core": 66,
+      "wide": 110,
+      "posts": [
+       [0, 99, -18],
+       [0, -99, -18],
+       [86, 50, -18],
+       [-86, 50, -18],
+       [86, -50, -18],
+       [-86, -50, -18]
+      ],
+      "guns": [
+       [39, 0, 10],
+       [20, 34, -14],
+       [-19, 34, 10],
+       [-39, 0, -14],
+       [-20, -34, 10],
+       [20, -34, -14]
+      ],
+      "helpers": "wasp",
+      "label": "Bolt drone"
+     }
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Commodore Aune", "It has stopped. After all this time, it has just stopped."],
+     "wait": 5.5
+    },
+    {
+     "music": "grand",
+     "say": ["Pell", "There is a row of old lamps along the rings. My grandmother said they were for visitors. Would you?"],
+     "goal": "Light the way in",
+     "lamps": [
+      [500, 40, -900],
+      [1050, 120, -1000],
+      [1450, 20, -450],
+      [1300, 80, 300],
+      [800, 0, 900],
+      [100, 90, 1150],
+      [-650, 30, 950]
+     ],
+     "lines": [
+      ["Pell", "One! Everybody is at the windows!"],
+      ["Ines", "Two."],
+      ["Tobin", "Three. They are waving. Captain, they are waving at us."],
+      ["Commodore Aune", "Four. I had forgotten they were there."],
+      ["Sefa", "Five. Hello, you lovely strangers."],
+      ["Pell", "Six! They are switching their own lights on! All of them!"],
+      ["Captain Adeyemi", "Seven. That is a harbour, Lark One. That is a whole harbour."]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 6
+    },
+    {
+     "say": ["Captain Adeyemi", "Good morning, everybody. We are from the Blue Reach. We are sorry that we are late."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 400
+  },
+  "coat": {
+   "side": true,
+   "parts": 25,
+   "name": "The hook for a coat",
+   "kind": "explore",
+   "chapter": 4,
+   "place": "quiet",
+   "needs": [
+    "papers"
+   ],
+   "at": [-3.5, -0.6, 1.1],
+   "about": "Somebody lived in the little house on the ring. Ines would like to know who.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [1150, 160, -1250],
+     "turn": -43,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Ines", "The house on the ring had a keeper. A real one, a person. I want to find out what happened to them."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Search round the ring",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [1000, 520, -1150],
+       [700, 100, -1500],
+       [1500, 60, -900]
+      ],
+      "lines": [
+       ["Ines", "A name on the door. Oda."],
+       ["Tobin", "A cup, still on its hook. The other hook is empty. So Oda did take the coat."],
+       ["Ines", "A letter, under the floor. It is for the lamp. It is for the Lamplighter."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 2
+    },
+    {
+     "say": ["Ines", "It says: they are making me leave tonight. I told you I would be back in the morning, because I could not think how to say it. I am sorry, old friend. Keep the lights nice."],
+     "wait": 12
+    },
+    {
+     "wait": 3
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "Oda. Yes. Oda sang while making the tea. Thank you. I will put the letter where I can see it."],
+     "wait": 8.5
+    },
+    {
+     "if": [
+      "!watch"
+     ],
+     "say": ["Ines", "I will read it out, where it sleeps. It waited long enough to hear it."],
+     "wait": 6
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "Patrol! They do pick their moments."],
+     "goal": "Protect the little house",
+     "gather": [
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [1900, 300, -1700],
+       "sharp": 0.45,
+       "label": "Patrol"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [200, 500, -1900],
+       "sharp": 0.5,
+       "label": "Patrol"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "Leave the light on in there, please. In case anybody comes back."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 170
+  },
+  "firstpost": {
+   "side": true,
+   "parts": 35,
+   "name": "A hundred and fifty years of post",
+   "kind": "escort",
+   "chapter": 4,
+   "place": "rings",
+   "needs": [
+    "across"
+   ],
+   "at": [1.5, 2.2, 0.9],
+   "about": "Pell never threw any of it away. Every letter anybody ever wrote to us is on those haulers.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [-1500, 200, 1500],
+     "turn": -45,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ],
+     "open": true
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Pell", "We were told to burn them. We put them in the cellar instead. There are four million. Please be careful, some of them have cake in."],
+     "wait": 8.5
+    },
+    {
+     "music": "battle",
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [400, 160, -500],
+       "label": "Daybreak"
+      }
+     ],
+     "goal": "Bring the post to the ring",
+     "escort": {
+      "count": 4,
+      "keep": 3,
+      "path": [
+       [1500, 120, -1300],
+       [800, 260, -1100],
+       [-300, 260, -900],
+       [-1100, 240, -200],
+       [-1400, 240, 900]
+      ],
+      "waves": [
+       {
+        "when": 8,
+        "kind": "raider",
+        "count": 4,
+        "at": [500, 500, -2200],
+        "sharp": 0.5
+       },
+       {
+        "when": 22,
+        "kind": "lancer",
+        "count": 3,
+        "at": [-600, 700, -2100],
+        "sharp": 0.5
+       },
+       {
+        "when": 36,
+        "kind": "bomber",
+        "count": 2,
+        "at": [-1900, 300, -900],
+        "sharp": 0.45
+       },
+       {
+        "when": 50,
+        "kind": "raider",
+        "count": 4,
+        "at": [-2000, 400, 200],
+        "sharp": 0.55
+       },
+       {
+        "when": 64,
+        "kind": "ace",
+        "count": 1,
+        "at": [-600, 600, 1700],
+        "sharp": 0.6
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "The first one is from a boy of six. He wants to know if we have dogs. Somebody write back to his grandchildren, please."],
+     "wait": 8.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 160
+  },
+  "friendly": {
+   "side": true,
+   "parts": 30,
+   "name": "A friendly",
+   "kind": "giant",
+   "chapter": 4,
+   "place": "rings",
+   "needs": [
+    "across"
+   ],
+   "at": [-0.3, -2.4, 0.8],
+   "about": "The Commodore's best pilots have asked for a rematch. Paint shots only. Biscuits for the winner.",
+   "steps": [
+    {
+     "say": ["Commodore Aune", "My pilots say you were lucky. I have told them you were not. They would like to find out for themselves."],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "goal": "Beat the Cordon's best",
+     "gather": [
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [900, 300, -1500],
+       "sharp": 0.65,
+       "label": "Cordon pilot"
+      },
+      {
+       "kind": "pike",
+       "count": 4,
+       "at": [-1400, 200, -600],
+       "sharp": 0.65,
+       "label": "Cordon pilot"
+      },
+      {
+       "kind": "ace",
+       "count": 2,
+       "at": [1300, 500, 900],
+       "sharp": 0.7,
+       "label": "Commodore's guard"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "say": ["Commodore Aune", "Hm. Very well. Move over, all of you. I have not flown one of these in eleven years."],
+     "wait": 6
+    },
+    {
+     "goal": "Beat the Commodore",
+     "gather": [
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [200, 400, -1700],
+       "sharp": 0.95,
+       "label": "Commodore Aune"
+      },
+      {
+       "kind": "pike",
+       "count": 2,
+       "at": [600, 400, -1700],
+       "sharp": 0.7,
+       "label": "Cordon pilot"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Commodore Aune", "Oh, that was wonderful. I had quite forgotten. Tobin, was it? You may have the biscuits."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 200
+  },
+  "slalom": {
+   "side": true,
+   "parts": 25,
+   "name": "Between the rings",
+   "kind": "race",
+   "chapter": 4,
+   "place": "rings",
+   "needs": [
+    "across"
+   ],
+   "at": [3.3, 1.2, 0.7],
+   "about": "There is a race here every year, and nobody from outside has ever been asked. Until now.",
+   "steps": [
+    {
+     "say": ["Pell", "Fourteen beacons! The record is my cousin's, and my cousin is insufferable. Please, please win."],
+     "wait": 6
+    },
+    {
+     "goal": "Beat the clock",
+     "beacons": [
+      [500, 20, -900],
+      [900, 90, -1250],
+      [1350, 10, -950],
+      [1250, 110, -350],
+      [1600, 20, 100],
+      [1300, -60, 600],
+      [900, 60, 950],
+      [350, 120, 1250],
+      [-250, 10, 1000],
+      [-800, 90, 1200],
+      [-1250, 0, 800],
+      [-1150, 110, 200],
+      [-1400, 30, -400],
+      [-800, 60, -900]
+     ],
+     "seconds": 27,
+     "back": 4.5
+    },
+    {
+     "check": true,
+     "say": ["Pell", "Yes! Yes! Four seconds! I am going to mention this at every single family dinner!"],
+     "wait": 6
+    },
+    {
+     "say": ["Tobin", "I like it here."],
+     "wait": 3
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 100
   }
  },
  "talks": {
@@ -2785,6 +4191,88 @@
     ["Captain Adeyemi", "I took my boots off down there. Forty years a captain, and I stood in a river with no boots on."],
     ["Captain Adeyemi", "You did that, you know."]
    ]
+  },
+  "coat2": {
+   "who": "Tobin",
+   "needs": [
+    "knock"
+   ],
+   "lines": [
+    ["Tobin", "I keep thinking about the hook. Who hangs up a coat, and a hundred and fifty years later it is just us, and a hook?"],
+    ["Tobin", "I am fine. I just went and hung mine up properly."]
+   ]
+  },
+  "pell1": {
+   "who": "Pell",
+   "needs": [
+    "courier"
+   ],
+   "lines": [
+    ["Pell", "You have a cat! We have cats! Nobody said there would still be cats!"],
+    ["Pell", "I am writing everything down. So far it is mostly the cat."]
+   ]
+  },
+  "pen": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "papers"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "Nobody in that office was wicked. That is what keeps me awake. They were busy, and it was a Friday."]
+   ]
+  },
+  "rookblood": {
+   "who": "Rook",
+   "needs": [
+    "proof"
+   ],
+   "lines": [
+    ["Rook", "I told the class what the blood was for. One of them asked if she could send two drops, in case they lost one."]
+   ]
+  },
+  "sefaeve": {
+   "who": "Sefa",
+   "needs": [
+    "proof"
+   ],
+   "lines": [
+    ["Sefa", "Big day tomorrow. I have made soup for thirty. You never know who will be staying for supper afterwards."]
+   ]
+  },
+  "aune1": {
+   "who": "Commodore Aune",
+   "needs": [
+    "neighbours"
+   ],
+   "lines": [
+    ["Commodore Aune", "I was nine when I joined. They told us we were keeping the worlds safe. I believed it every day."],
+    ["Commodore Aune", "Your captain sat with me for an hour, and did not say one clever thing. I am grateful."]
+   ]
+  },
+  "pellhome": {
+   "who": "Pell",
+   "needs": [
+    "across"
+   ],
+   "lines": [
+    ["Pell", "My grandmother asked what you were like. I said: loud, kind, and always eating. She said, good."]
+   ]
+  },
+  "inesoda": {
+   "who": "Ines",
+   "needs": ["coat", "watch"],
+   "lines": [
+    ["Ines", "It has the letter up beside the lamp. It asked me to read it again. I have read it eleven times now."]
+   ]
+  },
+  "postdog": {
+   "who": "Tobin",
+   "needs": [
+    "firstpost"
+   ],
+   "lines": [
+    ["Tobin", "I am answering the boy with the dogs. His great-granddaughter runs a bakery. She has three dogs. I am sending her everything."]
+   ]
   }
  },
  "endings": [
@@ -2867,6 +4355,78 @@
    "lines": [
     ["Tobin", "Tea? It is better now. I found out you are supposed to take the leaves out."],
     ["Captain Adeyemi", "Good morning, Lark One. The bay is clear. Take her out gently."]
+   ]
+  }
+ ],
+ "afters": [
+  {
+   "ends": [
+    "across"
+   ],
+   "seen": "far_seen",
+   "lines": [
+    {
+     "if": [
+      "wide"
+     ],
+     "lines": [
+      ["Pell", "Nine hundred ships in the first month. I counted every one. I have never been so tired, or so happy."]
+     ]
+    },
+    {
+     "if": [
+      "latch"
+     ],
+     "lines": [
+      ["Commodore Aune", "There is a light in the little house again. I live in it. Ships ring the bell, and I open the door. I have put up a second hook."]
+     ]
+    },
+    {
+     "if": [
+      "told_aune"
+     ],
+     "lines": [
+      ["Commodore Aune", "I read your letter to the whole Cordon myself, in the end. It took me three tries to get to the bottom of it."]
+     ]
+    },
+    {
+     "if": [
+      "told_cordon"
+     ],
+     "lines": [
+      ["Pell", "They framed the letter. There is a copy in every ship. People touch it on the way to breakfast."]
+     ]
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "lines": [
+      ["The Lamplighter", "There is a keeper on the other side now. We say good morning to each other. I count that one twice as well."]
+     ]
+    },
+    {
+     "if": [
+      "lamps"
+     ],
+     "lines": [
+      ["Ines", "We lit an eleventh lamp, on the far side. It is the same colour as the tenth. On a clear day you can see one from the other."]
+     ]
+    },
+    {
+     "if": [
+      "fall"
+     ],
+     "lines": [
+      ["Captain Adeyemi", "I carried its lamp through the ring, and held it up to the window for a while. I do not care if that was foolish."]
+     ]
+    },
+    {
+     "lines": [
+      ["Tobin", "They put jam in the biscuits over there. In the middle. I would like it written down that I was the one who made peace."],
+      ["Captain Adeyemi", "Good morning, Lark One. Both doors are open. Go and see what is out there."]
+     ]
+    }
    ]
   }
  ]

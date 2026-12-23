@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.7.0"
+const VERSION := "0.8.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -187,21 +187,21 @@ func map() -> void:
 	if campaign.state.asked != "":
 		_ask()
 		return
-	if campaign.ended() and not "end_seen" in campaign.state.flags:
-		_ending()
+	if campaign.next_ending() >= 0:
+		_ending(campaign.next_ending())
 		return
 	var m := FleetMap.new()
 	m.campaign = campaign
 	_enter(m)
 	table_screen(m)
 	_back = title
-	_corner(Vector2(40, 26), "Chapter " + ["one", "two", "three"][campaign.chapter() - 1], 34)
+	_corner(Vector2(40, 26), "Chapter " + ["one", "two", "three", "four"][campaign.chapter() - 1], 34)
 	_corner(Vector2(40, 68), "%d parts" % campaign.state.parts, 20, Hud.GOLD)
 	var about := _corner(Vector2(40, 0), "", 21)
 	about.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	about.offset_left = 40
-	about.offset_right = 760
-	about.offset_top = -132
+	about.offset_right = 570
+	about.offset_top = -164
 	about.offset_bottom = -30
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -223,6 +223,8 @@ func map() -> void:
 	if not campaign.state.done.is_empty():
 		buttons.insert(1, ["Fly again", again])
 		_corner(Vector2(40, 96), "%d of %d stars" % [campaign.star_count(), campaign.state.done.size() * 3], 18, Color(0.68, 0.82, 0.93))
+	if not campaign.left_over().is_empty():
+		buttons.insert(1, ["Side jobs  %d" % campaign.left_over().size(), side_jobs])
 	for it: Array in buttons:
 		row.add_child(_button(it[0], it[1]))
 	var first: Button = m.first()
@@ -230,6 +232,14 @@ func map() -> void:
 		about.text = "The story is told. The simulator is always open, and a new game can go another way." if campaign.ended() else "That is the story so far. The next chapter comes with an update."
 		first = row.get_child(0)
 	first.grab_focus.call_deferred()
+
+## What was left undone in earlier chapters.
+func side_jobs() -> void:
+	var rows := []
+	for id in campaign.left_over():
+		var x := Campaign.mission(id)
+		rows.append({id = id, name = x.name, value = FleetMap.KINDS[x.kind], about = x.about, act = brief_mission.bind(id)})
+	list("Side jobs", "Nobody has to, and nobody forgets it when you do.", rows, map)
 
 ## Everything flown so far, to fly once more for its stars.
 func again() -> void:
@@ -320,19 +330,19 @@ func _ask() -> void:
 	_call = Call.open(menu, [q.say], true)
 
 ## The last words, over the lights of the Reach, and then the names of everybody who flew.
-func _ending() -> void:
+func _ending(which: int) -> void:
 	battle_off()
 	world.go("home")
 	show_title_view()
 	_close()
 	Sound.music("deep")
-	_call = Call.open(ui, campaign.ending())
+	_call = Call.open(ui, campaign.ending(which))
 	_call.done.connect(func() -> void:
-		campaign.state.flags.append("end_seen")
+		campaign.state.flags.append(Campaign.ENDS[which])
 		campaign.save()
 		Sound.sting("win")
 		var lines := [["Missions flown", str(campaign.state.flown)], ["Ships in the hangar", str(campaign.state.ships.size())], ["Crew", ", ".join(campaign.state.people)]]
-		_menu("The end", "Thank you for flying.", [["The simulator", sim.open], ["Back to the map", map], ["Main menu", title]], title, lines))
+		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
 
 func _answer(i: int) -> void:
 	campaign.answer(i)
@@ -528,6 +538,7 @@ func start(from: int, keep := {}) -> void:
 		battle.add_child(battle.sortie)
 		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
 		battle.fit = c.fit()
+		battle.bonds = c.bonds()
 	if not keep.is_empty():
 		battle.stats = keep.stats
 		battle.carrier_hull = keep.hull
