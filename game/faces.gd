@@ -1,6 +1,6 @@
 class_name Faces
 ## Who is talking: a painted portrait from game/faces/<name>.webp when there is one, or a drawn stand-in.
-## Drawn in a box 100 wide and 100 high, then scaled. Eyes blink, and the mouth follows the voice.
+## Drawn in a box 100 wide and 100 high, then scaled. Eyes blink, and the mouth moves while a line is new.
 
 const PEOPLE := {
 	"Captain Adeyemi": {skin = Color(0.36, 0.22, 0.15), hair = Color(0.78, 0.8, 0.83), cut = "short", suit = Color(0.9, 0.94, 0.98), trim = Color(1.0, 0.76, 0.35), beard = true, wall = Color(0.05, 0.16, 0.26)},
@@ -286,13 +286,14 @@ static func _mask(c: CanvasItem, p: Dictionary, sway: Vector2, t: float, open: f
 	var glow: Color = p.trim
 	c.draw_line(at + Vector2(-13, -1), at + Vector2(13, -1), Color(glow, 0.35), 6.0, true)
 	c.draw_line(at + Vector2(-12, -1), at + Vector2(12, -1), glow.lightened(0.3), 2.0 + 0.4 * sin(t * 2.0), true)
-	for i in 5: # the grille lights up with the voice
+	for i in 5: # the grille lights up with the words
 		c.draw_line(at + Vector2(-8 + i * 4, 14), at + Vector2(-8 + i * 4, 21), Color(glow, 0.25 + 0.75 * clampf(open * 1.8 - absf(i - 2.0) * 0.25, 0.0, 1.0)), 1.7, true)
 
-## How loud the voice is now, as a mouth.
-static func voice() -> float:
-	var db := AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Voices"), 0)
-	return clampf((db + 34.0 - linear_to_db(maxf(Settings.data.voices, 0.01))) / 26.0, 0.0, 1.0)
+## How far open the mouth is, this many seconds into a line. It stops a little before the words go.
+static func mouth(line: String, since: float) -> float:
+	if since < 0.0 or since > 0.4 + line.length() * 0.045:
+		return 0.0
+	return clampf(0.35 + 0.4 * sin(since * 17.0) + 0.3 * sin(since * 7.3), 0.0, 1.0)
 
 ## The screen of a video call: the face, faint lines, and the name along the bottom.
 static func call_screen(c: CanvasItem, box: Rect2, who: String, t: float, open: float, f: Font, size_: int, look := "") -> void:

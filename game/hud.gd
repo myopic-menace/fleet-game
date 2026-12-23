@@ -460,7 +460,7 @@ func _radio(s: Vector2) -> void:
 		var box := Rect2(s.x * 0.5 - wide * 0.5 - 24 - 104, y - 26, 94, 94)
 		draw_rect(box.grow(2), Color(FOE if r.who == "Raider leader" else BLUE, 0.7 * a))
 		if a > 0.6:
-			Faces.draw(self, box, r.who, _t, Faces.voice(), Faces.mood(r.line, not battle.theirs().is_empty()))
+			Faces.draw(self, box, r.who, _t, Faces.mouth(r.line, Battle.reading_time(r.line) - r.left), Faces.mood(r.line, not battle.theirs().is_empty()))
 	if r.who != "":
 		text(Vector2(s.x * 0.5, y), r.who, 18, Color(FOE if r.who == "Raider leader" else BLUE, a), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	for k in rows.size():

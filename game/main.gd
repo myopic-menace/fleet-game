@@ -17,7 +17,6 @@ const FIELDS := [
 	["smooth", "Keep it smooth", [true, false], ["On", "Off"]],
 	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
 	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
-	["voices", "Voices", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
 ]
 
 var world: World
@@ -524,11 +523,9 @@ func captains_log(at := "") -> void:
 				rows.append({id = "end%d" % i, name = "The end of chapter " + CHAPTERS[i + 2], value = "▶", about = "See it again.", act = _again_film.bind(str(i), campaign.ending(i))})
 		var words: String = x.log[1]
 		var chose := campaign.chose(id)
-		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + ".", act = func() -> void: Sound.speak(x.log[0], words)})
+		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + ".", act = func() -> void: pass})
 	rows.append({id = "endstart", name = "The first evening", value = "▶", about = "See it again.", act = _again_film.bind("start", Campaign.story().opening)})
-	var box := list("The captain's log", "Choose a day to hear it.", rows, func() -> void:
-		Sound.hush()
-		map(), at)
+	var box := list("The captain's log", "Every flight, newest first.", rows, map, at)
 	(box.get_meta("note") as Label).custom_minimum_size.y = 118
 
 func _again_film(which: String, lines: Array) -> void:
@@ -657,7 +654,6 @@ func _ending(which: int) -> void:
 func _answer(i: int) -> void:
 	campaign.answer(i)
 	campaign.save()
-	Sound.hush()
 	map()
 
 func hangar(at := "ship") -> void:
@@ -970,8 +966,6 @@ func start(from: int, keep := {}) -> void:
 	_fade(0.0, 1.2)
 
 func _end_battle() -> void:
-	if get_tree().paused and battle: # left from the pause menu: nobody finishes that sentence
-		Sound.hush()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	if hud:
@@ -986,7 +980,6 @@ func _end_battle() -> void:
 func pause() -> void:
 	get_tree().paused = true
 	Controls.calm()
-	Sound.hold(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
 	var again := "Start again" if not mode.is_empty() or _step() == 0 else "Back to the checkpoint"
@@ -1060,7 +1053,6 @@ func resume() -> void:
 	_friend()
 	hud.visible = true
 	get_tree().paused = false
-	Sound.hold(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 ## The simulator's own way in.

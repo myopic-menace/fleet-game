@@ -10,6 +10,7 @@ var bold: Font = Hud.face(640)
 var stay := false # keep the last line up, while a question waits for its answer
 var _i := -1
 var _left := 0.0
+var _up := 0.0 # how long this line has been there
 var _t := 0.0
 var _over := false
 
@@ -28,12 +29,12 @@ func _next() -> void:
 	if _i + 1 >= lines.size():
 		_over = true
 		if not stay:
-			Sound.hush()
 			done.emit()
 			queue_free()
 		return
 	_i += 1
-	_left = maxf(Sound.speak(lines[_i][0], lines[_i][1]) + 0.7, 2.0 + 0.05 * String(lines[_i][1]).length())
+	_left = Battle.reading_time(lines[_i][1])
+	_up = 0.0
 
 func _input(e: InputEvent) -> void:
 	if stay or _over:
@@ -45,6 +46,7 @@ func _input(e: InputEvent) -> void:
 func _process(dt: float) -> void:
 	_t += dt
 	_left -= dt
+	_up += dt
 	if _left <= 0.0 and not _over:
 		_next()
 	queue_redraw()
@@ -65,7 +67,7 @@ func _draw() -> void:
 	draw_style_box(back, box)
 	var x := box.position.x + 26.0
 	if Faces.known(who):
-		Faces.draw(self, Rect2(box.position + Vector2(14, 14), Vector2(168, 168)), who, _t, Faces.voice(), Faces.mood(line))
+		Faces.draw(self, Rect2(box.position + Vector2(14, 14), Vector2(168, 168)), who, _t, Faces.mouth(line, _up), Faces.mood(line))
 		x += 180.0
 	draw_string(bold, Vector2(x, box.position.y + 44), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Hud.FOE if who == "Raider leader" else Hud.BLUE)
 	draw_multiline_string(font, Vector2(x, box.position.y + 78), line, HORIZONTAL_ALIGNMENT_LEFT, box.end.x - x - 24.0, 23, 4, Hud.INK)
