@@ -6,11 +6,11 @@ extends Node
 ##   beacons [points], optional seconds         escort {count, path, keep}
 ##   rescue {pods, seconds, keep}               sneak {path, eyes, alarm}
 ##   hold {seconds, every, waves}               scan {points, lines}
-##   giant                                      home
+##   giant (or giant "hive", "needle")          home
 ##   gather [waves]: come one after another until all are down
 ##   through [points]: fly along inside           lamps [points]: like beacons, but each stays lit
 ##   ships [{kind: frigate or cruiser, count, at, label}]: large ones, ours or theirs
-##   friends {kind, count, at, label}: others who fly on our side       come {scene piece}: something arrives
+##   friends {kind, count, at, label}: others who fly on our side       come {scene piece}: something arrives, or "quiet": true and it is just there
 ##   skim [points], alarm: stay below the canyon rim, or be seen
 ##   go {place, start, face, scene}: a flash, and we are somewhere else
 ##   refit share: our large ships get that much hull back, and full shields    boon seed: an upgrade to choose
@@ -200,6 +200,8 @@ func _rope(points: Array) -> void:
 ## A set piece drops in from far away.
 func _come(p: Dictionary) -> void:
 	var n := _piece(p.merged({ghost = true}))
+	if p.get("quiet", false): # it was simply not there a moment ago
+		return
 	var to := n.position
 	n.position = to - n.basis.z.normalized() * -9000.0
 	Sound.at("jump", to, 8.0, 0.6)
@@ -335,7 +337,7 @@ func _step(s: Dictionary) -> void:
 	elif s.has("sneak"): await _sneak(s.sneak)
 	elif s.has("hold"): await _hold(s.hold)
 	elif s.has("scan"): await _scan(s.scan)
-	elif s.has("giant"): await battle._the_gunship(s.giant if s.giant is Dictionary else {})
+	elif s.has("giant"): await battle._the_gunship(s.giant if s.giant is Dictionary else Gunship.KINDS[s.giant] if s.giant is String else {})
 	elif s.has("through"): await _through(s.through)
 	elif s.has("lamps"): await _lamps(s)
 	elif s.has("skim"): await _skim(s)
@@ -566,7 +568,7 @@ func _rescue(r: Dictionary) -> void:
 			battle.goal_note = "%d of %d aboard    %s of air" % [got, pods.size(), clock_text(air[best])]
 		if pods.size() - lost < int(r.get("keep", 1)):
 			battle._fail("The pods ran out of air")
-	battle.stats.saved = got
+	battle.stats.saved = int(battle.stats.get("saved", 0)) + got
 
 ## Watching eyes along a path. Speed and closeness make noise; too much of it and the alarm goes.
 func _sneak(s: Dictionary) -> void:
@@ -796,7 +798,7 @@ func _siege(s: Dictionary) -> void:
 		Sound.play("beacon", -4.0, 0.8)
 		if n % 8 == 0:
 			battle.tell("Tobin", "Big one. Big, big one.")
-			await battle._the_gunship()
+			await battle._the_gunship(Modes.giant(rng))
 		elif n % 8 == 1 and n > 1:
 			battle.tell("Captain Adeyemi", "Still here. Still flying. Here comes the next lot.")
 		if battle.over:

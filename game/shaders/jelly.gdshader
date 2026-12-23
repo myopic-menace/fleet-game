@@ -17,7 +17,7 @@ void vertex() {
 	VERTEX.xy *= open;
 }
 void fragment() {
-	float rim = pow(1.0 - abs(dot(NORMAL, VIEW)), 1.8);
+	float rim = pow(max(1.0 - abs(dot(NORMAL, VIEW)), 0.0), 1.8);
 	float t = phase * 6.283;
 	vec3 c = mix(color, vec3(1.0, 0.7, 0.4), clamp(joy, 0.0, 1.0) * 0.7);
 	ALBEDO = c * (thread ? 0.35 : 0.08 + rim * 1.25) * (0.8 + 0.3 * sin(t) + joy);

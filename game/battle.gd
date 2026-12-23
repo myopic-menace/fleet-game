@@ -85,7 +85,7 @@ var gone: Array[String] = [] # wingmates shot down for good this mission
 # the simulator
 var mode := {} # which mode and how it is set up, or empty in the story
 var boons: Array = [] # upgrades picked up so far
-var twist := "none"
+var twist := "none" # or two of them, with a + between
 var points := 0
 var combo := 0
 var combo_left := 0.0
@@ -169,18 +169,25 @@ func _ready() -> void:
 
 ## The trick of the day.
 func _twist() -> void:
-	match twist:
-		"glass": level = level.merged({hurt = level.hurt * 2.0}, true)
-		"darts":
-			player.darts_max = 24
-			player.darts = 24
-			player.kind.damage *= 0.5
-			player.lock_time = 0.6
-		"quick":
-			player.kind.speed *= 1.2
-			player.kind.boost *= 1.2
-	if twist == "glass":
-		player.kind.damage *= 2.0
+	for t in twist.split("+"):
+		match t:
+			"glass":
+				level = level.merged({hurt = level.hurt * 2.0}, true)
+				player.kind.damage *= 2.0
+			"darts":
+				player.darts_max = 24
+				player.darts = 24
+				player.kind.damage *= 0.5
+				player.lock_time = 0.6
+			"quick":
+				player.kind.speed *= 1.2
+				player.kind.boost *= 1.2
+			"salvage": player.leech += 2
+			"bare":
+				player.shield_max *= 0.3
+				player.shield = player.shield_max
+				player.hull_max *= 2.0
+				player.hull = player.hull_max
 
 func scored() -> bool:
 	return not mode.is_empty() and not mode.id in ["race", "wander", "ladder"]
@@ -358,7 +365,7 @@ func _bombers() -> void:
 	await wait(3.5)
 
 func _the_gunship(shape := {}) -> void:
-	var own: bool = shape.has("model") # one with its own part in the story brings its own words
+	var own: bool = shape.has("model") and not shape.has("few") # one with its own part in the story brings its own words
 	if not own:
 		Sound.music("calm")
 		say("Tobin", "Something big is dropping in. Really big.")
@@ -379,11 +386,13 @@ func _the_gunship(shape := {}) -> void:
 	gunship.set_physics_process(true)
 	fx.shock(spot, 380.0)
 	shake(0.5)
-	goal = "Break the gunship's four shield posts" if not own else "Break its shield posts"
-	if not own:
+	goal = shape.get("goal", "Break the gunship's four shield posts" if not own else "Break its shield posts")
+	if shape.has("say"):
+		say(shape.say[0], shape.say[1])
+	elif not own:
 		say("Ines", "A gunship. Its shield comes from those four glowing posts. Break them first.")
 	var kind: String = shape.get("helpers", "raider")
-	_arrive(kind, 2 if not own else 4, Vector3(-1500, 200, -900), 0.4, shape.get("label", ""))
+	_arrive(kind, shape.get("few", 2 if not own else 4), Vector3(-1500, 200, -900), 0.4, shape.get("label", ""))
 	var fresh := 24.0
 	_giant_there = true
 	while _giant_there and is_instance_valid(gunship) and not over:
@@ -398,7 +407,7 @@ func _the_gunship(shape := {}) -> void:
 		if fresh <= 0.0 and gunship.dying < 0.0:
 			fresh = 26.0 if not own else 44.0
 			if fighters().size() < 2:
-				_arrive(kind, 2 if not own else 4, Vector3(-1300, 300, -1100), 0.4, shape.get("label", ""))
+				_arrive(kind, shape.get("few", 2 if not own else 4), Vector3(-1300, 300, -1100), 0.4, shape.get("label", ""))
 		if gunship.open and gunship.dying < 0.0 and _flak <= 0.02 and randf() < 0.5:
 			gunship.hurt(4.0, gunship.position + Vector3(randf_range(-20, 20), 10, randf_range(-60, 60)))
 	gunship = null
@@ -407,7 +416,7 @@ func _the_gunship(shape := {}) -> void:
 
 func gunship_open() -> void:
 	goal = "Its shield is down. Hit the hull"
-	if not gunship.shape.has("model"):
+	if not gunship.shape.has("model") or gunship.shape.has("few"):
 		say("Captain Adeyemi", "Its shield is gone. All guns, on that ship!")
 	Sound.play("beacon", -3.0, 0.7)
 
@@ -533,7 +542,7 @@ func _arrive(kind: String, count: int, at: Vector3, sharp: float, called := "") 
 			spot.y = maxf(spot.y, world.ground.height(spot) + 140.0)
 		s.position = spot
 		s.damage_scale = level.foe_damage
-		if twist == "quick":
+		if "quick" in twist:
 			s.kind = s.kind.duplicate()
 			s.kind.speed *= 1.2
 			s.kind.boost *= 1.2

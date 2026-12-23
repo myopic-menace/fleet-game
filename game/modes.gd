@@ -4,6 +4,8 @@ extends RefCounted
 ## Anything drawn by lot comes from a seed, so the same day or course is the same for everyone.
 
 const KINDS := {
+	"daily": {name = "Patrol of the day", what = "A new mission with a twist every day. Fly it as often as you like; your best score counts.", place = false},
+	"week": {name = "The big patrol", what = "Five parts and two twists, with an upgrade after each part. A new one every Monday.", place = false},
 	"siege": {name = "Last stand", what = "Waves that never end. Guard the carrier, and pick an upgrade every other wave.", place = true},
 	"run": {name = "The long way home", what = "Eight flights in a row on one ship. Choose your route, keep your upgrades, and don't get shot down. Damage stays.", place = false},
 	"war": {name = "Win back the Reach", what = "Twelve places, two fleets, one map. Take one at a time, share out your frigates, and hold what you have.", place = false},
@@ -11,19 +13,21 @@ const KINDS := {
 	"guns": {name = "The gunner's chair", what = "Leave the ship at home and man the carrier's own guns. Four of them, and waves that never end.", place = true},
 	"wander": {name = "Just fly", what = "No enemies and no clock. Somebody hid old tins all over the Reach, a long time ago. See what you find.", place = true},
 	"ladder": {name = "The ladder", what = "Ten pilots, ten names on a wall, and yours at the bottom. One at a time, two darts each.", place = false},
-	"race": {name = "Ring races", what = "Seven courses against the clock, and against the ghost of your best run.", place = true},
-	"daily": {name = "Patrol of the day", what = "A new mission with a twist every day. Fly it as often as you like; your best score counts.", place = false},
-	"hunt": {name = "Giant hunt", what = "One gunship, one stopwatch.", place = true},
+	"race": {name = "Ring races", what = "Ten courses against the clock, and against the ghost of your best run.", place = true},
+	"hunt": {name = "Giant hunt", what = "Three giants, one stopwatch.", place = true},
 	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},
 }
 const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run", "well": "Downstream"}
 const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66, "well": 91}
-const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "skate": "Skates", "ace": "Aces", "giant": "A gunship", "fleet": "Their fleet"}
+const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "skate": "Skates", "ace": "Aces", "giant": "Giants", "fleet": "Their fleet"}
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8
-const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Gunship", "skim": "Stay low"}
+const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Giant", "skim": "Stay low", "lamps": "Light the lamps"}
 const LINE_NAMES := ["Daybreak", "Second Helping", "Good Company"]
-const HUNT_PAR := [300.0, 210.0, 150.0] # bronze, silver, gold
+const WEEK_PAR := [1.0e9, 320.0, 130.0] # how much you may be hurt
+const GIANTS := {"gunship": "The gunship", "hive": "The hive", "needle": "The needle"}
+const GIANT_NOTES := {"gunship": "Four shield posts and a lot of guns", "hive": "Six bays, and drones out of every one of them", "needle": "One great beam. Find something to hide behind"}
+const HUNT_PAR := {"gunship": [300.0, 210.0, 150.0], "hive": [330.0, 230.0, 165.0], "needle": [330.0, 230.0, 165.0]} # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
 const GUNS_PAR := [5.0, 9.0, 14.0]
 const LADDER_PAR := [1.0e9, 110.0, 45.0] # how much you may be hurt
@@ -55,6 +59,12 @@ const TWISTS := {
 	"swarm": {name = "Swarm day", what = "Twice as many drones"},
 	"quick": {name = "Quick hands", what = "Everyone flies faster"},
 	"sharp": {name = "Old hands", what = "They fly better than usual"},
+	"mined": {name = "Old mines", what = "Somebody left mines here, a long time ago"},
+	"flares": {name = "Restless sun", what = "It flares now and then. Find some shade"},
+	"guard": {name = "Good company", what = "A frigate flies with you, and takes your orders"},
+	"heavy": {name = "Heavy weather", what = "Bombers and lancers, and not much else"},
+	"bare": {name = "Bare metal", what = "Thin shields, and twice the hull"},
+	"salvage": {name = "Salvage day", what = "Every ship you down gives back 30 shield"},
 	"none": {name = "Clear skies", what = "No tricks today"},
 }
 
@@ -78,13 +88,45 @@ static func daily(date: String) -> Dictionary:
 	rng.seed = hash("fleet " + date)
 	var place: String = World.all_places()[rng.randi() % World.all_places().size()]
 	var ground: bool = World.PLACES[place].has("ground")
-	var twist: String = TWISTS.keys()[rng.randi() % TWISTS.size()]
-	var pool := ["fight", "race", "rescue", "escort", "hold", "sneak"] if not ground else ["skim", "race", "rescue"]
+	var twist: String = _twists(rng, place, 1)[0]
+	var pool := ["fight", "race", "rescue", "escort", "hold", "sneak", "lamps"] if not ground else ["skim", "race", "rescue"]
 	var legs := []
 	for i in 2:
 		legs.append(pool.pop_at(rng.randi() % pool.size()))
 	legs.append("giant" if not ground and rng.randf() < 0.3 else "fight")
 	return {id = "daily", place = place, twist = twist, legs = legs, seed = rng.randi(), date = date, ship = Campaign.SHIPS.keys()[rng.randi() % Campaign.SHIPS.size()]}
+
+## Tricks that work in a place, by lot.
+static func _twists(rng: RandomNumberGenerator, place: String, n: int) -> Array:
+	var pool: Array = TWISTS.keys()
+	if not place in World.open_places() or World.PLACES[place].has("ground"): # these need rocks, or a carrier
+		for one in ["mined", "flares", "guard", "heavy"]:
+			pool.erase(one)
+	var found := []
+	for i in n:
+		found.append(pool.pop_at(rng.randi() % pool.size()))
+		if n > 1:
+			pool.erase("none")
+	return found
+
+## Weeks begin on a Monday.
+static func this_week(date := today()) -> int:
+	return (int(Time.get_unix_time_from_datetime_string(date + "T00:00:00")) / 86400 + 3) / 7
+
+static func weekly(week: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("fleet week %d" % week)
+	var places := World.open_places().filter(func(p: String) -> bool: return not World.PLACES[p].has("ground"))
+	var place: String = places[rng.randi() % places.size()]
+	var twists := _twists(rng, place, 2)
+	while "none" in twists or ("alone" in twists and "guard" in twists):
+		twists = _twists(rng, place, 2)
+	var pool := ["race", "rescue", "escort", "sneak", "lamps"]
+	var legs := ["fight"]
+	for i in 2:
+		legs.append(pool.pop_at(rng.randi() % pool.size()))
+	legs.append_array(["hold", "giant"])
+	return {id = "week", place = place, twist = "+".join(twists), legs = legs, seed = rng.randi(), week = week, ship = Campaign.SHIPS.keys()[rng.randi() % Campaign.SHIPS.size()]}
 
 # ------------------------------------------------------------------ plans
 
@@ -121,12 +163,20 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 			p.start = Sortie.list(a - (b - a).normalized() * 330.0) if not world.ground else along(world, 349, 1, 1, 60.0)[0]
 			p.face = pts[0]
 		"hunt":
-			p.steps = [{wait = 1.0}, {giant = true}]
+			p.steps = [{wait = 1.0}, {giant = m.get("giant", "gunship")}]
 		"skirmish":
 			p.steps = _skirmish(m, rng)
-		"daily":
+		"daily", "week":
+			if "guard" in m.twist:
+				p.steps.append({ships = [{kind = "frigate", at = [420, 120, -480], label = LINE_NAMES[0]}], say = ["Captain Brandt", "Daybreak here. I will fly with you today, if you do not mind the company."], wait = 4.5})
+			if "mined" in m.twist:
+				p.steps.append({mines = {at = [0, 120, -950], spread = [900, 260, 420], count = 26}, say = ["Ines", "Old mines all over the place. Keep your distance, or shoot them first."], wait = 4.0})
+			if "flares" in m.twist:
+				p.steps.append({flares = {every = 32, burn = 4.0}})
 			for i in m.legs.size():
-				p.steps.append_array(leg(m.legs[i], 2 + i * 2, rng, world, world.ground == null, m.twist))
+				p.steps.append_array(leg(m.legs[i], 2 + i * (2 if m.id == "daily" else 1), rng, world, world.ground == null, m.twist))
+				if m.id == "week" and i + 1 < m.legs.size():
+					p.steps.append({music = "calm", say = _one(rng, WELL), wait = 2.5, refit = 0.4, boon = rng.randi()})
 			p.steps.append({music = "calm", wait = 2.0})
 		"war":
 			p.name = War.NODES[m.node].name
@@ -157,7 +207,8 @@ const INTRO := {
 	"escort": [["Captain Adeyemi", "Haulers crossing. Keep them flying."], ["Ines", "Slow friends today. Stay between them and trouble."]],
 	"hold": [["Captain Adeyemi", "They want the ring. They may not have it."], ["Ines", "Dig in. This will take a minute."]],
 	"skim": [["Captain Adeyemi", "Stay below the rim of the canyon, and nobody will see you."], ["Tobin", "Low and fast. Mind the arches."]],
-	"giant": [["Tobin", "Big one. Big, big one."], ["Captain Adeyemi", "A gunship is on its way. You know what to do."]],
+	"lamps": [["Captain Adeyemi", "Somebody put the lamps out along this road. Light them again, please."], ["Tobin", "Lamplighting! My second favourite job."]],
+	"giant": [["Tobin", "Big one. Big, big one."], ["Captain Adeyemi", "Something very large is on its way. You know what to do."]],
 }
 
 static func _one(rng: RandomNumberGenerator, from: Array) -> Array:
@@ -165,7 +216,7 @@ static func _one(rng: RandomNumberGenerator, from: Array) -> Array:
 
 ## One part of a mission: what happens, sized by depth (1 easy, 9 hard).
 static func leg(kind: String, depth: int, rng: RandomNumberGenerator, world: World, carrier: bool, twist: String) -> Array:
-	var sharp := clampf(0.28 + depth * 0.055 + (0.2 if twist == "sharp" else 0.0), 0.2, 0.95)
+	var sharp := clampf(0.28 + depth * 0.055 + (0.2 if "sharp" in twist else 0.0), 0.2, 0.95)
 	var open := {say = _one(rng, INTRO[kind]), wait = 3.0, check = true}
 	var fighting := {music = "battle", goal = "Clear the area", gather = groups(rng, depth, 4.0 + depth * 1.3, carrier, sharp, twist)}
 	match kind:
@@ -178,6 +229,11 @@ static func leg(kind: String, depth: int, rng: RandomNumberGenerator, world: Wor
 				far += Sortie.v(pts[i]).distance_to(Sortie.v(pts[i + 1]))
 			var each := far / 165.0 * (1.12 - depth * 0.012) / pts.size()
 			return [open, {music = "battle", goal = "Beat the clock", beacons = pts, seconds = 16.0 + each * 2.0, back = each}]
+		"lamps":
+			var waves := []
+			for i in 2 + depth / 3:
+				waves.append({when = 7.0 + i * 15.0, kind = _one_kind(rng, depth), count = 2 + depth / 5, at = [rng.randf_range(-700, 700), rng.randf_range(-100, 400), -1500], sharp = sharp})
+			return [open, {music = "battle", goal = "Light the lamps", lamps = path(rng, world, 6 + depth / 3, 420.0, 640.0), waves = waves}, {goal = "Drive off the rest", clear = 0}]
 		"skim":
 			var way := along(world, rng.randi() % 360, 12 + depth / 2, 11, 38.0)
 			return [open, {goal = "Follow the canyon, below the rim", skim = way, alarm = {count = 3 + depth / 3, at = [0, 500, 0], sharp = sharp}}, {music = "battle", goal = "Drive them off", gather = groups(rng, depth, 1.5 + depth * 0.6, false, sharp, twist)}]
@@ -203,7 +259,13 @@ static func leg(kind: String, depth: int, rng: RandomNumberGenerator, world: Wor
 		"hold":
 			var waves := groups(rng, depth, 8.0 + depth * 1.5, carrier, sharp, twist)
 			return [open, {music = "battle", goal = "Hold until help comes", hold = {seconds = 60.0 + depth * 3.0, every = maxf(17.0 - depth * 0.6, 10.0), most = 6 + depth / 2, waves = waves}}]
-	return [open, {giant = true}]
+	return [open, {giant = giant_name(rng)}]
+
+static func giant_name(rng: RandomNumberGenerator) -> String:
+	return Gunship.KINDS.keys()[rng.randi() % Gunship.KINDS.size()]
+
+static func giant(rng: RandomNumberGenerator) -> Dictionary:
+	return Gunship.KINDS[giant_name(rng)]
 
 static func _one_kind(rng: RandomNumberGenerator, depth: int) -> String:
 	var r := rng.randf()
@@ -226,7 +288,7 @@ static func _war(m: Dictionary, rng: RandomNumberGenerator, world: World) -> Arr
 		"siege":
 			steps = [{ships = ours, say = ["Captain Adeyemi", "This is their door. All ships, knock."], wait = 4.0},
 				{music = "grand", goal = "Break their guard", ships = theirs, gather = groups(rng, depth, 5.0, true, sharp)},
-				{say = ["Ines", "That was the guard. Now the big one."], wait = 3.0}, {giant = true}]
+				{say = ["Ines", "That was the guard. Now the big one."], wait = 3.0}, {giant = giant_name(rng)}]
 		"hold":
 			steps = leg("hold", depth, rng, world, true, "none")
 			steps[0].ships = ours
@@ -252,7 +314,7 @@ static func _line(rng: RandomNumberGenerator) -> Array:
 		if i < 3:
 			steps.append({music = "calm", say = LULL[i], refit = 0.5, wait = 3.5, boon = rng.randi()})
 	steps.append({say = ["Tobin", "Big one. Big, big one."], wait = 2.0})
-	steps.append({goal = "Break their flagship", giant = true})
+	steps.append({giant = giant_name(rng)})
 	steps.append({music = "calm", say = ["Captain Brandt", "The line held. That was good company, Lark One."], wait = 4.0})
 	return steps
 
@@ -263,7 +325,7 @@ static func _skirmish(m: Dictionary, rng: RandomNumberGenerator) -> Array:
 	var steps: Array = [{music = "battle", wait = 1.0}]
 	if m.foes == "giant":
 		for i in {"few": 1, "many": 2, "lots": 3}[m.size]:
-			steps.append({giant = true})
+			steps.append({giant = giant_name(rng)})
 		return steps
 	if m.foes == "fleet": # frigates on our side against as many cruisers and one more
 		var n: int = {"few": 1, "many": 2, "lots": 3}[m.size]
@@ -290,12 +352,13 @@ const COST := {"raider": 1.0, "wasp": 0.42, "bomber": 1.7, "lancer": 1.6, "pike"
 ## Spends a budget on groups of raiders. Deeper means more kinds.
 static func groups(rng: RandomNumberGenerator, depth: int, budget: float, carrier: bool, sharp: float, twist := "none") -> Array:
 	var pool := ["raider", "raider"]
-	if depth >= 2: pool.append_array(["wasp", "wasp"] if twist != "swarm" else ["wasp", "wasp", "wasp", "wasp", "wasp"])
+	if depth >= 2: pool.append_array(["wasp", "wasp"] if not "swarm" in twist else ["wasp", "wasp", "wasp", "wasp", "wasp"])
 	if depth >= 3 and carrier: pool.append("bomber")
 	if depth >= 3: pool.append("pike")
 	if depth >= 4: pool.append("lancer")
 	if depth >= 5: pool.append("warden")
 	if depth >= 7: pool.append("ace")
+	if "heavy" in twist: pool = ["bomber", "bomber", "lancer", "raider"] if carrier else ["lancer", "lancer", "raider"]
 	var found := []
 	var one := {}
 	while budget > 0.4 and found.size() < 14:
@@ -311,7 +374,7 @@ static func groups(rng: RandomNumberGenerator, depth: int, budget: float, carrie
 		if n > 1 and kind != "wasp":
 			n = rng.randi_range(1, n) if budget < 4.0 else n
 		budget -= n * COST[kind]
-		if kind == "wasp" and twist == "swarm":
+		if kind == "wasp" and "swarm" in twist:
 			n *= 2
 		found.append(_group(rng, kind, n, sharp + (0.2 if kind == "ace" else 0.0)))
 	return found
@@ -436,7 +499,7 @@ static func fork(run: Dictionary) -> Array:
 	rng.seed = hash([int(run.seed), int(run.leg), "fork"])
 	if int(run.leg) >= LEGS - 1:
 		return [{leg = "giant", place = "storm", carrier = true, seed = rng.randi()}]
-	var pool := ["fight", "fight", "race", "rescue", "sneak", "escort"]
+	var pool := ["fight", "fight", "race", "rescue", "sneak", "escort", "lamps"]
 	if int(run.leg) >= 2:
 		pool.append_array(["hold", "fight"])
 	if int(run.leg) == 4:

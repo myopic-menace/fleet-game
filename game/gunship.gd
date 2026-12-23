@@ -5,6 +5,17 @@ extends Node3D
 const NODES := [Vector3(0, 23, 18), Vector3(0, -21, 18), Vector3(31, 4, 52), Vector3(-31, 4, 52)]
 const TURRETS := [Vector3(0, 9.8, -60), Vector3(-13, 12.5, 0), Vector3(13, 12.5, 0), Vector3(0, -10.5, -47), Vector3(-9, -12.2, 39), Vector3(9, -12.2, 39)]
 
+## Giants that can turn up anywhere outside the story. The plain gunship brings its own words.
+const KINDS := {
+	"gunship": {},
+	"hive": {model = "hive", name = "The hive", hull = 900.0, core = 40.0, wide = 125.0, brood = 13.0, posts_are = "Launch bay",
+		posts = [[52, 2, -28], [-52, 2, -28], [57, 2, 9], [-57, 2, 9], [51, 2, 45], [-51, 2, 45]], guns = [[0, 16.6, -51], [0, 22.6, 18], [0, 17.2, 60], [0, -18.2, -21], [0, -18.4, 39]],
+		helpers = "wasp", label = "Drone", few = 2, say = ["Ines", "It is full of drones. They come out of those six bays. Shut the bays, and it has nothing left."], goal = "Shut its six bays"},
+	"needle": {model = "needle", name = "The needle", hull = 700.0, post_hull = 110.0, core = 24.0, wide = 120.0, beam = [0, 27.0, -1.4],
+		posts = [[0, 46, 42], [-40, -23, 42], [40, -23, 42], [0, -36, -34], [-31, 18, -34]], guns = [[0, 10.4, -62], [0, 15, 64], [0, -10.2, -59], [0, -14.8, 17], [0, -14.2, 76]],
+		helpers = "raider", label = "", few = 2, say = ["Ines", "That whole ship is one gun. When the red line finds you, get behind a rock. Or hit the lens."], goal = "Break its five shield posts"},
+}
+
 class Part extends Target:
 	var ship: Gunship
 	var post := false
@@ -37,6 +48,8 @@ var _boom := 0.0
 var _size := 1.0
 var _glows: Array[Node3D] = []
 var _lights := 0
+var beam: GreatBeam
+var _brood := 5.0
 
 func _ready() -> void:
 	hull = shape.get("hull", hull)
@@ -66,7 +79,7 @@ func _ready() -> void:
 		cs.shape = sh
 		body.add_child(cs)
 	for at: Vector3 in _spots("posts", NODES):
-		var p := _part("Shield post", at, 9.0, 150.0)
+		var p := _part(shape.get("posts_are", "Shield post"), at, 9.0, shape.get("post_hull", 150.0))
 		p.post = true
 		p.ball = preload("res://models/shield_node.glb").instantiate()
 		ShipMaterials.dress(p.ball, 20.0, 6.0)
@@ -79,6 +92,13 @@ func _ready() -> void:
 		var t := _part("Turret", at, 5.0, 60.0)
 		t.on_map = false
 		turrets.append(t)
+	if shape.has("beam"):
+		beam = GreatBeam.new()
+		beam.battle = battle
+		beam.ship = self
+		beam.position = Sortie.v(shape.beam) * _size
+		beam.lens = _part("Lens", beam.position + Vector3(0, 5, 0), 10.0, 420.0)
+		add_child(beam)
 	core = Core.new()
 	(core as Core).ship = self
 	core.battle = battle
@@ -122,11 +142,11 @@ func part_lost(p: Part) -> void:
 		battle.gunship_open()
 	elif p.post:
 		if posts_left() == 1:
-			battle.say("Ines", "One post left.")
+			battle.say("Ines", "One post left." if not shape.has("brood") else "One bay left.")
 		elif posts_left() == posts.size() / 2:
 			battle.say("Ines", "Halfway through its shield.")
 		elif posts_left() == posts.size() - 1:
-			battle.say("Ines", "That's one post down.")
+			battle.say("Ines", "That's one post down." if not shape.has("brood") else "That is one bay shut.")
 
 func body_hit(damage: float, at: Vector3, _by: Target, mine: bool) -> void:
 	if dying >= 0.0:
@@ -163,6 +183,22 @@ func _fall_asleep() -> void:
 		set_physics_process(false)
 		battle.gunship_gone()
 
+## Drones come out of the bays that are still open, one bay after another.
+func _launch(dt: float) -> void:
+	if not shape.has("brood"):
+		return
+	_brood -= dt
+	if _brood > 0.0:
+		return
+	var bays := posts.filter(func(p: Part) -> bool: return p.alive)
+	if bays.is_empty() or battle.fighters().size() >= 9:
+		return
+	_brood = float(shape.brood) * 2.0 / (1.0 + bays.size() * 0.34) / battle.level.foe_rate
+	var bay: Part = bays.pick_random()
+	var out := global_basis * Vector3(signf(bay.position.x), 0, 0)
+	battle._arrive("wasp", 2 if bays.size() > 3 else 3, bay.global_position + out * 34.0, 0.4, "Drone")
+	Sound.at("jump", bay.global_position, 0.0, 1.7)
+
 func _physics_process(dt: float) -> void:
 	# slowly round the front of the carrier and back again, never through it
 	_angle += dt * 0.014
@@ -198,6 +234,9 @@ func _physics_process(dt: float) -> void:
 		basis = basis.slerp(b, 1.0 - exp(-0.35 * dt)).orthonormalized()
 	for p in posts + turrets:
 		p.vel = vel
+	if beam:
+		beam.lens.vel = vel
+	_launch(dt)
 	core.vel = vel
 	for t in turrets:
 		if not t.alive:

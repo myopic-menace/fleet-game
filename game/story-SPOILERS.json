@@ -70,7 +70,40 @@
      "clear": 0
     },
     {
-     "music": "calm",
+     "say": ["Captain Adeyemi", "The convoy is at the edge of the rocks, and it cannot see its own nose. Light the small lamps, Lark One. Show them the way in."],
+     "wait": 7,
+     "check": true,
+     "music": "calm"
+    },
+    {
+     "goal": "Light the way in",
+     "lamps": [
+      [-900, 120, 700],
+      [-1250, 60, 100],
+      [-1000, 160, -500],
+      [-450, 80, -850]
+     ],
+     "lines": [
+      ["Ines", "One. They have seen it. They are turning."],
+      ["Tobin", "I like this job better than the shooting one. Nobody tell the shooting one."],
+      ["Ines", "More raiders behind you. Keep going, we have them!"],
+      ["Ines", "That is the last lamp. Look back, Lark One. Look at that."]
+     ],
+     "waves": [
+      {
+       "when": 14,
+       "kind": "raider",
+       "count": 2,
+       "at": [-1600, 400, -1500],
+       "sharp": 0.35
+      }
+     ]
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
      "say": ["Captain Adeyemi", "The convoy sees the light. Come home, Larks."],
      "wait": 3
     },
@@ -80,7 +113,7 @@
    ],
    "at": [-2.0, -1.1, 1.1],
    "chapter": 1,
-   "par": 120
+   "par": 165
   },
   "haulers": {
    "name": "Three slow ships",
@@ -132,9 +165,9 @@
      }
     },
     {
-     "check": true,
      "say": ["Raider leader", "Lark One. We take the cores and leave the crews. Count them, if you like. We always leave the crews."],
-     "wait": 8
+     "wait": 8,
+     "check": true
     },
     {
      "say": ["Tobin", "He is right, you know. I counted."],
@@ -142,8 +175,35 @@
      "clear": 0
     },
     {
+     "say": ["Ines", "One more, and it is a heavy one. It carries torpedoes. They are slow, so shoot them down before they reach the carrier."],
+     "wait": 7,
+     "check": true
+    },
+    {
+     "goal": "Stop the bomber",
+     "gather": [
+      {
+       "kind": "bomber",
+       "count": 1,
+       "at": [1500, 300, -1500],
+       "sharp": 0.35
+      },
+      {
+       "kind": "raider",
+       "count": 2,
+       "at": [1300, 500, -1700],
+       "sharp": 0.4
+      }
+     ]
+    },
+    {
      "music": "calm",
-     "wait": 2
+     "say": ["Raider leader", "Good flying. I would like that ship on my side of the table one day. Until then, keep your haulers warm."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Tobin", "Did he just compliment us? Are we allowed to like him? I am asking for myself."],
+     "wait": 5.5
     },
     {
      "home": true
@@ -151,7 +211,7 @@
    ],
    "at": [0.1, 1.2, 0.6],
    "chapter": 1,
-   "par": 140
+   "par": 165
   },
   "pods": {
    "name": "Every last pod",
@@ -182,9 +242,9 @@
      }
     },
     {
-     "check": true,
      "say": ["Ines", "One of these pods is not ours. Raider markings. They are asking, very politely, if there is tea."],
-     "wait": 8
+     "wait": 8,
+     "check": true
     },
     {
      "music": "battle",
@@ -197,8 +257,31 @@
      "clear": 0
     },
     {
+     "say": ["Wick", "Hello? Sorry. It is me, in the pod with the wrong paint. There was a sixth pod. The cook. He went the other way."],
+     "wait": 7.5,
+     "check": true,
+     "music": "deep"
+    },
+    {
+     "say": ["Captain Adeyemi", "Then so do we. Lark One, find that cook."],
+     "goal": "Find the sixth pod",
+     "rescue": {
+      "seconds": 60,
+      "keep": 1,
+      "pods": [
+       [1150, -80, 1000]
+      ]
+     }
+    },
+    {
+     "check": true,
      "music": "calm",
-     "wait": 2
+     "say": ["Ines", "Got him. He is cold, and cross, and he wants to know who has been looking after the soup."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Tobin", "The raider told us about the cook. They did not have to do that."],
+     "wait": 5
     },
     {
      "home": true
@@ -221,7 +304,7 @@
    },
    "at": [2.0, 2.0, 0.8],
    "chapter": 1,
-   "par": 90
+   "par": 145
   },
   "boneyard": {
    "name": "The quiet place",
@@ -256,9 +339,40 @@
      }
     },
     {
+     "say": ["Ines", "Wait. There are lights on, over there. A whole row of them. There is nobody out here to leave a light on."],
+     "wait": 7,
      "check": true,
+     "music": "deep"
+    },
+    {
+     "goal": "Follow the lights",
+     "lamps": [
+      [950, 140, 900],
+      [1350, 40, 350],
+      [1250, 180, -350],
+      [750, 60, -900]
+     ],
+     "out": true,
+     "lines": [
+      ["Tobin", "It went out. I did not touch it. You all saw me not touch it."],
+      ["Ines", "And that one. Each of them waits until we are close."],
+      ["Ines", "They are not being put out because of us. Something is doing its round. We are just walking behind it."],
+      ["Tobin", "Can we walk slower?"]
+     ]
+    },
+    {
+     "check": true,
+     "dark": 8,
+     "goal": "",
+     "wait": 2.5
+    },
+    {
      "say": ["Ines", "Something is moving out there. Slow, and very big. It is gone."],
      "wait": 6
+    },
+    {
+     "say": ["Captain Adeyemi", "I saw it on your camera. Come home, Larks. Quietly, and do not tell the mess about it before breakfast."],
+     "wait": 6.5
     },
     {
      "home": true
@@ -266,7 +380,7 @@
    ],
    "at": [0.6, -2.6, 1.5],
    "chapter": 1,
-   "par": 80
+   "par": 120
   },
   "lantern": {
    "name": "Where they go",
@@ -306,8 +420,28 @@
     {
      "check": true,
      "goal": "",
+     "music": "calm",
      "say": ["Ines", "That is not a base. Those are windows. There is washing on a line."],
      "wait": 7
+    },
+    {
+     "goal": "Look closer",
+     "scan": {
+      "points": [
+       [560, 190, 1420],
+       [470, 60, 1610],
+       [300, 230, 1530]
+      ],
+      "lines": [
+       ["Ines", "A school. There are drawings stuck to the inside of the glass. They have drawn trees. All the trees are blue."],
+       ["Tobin", "They have never seen one. Have they? They have never seen a tree."],
+       ["Ines", "And here are our cores. All of them, wired in a row. Half the station is dark, so the rest can stay warm."]
+      ]
+     }
+    },
+    {
+     "wait": 8,
+     "goal": ""
     },
     {
      "say": ["Raider leader", "Four thousand people, Lark One, and a heart that stops this winter. Now you know what the cores are for."],
@@ -319,6 +453,10 @@
      ],
      "say": ["Captain Adeyemi", "Wick told me I would not believe it. Wick was right."],
      "wait": 5
+    },
+    {
+     "say": ["Tobin", "Captain? I do not want to be on the other side of this one."],
+     "wait": 4.5
     },
     {
      "home": true
@@ -340,7 +478,21 @@
    },
    "at": [2.7, -0.4, 0.9],
    "chapter": 1,
-   "par": 160
+   "par": 205,
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [420, 140, 1500],
+     "turn": 200,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    }
+   ]
   },
   "ring": {
    "name": "Hold the ring",
@@ -378,6 +530,7 @@
       "most": 6,
       "waves": [
        {
+        "kind": "raider",
         "count": 3,
         "at": [1500, 200, -900],
         "sharp": 0.45
@@ -389,6 +542,7 @@
         "sharp": 0.4
        },
        {
+        "kind": "raider",
         "count": 2,
         "at": [200, 600, 1500],
         "sharp": 0.5
@@ -397,10 +551,62 @@
      }
     },
     {
+     "say": ["Raider leader", "My people are in the water, Lark One. So to speak. I am asking. I have not asked anybody for anything in twenty years."],
+     "wait": 7.5,
+     "check": true
+    },
+    {
+     "say": ["Captain Adeyemi", "All ships, stop firing. Everybody in a pod gets a seat and a blanket. Everybody. Go!"],
+     "goal": "Bring in the pods, theirs and ours",
+     "rescue": {
+      "seconds": 85,
+      "keep": 4,
+      "pods": [
+       [600, 120, -700],
+       [1100, 40, -300],
+       [900, 200, 500],
+       [200, 80, 1000],
+       [-600, 160, 800],
+       [-1000, 100, 100]
+      ]
+     }
+    },
+    {
+     "say": ["Tobin", "I have three raiders and a dog in my hold. The dog is flying better than I am."],
+     "wait": 5.5,
      "check": true,
-     "music": "calm",
+     "music": "deep"
+    },
+    {
+     "dark": 16,
+     "goal": "",
+     "wait": 4
+    },
+    {
+     "come": {
+      "quiet": true,
+      "model": "colossus",
+      "at": [-900, 520, -2600],
+      "turn": 25,
+      "size": 2.6,
+      "balls": [
+       [0, 0, -90, 70],
+       [0, 0, 60, 70],
+       [0, 0, 180, 55],
+       [0, 0, 290, 35]
+      ]
+     },
+     "wait": 0.2
+    },
+    {
      "say": ["Ines", "Look behind them. The stars are going out, one at a time. Something is standing in front of them."],
-     "wait": 8
+     "wait": 8,
+     "look": "colossus"
+    },
+    {
+     "say": ["Raider leader", "That is what we were running from. I am sorry. We have brought it to your door."],
+     "wait": 6,
+     "look": "colossus"
     },
     {
      "home": true
@@ -408,7 +614,7 @@
    ],
    "at": [3.4, -2.7, 1.5],
    "chapter": 1,
-   "par": 160
+   "par": 220
   },
   "clouds": {
    "name": "Below the rim",
@@ -8668,6 +8874,195 @@
     }
    ],
    "par": 135
+  },
+  "bees": {
+   "side": true,
+   "parts": 35,
+   "name": "One careless owner",
+   "kind": "giant",
+   "chapter": 2,
+   "place": "dusk",
+   "needs": [
+    "rivals"
+   ],
+   "at": [-1.9, -2.5, 0.9],
+   "about": "Somebody has bought a drone carrier, second hand, and lost the instructions.",
+   "steps": [
+    {
+     "say": ["Rook", "You remember my old second in command. He has bought himself a drone carrier. Second hand. It does not do what he says, and it has followed him home."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Tobin", "Like a puppy."],
+     "wait": 2.2
+    },
+    {
+     "say": ["Rook", "Like nine hundred puppies, with knives. There are two haulers on that road. Please get there first."],
+     "wait": 6
+    },
+    {
+     "music": "battle",
+     "goal": "Get the haulers clear",
+     "escort": {
+      "count": 2,
+      "keep": 1,
+      "path": [
+       [-900, 420, -1300],
+       [100, 480, -1000],
+       [1200, 460, -1100],
+       [1800, 480, -200]
+      ],
+      "waves": [
+       {
+        "when": 7,
+        "kind": "wasp",
+        "count": 5,
+        "at": [300, 500, -2100],
+        "sharp": 0.45,
+        "label": "Drone"
+       },
+       {
+        "when": 20,
+        "kind": "wasp",
+        "count": 6,
+        "at": [1700, 300, -1700],
+        "sharp": 0.45,
+        "label": "Drone"
+       },
+       {
+        "when": 34,
+        "kind": "wasp",
+        "count": 5,
+        "at": [2300, 200, -400],
+        "sharp": 0.45,
+        "label": "Drone"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "wait": 1.5
+    },
+    {
+     "giant": "hive"
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Rook", "He asks me to say thank you. He also asks if you want to buy a drone carrier. It has one careless owner."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Tobin", "One of the little ones is still following me. It is not shooting. It just looks at me. Captain, I am calling it Biscuit."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 420
+  },
+  "longgun": {
+   "side": true,
+   "parts": 40,
+   "name": "The long gun",
+   "kind": "giant",
+   "chapter": 4,
+   "place": "reef",
+   "needs": [
+    "papers"
+   ],
+   "at": [1.2, 1.1, 0.9],
+   "about": "A very old weapon has woken up in the reef. Rook knows who built it.",
+   "steps": [
+    {
+     "say": ["Rook", "There is a ship in that reef that is mostly a gun. It is older than I am. My grandfather helped to build it, and he was sorry about it for the rest of his life."],
+     "wait": 9
+    },
+    {
+     "say": ["Rook", "The scrap crews have found it, and they have found the switch. I would like it to be over. I would like to be there when it is."],
+     "wait": 7.5
+    },
+    {
+     "goal": "Go in between the rocks",
+     "music": "deep",
+     "beacons": [
+      [450, 40, -800],
+      [950, 120, -1050],
+      [1400, 60, -600]
+     ],
+     "lines": []
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Ines", "Scrap crews, dead ahead. They know we are here."],
+     "goal": "Clear the way",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [1700, 300, 300],
+       "sharp": 0.5,
+       "label": "Scrapper"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-900, 300, -1500],
+       "sharp": 0.5,
+       "label": "Scrapper"
+      },
+      {
+       "kind": "lancer",
+       "count": 1,
+       "at": [600, 500, 1500],
+       "sharp": 0.5,
+       "label": "Scrapper"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "friends": {
+      "count": 2,
+      "at": [-700, 200, -900],
+      "label": "Rook's pilot"
+     },
+     "say": ["Rook", "It is awake. Stay behind the rocks when it looks at you. My grandfather used to say: the gun is not clever, it is only patient."],
+     "wait": 7.5
+    },
+    {
+     "giant": "needle"
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Rook", "That is that, then. That is that, old man. You can sleep."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Rook", "The lens did not break. I have an idea about that. The gardeners at Hollow Station say they are short of sunshine."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Ines", "He is going to grow tomatoes with it."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Rook", "I am going to grow a great many tomatoes with it."],
+     "wait": 4
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 480
   }
  },
  "talks": {

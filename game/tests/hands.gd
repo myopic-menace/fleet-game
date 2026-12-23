@@ -380,7 +380,7 @@ func simulator() -> void:
 	await press(JOY_BUTTON_A)
 	await frames(6)
 	check(m.menu != null and get_viewport().gui_get_focus_owner().text == "Last stand", "the simulator opens")
-	for k in Modes.KINDS.size() - 1:
+	for k in Modes.KINDS.size() - 1 - Modes.KINDS.keys().find("siege"):
 		await press(JOY_BUTTON_DPAD_DOWN)
 	check(get_viewport().gui_get_focus_owner().text == "Free battle", "the D-pad walks the whole list")
 	await press(JOY_BUTTON_A)
@@ -540,6 +540,12 @@ func simulator() -> void:
 			var d := Modes.daily("%d-%d" % [2027 + y, i])
 			if not World.PLACES.has(d.place) or d.legs.size() != 3:
 				check(false, "day %d" % i)
+	check(Modes.this_week("2026-12-20") + 1 == Modes.this_week("2026-12-21") and Modes.this_week("2026-12-21") == Modes.this_week("2026-12-27"), "weeks begin on a Monday")
+	for i in 160: # and every week
+		var big := Modes.weekly(2970 + i)
+		var two: PackedStringArray = big.twist.split("+")
+		if two.size() != 2 or two[0] == two[1] or big.legs.size() != 5 or not World.PLACES.has(big.place):
+			check(false, "week %d" % i)
 	m.title()
 	await frames(12)
 	check(World.with_carrier and m.world.place == "home", "and everything is put back")

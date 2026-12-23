@@ -152,6 +152,55 @@ def gunship():
     p.cyl(G,(0,-7,0),.16,.12,1.4,'Y',16)
     for x,y,z in G_TURRETS: sg=1 if z>0 else -1; p.cyl(G,(x,y,z),.24,.24,.12,'Z',18); p.sph(H,(x,y,z+sg*.06),.18,seg=14)
     finish(p,13,'gunship',.012)
+HIVE_BAY=[(3.15,-1.9,.1),(3.5,.6,.1),(3.1,3.0,.1)]
+def hive():
+    """theirs, and wide: a domed back of overlapping plates over six lit bays, where the drones sleep"""
+    p=Part('h'); H,D,G,B,X,A=M('raider'),M(dark),M('copper'),M(red),M(greeb),M(amber); R=random.Random(88)
+    p.loft(H,[(-5.4,0,0,.3,.12),(-4.4,0,.05,1.5,.55),(-2.4,0,.12,2.6,.95),(.4,0,.16,3.0,1.1),(3.2,0,.1,2.6,.95),(5.0,0,.05,1.5,.6),(5.8,0,0,.8,.35)],48,2.5)
+    for k,y in enumerate([-3.6,-2.3,-1.0,.3,1.6,2.9,4.2]): # plates along the back, each over the next
+        w=2.75*(1-((y-.3)/6.2)**2)**.5; h=1.12*(1-((y-.3)/6.4)**2)**.5
+        p.loft(H,([(y-1.5,0,.1,w*.12,h*.12),(y-1.2,0,.12,w*.5,h*.55),(y-.7,0,.15,w*.82,h*.88)] if k==0 else [(y-.75,0,.16,w*.86,h*.98)])+[(y-.1,0,.2,w*.98,h*1.1),(y+.5,0,.22,w*1.02,h*1.17),(y+.56,0,.2,w*.9,h*1.02)],44,2.4)
+        p.arc(B,(0,y+.6,.18),w*.93,.02,h*1.07/(w*.93),25,155,w=2,seg=50); p.arc(G,(0,y+.46,.22),w*1.0,.045,h*1.15/w,18,162,seg=50)
+    for s in(1,-1):
+        for x,y,z in HIVE_BAY: # a six-sided mouth, a lit throat, teeth round the rim
+            p.cyl(H,(s*(x-.35),y,z),1.02,.86,.9,'X' ,6); p.cyl(G,(s*(x+.1),y,z),.88,.88,.06,'X',6); p.cyl(D,(s*(x+.12),y,z),.74,.74,.08,'X',6); p.cyl(B,(s*(x+.17),y,z),.56,.56,.02,'X',6); p.cyl(D,(s*(x+.19),y,z),.4,.4,.03,'X',6)
+            for k in range(6):
+                a=k*math.pi/3; p.box(X,(s*(x+.16),y+.8*math.cos(a),z+.8*math.sin(a)),(.3,.13,.13))
+        # two long feelers in front
+        p.sweep(H,[(s*1.0,-4.3,-.1),(s*1.7,-5.6,-.1),(s*1.9,-7.0,-.05),(s*1.5,-8.4,0),(s*.9,-9.2,.02)],.3,.26); p.sweep(B,[(s*1.42,-5.7,-.08),(s*1.62,-7.0,-.03),(s*1.3,-8.2,0)],.03,.08)
+        for k in range(5): p.cyl(D,(s*(1.75+.12*math.sin(k)),-5.7-k*.55,-.07),.2,.2,.1,'Y',14)
+        p.loft(H,[(3.0,s*1.2,-.9,.1,.1),(3.8,s*1.25,-.95,.5,.42),(6.0,s*1.2,-.8,.52,.44),(6.8,s*1.15,-.75,.4,.34)],24); p.cyl(D,(s*1.15,6.85,-.75),.36,.44,.24,'Y',28); p.cyl(B,(s*1.15,6.98,-.75),.33,.33,.02,'Y',28)
+        for k in range(70):
+            y=R.uniform(-4,4.6); w=2.95*(1-((y-.3)/6.4)**2)**.5
+            if R.random()<.7: p.box(A,(s*w*.985,y,R.choice([-.28,-.4,.42])),(.05,R.choice([.05,.05,.12]),.03))
+    p.loft(D,[(-4.4,0,-.4,.6,.1),(-2,0,-.8,1.3,.25),(2.5,0,-.82,1.4,.28),(4.6,0,-.5,.7,.12)],24,3)
+    for k in range(110): y=R.uniform(-3,4); p.box(R.choice([X,D,X]),(R.uniform(-1.2,1.2),y,-.98-.08*R.random()),(R.choice([.08,.16,.3]),R.choice([.12,.24,.5]),R.uniform(.08,.26)))
+    for x,y,z in HIVE_T: sg=1 if z>0 else -1; p.cyl(G,(x,y,z),.24,.24,.12,'Z',18); p.sph(H,(x,y,z+sg*.06),.18,seg=14)
+    finish(p,15,'hive',.012)
+HIVE_T=[(0,-3.4,1.02),(0,1.2,1.42),(0,4.0,1.06),(0,-1.4,-1.12),(0,2.6,-1.14)]
+def needle():
+    """theirs, and long: a gun with a ship built round it, held in three broken rings, with a great lens on its brow"""
+    p=Part('n'); H,D,G,B,X,A=M('raider'),M(dark),M('copper'),M(red),M(greeb),M(amber); R=random.Random(91)
+    p.loft(H,[(-11,0,0,.04,.04),(-9.5,0,0,.3,.26),(-6,0,0,.55,.48),(-1,0,.02,.8,.7),(4,0,.04,1.05,.9),(7.2,0,0,.8,.7),(8.2,0,0,.5,.45)],28,2.6)
+    p.loft(D,[(-9.6,0,.2,.05,.04),(-6,0,.44,.18,.12),(1.2,0,.66,.3,.18),(3,0,.8,.1,.08)],16)
+    for s in(1,-1): p.sweep(B,[(s*.2,-10,.0),(s*.5,-6.2,.02),(s*.75,-1.2,.04),(s*.96,2.8,.04)],.025,.07); p.sweep(G,[(s*.2,-9.8,-.12),(s*.52,-6.2,-.14),(s*.77,-1.2,-.18),(s*.99,3.2,-.2)],.03,.05)
+    for y,rr,t0 in((-6.5,1.7,20),(-2.4,2.4,80),(3.0,3.1,140)):
+        for q in range(3):
+            a0=t0+q*120
+            p.arc(H,(0,y,0),rr,.22,1,a0,a0+92,w=3.0,seg=48); p.arc(D,(0,y,0),rr-.2,.05,1,a0+4,a0+88,w=8,seg=48); p.arc(B,(0,y,0),rr-.24,.022,1,a0+8,a0+84,w=5,seg=48); p.arc(G,(0,y-.58,0),rr,.07,1,a0+3,a0+89,seg=48)
+            a=math.radians(a0+46); c,z=math.cos(a),math.sin(a); p.box(H,(c*rr*.62,y,z*rr*.62),(rr*.78,.8,.16),rot=(0,-a,0))
+    # the lens stands on a neck above the spine
+    p.loft(H,[(-1.9,0,.9,.1,.1),(-1.2,0,1.2,.5,.42),(.9,0,1.25,.62,.5),(1.7,0,.95,.14,.12)],24); p.cyl(G,(0,-.1,1.98),.8,.9,.24,'Z',40); p.cyl(D,(0,-.1,2.12),.76,.76,.08,'Z',40)
+    for k in range(8): a=k*math.pi/4; p.box(H,(.9*math.cos(a),-.1+.9*math.sin(a),2.2),(.18,.18,.5),rot=(0,0,a))
+    for s in(1,-1):
+        p.loft(H,[(4.2,s*1.3,-.3,.1,.1),(5,s*1.4,-.3,.46,.42),(8.2,s*1.35,-.3,.48,.44),(9.2,s*1.3,-.3,.34,.3)],24); p.cyl(D,(s*1.3,9.26,-.3),.3,.38,.26,'Y',28); p.cyl(B,(s*1.3,9.4,-.3),.28,.28,.02,'Y',28)
+        for k in range(80):
+            y=-8+k*.19
+            if R.random()<.55: p.box(A,(s*max(.36,min(1.04,.52+(y+6)*.052)),y,.14+R.choice([0,.14])),(.05,.06,.025))
+    for k in range(120): y=R.uniform(-7,5); w=.4+(y+7)*.04; p.box(R.choice([X,D]),(R.uniform(-w,w)*.7,y,-(.44+(y+6)*.04)-.1*R.random()),(R.choice([.07,.14,.24]),R.choice([.12,.25,.5]),R.uniform(.08,.25)))
+    for x,y,z in NEEDLE_T: sg=1 if z>0 else -1; p.cyl(G,(x,y,z),.24,.24,.12,'Z',18); p.sph(H,(x,y,z+sg*.06),.18,seg=14)
+    finish(p,14,'needle',.012)
+NEEDLE_T=[(0,-4.4,.66),(0,4.6,1.0),(0,-4.2,-.64),(0,1.2,-.98),(0,5.4,-.94)]
 FRIGATE_T=[(0,-2.6,.62),(0,.2,.82),(0,3.0,.66),(0,-1.6,-.6),(0,2.2,-.72)]
 CRUISER_T=[(.95,-3.2,.42),(-.95,-3.2,.42),(0,-.6,.86),(0,2.6,.86),(0,-.2,-.8),(0,2.6,-.72)]
 def frigate():
@@ -665,6 +714,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,harvester=harvester,perch=perch,balloon=balloon,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,harvester=harvester,perch=perch,balloon=balloon,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

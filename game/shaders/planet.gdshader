@@ -29,7 +29,7 @@ void fragment() {
 	c = mix(c * (1.0 - 0.5 * cx), cloud * (1.0 + (m.r - cx) * 1.6), m.r * 0.92);
 	float day = smoothstep(-0.12, 0.35, d);
 	vec3 dusk = mix(vec3(1.0, 0.45, 0.2), vec3(1.0), smoothstep(0.0, 0.3, d));
-	float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+	float rim = pow(clamp(1.0 - dot(n, v), 0.0, 1.0), 3.0);
 	ALBEDO = c * day * dusk * max(d, 0.05) * 1.15 + vec3(1.0, 0.9, 0.7) * spec * 0.5 * day + air * rim * smoothstep(-0.25, 0.5, d) * 1.1
 		+ (c * vec3(0.012, 0.02, 0.04) + vec3(1.0, 0.62, 0.28) * smoothstep(0.62, 0.8, m.b) * m.g * (1.0 - m.r) * lights) * (1.0 - day);
 }
