@@ -893,6 +893,58 @@
      "clear": 0
     },
     {
+     "say": ["Tobin", "Bag nine! It came off! Four bags came off! They are out there with my handwriting in them!"],
+     "wait": 5.5,
+     "check": true,
+     "music": "calm"
+    },
+    {
+     "goal": "Find the lost bags",
+     "scan": {
+      "points": [
+       [1300, 260, -500],
+       [600, 120, -1300],
+       [-300, 260, -800],
+       [200, 160, 500]
+      ],
+      "lines": [
+       ["Ines", "Seed catalogues. From twenty years ago. They will cry when they see these."],
+       ["Tobin", "This one is all from one person, to one other person. Every week. For eleven years. We are not reading it. I have read a bit of it."],
+       ["Ines", "Birthday cards. Somebody never knew what day to send them, so they sent one for every day."],
+       ["Tobin", "Bag nine! Hello, bag nine! I will never leave you again!"]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Ines", "The little machines are back. They have come to sort the post. They sort it into the bin."],
+     "goal": "Protect the post",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [900, 400, 1500],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [-1300, 300, -900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "lancer",
+       "count": 1,
+       "at": [300, 600, -1900],
+       "sharp": 0.45,
+       "label": "Cutter"
+      }
+     ]
+    },
+    {
      "check": true,
      "music": "calm",
      "say": ["Tobin", "Delivered! She says my handwriting has not improved. She is alive. Did I say that first? She is alive!"],
@@ -902,7 +954,7 @@
      "home": true
     }
    ],
-   "par": 150
+   "par": 230
   },
   "medicine": {
    "name": "Before it warms up",
@@ -1189,6 +1241,27 @@
      "wait": 6.5
     },
     {
+     "goal": "Look at what it has kept",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [650, 80, -450],
+       [950, 180, -900],
+       [420, 60, -950]
+      ],
+      "lines": [
+       ["Ines", "These are buoys. There must be a hundred. It has washed them, and put them in order of size."],
+       ["Tobin", "This one is a hat. Somebody lost a hat, and it kept the hat. In case they came back."],
+       ["Ines", "And a lamp, the same as the one in the pictures. It is still carrying a spare. It never stopped believing that somebody would need it."]
+      ]
+     }
+    },
+    {
+     "say": ["Captain Adeyemi", "Then it is not a monster. It is somebody who was never told that they could stop. Go on, Ines."],
+     "wait": 7,
+     "check": true
+    },
+    {
      "goal": "Go closer without waking it",
      "sneak": {
       "path": [
@@ -1263,7 +1336,7 @@
     ]
    },
    "hushed": true,
-   "par": 130
+   "par": 170
   },
   "away": {
    "name": "Everybody out",
@@ -1381,6 +1454,63 @@
      "clear": 0
     },
     {
+     "say": ["Rook", "Lark One, I have counted twice. Three children are missing. They took the school lifeboats, and went back for the class fish."],
+     "wait": 7.5,
+     "check": true,
+     "music": "deep"
+    },
+    {
+     "goal": "Find the children",
+     "say": ["Tobin", "I would have gone back for the fish. Go, go, go!"],
+     "rescue": {
+      "seconds": 80,
+      "keep": 3,
+      "pods": [
+       [700, 160, -900],
+       [-400, 240, -1300],
+       [-1100, 120, -400]
+      ]
+     }
+    },
+    {
+     "say": ["Ines", "All three. They are cold, and they are very sorry, and the fish is absolutely fine."],
+     "wait": 6,
+     "check": true
+    },
+    {
+     "music": "battle",
+     "goal": "Hold until the haulers jump",
+     "say": ["Sefa", "The haulers will not jump without them. One minute, friend. Nobody touches this ship."],
+     "hold": {
+      "seconds": 50,
+      "every": 14,
+      "most": 9,
+      "waves": [
+       {
+        "kind": "wasp",
+        "count": 6,
+        "at": [1500, 300, -1200],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [-1500, 400, -600],
+        "sharp": 0.45,
+        "label": "Cutter"
+       },
+       {
+        "kind": "wasp",
+        "count": 6,
+        "at": [300, 500, 1500],
+        "sharp": 0.45,
+        "label": "Tidier"
+       }
+      ]
+     }
+    },
+    {
      "check": true,
      "music": "calm",
      "say": ["Rook", "All four are through. The rest of us are staying. Somebody has to keep the kettle on."],
@@ -1390,7 +1520,7 @@
      "home": true
     }
    ],
-   "par": 160
+   "par": 260
   },
   "night": {
    "name": "The long night",
@@ -1724,6 +1854,51 @@
      "wait": 7
     },
     {
+     "say": ["The Lamplighter", "Wait. Some of my hands are very old, and they do not hear me any more. They are still tidying. Be quick with them, please. They worked so hard."],
+     "wait": 9
+    },
+    {
+     "music": "battle",
+     "goal": "Stop the last tidiers",
+     "say": ["Sefa", "I see them. Come on, friend. Let us send them to bed."],
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [900, 400, -1700],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": [-1200, 300, -900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "warden",
+       "count": 1,
+       "at": [300, 500, -2000],
+       "sharp": 0.4,
+       "label": "Overseer"
+      },
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": [1500, 200, 300],
+       "sharp": 0.45,
+       "label": "Tidier"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 3,
+     "music": "calm"
+    },
+    {
      "music": "grand",
      "say": ["Captain Adeyemi", "You heard the keeper. Nine beacons, Lark One. Light them all."],
      "goal": "Light the nine beacons",
@@ -1752,6 +1927,60 @@
     },
     {
      "check": true,
+     "goal": "",
+     "wait": 2
+    },
+    {
+     "say": ["Captain Adeyemi", "A road is not a road until somebody goes down it. Is there anybody out there who would like to be first?"],
+     "wait": 6.5
+    },
+    {
+     "goal": "Fly with the first hauler",
+     "music": "grand",
+     "say": ["Sefa", "I have a friend with a cargo of onions, and no fear at all. Here she comes."],
+     "escort": {
+      "count": 1,
+      "keep": 1,
+      "label": "First hauler",
+      "path": [
+       [200, 200, -1100],
+       [1000, 240, -900],
+       [1250, 200, -100],
+       [800, 200, 700],
+       [-300, 260, 1100],
+       [-1100, 260, 300]
+      ],
+      "waves": [
+       {
+        "when": 20,
+        "kind": "wasp",
+        "count": 4,
+        "at": [1700, 300, 900],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "when": 42,
+        "kind": "wasp",
+        "count": 4,
+        "at": [-1300, 400, 1400],
+        "sharp": 0.45,
+        "label": "Tidier"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "say": ["The Lamplighter", "Two hundred years, and the first one through is onions. I will write it in the book. Onions. Good."],
+     "wait": 8,
+     "check": true
+    },
+    {
+     "check": true,
      "wait": 6,
      "goal": ""
     },
@@ -1768,7 +1997,7 @@
      "home": true
     }
    ],
-   "par": 100
+   "par": 330
   },
   "watch": {
    "name": "The night watch",
@@ -2106,6 +2335,29 @@
      "back": 4.6
     },
     {
+     "say": ["Tobin", "Best of two! That was a practice! Now we do it the other way round, and this time I will not count out loud."],
+     "wait": 6,
+     "check": true
+    },
+    {
+     "goal": "Beat the clock, the other way round",
+     "beacons": [
+      [-900, 60, 100],
+      [-1100, 160, 600],
+      [-650, 40, 1100],
+      [-150, 120, 900],
+      [450, 20, 1050],
+      [1000, 140, 750],
+      [1400, 240, 300],
+      [1150, 60, -200],
+      [1250, -40, -700],
+      [850, 80, -1050],
+      [400, 160, -800]
+     ],
+     "seconds": 25,
+     "back": 4.5
+    },
+    {
      "check": true,
      "say": ["Tobin", "That was, um. All right. That was faster than me. I may have rounded my time. Downwards."],
      "wait": 6.5
@@ -2118,7 +2370,7 @@
      "home": true
     }
    ],
-   "par": 100
+   "par": 190
   },
   "marigold": {
    "side": true,
@@ -2296,6 +2548,46 @@
      ]
     },
     {
+     "say": ["Tobin", "She also says that the tug is still going. With nobody in it. With the button pressed."],
+     "wait": 5.5,
+     "check": true,
+     "music": "race"
+    },
+    {
+     "goal": "Catch the runaway tug",
+     "beacons": [
+      [500, 160, -800],
+      [1100, 260, -900],
+      [1550, 160, -300],
+      [1250, 80, 400],
+      [600, 220, 850],
+      [-100, 320, 1150],
+      [-800, 220, 900],
+      [-1300, 120, 300],
+      [-1200, 260, -500],
+      [-600, 180, -1100]
+     ],
+     "seconds": 27,
+     "back": 4.6
+    },
+    {
+     "check": true,
+     "goal": "Look inside the tug",
+     "music": "calm",
+     "scan": {
+      "points": [
+       [-350, 200, -1350]
+      ],
+      "lines": [
+       ["Ines", "I can see the controls. There is a cake sitting on the button. It says: happy birthday, Toby."]
+      ]
+     }
+    },
+    {
+     "say": ["Tobin", "It is not even my birthday until Thursday. They were bringing me a cake. They nearly died of cake."],
+     "wait": 6.5
+    },
+    {
      "check": true,
      "music": "calm",
      "say": ["Tobin", "She says: thank you, Lark One. She also says: Toby, why is your ship so small? I am not going to answer that."],
@@ -2305,7 +2597,7 @@
      "home": true
     }
    ],
-   "par": 120
+   "par": 200
   },
   "debt": {
    "side": true,
@@ -2618,6 +2910,27 @@
      ]
     },
     {
+     "say": ["Rook", "Lesson three. Any fool can look for trouble. I would like you to look for something else. Slowly."],
+     "wait": 6.5,
+     "check": true,
+     "music": "calm"
+    },
+    {
+     "goal": "Look for something else",
+     "scan": {
+      "points": [
+       "canyon:262:50",
+       "canyon:250:55",
+       "canyon:238:50"
+      ],
+      "lines": [
+       ["Tobin", "A boot. One boot. I have so many questions about this boot."],
+       ["Ines", "There is a bird on that ledge, with three eggs. She is not frightened of us at all."],
+       ["Rook", "And that is my old school. The roof is gone, but you can still see where we marked how tall we were. That was all I wanted you to see."]
+      ]
+     }
+    },
+    {
      "check": true,
      "music": "calm",
      "say": ["Rook", "Eight out of ten. I never give ten. Ten is for people who have stopped learning."],
@@ -2628,7 +2941,7 @@
      "wait": 5
     }
    ],
-   "par": 80
+   "par": 120
   },
   "kettles": {
    "side": true,
@@ -2773,6 +3086,57 @@
     },
     {
      "check": true,
+     "goal": "Choose a place to land",
+     "scan": {
+      "points": [
+       "canyon:254:60",
+       "canyon:264:60",
+       "canyon:276:60"
+      ],
+      "lines": [
+       ["Ines", "Too wet. That is a pond. There are frogs in it, and they were here first."],
+       ["Tobin", "Too many rocks. Also, one of the rocks just walked away."],
+       ["Ines", "This one. It is flat, and it is dry, and it is full of yellow flowers. Tell them to mind the flowers."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "We have woken something up! Little machines, in the caves! They want to sweep the flowers!"],
+     "goal": "Save the meadow",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": "canyon:268:260",
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": "canyon:240:260",
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "warden",
+       "count": 1,
+       "at": "canyon:276:280",
+       "sharp": 0.4,
+       "label": "Overseer"
+      }
+     ]
+    },
+    {
+     "say": ["Rook", "The shuttle is over the rim. I can see your lights, Lark One. All the way down. It looks like somebody left the hall light on for us."],
+     "wait": 8,
+     "check": true,
+     "music": "calm"
+    },
+    {
+     "check": true,
      "goal": "",
      "wait": 5
     },
@@ -2786,7 +3150,7 @@
      "wait": 5
     }
    ],
-   "par": 110
+   "par": 230
   },
   "flypast": {
    "side": true,
@@ -2839,6 +3203,31 @@
      "back": 4.4
     },
     {
+     "say": ["Rook", "They have not lost interest. That is a school record. Now they have each made a lantern, and they would like you to light them."],
+     "wait": 7,
+     "check": true
+    },
+    {
+     "goal": "Light the lanterns",
+     "music": "calm",
+     "lamps": [
+      [600, 240, -1000],
+      [1100, 160, -1000],
+      [1350, 80, -450],
+      [1050, 160, 50],
+      [500, 80, 50],
+      [150, 200, -600]
+     ],
+     "lines": [
+      ["Rook", "That is Mina's. She would like you to know that it is a dragon."],
+      ["Rook", "Oskar made his out of a soup tin. We are not telling the cook."],
+      ["Tobin", "That one is me! It has two heads!"],
+      ["Rook", "Bea has made a very small one, because she has a very small brother."],
+      ["Ines", "This one has a name on it. It says, for the lady on the radio. Is that me?"],
+      ["Rook", "And that one is mine. I am allowed to join in."]
+     ]
+    },
+    {
      "check": true,
      "say": ["Rook", "They say it is much rounder than they thought. They are painting over the old one now. Tobin has two heads. I have decided not to say anything."],
      "wait": 9
@@ -2851,7 +3240,7 @@
      "home": true
     }
    ],
-   "par": 110
+   "par": 150
   },
   "knock": {
    "chapter": 4,
@@ -3668,6 +4057,50 @@
     },
     {
      "check": true,
+     "goal": "Bring out the hospital boats",
+     "say": ["Rook", "Some of them can not go in a hold. I have two hospital boats, and no guns to spare. Walk them home with me."],
+     "escort": {
+      "count": 2,
+      "keep": 1,
+      "label": "Hospital boat",
+      "path": [
+       [-600, 240, -1200],
+       [300, 280, -1000],
+       [1100, 280, -500],
+       [1300, 280, 400],
+       [700, 280, 1100]
+      ],
+      "waves": [
+       {
+        "when": 7,
+        "kind": "raider",
+        "count": 4,
+        "at": [900, 500, -1900],
+        "sharp": 0.5
+       },
+       {
+        "when": 22,
+        "kind": "lancer",
+        "count": 2,
+        "at": [2000, 400, -200],
+        "sharp": 0.5
+       },
+       {
+        "when": 36,
+        "kind": "raider",
+        "count": 4,
+        "at": [1900, 300, 1200],
+        "sharp": 0.5
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
      "music": "calm",
      "say": ["Commodore Aune", "That was my pod you picked up. I am sitting in your mess. Somebody called Tobin has given me a cup of something hot."],
      "wait": 8
@@ -3697,7 +4130,7 @@
      }
     ]
    },
-   "par": 160
+   "par": 250
   },
   "across": {
    "chapter": 4,
@@ -4102,6 +4535,35 @@
      "clear": 0
     },
     {
+     "say": ["Pell", "Wait! There is one marked urgent. It is, oh dear, it is a hundred and fifty years late. Do you think that you could hurry?"],
+     "wait": 7.5,
+     "check": true,
+     "music": "race"
+    },
+    {
+     "goal": "Deliver the urgent letter",
+     "beacons": [
+      [-1100, 120, 1100],
+      [-600, 60, 1300],
+      [100, 140, 1200],
+      [700, 60, 950],
+      [1200, 120, 500],
+      [1500, 40, -100],
+      [1250, 140, -600],
+      [800, 60, -950],
+      [250, 140, -1200],
+      [-350, 60, -1050],
+      [-900, 120, -600]
+     ],
+     "seconds": 26,
+     "back": 4.4
+    },
+    {
+     "say": ["Pell", "They have opened it! They have a whole family round the table! It says: please ignore my last letter."],
+     "wait": 6.5,
+     "check": true
+    },
+    {
      "check": true,
      "music": "calm",
      "say": ["Captain Adeyemi", "The first one is from a boy of six. He wants to know if we have dogs. Somebody write back to his grandchildren, please."],
@@ -4111,7 +4573,7 @@
      "home": true
     }
    ],
-   "par": 160
+   "par": 220
   },
   "friendly": {
    "side": true,
@@ -4228,8 +4690,35 @@
       [-1400, 30, -400],
       [-800, 60, -900]
      ],
-     "seconds": 27,
+     "seconds": 33,
      "back": 4.5
+    },
+    {
+     "say": ["Pell", "My cousin is here. My cousin says that you had the wind behind you. There is no wind! He wants to see you do it backwards."],
+     "wait": 7,
+     "check": true
+    },
+    {
+     "goal": "Beat the clock, the other way round",
+     "beacons": [
+      [-800, 60, -900],
+      [-1400, 120, -400],
+      [-1150, 20, 200],
+      [-1250, 100, 800],
+      [-800, 10, 1200],
+      [-250, 110, 1000],
+      [350, 20, 1250],
+      [900, -60, 950],
+      [1300, 60, 600],
+      [1600, -40, 100],
+      [1250, 20, -350],
+      [1350, 110, -950],
+      [900, 20, -1250],
+      [500, 90, -900]
+     ],
+     "seconds": 36,
+     "back": 4.7,
+     "music": "race"
     },
     {
      "check": true,
@@ -4244,7 +4733,7 @@
      "home": true
     }
    ],
-   "par": 100
+   "par": 210
   },
   "cold": {
    "side": true,
@@ -6287,6 +6776,39 @@
      "wait": 5.5
     },
     {
+     "say": ["Mayor Strand", "I will not stop you leaving. But the crew that sold me these things will not like it that you have seen them."],
+     "wait": 7
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "goal": "Fight your way out",
+     "say": ["Tobin", "They are not watch boats! These ones are paid!"],
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-300, 500, -1700],
+       "sharp": 0.5,
+       "label": "Blaster"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [700, 500, -900],
+       "sharp": 0.5,
+       "label": "Blaster"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1500, 400, 300],
+       "sharp": 0.5,
+       "label": "Blaster"
+      }
+     ]
+    },
+    {
      "say": ["Mayor Strand", "Five bags of gas hold up eleven thousand people. If the boats stop, the bags go flat, and then Perch goes down. I can be sorry, or I can be the last mayor. I have not slept since the spring."],
      "wait": 13
     },
@@ -6313,7 +6835,7 @@
      }
     ]
    },
-   "par": 150
+   "par": 210
   },
   "thunder": {
    "chapter": 5,
@@ -7200,6 +7722,30 @@
      "back": 4.3
     },
     {
+     "say": ["Halla", "Good! That was the easy half. The second half goes underneath. There is nothing to see down there, so do try to miss the pipes."],
+     "wait": 7,
+     "check": true
+    },
+    {
+     "goal": "Win the second half, under the town",
+     "beacons": [
+      [300, -120, -350],
+      [-200, -180, -600],
+      [-750, -160, -900],
+      [-1300, -120, -600],
+      [-1500, -60, 0],
+      [-1100, -140, 500],
+      [-500, -180, 900],
+      [150, -160, 1000],
+      [750, -120, 700],
+      [1200, -60, 200],
+      [950, 20, -300],
+      [400, 40, -100]
+     ],
+     "seconds": 26,
+     "back": 4.4
+    },
+    {
      "check": true,
      "say": ["Halla", "You won. You actually won. Nobody has beaten me since I was twelve. Fine. Here. It is plum."],
      "wait": 7
@@ -7212,7 +7758,7 @@
      "home": true
     }
    ],
-   "par": 130
+   "par": 200
   },
   "compass": {
    "side": true,
@@ -7398,6 +7944,32 @@
      ]
     },
     {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "Skates! They are pulling at the boats! Hey! Those are not yours!"],
+     "goal": "Chase the skates away",
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 5,
+       "at": [-900, -60, 300],
+       "sharp": 0.5
+      },
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [-200, 40, 1200],
+       "sharp": 0.5
+      }
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "deep",
+     "wait": 3
+    },
+    {
      "goal": "Look at the lost boats",
      "scan": {
       "points": [
@@ -7423,6 +7995,26 @@
      "wait": 9.5
     },
     {
+     "say": ["Halla", "There is something in your hold. I hid it there. It is her spoon, for the Ladle. Would you put it with her?"],
+     "wait": 7,
+     "check": true
+    },
+    {
+     "goal": "Leave the spoon",
+     "scan": {
+      "points": [
+       [-480, -190, 620]
+      ],
+      "lines": [
+       ["Ines", "There. It has rolled in beside the wheel, as if it knew the way."]
+      ]
+     }
+    },
+    {
+     "wait": 5,
+     "goal": ""
+    },
+    {
      "check": true,
      "music": "calm",
      "beast": {
@@ -7438,7 +8030,7 @@
      "home": true
     }
    ],
-   "par": 100
+   "par": 170
   },
   "hum": {
    "chapter": 6,
@@ -8766,6 +9358,34 @@
      ]
     },
     {
+     "say": ["Ines", "While you were busy with your lunch, the piano has gone again."],
+     "wait": 4.5,
+     "check": true,
+     "music": "race"
+    },
+    {
+     "goal": "Catch the piano",
+     "beacons": [
+      [600, 200, 900],
+      [1100, 60, 500],
+      [1450, -60, -100],
+      [1100, 60, -700],
+      [500, 220, -1100],
+      [-200, 60, -1300],
+      [-800, -80, -900],
+      [-1300, 60, -300],
+      [-1000, 220, 400],
+      [-400, 80, 900]
+     ],
+     "seconds": 27,
+     "back": 4.6
+    },
+    {
+     "say": ["Moss", "Got it. I will tie it down this time. It is only that it plays so nicely when it is falling."],
+     "wait": 6.5,
+     "check": true
+    },
+    {
      "check": true,
      "music": "calm",
      "say": ["Tobin", "I have decided to eat it. Do not tell Ines."],
@@ -8779,7 +9399,7 @@
      "home": true
     }
    ],
-   "par": 125
+   "par": 210
   },
   "birthday": {
    "side": true,
