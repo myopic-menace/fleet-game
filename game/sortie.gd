@@ -17,6 +17,8 @@ extends Node
 ##   flares {every, burn}: a sun that burns whatever it can see, now and then ("every": 0 calms it)
 ##   beast {name, at, size, round}: a large animal    follow {name, path}: fly beside it to the end of its way
 ##   lead {name, path, waves}: it follows you from place to place, if you are gentle
+##   dark seconds: something stands in front of the sun for a while
+##   "waves" beside beacons or lamps: who turns up on the way, {when: seconds} each
 ##   siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
@@ -233,6 +235,8 @@ func _step(s: Dictionary) -> void:
 	if s.has("come"):
 		await _come(s.come)
 	_weather(s)
+	if s.has("dark"):
+		_dark(s.dark)
 	if s.has("wave"):
 		_wave(s.wave)
 	if s.has("wait"):
@@ -276,6 +280,17 @@ static func list(p: Vector3) -> Array:
 func _wave(w: Dictionary) -> void:
 	battle._arrive(w.get("kind", "raider"), int(w.get("count", 2)), v(w.at), w.get("sharp", 0.4), w.get("label", ""))
 
+## Those who turn up while something else is going on. They come where the player is, not where they were told to.
+func _later(s: Dictionary) -> void:
+	var here := at
+	for w: Dictionary in s.get("waves", []):
+		get_tree().create_timer(float(w.when), false, true).timeout.connect(func() -> void:
+			if is_instance_valid(battle) and not battle.over and at == here:
+				var p := battle.player
+				var x := w.duplicate()
+				x.at = list(p.position + p.basis * v(w.at))
+				_wave(x))
+
 func _tick() -> float:
 	await battle.get_tree().physics_frame
 	return battle.get_physics_process_delta_time()
@@ -294,6 +309,7 @@ func _beacons(s: Dictionary) -> void:
 	var race := left > 0.0
 	if race:
 		Sound.music("race")
+	_later(s)
 	for i in path.size():
 		var p := v(path[i])
 		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - (v(path[i - 1]) if i > 0 else battle.player.position)))
@@ -507,9 +523,10 @@ func _through(path: Array) -> void:
 func _lamps(s: Dictionary) -> void:
 	var path: Array = s.lamps
 	var lines: Array = s.get("lines", [])
+	_later(s)
 	for i in path.size():
 		var p := v(path[i])
-		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - v(path[i - 1])))
+		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - v(path[maxi(i - 1, 0)])) + Vector3(0, 0, 0.1))
 		while not _near(p, 44.0) and not battle.over:
 			await _tick()
 			battle.goal_note = "%d of %d" % [i, path.size()]
@@ -631,6 +648,25 @@ func _weather(s: Dictionary) -> void:
 	if s.has("jellies"):
 		for j: Array in s.jellies:
 			battle.add_child(Jellies.make(battle, v(j)))
+
+## Something very large goes past, between here and the sun.
+func _dark(seconds: float) -> void:
+	var w := battle.world
+	var sun := w.sun.light_energy
+	var glow: float = w._sky_mat.get_shader_parameter("glow")
+	var sky := w.env.ambient_light_energy
+	var set_ := func(k: float) -> void:
+		if is_instance_valid(w):
+			w.sun.light_energy = sun * k
+			w.env.ambient_light_energy = sky * (0.2 + 0.8 * k)
+			w._sky_mat.set_shader_parameter("glow", glow * (0.1 + 0.9 * k))
+	Sound.play("song", 0.0, 0.32)
+	var t := battle.create_tween()
+	t.tween_method(set_, 1.0, 0.0, 3.0).set_trans(Tween.TRANS_SINE)
+	t.tween_interval(seconds)
+	t.tween_callback(func() -> void: Sound.play("song", -4.0, 0.26))
+	t.tween_method(set_, 0.0, 1.0, 5.0).set_trans(Tween.TRANS_SINE)
+	battle.tree_exiting.connect(func() -> void: set_.call(1.0))
 
 ## Beside a large animal that knows the way. It waits when you fall behind.
 func _follow(f: Dictionary) -> void:

@@ -272,7 +272,7 @@
    "name": "Where they go",
    "kind": "sneak",
    "place": "storm",
-   "needs": ["pods", "boneyard"],
+   "needs": ["pods", "vigil"],
    "parts": 25,
    "about": "Follow the raiders home without being noticed.",
    "steps": [
@@ -849,7 +849,7 @@
    "chapter": 2,
    "place": "quiet",
    "needs": [
-    "sefa"
+    "market"
    ],
    "parts": 25,
    "at": [2.2, 1.3, 1.0],
@@ -935,7 +935,7 @@
    "chapter": 2,
    "place": "dusk",
    "needs": [
-    "words"
+    "supper"
    ],
    "parts": 30,
    "at": [3.0, -1.9, 1.5],
@@ -1168,7 +1168,7 @@
    "chapter": 3,
    "place": "dusk",
    "needs": [
-    "away"
+    "kindling"
    ],
    "parts": 40,
    "at": [-0.4, -1.0, 1.2],
@@ -4676,6 +4676,638 @@
     }
    ],
    "par": 210
+  },
+  "vigil": {
+   "parts": 25,
+   "name": "The night shift",
+   "kind": "hold",
+   "chapter": 1,
+   "place": "reef",
+   "needs": ["boneyard", "!lantern"],
+   "at": [-2.9, 0.3, 1.4],
+   "about": "Somebody keeps putting out the beacons. Tonight, somebody is going to stay up and watch one.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Beacon Four is lit. It is the last one on this side. We are going to sit beside it until morning, and see who comes."],
+     "wait": 6.5,
+     "music": "deep"
+    },
+    {
+     "goal": "Light Beacon Four",
+     "lamps": [
+      [300, 120, -900]
+     ],
+     "lines": [
+      ["Tobin", "I brought a blanket. And cards. And a sandwich. Nobody touch the sandwich."]
+     ]
+    },
+    {
+     "goal": "Keep watch",
+     "wait": 7
+    },
+    {
+     "say": ["Ines", "Two ships, coming in slowly. Raiders. Their guns are cold."],
+     "friends": {
+      "count": 2,
+      "at": [700, 260, -1500],
+      "label": "Night raider"
+     },
+     "wait": 5
+    },
+    {
+     "say": ["Raider leader", "Lark One. If you came to take that lamp, we will have to fight you. If you came to guard it, then move over a bit."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Tobin", "They are guarding it. Why are they guarding it? They are the ones who.. Are they not the ones who..?"],
+     "wait": 6
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Raider leader", "Scrap crews. They would sell their own seats. On this, I think, we agree."],
+     "goal": "Guard the beacon together",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [1500, 200, -1500],
+       "sharp": 0.45,
+       "label": "Scrapper"
+      },
+      {
+       "kind": "lancer",
+       "count": 1,
+       "at": [-1400, 300, -1300],
+       "sharp": 0.4,
+       "label": "Scrapper"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [200, 500, -2300],
+       "sharp": 0.5,
+       "label": "Scrapper"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "Keep watch",
+     "say": ["Ines", "Quiet again. It is nearly morning. Maybe nobody is coming."],
+     "wait": 6
+    },
+    {
+     "dark": 11,
+     "goal": "",
+     "wait": 5
+    },
+    {
+     "say": ["Tobin", "Who turned the stars off?"],
+     "wait": 3.5
+    },
+    {
+     "say": ["Raider leader", "All of you, home. Now! Do not shoot at it. Do not shine anything at it. Lark One, you go home as well. Please."],
+     "wait": 7.5
+    },
+    {
+     "wait": 3
+    },
+    {
+     "say": ["Ines", "It is gone. The beacon is out. I was looking straight at it, Captain. The lamp was not smashed. It was switched off."],
+     "wait": 8
+    },
+    {
+     "say": ["Captain Adeyemi", "Then I owe those raiders an apology, and I should like to know where they live. Come in, Larks."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 190
+  },
+  "bait": {
+   "parts": 30,
+   "name": "Follow the leader",
+   "kind": "race",
+   "chapter": 2,
+   "place": "storm",
+   "needs": ["sefa", "!words"],
+   "at": [-0.2, 0.2, 1.8],
+   "about": "The machines go after anything with power. So somebody ought to carry something very, very bright.",
+   "steps": [
+    {
+     "say": ["Sefa", "Six haulers, stuck behind the storm, with those little tidy horrors all round them. Somebody has to get them to look the other way."],
+     "wait": 7
+    },
+    {
+     "say": ["Captain Adeyemi", "This core will be running wide open. To them you will look like the biggest piece of litter in the sky. Do not stop."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Lead them away",
+     "music": "race",
+     "seconds": 44,
+     "back": 5.5,
+     "beacons": [
+      [400, 100, -1000],
+      [900, 200, -1350],
+      [1450, 100, -1000],
+      [1500, 250, -300],
+      [1200, 60, 350],
+      [1500, 200, 950],
+      [900, 300, 1350],
+      [200, 120, 1200],
+      [-500, 260, 1400],
+      [-1100, 120, 900],
+      [-1500, 260, 300],
+      [-1200, 120, -350]
+     ],
+     "waves": [
+      {
+       "when": 4,
+       "kind": "wasp",
+       "count": 6,
+       "at": [300, 100, 900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "when": 17,
+       "kind": "wasp",
+       "count": 6,
+       "at": [-300, 200, 900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "when": 30,
+       "kind": "wasp",
+       "count": 7,
+       "at": [0, 300, 1000],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "when": 44,
+       "kind": "wasp",
+       "count": 6,
+       "at": [400, 0, 900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "mines": {
+      "at": [-900, 160, -900],
+      "spread": [380, 140, 280],
+      "count": 34
+     },
+     "say": ["Tobin", "They are all behind you. All of them. It looks like you are pulling a carpet. There is a minefield ahead. I have a wonderful idea."],
+     "goal": "Take them through the mines",
+     "beacons": [
+      [-1000, 160, -600],
+      [-860, 160, -1000],
+      [-500, 220, -1400]
+     ]
+    },
+    {
+     "music": "battle",
+     "goal": "Finish what is left",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": [-900, 200, -1900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "warden",
+       "count": 1,
+       "at": [-900, 260, -2100],
+       "sharp": 0.4,
+       "label": "Overseer"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Sefa", "All six are through! They are calling you the kite. I think it is a compliment. You were on a very long string."],
+     "wait": 7.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 170
+  },
+  "market": {
+   "parts": 35,
+   "name": "Market day",
+   "kind": "hold",
+   "chapter": 2,
+   "place": "reef",
+   "needs": ["bait", "!words"],
+   "at": [1.7, -2.4, 1.1],
+   "about": "Sixty small ships, one market, and a second in command who still wants to be first.",
+   "scene": [
+    {
+     "model": "hauler",
+     "at": [620, 80, -760],
+     "turn": 40,
+     "size": 1.8,
+     "balls": [
+      [0, 0, 0, 30]
+     ]
+    },
+    {
+     "model": "hauler",
+     "at": [820, 140, -560],
+     "turn": 130,
+     "size": 1.8,
+     "balls": [
+      [0, 0, 0, 30]
+     ]
+    },
+    {
+     "model": "hauler",
+     "at": [480, 160, -1020],
+     "turn": -20,
+     "size": 1.8,
+     "balls": [
+      [0, 0, 0, 30]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Sefa", "It is the first market in two years! There is hot bread, and a man who sells only spoons. I have bought six spoons."],
+     "wait": 7,
+     "music": "calm"
+    },
+    {
+     "say": ["Tobin", "There is a stall with our faces on mugs. Mine has the wrong nose. I have bought it anyway."],
+     "wait": 6
+    },
+    {
+     "friends": {
+      "count": 2,
+      "at": [900, 260, -1300],
+      "label": "Rook's pilot"
+     },
+     "say": ["Rook", "Lark One, stop shopping. My old second is on the way, with everybody who still listens. A market is all the cores in the Reach in one place."],
+     "wait": 8
+    },
+    {
+     "music": "battle",
+     "goal": "Guard the market",
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [250, 180, -500],
+       "label": "Good Company"
+      }
+     ],
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1500, 200, -1500],
+       "sharp": 0.5
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-1500, 300, -900],
+       "sharp": 0.5
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [300, 600, -2300],
+       "sharp": 0.5
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [1700, 300, 200],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "if": [
+      "core_given"
+     ],
+     "say": ["Rook", "Every pilot I have is up here. Half of them were at the bread stall. They are very cross."],
+     "wait": 5.5
+    },
+    {
+     "if": [
+      "core_kept"
+     ],
+     "say": ["Rook", "You did not have to stay for this. I did not think that you would. I am glad to be wrong."],
+     "wait": 5.5
+    },
+    {
+     "check": true,
+     "music": "grand",
+     "goal": "Break the cruiser",
+     "say": ["Ines", "Cruiser! Take out its guns, then its engines. And keep it off the bread."],
+     "ships": [
+      {
+       "kind": "cruiser",
+       "at": [-900, 300, -1700],
+       "label": "Second in command"
+      }
+     ],
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1300, 400, -1500],
+       "sharp": 0.55
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [-900, 500, -1900],
+       "sharp": 0.65,
+       "label": "Second in command"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1600, 300, -900],
+       "sharp": 0.55
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Sefa", "Not one stall lost. The spoon man would like to shake your hand. Take a spoon. You have to take a spoon."],
+     "wait": 7.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 260
+  },
+  "supper": {
+   "parts": 30,
+   "name": "Supper on Hollow Station",
+   "kind": "escort",
+   "chapter": 2,
+   "place": "dusk",
+   "needs": ["words", "!hello"],
+   "at": [2.5, 1.9, 0.7],
+   "about": "The captain has something to say, and it has to be said in person.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [760, 60, -620],
+     "turn": 35,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "I signed the paper that struck them off. I am not going to say so over a radio. I am taking the small launch, and a cake."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Ines", "The captain never leaves the ship. In eleven years, I have never seen those boots off that deck. Stay very close, Lark One."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Bring the captain across",
+     "music": "deep",
+     "mines": {
+      "at": [150, 240, -1350],
+      "spread": [420, 130, 260],
+      "count": 18
+     },
+     "escort": {
+      "count": 1,
+      "keep": 1,
+      "label": "Launch",
+      "path": [
+       [-1500, 300, -700],
+       [-900, 330, -1150],
+       [-200, 420, -1500],
+       [500, 380, -1250],
+       [640, 260, -900]
+      ],
+      "waves": [
+       {
+        "when": 14,
+        "kind": "wasp",
+        "count": 6,
+        "at": [300, 700, -2300],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "when": 30,
+        "kind": "raider",
+        "count": 3,
+        "at": [-1200, 600, -2000],
+        "sharp": 0.5,
+        "label": "Scrapper"
+       },
+       {
+        "when": 46,
+        "kind": "wasp",
+        "count": 7,
+        "at": [1400, 600, -1900],
+        "sharp": 0.45,
+        "label": "Tidier"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "calm",
+     "wait": 2
+    },
+    {
+     "say": ["Captain Adeyemi", "My name is Adeyemi. Nineteen years ago I signed your names off a list. I did not ask if anybody was here. I have no excuse. I have brought a cake."],
+     "wait": 11
+    },
+    {
+     "wait": 3.5
+    },
+    {
+     "say": ["Rook", "I taught the children that nobody out there knew about us. It was kinder than thinking that somebody did."],
+     "wait": 8
+    },
+    {
+     "wait": 2
+    },
+    {
+     "say": ["Rook", "You had better come in, Captain. It is getting cold, and there are four thousand of us. We are going to need a very thin slice each."],
+     "wait": 9
+    },
+    {
+     "say": ["Tobin", "I am not crying. My visor is leaking."],
+     "wait": 4
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 190
+  },
+  "kindling": {
+   "parts": 30,
+   "name": "Borrowed light",
+   "kind": "race",
+   "chapter": 3,
+   "place": "storm",
+   "needs": ["away", "!night"],
+   "at": [1.9, 1.5, 1.5],
+   "about": "It stops for every lamp. So tonight there will be a great many lamps.",
+   "steps": [
+    {
+     "say": ["Ines", "It cannot pass a lit lamp. It has to stop, and be polite, and put it out. Every lamp we light is another minute for the station."],
+     "wait": 7.5
+    },
+    {
+     "goal": "Light the lamps",
+     "music": "race",
+     "lamps": [
+      [500, 80, -900],
+      [1000, 180, -1250],
+      [1450, 60, -800],
+      [1250, 200, -100],
+      [1500, 60, 500],
+      [1000, 220, 1000],
+      [350, 80, 1300],
+      [-300, 200, 1050],
+      [-900, 60, 1350],
+      [-1350, 200, 700]
+     ],
+     "waves": [
+      {
+       "when": 9,
+       "kind": "wasp",
+       "count": 5,
+       "at": [500, 200, -1100],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "when": 30,
+       "kind": "wasp",
+       "count": 6,
+       "at": [-600, 300, -900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "when": 52,
+       "kind": "wasp",
+       "count": 6,
+       "at": [300, 300, 1000],
+       "sharp": 0.45,
+       "label": "Tidier"
+      }
+     ],
+     "lines": [
+      ["Wick", "I brought every lamp in my street. My mother is sitting in the dark. She says it is very nice."],
+      ["Sefa", "Mine is a kitchen lamp. It has a frill. I would like it back."],
+      ["Tobin", "This one is shaped like a duck!"],
+      ["Rook", "That is the one from the school. They all signed it."],
+      ["Ines", "Halfway. Keep going."],
+      ["Captain Adeyemi", "My reading lamp. I have had it since I was nine years old."],
+      ["Sefa", "Three minutes, four minutes. This is working."],
+      ["Tobin", "I have just lit a torch and thrown it. Does that count?"],
+      ["Ines", "It counts."],
+      ["Ines", "That is all of them. Look back, Lark One. Just for a second."]
+     ]
+    },
+    {
+     "check": true,
+     "wait": 6,
+     "music": "deep"
+    },
+    {
+     "say": ["The Lamplighter", "So many lamps. Good evening. Good evening. Good evening. This will take some time."],
+     "wait": 8
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "It has sent the small ones ahead, to clear the way. Keep them off the lamps!"],
+     "goal": "Guard the lamps",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [1500, 300, -1500],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-1600, 250, -700],
+       "sharp": 0.4,
+       "label": "Cutter"
+      },
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [-900, 500, -1700],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "warden",
+       "count": 1,
+       "at": [200, 500, -2000],
+       "sharp": 0.4,
+       "label": "Overseer"
+      },
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": [200, 400, -1900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "That bought us eleven hours. Get some sleep, all of you. Leave the lamps on."],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 230
   }
  },
  "talks": {
@@ -4789,7 +5421,7 @@
   },
   "list": {
    "who": "Captain Adeyemi",
-   "needs": ["words", "!hello"],
+   "needs": ["words", "!supper"],
    "lines": [
     ["Captain Adeyemi", "I owe you something, Lark One. Hollow Station was on a supply list, once. It was struck off to save fuel."],
     ["Captain Adeyemi", "I signed that paper. I was told the place was empty. I never asked twice. I do now."]
@@ -5006,6 +5638,49 @@
    ],
    "lines": [
     ["Captain Adeyemi", "I had a card this morning. It has a cat's foot on it. She says there is a spare chair, any Sunday, for anybody who looks at things properly."]
+   ]
+  },
+  "sandwich": {
+   "who": "Tobin",
+   "needs": [
+    "vigil"
+   ],
+   "lines": [
+    ["Tobin", "Somebody ate my sandwich. In the dark. While the stars were off. I am not saying it was the enormous thing. I am only saying that I have not ruled it out."]
+   ]
+  },
+  "kite": {
+   "who": "Wick",
+   "needs": ["bait", "wick_stayed"],
+   "lines": [
+    ["Wick", "I counted them on the screen. Twenty-five. You had twenty-five of them on a string, and you were humming. I heard you. You hum when you are scared."]
+   ]
+  },
+  "spoon": {
+   "who": "Sefa",
+   "needs": [
+    "market"
+   ],
+   "lines": [
+    ["Sefa", "I put your spoon on a hook in the mess, with your name over it. That is how it works. Now you have to come back for supper."]
+   ]
+  },
+  "boots": {
+   "who": "Ines",
+   "needs": [
+    "supper"
+   ],
+   "lines": [
+    ["Ines", "The captain came home at four in the morning, singing. Singing, Lark One. I did not even know there was a voice in there for that."]
+   ]
+  },
+  "frill": {
+   "who": "Sefa",
+   "needs": [
+    "kindling"
+   ],
+   "lines": [
+    ["Sefa", "My kitchen lamp is still burning out there. I can see it from the bunk, if I lean. It is the one with the frill."]
    ]
   }
  },
