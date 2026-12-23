@@ -65,7 +65,7 @@ func _draw() -> void:
 	draw_style_box(back, box)
 	var x := box.position.x + 26.0
 	if Faces.known(who):
-		Faces.draw(self, Rect2(box.position + Vector2(14, 14), Vector2(168, 168)), who, _t, Faces.voice())
+		Faces.draw(self, Rect2(box.position + Vector2(14, 14), Vector2(168, 168)), who, _t, Faces.voice(), Faces.mood(line))
 		x += 180.0
 	draw_string(bold, Vector2(x, box.position.y + 44), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Hud.FOE if who == "Raider leader" else Hud.BLUE)
 	draw_multiline_string(font, Vector2(x, box.position.y + 78), line, HORIZONTAL_ALIGNMENT_LEFT, box.end.x - x - 24.0, 23, 4, Hud.INK)

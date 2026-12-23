@@ -660,6 +660,10 @@ func over(won: bool, why: String) -> void:
 		Sound.play("beacon", -3.0, 1.3)
 	Sound.sting("win" if won or fresh else "lose")
 	main.result(head, "A new record." if fresh else Modes.KINDS[m.id].name, [["Fly again", again], ["Change something", setup.bind(m.id)], ["The simulator", open.bind(m.id)]], lines)
+	if medal > 0:
+		main.pin(Art.get_picture("medals/" + Art.METALS[medal]))
+	elif won and Feats.patch_of(m.place) != "":
+		main.pin(Art.get_picture("patches/" + Feats.patch_of(m.place)))
 
 func _run_over(won: bool, why: String) -> void:
 	var b: Battle = main.battle

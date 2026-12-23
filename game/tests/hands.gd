@@ -630,9 +630,29 @@ func simulator() -> void:
 	check(Records.data.war.is_empty() and Records.medal("war") >= 1, "the war is won")
 	check(Feats.has("home") and Feats.has("blue") and "ice" in Feats.paints(), "and brings a badge and a paint")
 	m.title()
+	check(m._art != null, "the title has its painting")
 	m.badges()
 	await frames(6)
-	check(m.menu != null and m.menu.find_children("*", "Button", true, false).size() == Feats.ALL.size() + 1, "every badge has a line")
+	check(m._art != null and m.menu.has_meta("pin"), "it stays behind the badges, and the medal hangs beside them")
+	check(Feats.wears("lark") and Feats.wears("north"), "patches came with the flights")
+	for f: String in Feats.MEDALS.values():
+		check(Art.get_picture("medals/" + f) != null, "there is a medal called " + f)
+	for f: String in Feats.PATCHES:
+		check(Art.get_picture("patches/" + f) != null and Feats.patch_name(f) != "", "there is a patch called " + f)
+	check(Feats.ALL.keys().all(func(i: String) -> bool: return Feats.MEDALS.has(i)), "every badge has a medal")
+	check(Faces.mood("Torpedoes! Break them up!") == "alarmed" and Faces.mood("Well done, everybody is home.") == "relieved" and Faces.mood("Stay close.", true) == "focused" and Faces.mood("A hat.") == "", "faces go with the words")
+	for who: String in ["Captain Adeyemi", "Ines", "Tobin"]:
+		for look: String in ["", "alarmed", "focused", "relieved"]:
+			check(Faces._picture(who, look) != null, who + " has a face for " + look)
+	var plane: Node3D = load("res://models/fighter.glb").instantiate()
+	add_child(plane)
+	for f: String in Art.NOSES:
+		Art.nose(plane, "fighter", f)
+		check(plane.get_children().filter(func(n: Node) -> bool: return n is Decal and n.texture_albedo != null).size() == 2, f + " goes on both sides")
+	Art.nose(plane, "fighter", "")
+	check(plane.get_children().all(func(n: Node) -> bool: return not n is Decal), "and comes off again")
+	plane.queue_free()
+	check(m.menu != null and m.menu.find_children("*", "Button", true, false).size() == Feats.ALL.size() + Feats.PATCHES.size() + 1, "every badge and patch has a line")
 	m.sim.setup("wander")
 	m.sim._go("wander")
 	await frames(60)

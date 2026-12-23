@@ -77,6 +77,7 @@ func _ready() -> void:
 	ShipMaterials.light_up(body, Feats.light())
 	if fit.has("color"):
 		ShipMaterials.paint(body, fit.color, kind.panels[0], kind.panels[1])
+	Art.nose(body, String(kind.model), Records.data.nose)
 	regen_wait = 3.5
 	regen = 16.0 * shield_max / 100.0
 	camera = Camera3D.new()
