@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.3.0"
+const VERSION := "0.4.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -11,6 +11,7 @@ const FIELDS := [
 	["stick", "Stick speed", [0.6, 0.8, 1.0, 1.25, 1.5], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
 	["mouse", "Mouse speed", [0.5, 0.75, 1.0, 1.4, 1.9], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
 	["shake", "Camera shake", [true, false], ["On", "Off"]],
+	["rumble", "Controller rumble", [true, false], ["On", "Off"]],
 	["smooth", "Keep it smooth", [true, false], ["On", "Off"]],
 	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
 	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
@@ -33,6 +34,8 @@ var campaign: Campaign
 var flying := "" # the campaign mission in the air, or nothing
 var room: Node3D # the map or the hangar
 var _call: Call
+var sim := Simulator.new()
+var mode := {} # the simulator mode in the air, or nothing
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -48,6 +51,11 @@ func _ready() -> void:
 			_kept.stage = int(a.get_slice("=", 1))
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
+		elif a.begins_with("--mode="): # such as siege, race:reef, daily:2026-12-25, run:fight:5
+			_kept.mode = a.get_slice("=", 1)
+	Records.open()
+	sim.main = self
+	add_child(sim)
 	world = World.new()
 	add_child(world)
 	title_cam = Camera3D.new()
@@ -64,7 +72,9 @@ func _ready() -> void:
 	shade.z_index = 10
 	ui.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if _robot or _kept.has("stage") or _kept.has("sortie"):
+	if _kept.has("mode"):
+		_test_mode(_kept.mode)
+	elif _robot or _kept.has("stage") or _kept.has("sortie"):
 		start(_kept.get("stage", 0))
 	else:
 		title()
@@ -102,20 +112,29 @@ func _input(e: InputEvent) -> void:
 
 # ------------------------------------------------------------------ flow
 
-func title() -> void:
+func battle_off() -> void:
 	_end_battle()
 	_leave_room()
+	mode = {}
+	flying = ""
+
+func show_title_view() -> void:
 	title_cam.current = true
-	_fade(0.0, 1.6)
+	if shade.color.a > 0.0:
+		_fade(0.0, 0.8)
 	Sound.music("calm")
 	Sound.quiet()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	flying = ""
+
+func title() -> void:
+	battle_off()
+	world.go("home")
+	show_title_view()
 	var saved := Campaign.read()
 	var items: Array = [["Continue", map]] if saved else []
 	campaign = saved
 	items.append(["New game", _new_game])
-	items.append_array([["Fly the morning patrol", brief], ["Settings", settings.bind(title_menu)], ["Quit", get_tree().quit]])
+	items.append_array([["The simulator", sim.open], ["Fly the morning patrol", brief], ["Settings", settings.bind(title_menu)], ["Quit", get_tree().quit]])
 	_menu("Fleet", _so_far(), items, Callable())
 	_note("Version " + VERSION)
 
@@ -143,6 +162,7 @@ func _enter(r: Node3D) -> void:
 	_end_battle()
 	_leave_room()
 	room = r
+	world.go("home")
 	add_child(room)
 	Sound.quiet()
 	Sound.music("calm")
@@ -435,7 +455,22 @@ func start(from: int, keep := {}) -> void:
 	battle.stage = from as Battle.Stage
 	var id: String = _kept.get("sortie", flying)
 	var c := Campaign.new() if _kept.has("sortie") else campaign
-	if id != "" and not Campaign.mission(id).has("steps"): # the first mission has its own script
+	if not mode.is_empty():
+		world.go(mode.place, mode.get("carrier", true))
+		battle.mode = mode
+		battle.twist = mode.get("twist", "none")
+		battle.sortie = Sortie.new()
+		battle.sortie.battle = battle
+		battle.sortie.plan = Modes.plan(mode, world)
+		battle.add_child(battle.sortie)
+		battle.crew = mode.crew
+		battle.fit = Modes.fit(mode.ship, sim.pages_paint())
+		sim.dress(battle)
+	else:
+		world.go(Campaign.mission(id).get("place", "home") if id != "" else "home")
+	if not mode.is_empty():
+		pass
+	elif id != "" and not Campaign.mission(id).has("steps"): # the first mission has its own script
 		battle.crew = c.crew()
 		battle.fit = c.fit()
 	elif id != "":
@@ -451,6 +486,9 @@ func start(from: int, keep := {}) -> void:
 		battle.stats = keep.stats
 		battle.carrier_hull = keep.hull
 	add_child(battle)
+	if not mode.is_empty():
+		sim.undress(battle)
+		battle.asked.connect(_offer)
 	battle.finished.connect(_won)
 	battle.lost.connect(_lost)
 	CockpitScreens.fit(battle)
@@ -479,10 +517,12 @@ func pause() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
-	_menu("Paused", battle.stage_name(), [["Resume", resume], ["Restart this stage", retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+	_menu("Paused", battle.stage_name(), [["Resume", resume], ["Restart this stage" if mode.is_empty() else "Start again", retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
 
 func leave() -> void:
-	if flying != "":
+	if not mode.is_empty():
+		sim.open(mode.id)
+	elif flying != "":
 		map()
 	else:
 		title()
@@ -493,7 +533,50 @@ func resume() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+## The simulator's own way in.
+func fly_mode(m: Dictionary) -> void:
+	flying = ""
+	mode = m
+	start(0)
+
+func _offer(options: Array) -> void:
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.visible = false
+	sim.offer(options, func(id: String) -> void:
+		resume()
+		battle.take(id))
+
+## For tests: straight into a mode.
+func _test_mode(words: String) -> void:
+	var w := words.split(":")
+	var m := {id = w[0], ship = "lark", place = "home", crew = ["Ines", "Tobin"]}
+	match w[0]:
+		"race":
+			m.place = w[1]
+			m.crew = []
+		"daily":
+			m.merge(Modes.daily(w[1]), true)
+		"run":
+			Records.data.run = {seed = 1, leg = int(w[2]) - 1, boons = [], hull = 1.0, carrier = 100.0, points = 0, ship = "lark", time = 0.0}
+			m.merge({leg = w[1], depth = int(w[2]), carrier = w[1] in ["hold", "giant"], place = w[3] if w.size() > 3 else "reef"}, true)
+		"skirmish":
+			m.merge({foes = w[1], size = w[2]})
+			m.place = w[3] if w.size() > 3 else "home"
+	sim.fly(m)
+
+func result(head: String, sub: String, items: Array, lines: Array) -> void:
+	_fade(0.6, 1.0)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Sound.quiet()
+	if hud:
+		hud.visible = false
+	_menu(head, sub, items, Callable(), lines)
+
 func retry() -> void:
+	if not mode.is_empty():
+		sim.fly(mode)
+		return
 	var s := battle.stats
 	s.retries += 1
 	var keep := {stats = s, hull = maxf(battle.carrier_hull, 70.0)}
@@ -503,25 +586,39 @@ func retry() -> void:
 
 func _lost(why: String) -> void:
 	if _robot:
+		if not mode.is_empty():
+			_robot_mode(false)
+			return
 		print("ROBOT LOST ", why, " in ", battle.stage_name(), " ", battle.stats)
 		if battle.stats.retries < 6:
 			retry()
 		else:
 			get_tree().quit(2)
 		return
+	if not mode.is_empty():
+		sim.over(false, why)
+		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
 	hud.visible = false
+	Sound.sting("lose")
 	_menu(why, "Start again from: " + battle.stage_name(), [["Try again", retry], ["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
 
 func _won(_ok: bool) -> void:
 	var s := battle.stats
+	if not mode.is_empty():
+		if _robot:
+			_robot_mode(true)
+		else:
+			sim.over(true, "")
+		return
 	if _robot:
 		print("ROBOT WON ", s, " carrier ", battle.carrier_hull)
 		if get_parent() == get_tree().root:
 			get_tree().quit()
 		return
 	_fade(0.75, 1.2)
+	Sound.sting("win")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
 	hud.visible = false
@@ -546,6 +643,14 @@ func _won(_ok: bool) -> void:
 		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name, [["Go on", map]], Callable(), lines)
 		return
 	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["Main menu", title]], Callable(), lines)
+
+func _robot_mode(won: bool) -> void:
+	var s := battle.stats.duplicate()
+	s.erase("path")
+	s.erase("splits")
+	print("ROBOT MODE ", _kept.get("mode", mode.id), " ", "won" if won else "lost", " points ", battle.points, " boons ", battle.boons.size(), " carrier ", int(battle.carrier_hull), " hull ", int(battle.player.hull), " ", s, " pars ", Modes.pars(battle.sortie.plan.steps[0].course) if mode.id == "race" else [])
+	if get_parent() == get_tree().root:
+		get_tree().quit()
 
 func _clock(s: float) -> String:
 	return "%d:%02d" % [int(s) / 60, int(s) % 60]
@@ -630,6 +735,63 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 	if first:
 		first.grab_focus.call_deferred()
 	return box
+
+## A page of rows with a value on the right. rows: {id, name, value, about, act, optional turn}.
+## big shows each row's about under its name, for choices that need reading.
+func list(head: String, sub: String, rows: Array, back: Callable, at := "", lines := [], big := false) -> void:
+	var box := _menu(head, sub, [], back, lines)
+	box.add_theme_constant_override("separation", 6)
+	var note := Label.new()
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size.y = 62
+	note.add_theme_font_size_override("font_size", 20)
+	note.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93))
+	var first: Button = null
+	for r: Dictionary in rows:
+		var b := _button(r.name, r.act)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(520, 74 if big else 46)
+		if big:
+			b.text = ""
+			for i in 2:
+				var l := Label.new()
+				l.text = [r.name, r.about][i]
+				l.position = Vector2(18, [8, 40][i])
+				l.add_theme_font_size_override("font_size", [24, 18][i])
+				l.add_theme_color_override("font_color", [Color.WHITE, Color(0.68, 0.82, 0.93)][i])
+				b.add_child(l)
+		var v := Label.new()
+		v.text = r.value
+		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		v.offset_right = -16
+		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		v.add_theme_font_size_override("font_size", 20)
+		v.add_theme_color_override("font_color", Hud.GOLD)
+		b.add_child(v)
+		if not big:
+			b.focus_entered.connect(func() -> void: note.text = r.about)
+		if r.has("turn"):
+			b.gui_input.connect(func(e: InputEvent) -> void:
+				for way in [["ui_left", -1], ["ui_right", 1]]:
+					if e.is_action_pressed(way[0]):
+						b.accept_event()
+						Sound.play("click", -8.0)
+						r.turn.call(way[1]))
+		box.add_child(b)
+		if first == null or r.id == at:
+			first = b
+	if back.is_valid():
+		var b := _button("Back", back)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(520, 46)
+		b.focus_entered.connect(func() -> void: note.text = "")
+		box.add_child(b)
+	if not big:
+		box.add_child(_gap(4))
+		box.add_child(note)
+	if first:
+		first.grab_focus.call_deferred()
 
 func _gap(h: float) -> Control:
 	var c := Control.new()

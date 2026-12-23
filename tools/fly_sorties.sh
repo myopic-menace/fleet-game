@@ -2,6 +2,7 @@
 # The robot flies campaign missions without a picture, all at the same time.
 #   tools/fly_sorties.sh [mission names]
 set -uo pipefail
+ulimit -f 60000 # a broken script repeats its error every frame; stop before that fills the disk
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
 IDS=("$@"); [ $# -gt 0 ] || mapfile -t IDS < <(python3 -c 'import json;[print(k) for k,m in json.load(open("game/story-SPOILERS.json"))["missions"].items() if "steps" in m]')

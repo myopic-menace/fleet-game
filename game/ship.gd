@@ -9,6 +9,15 @@ const KINDS := {
 		guns = [Vector3(2.64, -0.1, -2.4), Vector3(-2.64, -0.1, -2.4)], rate = 0.2, damage = 6.0, engines = [[Vector3(0.53, 0, 5.3), 0.36], [Vector3(-0.53, 0, 5.3), 0.36]], tips = [Vector3(4.2, 0, 3.4), Vector3(-4.2, 0, 3.4)]},
 	"ace": {model = "raider", panels = [22.0, 5.0], radius = 8.0, hull = 110.0, shield = 110.0, speed = 130.0, boost = 250.0, turn = Vector3(1.35, 1.1, 2.6), grip = 2.6,
 		guns = [Vector3(2.64, -0.1, -2.4), Vector3(-2.64, -0.1, -2.4)], rate = 0.15, damage = 7.0, engines = [[Vector3(0.53, 0, 5.3), 0.42], [Vector3(-0.53, 0, 5.3), 0.42]], tips = [Vector3(4.2, 0, 3.4), Vector3(-4.2, 0, 3.4)]},
+	# a drone: weak alone, trouble in a swarm
+	"wasp": {model = "wasp", panels = [16.0, 4.0], radius = 6.0, hull = 14.0, shield = 0.0, speed = 128.0, boost = 235.0, turn = Vector3(1.7, 1.5, 3.0), grip = 3.2, drone = true,
+		guns = [Vector3(0, -0.2, -3.4)], rate = 0.3, damage = 3.5, engines = [[Vector3(0, 0, 2.3), 0.34]], tips = [Vector3(2.5, 0, 1.2), Vector3(-2.5, 0, 1.2)]},
+	# keeps its distance, draws a red line, then fires one heavy shot down it
+	"lancer": {model = "lancer", panels = [22.0, 5.0], radius = 9.0, hull = 58.0, shield = 30.0, speed = 92.0, boost = 190.0, turn = Vector3(0.95, 0.9, 1.8), grip = 2.0, lance = 34.0,
+		guns = [Vector3(0, -0.28, -14.0)], rate = 1.0, damage = 34.0, engines = [[Vector3(0.6, 0, 7.3), 0.34], [Vector3(-0.6, 0, 7.3), 0.34]], tips = [Vector3(4.8, -0.4, 6.2), Vector3(-4.8, -0.4, 6.2)]},
+	# has no guns, but others near it take far less harm
+	"warden": {model = "warden", panels = [30.0, 7.0], radius = 11.0, hull = 150.0, shield = 90.0, speed = 74.0, boost = 130.0, turn = Vector3(0.7, 0.6, 1.2), grip = 1.7, guard = 520.0,
+		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.02, 0, 11.0), 0.7], [Vector3(-1.02, 0, 11.0), 0.7]], tips = []},
 	"hauler": {model = "hauler", panels = [30.0, 7.0], radius = 14.0, hull = 220.0, shield = 120.0, speed = 48.0, boost = 60.0, turn = Vector3(0.4, 0.4, 0.8), grip = 1.4,
 		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.62, 0.3, 15.4), 0.9], [Vector3(-1.62, 0.3, 15.4), 0.9]], tips = []},
 	"bomber": {model = "bomber", panels = [30.0, 7.0], radius = 12.0, hull = 130.0, shield = 50.0, speed = 72.0, boost = 110.0, turn = Vector3(0.6, 0.55, 1.2), grip = 1.6,
@@ -18,6 +27,7 @@ const PLUME := preload("res://shaders/plume.gdshader")
 const SHIELD := preload("res://shaders/shield.gdshader")
 
 var kind: Dictionary
+var title := "" # which kind this is
 var body: Node3D # the model, free to lean without turning the ship
 var spin := Vector3.ZERO
 var speed := 0.0
@@ -40,18 +50,23 @@ var _gun := 0
 var _plumes: Array[MeshInstance3D] = []
 var _shell: MeshInstance3D
 var _flash := 0.0
+var guarded := false # a warden is near
+var charge := 0.0 # a lancer about to fire, 0 to 1
+var _line: MeshInstance3D
+var _smoke: GPUParticles3D
 static var _plume_mesh: CylinderMesh
 static var _mats := {}
 
-static func make(kind_name: String, b: Battle, side: int, title := "") -> Ship:
+static func make(kind_name: String, b: Battle, side: int, name_ := "") -> Ship:
 	var s := Ship.new()
-	s.setup(kind_name, b, side, title)
+	s.setup(kind_name, b, side, name_)
 	return s
 
-func setup(kind_name: String, b: Battle, side: int, title := "") -> void:
+func setup(kind_name: String, b: Battle, side: int, name_ := "") -> void:
 	battle = b
 	team = side
-	label = title
+	label = name_
+	title = kind_name
 	kind = KINDS[kind_name]
 	radius = kind.radius
 	hull = kind.hull
@@ -162,10 +177,50 @@ func _process(dt: float) -> void:
 		now = lerpf(now, push, 1.0 - exp(-8.0 * dt))
 		p.set_meta("p", now)
 		p.set_instance_shader_parameter("power", now)
+	var hurt := alive and hull < hull_max * 0.5
+	if hurt and _smoke == null and not self is Player:
+		_smoke = battle.fx.smoke(self)
+	if _smoke and _smoke.emitting != hurt:
+		_smoke.emitting = hurt
+	if guarded and _flash < 0.3:
+		_flash = 0.3
+	if kind.has("lance"):
+		_show_line()
 	if _flash > 0.0:
 		_flash = maxf(_flash - dt * 2.6, 0.0)
 		_shell.visible = _flash > 0.0 and body.visible
 		_shell.set_instance_shader_parameter("power", _flash)
+
+## The thin red line a lancer shows before it fires.
+func _show_line() -> void:
+	if _line == null:
+		if charge <= 0.0:
+			return
+		_line = MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 1.0
+		c.bottom_radius = 1.0
+		c.height = 1.0
+		c.radial_segments = 6
+		c.rings = 0
+		_line.mesh = c
+		_line.material_override = ShipMaterials.beam()
+		_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_line.top_level = true
+		_line.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		add_child(_line)
+	_line.visible = charge > 0.0
+	if charge <= 0.0:
+		return
+	var from := get_global_transform_interpolated() * (kind.guns[0] as Vector3)
+	var dir := (aim_at - from).normalized()
+	var long := 1600.0
+	var thick := 0.08 + 0.5 * charge * charge
+	var x := dir.cross(Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT).normalized()
+	_line.global_transform = Transform3D(Basis(x * thick, dir * long, x.cross(dir) * thick), from + dir * long * 0.5)
+
+func take_hit(damage: float, at: Vector3, from: Target) -> void:
+	super(damage * (0.25 if guarded else 1.0), at, from)
 
 func _shield_flash(at: Vector3) -> void:
 	_flash = 1.0
@@ -175,8 +230,11 @@ func _shield_flash(at: Vector3) -> void:
 		_shell.set_instance_shader_parameter("hit", (global_basis.inverse() * (at - global_position)).normalized())
 
 func _die(_from: Target) -> void:
-	battle.fx.explode(global_position, radius * 1.5, vel * 0.4)
-	Sound.at("explode", global_position, -2.0, randf_range(0.9, 1.15))
-	if team == 1 and kind.model != "":
+	if team == 1 and not kind.has("drone") and randf() < 0.4:
+		battle.fx.tumble(body, radius * 1.5, vel * 0.8)
+	else:
+		battle.fx.explode(global_position, radius * 1.5, vel * 0.4)
+		Sound.at("explode", global_position, -2.0, randf_range(0.9, 1.15))
+	if team == 1 and not kind.has("drone"):
 		battle.fx.pod(global_position, vel * 0.3 + Vector3(randf_range(-9, 9), randf_range(4, 12), randf_range(-9, 9)))
 	queue_free()

@@ -17,6 +17,7 @@ jobs:
           timeout 100 godot --headless --path game -s res://tests/campaign.gd 2>&1 | tee campaign.log
           grep -q "CAMPAIGN PASSED" campaign.log
           tools/fly_sorties.sh
+          tools/fly_modes.sh
       - name: Menus, controller, losing and trying again
         run: |
           timeout 200 godot --headless --fixed-fps 60 --path game res://tests/hands.tscn 2>&1 | tee hands.log

@@ -23,6 +23,11 @@ var robot: Pilot
 var hurt_from := Vector3.ZERO
 var hurt_glow := 0.0
 var out := false # shot down
+var twin := 0
+var leech := 0
+var chain := 0
+var spare := 0
+var lock_time := 1.1
 var _dart_cool := 0.0
 var _shake := 0.0
 var _look := Basis.IDENTITY
@@ -80,6 +85,43 @@ func _ready() -> void:
 	cockpit = Settings.data.cockpit
 	_look = basis
 	_show_view()
+
+## An upgrade picked up in the simulator, on top of the ship as it is.
+func boon(id: String) -> void:
+	match id:
+		"guns": kind.damage *= 1.2
+		"rate": kind.rate *= 0.85
+		"shield":
+			shield_max += 35.0
+			shield += 35.0
+		"wake":
+			regen_wait = maxf(regen_wait - 1.1, 0.8)
+			regen *= 1.35
+		"hull":
+			hull_max += 35.0
+			hull = minf(hull + 60.0, hull_max)
+		"patch":
+			hull = hull_max
+			battle.carrier_hull = minf(battle.carrier_hull + 50.0, 100.0)
+		"darts":
+			darts_max += 4
+			darts = darts_max
+		"twin": twin += 1
+		"lock": lock_time *= 0.5
+		"engine":
+			kind.speed *= 1.08
+			kind.boost *= 1.08
+			boost_share *= 0.8
+		"turn": kind.turn *= 1.12
+		"leech": leech += 1
+		"chain": chain += 1
+		"wings":
+			for w in battle.wings:
+				w.damage_scale *= 1.6
+				w.hull_max *= 1.4
+				w.hull = w.hull_max
+				w.shield_max *= 1.4
+		"spare": spare += 1
 
 func screens() -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []
@@ -150,14 +192,17 @@ func launch_dart() -> void:
 		return
 	darts -= 1
 	_dart_cool = 0.7
-	var m := Missile.new()
-	m.battle = battle
-	m.target = target
-	m.position = global_transform * Vector3(0, -1.2, -2)
-	m.vel = vel + ahead() * 60.0
-	battle.add_child(m)
-	battle.stats.missiles += 1
+	for i in 1 + twin:
+		var m := Missile.new()
+		m.battle = battle
+		m.target = target
+		var side := i - twin * 0.5
+		m.position = global_transform * Vector3(side * 2.2, -1.2, -2)
+		m.vel = vel + ahead() * 60.0 + basis.x * side * 70.0
+		battle.add_child(m)
+		battle.stats.missiles += 1
 	Sound.play("dart", -4.0)
+	Controls.rumble(0.3, 0.45, 0.16)
 
 func _physics_process(dt: float) -> void:
 	if out or gliding:
@@ -213,6 +258,8 @@ func _sticks(dt: float) -> void:
 	throttle = clampf(throttle + Input.get_axis("slower", "faster") * dt * 0.9, 0.12, 1.0)
 	want_boost = Input.is_action_pressed("boost")
 	fire = Input.is_action_pressed("fire")
+	if want_boost and energy > 0.02:
+		Controls.rumble(0.16, 0.05, 0.1)
 
 func _robot(dt: float) -> void:
 	if not is_instance_valid(target):
@@ -247,7 +294,7 @@ func _aim(dt: float) -> void:
 		aim_at = lead
 	var seen := ahead().angle_to(to) < 0.16 and dist < 1500.0 and not (target is Torpedo)
 	var was := lock
-	lock = clampf(lock + (dt / 1.1 if seen else -dt * 1.5), 0.0, 1.0)
+	lock = clampf(lock + (dt / lock_time if seen else -dt * 1.5), 0.0, 1.0)
 	if lock >= 1.0 and was < 1.0 and darts > 0:
 		Sound.play("lock", -10.0)
 
@@ -289,8 +336,17 @@ func take_hit(damage: float, at: Vector3, from: Target) -> void:
 	hurt_glow = 1.0
 	battle.stats.hurt += damage
 	battle.shake(0.16)
+	Controls.rumble(0.35, 0.2 if shield > 0.0 else 0.6, 0.14)
 	Sound.play("shield_hit" if shield > 0.0 else "hull_hit", -7.0, randf_range(0.92, 1.08))
 	var was := shield
+	if spare > 0 and shield + hull <= damage:
+		spare -= 1
+		hull = hull_max * 0.4
+		shield = shield_max
+		damage = 0.0
+		battle.fx.shock(position, 260.0)
+		Sound.play("boom", -6.0, 1.4)
+		battle.flash_note("Second chance", true)
 	super(damage, at, from)
 	if was > 0.0 and shield <= 0.0:
 		Sound.play("alarm", -8.0)
@@ -300,6 +356,7 @@ func _die(_from: Target) -> void:
 	out = true
 	fire = false
 	battle.fx.explode(position, 16.0, vel * 0.3)
+	Controls.rumble(1.0, 1.0, 0.8)
 	Sound.play("boom", 0.0)
 	body.visible = false
 	cabin.visible = false
@@ -307,6 +364,8 @@ func _die(_from: Target) -> void:
 	battle.player_down()
 
 func jolt(much: float) -> void:
+	if much > 0.25:
+		Controls.rumble(much * 0.5, much, 0.18 + much * 0.3)
 	if Settings.data.shake:
 		_shake = minf(_shake + much, 1.0)
 

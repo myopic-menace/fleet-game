@@ -54,6 +54,7 @@ func _ready() -> void:
 	check(m.menu != null and m.battle == null, "title is showing")
 	await press(JOY_BUTTON_DPAD_DOWN)
 	await press(JOY_BUTTON_DPAD_DOWN)
+	await press(JOY_BUTTON_DPAD_DOWN)
 	await press(JOY_BUTTON_A)
 	await frames(5)
 	var was: String = Settings.data.look
@@ -63,6 +64,7 @@ func _ready() -> void:
 	check(Settings.data.look == was, "and change back")
 	await press(JOY_BUTTON_B)
 	await frames(5)
+	await press(JOY_BUTTON_DPAD_DOWN)
 	await press(JOY_BUTTON_DPAD_DOWN)
 	await press(JOY_BUTTON_A)
 	await frames(5)
@@ -173,6 +175,7 @@ func _ready() -> void:
 	m._kept.erase("sortie")
 	await frames(30)
 	await rooms()
+	await simulator()
 	print("HANDS ", "PASSED" if bad == 0 else "FAILED %d" % bad)
 	get_tree().quit(bad)
 
@@ -272,6 +275,125 @@ func _forget() -> void:
 		push_error("Set XDG_DATA_HOME to an empty folder first")
 		get_tree().quit(1)
 		return
-	for f in [Campaign.PATH, Campaign.PATH + ".old"]:
+	for f in [Campaign.PATH, Campaign.PATH + ".old", Records.PATH, Records.PATH + ".old"]:
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(f)
+
+## Finishes whatever is being flown in the simulator, without flying it.
+func _end(won: bool) -> void:
+	await frames(20)
+	m.battle.over = true
+	if won:
+		m.battle.finished.emit(true)
+	else:
+		m.battle.lost.emit("Your ship was shot down")
+	await frames(12)
+
+func _row(words: String) -> void:
+	for b: Button in m.menu.find_children("*", "Button", true, false):
+		if b.text == words or b.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == words):
+			b.grab_focus()
+			return
+	check(false, "a row called " + words)
+
+func simulator() -> void:
+	Records.open()
+	m.title()
+	await frames(6)
+	_row("The simulator")
+	await press(JOY_BUTTON_A)
+	await frames(6)
+	check(m.menu != null and get_viewport().gui_get_focus_owner().text == "Last stand", "the simulator opens")
+	for k in Modes.KINDS.size() - 1:
+		await press(JOY_BUTTON_DPAD_DOWN)
+	check(get_viewport().gui_get_focus_owner().text == "Free battle", "the D-pad walks the whole list")
+	await press(JOY_BUTTON_A)
+	await frames(6)
+	_row("Place")
+	var place := World.PLACES.keys().find(m.world.place)
+	await press(JOY_BUTTON_DPAD_RIGHT)
+	await frames(6)
+	check(m.world.place == World.PLACES.keys()[place + 1], "another place, seen behind the menu")
+	await press(JOY_BUTTON_B)
+	await frames(6)
+	check(get_viewport().gui_get_focus_owner().text == "Free battle", "B goes back to where you were")
+	# a race: medal, record, ghost and a ship for it
+	m.sim.setup("race")
+	await frames(6)
+	check(Modes.ships(null) == ["lark"], "one ship to start with")
+	await press(JOY_BUTTON_A)
+	await frames(50)
+	check(m.battle != null and m.battle.wings.is_empty() and m.battle.player.free, "a race starts in the air")
+	var kept := PackedFloat32Array()
+	for i in 100:
+		kept.append_array(PackedFloat32Array([i, 0, 0, 0, 0, 0, 1]))
+	m.battle.stats.merge({course = 30.5, splits = [0.0, 2.0], path = kept}, true)
+	await _end(true)
+	check(Records.medal("race:home") == 3 and Records.best("race:home") == 30.5, "a fast lap wins gold")
+	check("swift" in Modes.ships(null) and Records.ghost("home").size() == 700, "with a new ship and a ghost")
+	await press(JOY_BUTTON_A)
+	await frames(50)
+	check(m.battle != null and not m.battle.over and m.mode.id == "race", "fly again")
+	m.battle.stats.merge({course = 33.0, splits = [0.0, 2.0], path = PackedFloat32Array()}, true)
+	await _end(true)
+	check(Records.best("race:home") == 30.5 and Records.ghost("home").size() == 700, "a slower lap changes nothing")
+	# the last stand: upgrades in the air, and the record
+	m.sim._go("siege")
+	await frames(50)
+	m._offer(["spare", "guns", "twin"])
+	await frames(6)
+	check(get_tree().paused and m.menu != null, "an upgrade stops the clock")
+	await press(JOY_BUTTON_A)
+	await frames(6)
+	check(not get_tree().paused and m.battle.boons == ["spare"] and m.battle.player.spare == 1, "and is fitted")
+	m.battle.player.take_hit(9999.0, m.battle.player.position + Vector3.UP * 5, null)
+	await frames(3)
+	check(m.battle.player.alive and m.battle.player.spare == 0 and not m.battle.over, "a second chance holds once")
+	m.battle.stats.wave = 9
+	await _end(false)
+	check(int(Records.best("siege:wave")) == 9 and "anvil" in Modes.ships(null), "wave nine is on record")
+	# the run: every flight, an upgrade after each, and home
+	m.sim._go("run")
+	await frames(6)
+	for i in Modes.LEGS:
+		check(int(Records.data.run.leg) == i, "flight %d of the run" % (i + 1))
+		await press(JOY_BUTTON_A)
+		await frames(50)
+		if m.battle == null:
+			check(false, "it flies")
+			return
+		check(m.battle.boons.size() == i, "with %d upgrades" % i)
+		m.battle.player.hull = m.battle.player.hull_max * 0.5
+		await _end(true)
+		if i == 3: # stop halfway, and pick up again another day
+			await press(JOY_BUTTON_A)
+			await frames(6)
+			var now: Dictionary = Records.data.run.duplicate(true)
+			m.title()
+			Records.open()
+			check(Records.data.run.leg == 4 and Records.data.run.boons == now.boons, "a run waits for you")
+			m.sim.setup("run")
+			await frames(6)
+			await press(JOY_BUTTON_A)
+			await frames(6)
+		elif i < Modes.LEGS - 1:
+			await press(JOY_BUTTON_A)
+			await frames(6)
+	check(Records.data.run.is_empty() and int(Records.best("run:legs")) == Modes.LEGS and Records.medal("run") == 3, "home, after eight")
+	m.sim._go("daily")
+	await frames(50)
+	m.pause()
+	m.retry()
+	await frames(50)
+	check(m.battle != null and not get_tree().paused and m.mode.id == "daily", "the day's patrol starts again from the pause menu")
+	await _end(true)
+	check(int(Records.data.days[Modes.today()]) > 0, "and its score is kept")
+	for y in 3: # every day of three years can be flown
+		for i in 365:
+			var d := Modes.daily("%d-%d" % [2027 + y, i])
+			if not World.PLACES.has(d.place) or d.legs.size() != 3:
+				check(false, "day %d" % i)
+	m.title()
+	await frames(12)
+	check(World.with_carrier and m.world.place == "home", "and everything is put back")
+	_forget()

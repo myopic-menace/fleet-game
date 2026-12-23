@@ -1,0 +1,337 @@
+class_name Modes
+extends RefCounted
+## The simulator: ways to fly beyond the story. Each choice here becomes a mission plan for Sortie to fly.
+## Anything drawn by lot comes from a seed, so the same day or course is the same for everyone.
+
+const KINDS := {
+	"siege": {name = "Last stand", what = "Waves that never end. Guard the carrier, and pick an upgrade every other wave.", place = true},
+	"run": {name = "The long way home", what = "Eight flights in a row on one ship. Choose your route, keep your upgrades, and don't get shot down. Damage stays.", place = false},
+	"race": {name = "Ring races", what = "Six courses against the clock, and against the ghost of your best run.", place = true},
+	"daily": {name = "Patrol of the day", what = "A new mission with a twist every day. Fly it as often as you like; your best score counts.", place = false},
+	"hunt": {name = "Giant hunt", what = "One gunship, one stopwatch.", place = true},
+	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},
+}
+const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run"}
+const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58}
+const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "ace": "Aces", "giant": "A gunship"}
+const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
+const LEGS := 8
+const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Gunship"}
+const HUNT_PAR := [300.0, 210.0, 150.0] # bronze, silver, gold
+const SIEGE_PAR := [5.0, 10.0, 16.0]
+const RACE_PAR := [1.6, 1.35, 1.15] # times the pace of a tidy lap
+const SHIP_KEYS := {"swift": "Win any medal in a ring race", "anvil": "Reach wave 8 in the last stand", "hush": "Finish the patrol of the day"}
+
+## Picked up on the way. They add up, and last until the run or the stand is over.
+const BOONS := {
+	"guns": {name = "Hotter guns", what = "Every shot hits 20% harder"},
+	"rate": {name = "Quicker guns", what = "Fires 15% faster"},
+	"shield": {name = "Deeper shield", what = "Shield holds 35 more"},
+	"wake": {name = "Quick recovery", what = "Shield comes back sooner and faster"},
+	"hull": {name = "Heavy plating", what = "Hull holds 35 more, and a patch now"},
+	"patch": {name = "Full repair", what = "Hull and carrier patched up now"},
+	"darts": {name = "Bigger dart rack", what = "Four more darts, and a full rack now"},
+	"twin": {name = "Twin darts", what = "Every launch sends one more dart"},
+	"lock": {name = "Sharp eyes", what = "Darts lock on in half the time"},
+	"engine": {name = "Better engine", what = "8% faster, and boost lasts longer"},
+	"turn": {name = "Light hands", what = "Turns 12% tighter"},
+	"leech": {name = "Salvage field", what = "Every ship you down gives back 15 shield"},
+	"chain": {name = "Chain burst", what = "Ships you down hurt others close by"},
+	"wings": {name = "Hardened wing", what = "Wingmates hit harder and last longer"},
+	"spare": {name = "Second chance", what = "Once, a killing blow leaves you flying"},
+}
+const TWISTS := {
+	"glass": {name = "Glass ships", what = "Everybody's shots hit twice as hard"},
+	"alone": {name = "On your own", what = "No wingmates today"},
+	"darts": {name = "All darts", what = "A huge rack, and weak guns"},
+	"swarm": {name = "Swarm day", what = "Twice as many drones"},
+	"quick": {name = "Quick hands", what = "Everyone flies faster"},
+	"sharp": {name = "Old hands", what = "They fly better than usual"},
+	"none": {name = "Clear skies", what = "No tricks today"},
+}
+
+# ------------------------------------------------------------------ ships
+
+static func ships(c: Campaign) -> Array:
+	return Campaign.SHIPS.keys().filter(func(s: String) -> bool: return s in Records.data.ships or (c != null and s in c.state.ships))
+
+## The plain ship without upgrades, so that records mean the same for everybody.
+static func fit(ship: String, paint := "white") -> Dictionary:
+	var f: Dictionary = Campaign.SHIPS[ship].duplicate()
+	f.boost = 1.0
+	f.color = Campaign.PAINTS.get(paint, Campaign.PAINTS.white)
+	return f
+
+static func today() -> String:
+	return Time.get_date_string_from_system()
+
+static func daily(date: String) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("fleet " + date)
+	var place: String = World.PLACES.keys()[rng.randi() % World.PLACES.size()]
+	var twist: String = TWISTS.keys()[rng.randi() % TWISTS.size()]
+	var pool := ["fight", "race", "rescue", "escort", "hold", "sneak"]
+	var legs := []
+	for i in 2:
+		legs.append(pool.pop_at(rng.randi() % pool.size()))
+	legs.append("giant" if rng.randf() < 0.3 else "fight")
+	return {id = "daily", place = place, twist = twist, legs = legs, seed = rng.randi(), date = date, ship = Campaign.SHIPS.keys()[rng.randi() % Campaign.SHIPS.size()]}
+
+# ------------------------------------------------------------------ plans
+
+## The mission for a choice. The world must already be in the right place, so that points can keep clear of the rocks.
+static func plan(m: Dictionary, world: World) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = m.get("seed", randi())
+	var p := {name = KINDS[m.id].name, steps = [], start = [120, 60, -520], twist = m.get("twist", "none")}
+	match m.id:
+		"siege":
+			p.steps = [{music = "battle", wait = 1.5}, {siege = {seed = rng.randi()}}]
+		"race":
+			var pts := course(m.place, world)
+			p.name = COURSES[m.place]
+			p.steps = [{course = pts}]
+			var a := Sortie.v(pts[0])
+			var b := Sortie.v(pts[1])
+			p.start = Sortie.list(a - (b - a).normalized() * 330.0)
+			p.face = pts[0]
+		"hunt":
+			p.steps = [{wait = 1.0}, {giant = true}]
+		"skirmish":
+			p.steps = _skirmish(m, rng)
+		"daily":
+			for i in m.legs.size():
+				p.steps.append_array(leg(m.legs[i], 2 + i * 2, rng, world, true, m.twist))
+			p.steps.append({music = "calm", wait = 2.0})
+		"run":
+			p.name = LEG_KINDS[m.leg]
+			p.steps = leg(m.leg, int(m.depth), rng, world, m.carrier, "none")
+			p.steps.append({music = "calm", say = _one(rng, WELL), wait = 3.5})
+	return p
+
+const WELL := [["Ines", "That is that one behind us."], ["Tobin", "Still in one piece. Both pieces."], ["Ines", "Clean work. On to the next."], ["Tobin", "One closer to home."]]
+const INTRO := {
+	"fight": [["Captain Adeyemi", "Hostiles ahead. Clear the way."], ["Ines", "Company. Let us introduce ourselves."]],
+	"race": [["Captain Adeyemi", "The way is closing. Fly the rings, quickly."], ["Tobin", "Oh, this one is a race. I like this one."]],
+	"rescue": [["Captain Adeyemi", "Pods adrift, and their air is short. Bring them in."], ["Ines", "People out there. Closest to empty goes first."]],
+	"sneak": [["Captain Adeyemi", "Watchers ahead. Slowly now, and guns cold."], ["Tobin", "Everybody whisper."]],
+	"escort": [["Captain Adeyemi", "Haulers crossing. Keep them flying."], ["Ines", "Slow friends today. Stay between them and trouble."]],
+	"hold": [["Captain Adeyemi", "They want the ring. They may not have it."], ["Ines", "Dig in. This will take a minute."]],
+	"giant": [["Tobin", "Big one. Big, big one."], ["Captain Adeyemi", "A gunship is on its way. You know what to do."]],
+}
+
+static func _one(rng: RandomNumberGenerator, from: Array) -> Array:
+	return from[rng.randi() % from.size()]
+
+## One part of a mission: what happens, sized by depth (1 easy, 9 hard).
+static func leg(kind: String, depth: int, rng: RandomNumberGenerator, world: World, carrier: bool, twist: String) -> Array:
+	var sharp := clampf(0.28 + depth * 0.055 + (0.2 if twist == "sharp" else 0.0), 0.2, 0.95)
+	var open := {say = _one(rng, INTRO[kind]), wait = 3.0, check = true}
+	var fighting := {music = "battle", goal = "Clear the area", gather = groups(rng, depth, 4.0 + depth * 1.3, carrier, sharp, twist)}
+	match kind:
+		"fight":
+			return [open, fighting]
+		"race":
+			var pts := path(rng, world, 9 + depth / 2, 480.0, 760.0)
+			var far := 0.0
+			for i in pts.size() - 1:
+				far += Sortie.v(pts[i]).distance_to(Sortie.v(pts[i + 1]))
+			var each := far / 165.0 * (1.12 - depth * 0.012) / pts.size()
+			return [open, {music = "battle", goal = "Beat the clock", beacons = pts, seconds = 16.0 + each * 2.0, back = each}]
+		"rescue":
+			var pods := path(rng, world, 5, 420.0, 700.0)
+			return [open, {goal = "Pick up the pods", rescue = {pods = pods, seconds = 72.0 - depth * 1.5, keep = 3}}, {music = "battle", goal = "Drive them off", gather = groups(rng, depth, 2.0 + depth * 0.7, carrier, sharp, twist)}]
+		"sneak":
+			var way := path(rng, world, 5, 480.0, 680.0)
+			var eyes := []
+			for i in range(way.size() - 1):
+				var a := Sortie.v(way[i])
+				var b := Sortie.v(way[i + 1])
+				var side := (b - a).cross(Vector3.UP).normalized().rotated((b - a).normalized(), rng.randf() * TAU)
+				eyes.append(Sortie.list(a.lerp(b, rng.randf_range(0.35, 0.65)) + side * rng.randf_range(205.0 - depth * 4.0, 270.0)))
+			return [open, {goal = "Slip past the watchers", sneak = {path = way, eyes = eyes, alarm = {count = 3 + depth / 3, at = [1500, 300, 1200], sharp = sharp}}}]
+		"escort":
+			var line := lane(rng, world)
+			var waves := []
+			for i in 2 + depth / 3:
+				var a := rng.randf() * TAU
+				waves.append({when = 6.0 + i * 13.0, kind = _one_kind(rng, depth), count = 2, at = [cos(a) * 1700.0, rng.randf_range(-200, 500), sin(a) * 1700.0], sharp = sharp})
+			return [open, {music = "battle", goal = "Protect the haulers", escort = {count = 3, keep = 1, path = line, waves = waves}}, {goal = "Drive off the rest", clear = 0}]
+		"hold":
+			var waves := groups(rng, depth, 8.0 + depth * 1.5, carrier, sharp, twist)
+			return [open, {music = "battle", goal = "Hold until help comes", hold = {seconds = 60.0 + depth * 3.0, every = maxf(17.0 - depth * 0.6, 10.0), most = 6 + depth / 2, waves = waves}}]
+	return [open, {giant = true}]
+
+static func _one_kind(rng: RandomNumberGenerator, depth: int) -> String:
+	var r := rng.randf()
+	return "lancer" if depth > 4 and r < 0.25 else ("wasp" if r < 0.45 else "raider")
+
+static func _skirmish(m: Dictionary, rng: RandomNumberGenerator) -> Array:
+	var depth: int = {"few": 2, "many": 5, "lots": 9}[m.size]
+	var steps: Array = [{music = "battle", wait = 1.0}]
+	if m.foes == "giant":
+		for i in {"few": 1, "many": 2, "lots": 3}[m.size]:
+			steps.append({giant = true})
+		return steps
+	if m.foes == "mixed":
+		steps.append({goal = "Clear the area", gather = groups(rng, 9, 5.0 + depth * 2.6, true, 0.5, "none")})
+		return steps
+	var many: int = {"raider": [4, 9, 18], "wasp": [10, 24, 44], "bomber": [2, 5, 9], "lancer": [2, 5, 9], "ace": [1, 2, 4]}[m.foes][["few", "many", "lots"].find(m.size)]
+	var each: int = {"raider": 3, "wasp": 6, "bomber": 2, "lancer": 2, "ace": 1}[m.foes]
+	var found := []
+	while many > 0:
+		found.append(_group(rng, m.foes, mini(each, many), 0.5))
+		many -= each
+	steps.append({goal = "Clear the area", gather = found})
+	return steps
+
+static func _group(rng: RandomNumberGenerator, kind: String, count: int, sharp: float) -> Dictionary:
+	var a := rng.randf() * TAU
+	return {kind = kind, count = count, sharp = sharp, at = [cos(a) * 1550.0, rng.randf_range(-260, 620), sin(a) * 1550.0]}
+
+const COST := {"raider": 1.0, "wasp": 0.42, "bomber": 1.7, "lancer": 1.6, "warden": 2.2, "ace": 3.6}
+## Spends a budget on groups of raiders. Deeper means more kinds.
+static func groups(rng: RandomNumberGenerator, depth: int, budget: float, carrier: bool, sharp: float, twist := "none") -> Array:
+	var pool := ["raider", "raider"]
+	if depth >= 2: pool.append_array(["wasp", "wasp"] if twist != "swarm" else ["wasp", "wasp", "wasp", "wasp", "wasp"])
+	if depth >= 3 and carrier: pool.append("bomber")
+	if depth >= 4: pool.append("lancer")
+	if depth >= 5: pool.append("warden")
+	if depth >= 7: pool.append("ace")
+	var found := []
+	var one := {}
+	while budget > 0.4 and found.size() < 14:
+		var kind: String = pool[rng.randi() % pool.size()]
+		if found.is_empty() and kind in ["warden", "ace"]:
+			kind = "raider"
+		if kind in ["warden", "ace"]:
+			if one.has(kind) and one[kind] >= 1 + depth / 8:
+				continue
+			one[kind] = int(one.get(kind, 0)) + 1
+		var most: int = {"raider": 3, "wasp": 6, "bomber": 2, "lancer": 2, "warden": 1, "ace": 1}[kind]
+		var n := clampi(int(budget / COST[kind]), 1, most)
+		if n > 1 and kind != "wasp":
+			n = rng.randi_range(1, n) if budget < 4.0 else n
+		budget -= n * COST[kind]
+		if kind == "wasp" and twist == "swarm":
+			n *= 2
+		found.append(_group(rng, kind, n, sharp + (0.2 if kind == "ace" else 0.0)))
+	return found
+
+# ------------------------------------------------------------------ finding a way through the rocks
+
+static func gap(world: World, p: Vector3) -> float:
+	var d := World.hull_distance(p)
+	for r in world.rocks:
+		d = minf(d, p.distance_to(r.at) - r.r)
+	return d
+
+static func line_gap(world: World, a: Vector3, b: Vector3) -> float:
+	var d := INF
+	for r in world.rocks:
+		d = minf(d, Geometry3D.get_closest_point_to_segment(r.at, a, b).distance_to(r.at) - r.r)
+	for i in 9:
+		d = minf(d, World.hull_distance(a.lerp(b, i / 8.0)))
+	return d
+
+## A chain of points with a clear line from each to the next, wandering around the middle.
+static func path(rng: RandomNumberGenerator, world: World, n: int, near: float, far: float, clear := 42.0) -> Array:
+	var pts := []
+	var at := Vector3(rng.randf_range(300, 700), rng.randf_range(20, 160), rng.randf_range(-900, -600))
+	for i in 60:
+		if gap(world, at) > clear:
+			break
+		at += Vector3(rng.randfn(), rng.randfn(), rng.randfn()) * 60.0
+	pts.append(Sortie.list(at))
+	var way := Vector3(rng.randfn(), 0, rng.randfn()).normalized()
+	while pts.size() < n:
+		var best := at
+		var score := -INF
+		for i in 26:
+			var turn := way.rotated(Vector3.UP, rng.randf_range(-1.25, 1.25))
+			turn.y = rng.randf_range(-0.42, 0.42)
+			var to := at + turn.normalized() * rng.randf_range(near, far)
+			var room := minf(line_gap(world, at, to), clear) / clear
+			var s := room * 3.0 + rng.randf() * 0.6 - maxf(to.length() - 1500.0, 0.0) / 300.0 - maxf(absf(to.y - 80.0) - 420.0, 0.0) / 100.0
+			for q: Array in pts:
+				s -= maxf(1.0 - to.distance_to(Sortie.v(q)) / 220.0, 0.0) * 2.0
+			if s > score:
+				score = s
+				best = to
+		way = (best - at).normalized()
+		way = Vector3(way.x, 0, way.z).normalized()
+		at = best
+		pts.append(Sortie.list(at))
+	return pts
+
+## A straight crossing with room for haulers.
+static func lane(rng: RandomNumberGenerator, world: World) -> Array:
+	var best := []
+	var room := -INF
+	for i in 60:
+		var a := rng.randf() * TAU
+		var up := rng.randf_range(80, 420)
+		var from := Vector3(cos(a), 0, sin(a)) * 1500.0 + Vector3(0, up, 0)
+		var to := Vector3(cos(a + 2.6), 0, sin(a + 2.6)) * 1500.0 + Vector3(0, up + 60.0, 0)
+		var g := minf(line_gap(world, from, to), 170.0)
+		if g > room:
+			room = g
+			best = [Sortie.list(from), Sortie.list(to)]
+	return best
+
+## A race course. The same every time.
+static func course(place: String, world: World) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEEDS[place]
+	return path(rng, world, 16, 300.0, 620.0, 34.0)
+
+## Bronze, silver and gold times for a course.
+static func pars(pts: Array) -> Array:
+	var t := 1.5
+	for i in pts.size() - 1:
+		t += Sortie.v(pts[i]).distance_to(Sortie.v(pts[i + 1])) / 225.0
+		if i > 0:
+			t += (Sortie.v(pts[i]) - Sortie.v(pts[i - 1])).angle_to(Sortie.v(pts[i + 1]) - Sortie.v(pts[i])) * 0.45
+	return RACE_PAR.map(func(k: float) -> float: return snappedf(t * k, 0.1))
+
+static func medal(value: float, par: Array, lower: bool) -> int:
+	var m := 0
+	for i in 3:
+		if (value <= par[i]) if lower else (value >= par[i]):
+			m = i + 1
+	return m
+
+## Where a run can go next: two ways on, each with its own reward.
+static func fork(run: Dictionary) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([int(run.seed), int(run.leg), "fork"])
+	if int(run.leg) >= LEGS - 1:
+		return [{leg = "giant", place = "storm", carrier = true, seed = rng.randi()}]
+	var pool := ["fight", "fight", "race", "rescue", "sneak", "escort"]
+	if int(run.leg) >= 2:
+		pool.append_array(["hold", "fight"])
+	if int(run.leg) == 4:
+		pool.append("giant")
+	var places: Array = World.PLACES.keys()
+	var found := []
+	while found.size() < 2:
+		var w := {leg = pool[rng.randi() % pool.size()], place = places[rng.randi() % places.size()], seed = rng.randi()}
+		w.carrier = w.leg in ["hold", "giant"]
+		if found.is_empty() or (w.leg != found[0].leg and w.place != found[0].place):
+			found.append(w)
+	return found
+
+## Three different upgrades to choose from.
+static func offers(rng: RandomNumberGenerator, had: Array, carrier: bool, alone: bool) -> Array:
+	var pool: Array = BOONS.keys()
+	if alone:
+		pool.erase("wings")
+	if not carrier and had.count("patch") > 1:
+		pool.erase("patch")
+	for one: String in ["twin", "lock", "spare"]:
+		if had.count(one) >= (2 if one == "twin" else 1):
+			pool.erase(one)
+	var found := []
+	for i in 3:
+		found.append(pool.pop_at(rng.randi() % pool.size()))
+	return found

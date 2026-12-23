@@ -15,7 +15,42 @@ func _ready() -> void:
 		for id in ["morning", "battery"]:
 			c.finish(id)
 		c.state.parts = 65
-		match spec[k]:
+		var words := spec[k].split("-") # fly-reef-12c-race:reef: a mode, after so many seconds, c for cockpit
+		if words[0] == "fly":
+			m._robot = true
+			m._test_mode(words[2])
+			RenderingServer.render_loop_enabled = false
+			var inside := words[1].ends_with("c")
+			while m.battle and m.battle.clock < words[1].to_float() and not m.battle.over:
+				await get_tree().process_frame
+				if m.battle.player.cockpit != inside and not m.battle.player.out:
+					m.battle.player.swap_view()
+				RenderingServer.render_loop_enabled = m.battle.clock > words[1].to_float() - 0.6
+			m._robot = false
+		match words[0]:
+			"sim":
+				Records.data.best = {"siege:wave": 11, "hunt": 171.4, "race:reef": 41.2, "race:home": 44.7}
+				Records.data.medal = {"siege": 2, "hunt": 2, "race:reef": 3, "race:home": 1}
+				m.sim.open()
+			"setup": m.sim.setup(words[1], words[2] if words.size() > 2 else "go")
+			"fork":
+				Records.data.run = {seed = 5, leg = 3, boons = ["guns", "twin", "guns"], hull = 0.62, carrier = 100.0, points = 4100, ship = "lark", time = 300.0}
+				m.sim.fork()
+			"offer":
+				m._robot = false
+				m._test_mode("siege")
+				for i in 20:
+					await get_tree().process_frame
+				m._offer(["chain", "spare", "engine"])
+			"result":
+				m._robot = false
+				m._test_mode("siege")
+				for i in 20:
+					await get_tree().process_frame
+				m.battle.stats.merge({wave = 12, kills = 88, shots = 400, hits = 211}, true)
+				m.battle.points = 21340
+				m.battle.over = true
+				m.sim.over(false, "Your ship was shot down")
 			"title": m.title()
 			"map":
 				c.finish("haulers")
@@ -71,12 +106,12 @@ func _ready() -> void:
 				m.battle.tell("Ines", "Lead your shots. Put the crosshair on the small circle, not on the ship.")
 		m.shade.color.a = 0.0
 		RenderingServer.render_loop_enabled = false
-		for i in 14:
+		for i in (0 if words[0] == "fly" else 14):
 			await get_tree().process_frame
 		m.shade.color.a = 0.0
 		RenderingServer.render_loop_enabled = true
 		for i in 3:
 			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("%s-%s.png" % [spec[0], spec[k]])
+		get_viewport().get_texture().get_image().save_png("%s-%s.png" % [spec[0], spec[k].replace(":", "_")])
 		print("ROOM ", spec[k], " ", Time.get_ticks_msec() / 1000)
 	get_tree().quit()

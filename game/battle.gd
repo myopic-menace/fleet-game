@@ -4,6 +4,8 @@ extends Node3D
 
 signal finished(won: bool)
 signal lost(why: String)
+signal asked(options: Array) # an upgrade to choose; answer with take()
+signal _taken
 
 enum Stage {PATROL, SCOUTS, WAVE, BOMBERS, GUNSHIP, ACE, HOME}
 const STAGE_NAMES := ["Patrol", "First contact", "The wave", "Bombers", "The gunship", "Their leader", "Home"]
@@ -30,6 +32,9 @@ const CALLS := {
 	"order2": [["Ines", "On your wing."], ["Tobin", "Right beside you, Lark One."]],
 	"order3": [["Ines", "Falling back."]],
 }
+const FOE_NAMES := {"raider": "Raider", "bomber": "Bomber", "ace": "Their leader", "wasp": "Drone", "lancer": "Lancer", "warden": "Warden"}
+## What each is worth in the scored modes.
+const WORTH := {"raider": 100, "wasp": 40, "bomber": 220, "lancer": 180, "warden": 240, "ace": 500}
 const HANGAR := Vector3(0, -56, -40)
 
 var world: World
@@ -46,6 +51,8 @@ var carrier_hull := 100.0
 var clock := 0.0
 var stats := {kills = 0, shots = 0, hits = 0, missiles = 0, missile_hits = 0, torpedoes = 0, time = 0.0, retries = 0, hurt = 0.0}
 var hit_mark := 0.0
+var kill_mark := 0.0
+var _slow_left := 0.0
 var goal := "" # what to do now
 var goal_note := "" # progress, such as 2 of 4
 var goal_point: Variant = null
@@ -63,12 +70,24 @@ var creep := false # the test robot should fly quietly
 var guests: Array[Ship] = [] # haulers under our care
 var gone: Array[String] = [] # wingmates shot down for good this mission
 
+# the simulator
+var mode := {} # which mode and how it is set up, or empty in the story
+var boons: Array = [] # upgrades picked up so far
+var twist := "none"
+var points := 0
+var combo := 0
+var combo_left := 0.0
+var note := "" # a short word in the middle of the screen
+var note_good := true
+var note_left := 0.0
+
 var order := Order.FREE
 var _said := {} # when each kind of call was last heard
 var _last_call := ""
 var _back_time := 0.0
 
 var _beacon: MeshInstance3D
+var _after: MeshInstance3D
 var _flak := 0.0
 var _rng := RandomNumberGenerator.new()
 var _warned := {}
@@ -101,6 +120,7 @@ func _ready() -> void:
 		var w := Ship.make("fighter", self, 0, crew[i])
 		w.position = Vector3([-70, 70][i], -30, -420)
 		w.regen = 20.0
+		w.set_meta("seat", i)
 		w.damage_scale = 0.55
 		add_child(w)
 		var p := Pilot.attach(w, 0.55)
@@ -120,7 +140,74 @@ func _ready() -> void:
 		player.add_child(r)
 		r.set_physics_process(false)
 		r.hold_at = func() -> Vector3: return goal_point if goal_point != null else Vector3(0, 60, -600)
+	for b: String in boons:
+		if b != "patch":
+			player.boon(b)
+	_twist()
 	_run.call_deferred()
+
+## The trick of the day.
+func _twist() -> void:
+	match twist:
+		"glass": level = level.merged({hurt = level.hurt * 2.0}, true)
+		"darts":
+			player.darts_max = 24
+			player.darts = 24
+			player.kind.damage *= 0.5
+			player.lock_time = 0.6
+		"quick":
+			player.kind.speed *= 1.2
+			player.kind.boost *= 1.2
+	if twist == "glass":
+		player.kind.damage *= 2.0
+
+func scored() -> bool:
+	return not mode.is_empty() and mode.id != "race"
+
+## Points for a ship brought down. Your own, one soon after another, are worth more and more.
+func _score(worth: int, mine: bool) -> void:
+	if not mine:
+		points += worth / 2
+		return
+	combo += 1
+	combo_left = 7.0
+	points += worth * times()
+	if player.leech > 0:
+		player.shield = minf(player.shield + 15.0 * player.leech, player.shield_max)
+
+## A clear sign that a shot of yours brought something down.
+func kill_check(who: Target, _damage: float) -> void:
+	if not who.alive:
+		kill_mark = 1.0
+		Sound.play("down", -3.0)
+		Controls.rumble(0.2, 0.35, 0.12)
+
+## A breath of slow motion.
+func slow(seconds: float) -> void:
+	if not robot:
+		_slow_left = maxf(_slow_left, seconds)
+
+func times() -> int:
+	return clampi(1 + combo / 3, 1, 5)
+
+func flash_note(words: String, good: bool) -> void:
+	note = words
+	note_good = good
+	note_left = 1.8
+
+## Stops the fight until an upgrade is chosen.
+func offer(options: Array) -> void:
+	if robot:
+		take(options.pick_random())
+		return
+	asked.emit.call_deferred(options)
+	await _taken
+
+func take(id: String) -> void:
+	boons.append(id)
+	player.boon(id)
+	Sound.play("beacon", -4.0, 1.25)
+	_taken.emit()
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
@@ -129,10 +216,20 @@ func _exit_tree() -> void:
 
 func _run() -> void:
 	await wait(0.6)
-	if stage == Stage.PATROL and (sortie == null or sortie.at == 0):
+	if stage == Stage.PATROL and (sortie == null or sortie.at == 0 and not sortie.plan.has("start")):
 		await _launch()
 	else:
 		player.position = Vector3(120, 40, -480)
+		if sortie and sortie.plan.has("start"):
+			player.position = Sortie.v(sortie.plan.start)
+			if sortie.plan.has("face"):
+				player.look_at(Sortie.v(sortie.plan.face))
+			for w in wings:
+				w.position = player.position + player.basis * Vector3(-40.0 + 80.0 * w.get_meta("seat"), 5, 40)
+				w.basis = player.basis
+				w.reset_physics_interpolation()
+		player._look = player.basis
+		player.reset_physics_interpolation()
 		player.speed = 90.0
 		player.free = true
 	if sortie:
@@ -239,7 +336,7 @@ func _the_gunship() -> void:
 	Sound.music("calm")
 	say("Tobin", "Something big is dropping in. Really big.")
 	await wait(3.0)
-	Sound.music("battle")
+	Sound.music("grand")
 	gunship = Gunship.new()
 	gunship.battle = self
 	var spot := Vector3(-620, 90, -260)
@@ -292,13 +389,13 @@ func gunship_dying() -> void:
 
 func gunship_gone() -> void:
 	stats.kills += 1
+	_score(1500, true)
 	targets = _living(0) + _living(1, true)
-	if not robot:
-		Engine.time_scale = 0.4
-		get_tree().create_timer(0.7, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+	slow(1.1)
 
 func _ace() -> void:
 	goal = "Drive off their leader"
+	Sound.music("grand")
 	say("Raider leader", "Enough. I will finish this myself.")
 	_arrive("ace", 1, Vector3(-900, 420, -1400), 0.85)
 	_arrive("raider", 2, Vector3(-950, 380, -1500), 0.5)
@@ -379,10 +476,14 @@ func _clear_foes(until := 0) -> void:
 func _arrive(kind: String, count: int, at: Vector3, sharp: float) -> void:
 	for i in count:
 		var off := Vector3((i - (count - 1) * 0.5) * 60.0, _rng.randf_range(-20, 20), absf(i - (count - 1) * 0.5) * 40.0)
-		var s := Ship.make(kind, self, 1, {"raider": "Raider", "bomber": "Bomber", "ace": "Their leader"}[kind])
+		var s := Ship.make(kind, self, 1, FOE_NAMES[kind])
 		var spot := at + off
 		s.position = spot
 		s.damage_scale = level.foe_damage
+		if twist == "quick":
+			s.kind = s.kind.duplicate()
+			s.kind.speed *= 1.2
+			s.kind.boost *= 1.2
 		add_child(s)
 		s.look_at(Vector3.ZERO)
 		s.speed = s.kind.boost
@@ -428,11 +529,21 @@ func _on_air(who: String) -> bool:
 	return not (who in Campaign.story().wingmates)
 
 func _foe_down(t: Target) -> void:
+	if t is Ship and t.last_from == player and theirs().filter(func(o: Target) -> bool: return o != t).is_empty():
+		slow(0.55) # the last one
 	if not t is Torpedo:
 		call_out("player_kill" if t.last_from == player else "kill", 14.0)
+	if t is Ship:
+		_score(WORTH.get((t as Ship).title, 100), t.last_from == player)
+	if t is Ship and t.last_from == player and player.chain > 0:
+		fx.shock(t.position, 110.0)
+		for o in theirs():
+			if o is Ship and o != t and o.position.distance_to(t.position) < 130.0:
+				o.take_hit(38.0 * player.chain, o.position, player)
 	if t is Torpedo:
 		if t.position.distance_to((t as Torpedo).goal) > 20.0:
 			stats.torpedoes += 1
+			_score(60, t.last_from == player)
 	else:
 		stats.kills += 1
 
@@ -451,7 +562,7 @@ func ring_point(id: int) -> Vector3:
 	return Vector3(cos(a) * World.RING.x, 8.0 + sin(a) * World.RING.y, World.RING_Z)
 
 func carrier_hit(much: float, _at: Vector3, small := false) -> void:
-	if over or stage == Stage.HOME:
+	if over or stage == Stage.HOME or not World.with_carrier:
 		return
 	carrier_hull -= much
 	if not small:
@@ -532,6 +643,8 @@ func guests_flying() -> Array[Ship]:
 
 ## What the pause menu calls this part of the mission.
 func stage_name() -> String:
+	if stats.has("wave"):
+		return "Wave %d" % stats.wave
 	return sortie.plan.name if sortie else STAGE_NAMES[stage]
 
 func may_fire(_s: Ship) -> bool:
@@ -545,7 +658,7 @@ func pick_target(s: Ship) -> Target:
 			for c in t.get_children():
 				if c is Pilot and t != s and c.target == player:
 					on_player += 1
-		if player.alive and player.free and on_player < level.hunters:
+		if player.alive and player.free and on_player < level.hunters + (3 if s.kind.has("drone") else 0):
 			return player
 		var others := guests_flying()
 		if not others.is_empty() and (wings.is_empty() or _rng.randf() < 0.65):
@@ -599,8 +712,24 @@ func _set_beacon(at: Variant, next := Vector3.ZERO) -> void:
 		_beacon.transform = Transform3D(Basis(Quaternion(Vector3.UP, dir)), at)
 		_beacon.reset_physics_interpolation()
 
+## A fainter ring that shows where to go after this one.
+func _next_beacon(at: Variant, from: Vector3) -> void:
+	if _after == null:
+		_after = MeshInstance3D.new()
+		_after.mesh = _beacon.mesh
+		_after.material_override = ShipMaterials.glow(Color(0.35, 0.72, 1.0), 1.6)
+		_after.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_after)
+	_after.visible = at != null
+	if at != null:
+		_after.transform = Transform3D(Basis(Quaternion(Vector3.UP, ((at as Vector3) - from).normalized())), at)
+		_after.reset_physics_interpolation()
+
 func _physics_process(dt: float) -> void:
 	clock += dt
+	combo_left -= dt
+	if combo_left <= 0.0:
+		combo = 0
 	if not over:
 		stats.time += dt
 	targets = _living(0) + _living(1)
@@ -630,10 +759,11 @@ func _physics_process(dt: float) -> void:
 			w.hull = minf(w.hull + dt * 9.0, w.hull_max)
 		if _back_time > 12.0:
 			give_order(Order.FREE)
+	_wardens()
 	_watch()
 	# the carrier's own guns
 	_flak -= dt
-	if _flak <= 0.0:
+	if _flak <= 0.0 and World.with_carrier:
 		_flak = 0.16
 		var t: Vector3 = TURRETS[_rng.randi() % TURRETS.size()]
 		var aim: Target = null
@@ -659,6 +789,15 @@ func _send_home(w: Ship) -> void:
 	w.alive = false
 	w.queue_free()
 
+## Anything close to a living warden is guarded.
+func _wardens() -> void:
+	if Engine.get_physics_frames() % 6 != 0:
+		return
+	var foes := fighters()
+	var guards := foes.filter(func(t: Target) -> bool: return (t as Ship).kind.has("guard"))
+	for t: Ship in foes:
+		t.guarded = not t.kind.has("guard") and guards.any(func(g: Ship) -> bool: return g.position.distance_squared_to(t.position) < g.kind.guard * g.kind.guard)
+
 ## Wingmates warn about what the player may not see.
 func _watch() -> void:
 	if not player.free or player.out or Engine.get_physics_frames() % 15 != 0:
@@ -671,8 +810,11 @@ func _watch() -> void:
 
 func _process(dt: float) -> void:
 	# time slows while an order is being chosen
-	if not robot and Engine.time_scale != 0.4:
-		Engine.time_scale = 0.25 if player.choosing else 1.0
+	if not robot:
+		_slow_left = maxf(_slow_left - dt / maxf(Engine.time_scale, 0.01), 0.0)
+		Engine.time_scale = 0.25 if player.choosing else (0.35 if _slow_left > 0.0 else 1.0)
+	kill_mark = maxf(kill_mark - dt * 2.2, 0.0)
+	note_left = maxf(note_left - dt, 0.0)
 	hit_mark = maxf(hit_mark - dt * 5.0, 0.0)
 	carrier_alarm = maxf(carrier_alarm - dt * 0.4, 0.0)
 	stray_time = maxf(stray_time - dt, 0.0)

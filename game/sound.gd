@@ -1,7 +1,9 @@
 extends Node
 ## All sound: quick effects, sounds out in space, the engine, and music that crosses between calm and battle.
 
-const NAMES := ["alarm", "beacon", "boom", "boost", "click", "dart", "deny", "explode", "hull_hit", "jump", "laser", "laser_far", "lock", "radio", "shield_hit", "thud", "tick", "warn"]
+const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "radio", "shield_hit", "thud", "tick", "warn", "whiz"]
+## Loudness of each piece of music. Calm and battle share their bars, so they run together and cross over in step.
+const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "grand": -7.0}
 var _clips := {}
 var _flat: Array[AudioStreamPlayer] = []
 var _far: Array[AudioStreamPlayer3D] = []
@@ -9,8 +11,8 @@ var _i := 0
 var _j := 0
 var _engine: AudioStreamPlayer
 var _burn: AudioStreamPlayer
-var _calm: AudioStreamPlayer
-var _fight: AudioStreamPlayer
+var _tunes := {}
+var _sting: AudioStreamPlayer
 var _voice: AudioStreamPlayer
 var _duck := 0.0
 var _mood := ""
@@ -47,8 +49,11 @@ func _ready() -> void:
 	add_child(_voice)
 	_engine = _loop("engine", "Effects")
 	_burn = _loop("burn", "Effects")
-	_calm = _loop("music_calm", "Music")
-	_fight = _loop("music_battle", "Music")
+	for m: String in MOODS:
+		_tunes[m] = _loop("music_" + m, "Music")
+	_sting = AudioStreamPlayer.new()
+	_sting.bus = "Music"
+	add_child(_sting)
 	Settings.changed.connect(_levels)
 	_levels()
 
@@ -124,10 +129,22 @@ func quiet() -> void:
 func music(mood: String) -> void:
 	if _mute:
 		return
-	if mood != "" and not _calm.playing: # both run together, so they stay in step
-		_calm.play()
-		_fight.play()
 	_mood = mood
+	if mood in ["calm", "battle"]:
+		if not _tunes.calm.playing:
+			_tunes.calm.play()
+			_tunes.battle.play()
+	elif mood != "" and (not _tunes[mood].playing or _tunes[mood].volume_db < -45.0):
+		_tunes[mood].play()
+
+## A short piece for winning or losing. The music makes room for it.
+func sting(n: String) -> void:
+	if _mute:
+		return
+	music("")
+	_sting.stream = load("res://audio/%s.ogg" % n)
+	_sting.volume_db = -3.0
+	_sting.play()
 
 func _process(dt: float) -> void:
 	_voice.stream_paused = get_tree().paused
@@ -135,8 +152,12 @@ func _process(dt: float) -> void:
 	_duck = move_toward(_duck, 1.0 if _voice.playing and not get_tree().paused else 0.0, dt * 4.0)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(Settings.data.music, 0.0001)) - 7.0 * _duck)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Effects"), -4.0 * _duck)
-	_calm.volume_db = move_toward(_calm.volume_db, -7.0 if _mood == "calm" else -60.0, dt * (22.0 if _mood == "calm" else 14.0))
-	_fight.volume_db = move_toward(_fight.volume_db, -8.0 if _mood == "battle" else -60.0, dt * (30.0 if _mood == "battle" else 14.0))
+	for m: String in MOODS:
+		var p: AudioStreamPlayer = _tunes[m]
+		var on := m == _mood
+		p.volume_db = move_toward(p.volume_db, MOODS[m] if on else -60.0, dt * (60.0 if on and p.volume_db < -30.0 else 24.0 if on else 16.0))
+		if not on and p.volume_db <= -59.0 and p.playing and not m in ["calm", "battle"]:
+			p.stop()
 	if get_tree().paused:
 		_engine.volume_db = -60.0
 		_burn.volume_db = -60.0

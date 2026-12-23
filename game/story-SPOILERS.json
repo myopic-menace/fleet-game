@@ -20,6 +20,7 @@
   "battery": {
    "name": "Lights out",
    "kind": "race",
+   "place": "reef",
    "needs": [
     "morning"
    ],
@@ -80,6 +81,7 @@
   "haulers": {
    "name": "Three slow ships",
    "kind": "escort",
+   "place": "dusk",
    "needs": [
     "battery"
    ],
@@ -98,10 +100,10 @@
       "count": 3,
       "keep": 1,
       "path": [
-       [-900, 120, -1500],
-       [100, 200, -1000],
-       [1300, 160, -900],
-       [1900, 200, 200]
+       [-900, 420, -1500],
+       [100, 500, -1000],
+       [1300, 460, -900],
+       [1900, 500, 200]
       ],
       "waves": [
        {
@@ -148,6 +150,7 @@
   "pods": {
    "name": "Every last pod",
    "kind": "rescue",
+   "place": "ice",
    "needs": [
     "haulers"
    ],
@@ -215,6 +218,7 @@
   "boneyard": {
    "name": "The quiet place",
    "kind": "explore",
+   "place": "quiet",
    "needs": [
     "haulers"
    ],
@@ -257,6 +261,7 @@
   "lantern": {
    "name": "Where they go",
    "kind": "sneak",
+   "place": "storm",
    "needs": ["pods", "boneyard"],
    "parts": 25,
    "about": "Follow the raiders home without being noticed.",
