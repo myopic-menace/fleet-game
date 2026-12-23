@@ -5,6 +5,11 @@ static var pad := false
 const PAD := {"fire": "RT", "dart": "LT", "boost": "A", "view": "Y", "near_target": "X", "next_target": "B", "look_back": "R3", "steer": "Right stick", "speed": "Left stick up and down", "roll": "Left stick sideways", "orders": "LB", "pause": "Menu"}
 const KEYS := {"fire": "Left click", "dart": "Right click", "boost": "Shift", "view": "V", "near_target": "T", "next_target": "Tab", "look_back": "C", "steer": "Mouse", "speed": "W and S", "roll": "A and D", "orders": "Q", "pause": "Esc"}
 
+## Shakes the controller, when one is in use and the setting is on.
+static func rumble(weak: float, strong: float, seconds: float) -> void:
+	if pad and Settings.data.rumble and not Input.get_connected_joypads().is_empty():
+		Input.start_joy_vibration(Input.get_connected_joypads()[0], clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), seconds)
+
 static func names() -> Dictionary:
 	return PAD if pad else KEYS
 

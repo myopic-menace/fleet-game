@@ -2,6 +2,7 @@
 # The robot flies simulator modes without a picture, a few at a time.
 #   tools/fly_modes.sh [race:reef siege run:fight:5 daily:2026-12-25 ...]
 set -uo pipefail
+ulimit -f 60000 # a broken script repeats its error every frame; stop before that fills the disk
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
 ALL=(race:home race:reef race:ice race:dusk race:quiet race:storm siege hunt skirmish:mixed:many run:fight:4 run:race:3:dusk run:rescue:5 run:sneak:4:quiet run:escort:4:ice run:hold:6 daily:2026-12-25 daily:2027-02-14)

@@ -110,14 +110,14 @@ func _lance(dt: float) -> void:
 			_timer = randf_range(2.6, 4.2) / battle.level.foe_rate
 			var from := ship.global_transform * (ship.kind.guns[0] as Vector3)
 			battle.bolts.shoot(ship, from, (ship.aim_at - from).normalized(), ship.kind.lance * ship.damage_scale, 2.6)
-			Sound.at("boom", from, -6.0, 1.9)
+			Sound.at("lance", from, 2.0)
 		elif not lined and ship.charge < 0.5:
 			ship.charge = 0.0
 	elif lined and _timer <= 0.0:
 		ship.charge = 0.01
 		ship.aim_at = spot
 		if target == battle.player:
-			Sound.play("warn", -9.0, 1.5)
+			Sound.play("charge", -8.0)
 
 ## Stays in the middle of its own side.
 func _guard() -> void:

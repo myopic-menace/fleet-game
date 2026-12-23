@@ -31,6 +31,9 @@ def lines():
     for path in sorted(glob.glob(os.path.join(ROOT, 'game/*.gd'))):
         for who, line in re.findall(r'say\("([^"]+)", "([^"]+)"', open(path).read()):
             found[key(who, line)] = (who, line)
+        for who, line in re.findall(r'(?:\[|tell\()"([^"]+)", "([^"]+)"', open(path).read()):
+            if who in CAST:
+                found[key(who, line)] = (who, line)
     for path in sorted(glob.glob(os.path.join(ROOT, 'art/voice/*.json'))):
         for who, said in json.load(open(path)).items():
             for line in said:

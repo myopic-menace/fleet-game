@@ -17,6 +17,7 @@ var _hints_shown := {}
 var _t := 0.0
 var _goal := ""
 var _shown_points := 0.0
+var _glass := []
 var _goal_fresh := 0.0
 
 func _ready() -> void:
@@ -142,10 +143,37 @@ func _edges(pl: Player, s: Vector2) -> void:
 		d = d.normalized() if d.length() > 0.2 else Vector2.DOWN
 		var c := Color(0.3, 0.65, 1.0) if pl.shield > 0.0 else Color(1.0, 0.2, 0.1)
 		draw_arc(s * 0.5, s.y * 0.3, d.angle() - 0.42, d.angle() + 0.42, 24, Color(c, pl.hurt_glow * 0.85), 7.0, true)
+	if pl.cockpit and pl.hull < pl.hull_max * 0.6:
+		_cracks(s, 1.0 - pl.hull / (pl.hull_max * 0.6))
 	if pl.hull < 35.0:
 		var a := (0.5 + 0.5 * sin(_t * 6.0)) * 0.22
 		for k in 6:
 			draw_rect(Rect2(Vector2.ONE * k * 9, s - Vector2.ONE * k * 18), Color(1, 0.1, 0.05, a * (1.0 - k / 6.0)), false, 9.0)
+
+## The canopy glass cracks as the hull goes.
+func _cracks(s: Vector2, much: float) -> void:
+	if _glass.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		for spot: Vector2 in [Vector2(0.24, 0.2), Vector2(0.79, 0.3), Vector2(0.6, 0.1), Vector2(0.15, 0.48)]:
+			var web: Array[PackedVector2Array] = []
+			for k in 9:
+				var a := k * TAU / 9.0 + rng.randf_range(-0.25, 0.25)
+				var at := spot
+				var line := PackedVector2Array([at])
+				for j in rng.randi_range(2, 5):
+					a += rng.randf_range(-0.5, 0.5)
+					at += Vector2.from_angle(a) * rng.randf_range(0.015, 0.045)
+					line.append(at)
+				web.append(line)
+			_glass.append(web)
+	for i in ceili(much * _glass.size()):
+		for line: PackedVector2Array in _glass[i]:
+			var pts := PackedVector2Array()
+			for p in line:
+				pts.append(Vector2((p.x - 0.5) * s.y * 1.6 + s.x * 0.5, p.y * s.y))
+			draw_polyline(pts, Color(0.75, 0.9, 1.0, 0.34), 1.6, true)
+			draw_polyline(pts, Color(0.75, 0.9, 1.0, 0.08), 6.0, true)
 
 func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 	var now := pl.get_global_transform_interpolated()
@@ -162,6 +190,11 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			for k in 4:
 				var d := Vector2.from_angle(k * PI / 2 + PI / 4)
 				draw_line(n + d * 9, n + d * (13 + 7 * hot), Color(1, 1, 1, hot), 2.6, true)
+		if battle.kill_mark > 0.0:
+			var a := battle.kill_mark
+			for k in 4:
+				var d := Vector2.from_angle(k * PI / 2 + PI / 4)
+				draw_line(n + d * (14 + 10 * (1.0 - a)), n + d * (28 + 14 * (1.0 - a)), Color(FOE, a), 3.4, true)
 		if pl.cursor.length() > 0.04 and not Controls.pad:
 			var c := n + pl.cursor * 90.0
 			draw_line(n + pl.cursor.normalized() * 24, c, Color(BLUE, 0.35), 1.5, true)
@@ -244,6 +277,9 @@ func _orders(s: Vector2) -> void:
 	if battle.goal != "":
 		var y := 46.0
 		var glow := _goal_fresh / 3.0
+		if battle.player.cockpit: # the canopy frame runs behind these words
+			var wide := maxf(bold.get_string_size(battle.goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x, font.get_string_size(battle.goal_note, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x) + 44
+			draw_style_box(_pill(0.5), Rect2(s.x * 0.5 - wide * 0.5, y - 29, wide, 68 if battle.goal_note != "" else 42))
 		text(Vector2(s.x * 0.5, y), battle.goal, 25, INK.lerp(GOLD, glow), HORIZONTAL_ALIGNMENT_CENTER, bold)
 		if battle.goal_note != "":
 			text(Vector2(s.x * 0.5, y + 28), battle.goal_note, 20, Color(GOLD, 0.95), HORIZONTAL_ALIGNMENT_CENTER)

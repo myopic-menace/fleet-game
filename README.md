@@ -12,11 +12,13 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 | `tools/play_through.sh` | A robot pilot flies every stage without a picture |
 | `tools/package.sh` | Builds the Linux zip |
 
-**Art:** needs Python 3.13 with `bpy`, `numpy` and `pillow`. Run `python art/src/build_models.py [names]`, `build_textures.py` or `build_audio.py`.
+**Art:** needs Python 3.13 with `bpy`, `numpy` and `pillow`. Run `python art/src/build_models.py [names]`, `build_textures.py`, `build_audio.py` or `build_music.py`.
 
 **Voices:** `build_voices.py` speaks every `say("Name", "words")` line and every line in `art/voice/`. `add_recordings.py` swaps in a real recording. Files with SPOILERS in the name hold story lines the owner has not heard yet: never quote them in pull requests, releases or messages.
 
 **Campaign:** `game/campaign.gd` holds the rules, `game/sortie.gd` flies missions written as steps in `game/story-SPOILERS.json`. Try one with `--sortie=NAME`. `fleet_map.gd` and `hangar.gd` are the rooms between missions, `call.gd` and `faces.gd` the people. A portrait saved as `game/faces/<name>.webp` replaces a drawn face. Pictures of the rooms: `tests/rooms.tscn`. Tests: `tests/campaign.gd` and `tools/fly_sorties.sh`.
+
+**Simulator:** `game/modes.gd` turns a choice into a mission, `simulator.gd` holds its menus, `records.gd` what is saved. The places are in `world.gd` (`PLACES`), with pictures from `tests/places.tscn`. Fly one with `--mode=siege`, `race:reef`, `run:fight:5`, `skirmish:wasp:many:dusk` or `daily:2026-12-25`; `tools/fly_modes.sh` lets the robot fly them.
 
 **Useful arguments** (after `--`): `--stage=N` starts at a stage, `--look=deck|high|ultra`, `--level=easy|normal|hard`, `--robot` lets the robot fly.
 

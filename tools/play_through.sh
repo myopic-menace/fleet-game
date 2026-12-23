@@ -2,6 +2,7 @@
 # Lets the robot pilot fly parts of the mission without a picture, each stage on its own at the same time.
 #   tools/play_through.sh [path to an exported game] [stage numbers]
 set -uo pipefail
+ulimit -f 60000 # a broken script repeats its error every frame; stop before that fills the disk
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
 RUN=(godot --headless --path game)

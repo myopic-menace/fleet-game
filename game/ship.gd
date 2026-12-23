@@ -53,6 +53,7 @@ var _flash := 0.0
 var guarded := false # a warden is near
 var charge := 0.0 # a lancer about to fire, 0 to 1
 var _line: MeshInstance3D
+var _smoke: GPUParticles3D
 static var _plume_mesh: CylinderMesh
 static var _mats := {}
 
@@ -176,6 +177,11 @@ func _process(dt: float) -> void:
 		now = lerpf(now, push, 1.0 - exp(-8.0 * dt))
 		p.set_meta("p", now)
 		p.set_instance_shader_parameter("power", now)
+	var hurt := alive and hull < hull_max * 0.5
+	if hurt and _smoke == null and not self is Player:
+		_smoke = battle.fx.smoke(self)
+	if _smoke and _smoke.emitting != hurt:
+		_smoke.emitting = hurt
 	if guarded and _flash < 0.3:
 		_flash = 0.3
 	if kind.has("lance"):
@@ -224,8 +230,11 @@ func _shield_flash(at: Vector3) -> void:
 		_shell.set_instance_shader_parameter("hit", (global_basis.inverse() * (at - global_position)).normalized())
 
 func _die(_from: Target) -> void:
-	battle.fx.explode(global_position, radius * 1.5, vel * 0.4)
-	Sound.at("explode", global_position, -2.0, randf_range(0.9, 1.15))
+	if team == 1 and not kind.has("drone") and randf() < 0.4:
+		battle.fx.tumble(body, radius * 1.5, vel * 0.8)
+	else:
+		battle.fx.explode(global_position, radius * 1.5, vel * 0.4)
+		Sound.at("explode", global_position, -2.0, randf_range(0.9, 1.15))
 	if team == 1 and not kind.has("drone"):
 		battle.fx.pod(global_position, vel * 0.3 + Vector3(randf_range(-9, 9), randf_range(4, 12), randf_range(-9, 9)))
 	queue_free()

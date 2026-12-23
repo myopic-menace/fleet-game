@@ -273,6 +273,7 @@ func over(won: bool, why: String) -> void:
 	Records.save()
 	if fresh:
 		Sound.play("beacon", -3.0, 1.3)
+	Sound.sting("win" if won or fresh else "lose")
 	main.result(head, "A new record." if fresh else Modes.KINDS[m.id].name, [["Fly again", again], ["Change something", setup.bind(m.id)], ["The simulator", open.bind(m.id)]], lines)
 
 func _run_over(won: bool, why: String) -> void:
@@ -287,6 +288,7 @@ func _run_over(won: bool, why: String) -> void:
 		var lines := [["Flights done", "%d of %d" % [r.leg, Modes.LEGS]], ["Points", str(int(r.points))], ["Best", "%d of %d" % [Records.best("run:legs"), Modes.LEGS]]]
 		Records.data.run = {}
 		Records.save()
+		Sound.sting("win" if fresh else "lose")
 		main.result(why, "A new record." if fresh else "So close to home. Or not that close.", [["Set out again", _go.bind("run")], ["Change something", setup.bind("run")], ["The simulator", open.bind("run")]], lines)
 		return
 	r.leg = int(r.leg) + 1
@@ -304,6 +306,7 @@ func _run_over(won: bool, why: String) -> void:
 		var lines := [["Medal", "Gold"], ["Points", str(int(r.points))], ["Time in the air", clock(r.time)], ["Best time", clock(Records.best("run:time"))], ["Upgrades", str(r.boons.size())]]
 		Records.data.run = {}
 		Records.save()
+		Sound.sting("win")
 		main.result("Home", "Eight flights, one ship. Nobody can take that one away.", [["Set out again", _go.bind("run")], ["The simulator", open.bind("run")]], lines)
 		return
 	Records.save()

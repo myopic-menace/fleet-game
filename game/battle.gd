@@ -51,6 +51,8 @@ var carrier_hull := 100.0
 var clock := 0.0
 var stats := {kills = 0, shots = 0, hits = 0, missiles = 0, missile_hits = 0, torpedoes = 0, time = 0.0, retries = 0, hurt = 0.0}
 var hit_mark := 0.0
+var kill_mark := 0.0
+var _slow_left := 0.0
 var goal := "" # what to do now
 var goal_note := "" # progress, such as 2 of 4
 var goal_point: Variant = null
@@ -172,6 +174,18 @@ func _score(worth: int, mine: bool) -> void:
 	points += worth * times()
 	if player.leech > 0:
 		player.shield = minf(player.shield + 15.0 * player.leech, player.shield_max)
+
+## A clear sign that a shot of yours brought something down.
+func kill_check(who: Target, _damage: float) -> void:
+	if not who.alive:
+		kill_mark = 1.0
+		Sound.play("down", -3.0)
+		Controls.rumble(0.2, 0.35, 0.12)
+
+## A breath of slow motion.
+func slow(seconds: float) -> void:
+	if not robot:
+		_slow_left = maxf(_slow_left, seconds)
 
 func times() -> int:
 	return clampi(1 + combo / 3, 1, 5)
@@ -322,7 +336,7 @@ func _the_gunship() -> void:
 	Sound.music("calm")
 	say("Tobin", "Something big is dropping in. Really big.")
 	await wait(3.0)
-	Sound.music("battle")
+	Sound.music("grand")
 	gunship = Gunship.new()
 	gunship.battle = self
 	var spot := Vector3(-620, 90, -260)
@@ -377,12 +391,11 @@ func gunship_gone() -> void:
 	stats.kills += 1
 	_score(1500, true)
 	targets = _living(0) + _living(1, true)
-	if not robot:
-		Engine.time_scale = 0.4
-		get_tree().create_timer(0.7, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+	slow(1.1)
 
 func _ace() -> void:
 	goal = "Drive off their leader"
+	Sound.music("grand")
 	say("Raider leader", "Enough. I will finish this myself.")
 	_arrive("ace", 1, Vector3(-900, 420, -1400), 0.85)
 	_arrive("raider", 2, Vector3(-950, 380, -1500), 0.5)
@@ -516,6 +529,8 @@ func _on_air(who: String) -> bool:
 	return not (who in Campaign.story().wingmates)
 
 func _foe_down(t: Target) -> void:
+	if t is Ship and t.last_from == player and theirs().filter(func(o: Target) -> bool: return o != t).is_empty():
+		slow(0.55) # the last one
 	if not t is Torpedo:
 		call_out("player_kill" if t.last_from == player else "kill", 14.0)
 	if t is Ship:
@@ -795,8 +810,10 @@ func _watch() -> void:
 
 func _process(dt: float) -> void:
 	# time slows while an order is being chosen
-	if not robot and Engine.time_scale != 0.4:
-		Engine.time_scale = 0.25 if player.choosing else 1.0
+	if not robot:
+		_slow_left = maxf(_slow_left - dt / maxf(Engine.time_scale, 0.01), 0.0)
+		Engine.time_scale = 0.25 if player.choosing else (0.35 if _slow_left > 0.0 else 1.0)
+	kill_mark = maxf(kill_mark - dt * 2.2, 0.0)
 	note_left = maxf(note_left - dt, 0.0)
 	hit_mark = maxf(hit_mark - dt * 5.0, 0.0)
 	carrier_alarm = maxf(carrier_alarm - dt * 0.4, 0.0)

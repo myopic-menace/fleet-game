@@ -202,6 +202,7 @@ func launch_dart() -> void:
 		battle.add_child(m)
 		battle.stats.missiles += 1
 	Sound.play("dart", -4.0)
+	Controls.rumble(0.3, 0.45, 0.16)
 
 func _physics_process(dt: float) -> void:
 	if out or gliding:
@@ -257,6 +258,8 @@ func _sticks(dt: float) -> void:
 	throttle = clampf(throttle + Input.get_axis("slower", "faster") * dt * 0.9, 0.12, 1.0)
 	want_boost = Input.is_action_pressed("boost")
 	fire = Input.is_action_pressed("fire")
+	if want_boost and energy > 0.02:
+		Controls.rumble(0.16, 0.05, 0.1)
 
 func _robot(dt: float) -> void:
 	if not is_instance_valid(target):
@@ -333,6 +336,7 @@ func take_hit(damage: float, at: Vector3, from: Target) -> void:
 	hurt_glow = 1.0
 	battle.stats.hurt += damage
 	battle.shake(0.16)
+	Controls.rumble(0.35, 0.2 if shield > 0.0 else 0.6, 0.14)
 	Sound.play("shield_hit" if shield > 0.0 else "hull_hit", -7.0, randf_range(0.92, 1.08))
 	var was := shield
 	if spare > 0 and shield + hull <= damage:
@@ -352,6 +356,7 @@ func _die(_from: Target) -> void:
 	out = true
 	fire = false
 	battle.fx.explode(position, 16.0, vel * 0.3)
+	Controls.rumble(1.0, 1.0, 0.8)
 	Sound.play("boom", 0.0)
 	body.visible = false
 	cabin.visible = false
@@ -359,6 +364,8 @@ func _die(_from: Target) -> void:
 	battle.player_down()
 
 func jolt(much: float) -> void:
+	if much > 0.25:
+		Controls.rumble(much * 0.5, much, 0.18 + much * 0.3)
 	if Settings.data.shake:
 		_shake = minf(_shake + much, 1.0)
 

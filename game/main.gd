@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.3.0"
+const VERSION := "0.4.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -11,6 +11,7 @@ const FIELDS := [
 	["stick", "Stick speed", [0.6, 0.8, 1.0, 1.25, 1.5], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
 	["mouse", "Mouse speed", [0.5, 0.75, 1.0, 1.4, 1.9], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
 	["shake", "Camera shake", [true, false], ["On", "Off"]],
+	["rumble", "Controller rumble", [true, false], ["On", "Off"]],
 	["smooth", "Keep it smooth", [true, false], ["On", "Off"]],
 	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
 	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
@@ -600,6 +601,7 @@ func _lost(why: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
 	hud.visible = false
+	Sound.sting("lose")
 	_menu(why, "Start again from: " + battle.stage_name(), [["Try again", retry], ["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
 
 func _won(_ok: bool) -> void:
@@ -616,6 +618,7 @@ func _won(_ok: bool) -> void:
 			get_tree().quit()
 		return
 	_fade(0.75, 1.2)
+	Sound.sting("win")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
 	hud.visible = false

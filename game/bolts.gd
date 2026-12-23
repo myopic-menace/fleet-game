@@ -33,7 +33,7 @@ func shoot(by: Target, from: Vector3, dir: Vector3, damage: float, size := 1.0) 
 		return
 	var c := Color(0.12, 0.5, 1.0) if by.team == 0 else Color(1.0, 0.14, 0.03)
 	_b.append({at = from, dir = dir, left = LIFE, damage = damage, by = by, team = by.team, color = c, size = size, mine = by == battle.player})
-	battle.fx.muzzle(from, c)
+	battle.fx.muzzle(from + dir * 1.5, c, size if by != battle.player or not battle.player.cockpit else 0.5)
 	if by == battle.player:
 		battle.stats.shots += 1
 		Sound.play("laser", -9.0, randf_range(0.96, 1.05))
@@ -81,7 +81,14 @@ func _physics_process(dt: float) -> void:
 				battle.stats.hits += 1
 				battle.hit_mark = 1.0
 				Sound.play("tick", -8.0, randf_range(0.95, 1.05))
+				battle.kill_check(who, b.damage)
 			who.take_hit(b.damage, a.lerp(z, minf(best, 1.0)), by)
+		elif b.team == 1 and not b.get("passed", false): # a near miss
+			var pl := battle.player.global_position
+			var near := Geometry3D.get_closest_point_to_segment(pl, a, z)
+			if near.distance_squared_to(pl) < 18.0 * 18.0 and near != a:
+				b.passed = true
+				Sound.play("whiz", -9.0 if b.size < 2.0 else -3.0, randf_range(0.85, 1.2) if b.size < 2.0 else 0.6)
 		if gone:
 			_b.remove_at(i)
 		else:

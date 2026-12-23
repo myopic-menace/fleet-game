@@ -101,6 +101,8 @@ func _beacons(s: Dictionary) -> void:
 	var path: Array = s.beacons
 	var left: float = s.get("seconds", 0.0)
 	var race := left > 0.0
+	if race:
+		Sound.music("race")
 	for i in path.size():
 		var p := v(path[i])
 		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - (v(path[i - 1]) if i > 0 else battle.player.position)))
@@ -144,7 +146,7 @@ func _escort(e: Dictionary) -> void:
 			var to: Vector3 = v(path[leg]) + (h.get_meta("off") as Vector3)
 			_haul(h, to, dt)
 			mid += h.position
-			if h.position.distance_to(to) < 60.0:
+			if h.position.distance_to(to) < 160.0: # room to spare, in case a rock is in the way
 				if leg + 1 < path.size():
 					h.set_meta("leg", leg + 1)
 				else:
@@ -164,6 +166,7 @@ func _escort(e: Dictionary) -> void:
 
 func _haul(h: Ship, to: Vector3, dt: float) -> void:
 	var dir := (to - h.position).normalized()
+	dir = (dir + battle.world.avoid(h.position, dir * 260.0, 150.0) * 1.6).normalized() # slow ships look far ahead for rocks
 	h.basis = h.basis.slerp(Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT), 1.0 - exp(-0.8 * dt)).orthonormalized()
 	h.throttle = 0.9
 	h.fly(dt)
@@ -213,6 +216,7 @@ func _sneak(s: Dictionary) -> void:
 		_things.append(_lamp(v(e), Color(1.0, 0.16, 0.05), 7.0))
 	var seen := 0.0
 	battle.creep = true
+	Sound.music("deep")
 	var path: Array = s.path
 	for i in path.size():
 		var p := v(path[i])
@@ -362,7 +366,7 @@ func _course(points: Array) -> void:
 		if i == 0:
 			going = true
 			battle.goal = "Fly the course"
-			Sound.music("battle")
+			Sound.music("race")
 		laps.append(snappedf(t, 0.01))
 		battle.player.energy = minf(battle.player.energy + 0.3, 1.0) # every ring gives some boost back
 		if i > 0 and i < best.size():
@@ -383,6 +387,7 @@ func _course(points: Array) -> void:
 func _scan(s: Dictionary) -> void:
 	var points: Array = s.points
 	var lines: Array = s.get("lines", [])
+	Sound.music("deep")
 	for i in points.size():
 		var p := v(points[i])
 		var mark := _lamp(p, Color(0.35, 0.8, 1.0), 5.0)
