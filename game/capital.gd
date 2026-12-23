@@ -14,6 +14,7 @@ const FAR := 1150.0 # and for ships their own size
 
 var kind := {}
 var title := ""
+var model: Node3D
 var dying := -1.0
 var own := "" # which of the player's own it is
 var rate := 1.0
@@ -44,6 +45,7 @@ func _ready() -> void:
 	var m: Node3D = load("res://models/%s.glb" % kind.model).instantiate()
 	ShipMaterials.dress(m, 60.0, 13.0, 1.4)
 	add_child(m)
+	model = m
 	var body := AnimatableBody3D.new()
 	body.sync_to_physics = false
 	body.collision_layer = 1

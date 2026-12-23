@@ -145,7 +145,7 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 		"siege":
 			p.steps = [{music = "battle", wait = 1.5}, {siege = {seed = rng.randi()}}]
 		"line":
-			p.steps = _line(rng)
+			p.steps = _line(rng, m.get("fleet", []))
 		"guns":
 			p.gunner = true
 			p.steps = [{music = "battle", wait = 1.5, say = ["Captain Adeyemi", "Take the gunner's chair, Lark One. They are coming to us today."]}, {siege = {seed = rng.randi()}}]
@@ -340,10 +340,14 @@ static func _giants(rng: RandomNumberGenerator) -> Array:
 	return steps
 
 ## Four rounds against more and more cruisers, with a breath and an upgrade after each.
-static func _line(rng: RandomNumberGenerator) -> Array:
+static func _line(rng: RandomNumberGenerator, own: Array) -> Array:
 	var ours := []
 	for i in LINE_NAMES.size():
-		ours.append({kind = "frigate", at = [420 - i * 420, 120 + i * 40, -480 - i * 90], label = LINE_NAMES[i]})
+		var big := {kind = "frigate", at = [420 - i * 420, 120 + i * 40, -480 - i * 90], label = LINE_NAMES[i]}
+		if i < own.size(): # three of them all the same, so that records mean the same for everybody
+			big.own = own[i]
+			big.label = Yard.SHIPS[own[i]].name
+		ours.append(big)
 	var steps := [{ships = ours, say = ["Captain Brandt", "Three frigates at your word, Lark One. Tell us where you want us."], wait = 4.5}]
 	for i in 4:
 		var at: Array = [[250, 160, -1750], [-1700, 220, 300], [300, 60, 1800], [1750, 240, -200]][i]

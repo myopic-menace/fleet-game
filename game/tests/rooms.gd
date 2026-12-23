@@ -274,13 +274,13 @@ func _ready() -> void:
 				for id: String in ["clouds", "rivals", "letters"]:
 					c.finish(id)
 				c.state.asked = ""
-				for id: String in ["plain", "sorry"]:
+				for id: String in (Yard.SHIPS.keys() if words.size() > 2 else ["plain", "sorry"]):
 					Yard.take(c, id)
 				c.state.carrier.plating = 1
 				m.hangar()
 				await get_tree().process_frame
-				if words.size() == 1:
-					m.fleet_page("kettle")
+				if words.size() == 1 or words[1] != "bay":
+					m.fleet_page(words[1] if words.size() > 1 else "kettle")
 			"busy": # the map when only the story itself has been flown, and every side job still waits; busy-40 after 40 flights
 				for i in int(words[1]):
 					var main_ones := c.open().filter(func(id: String) -> bool: return not Campaign.mission(id).get("side", false))

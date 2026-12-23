@@ -9,7 +9,7 @@ extends Node
 ##   giant (or giant "hive", "needle")          home
 ##   gather [waves]: come one after another until all are down
 ##   through [points]: fly along inside           lamps [points]: like beacons, but each stays lit
-##   ships [{kind: frigate or cruiser, count, at, label}]: large ones, ours or theirs
+##   ships [{kind: frigate or cruiser, count, at, label, own}]: large ones, ours or theirs; own is one from the player's yard
 ##   friends {kind, count, at, label, ship}: others who fly on our side       come {scene piece}: something arrives, or "quiet": true and it is just there
 ##   skim [points], alarm: stay below the canyon rim, or be seen
 ##   go {place, start, face, scene}: a flash, and we are somewhere else
@@ -368,7 +368,9 @@ func _step(s: Dictionary) -> void:
 	if s.has("friends"):
 		_friends(s.friends)
 	for big: Dictionary in s.get("ships", []):
-		battle.muster(big.kind, int(big.get("count", 1)), v(big.at), big.get("label", ""), float(big.get("strength", 1.0)))
+		for c in battle.muster(big.kind, int(big.get("count", 1)), v(big.at), big.get("label", ""), float(big.get("strength", 1.0))):
+			if big.has("own"):
+				battle.make_own(c, big.own)
 	if s.has("come"):
 		await _come(s.come)
 	_weather(s)
