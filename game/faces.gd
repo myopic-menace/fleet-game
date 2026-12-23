@@ -7,6 +7,9 @@ const PEOPLE := {
 	"Ines": {skin = Color(0.78, 0.55, 0.4), hair = Color(0.12, 0.08, 0.07), cut = "tied", suit = Color(0.86, 0.91, 0.96), trim = Color(0.2, 0.6, 1.0), wall = Color(0.05, 0.19, 0.3)},
 	"Tobin": {skin = Color(0.92, 0.72, 0.6), hair = Color(0.68, 0.32, 0.14), cut = "messy", suit = Color(0.86, 0.91, 0.96), trim = Color(0.25, 0.85, 0.7), wall = Color(0.04, 0.2, 0.24)},
 	"Wick": {skin = Color(0.55, 0.38, 0.27), hair = Color(0.2, 0.24, 0.5), cut = "long", suit = Color(0.22, 0.2, 0.23), trim = Color(1.0, 0.42, 0.25), wall = Color(0.17, 0.09, 0.1)},
+	"Rook": {skin = Color(0.7, 0.52, 0.42), hair = Color(0.33, 0.31, 0.32), cut = "short", suit = Color(0.17, 0.15, 0.17), trim = Color(1.0, 0.3, 0.14), beard = true, wall = Color(0.14, 0.06, 0.05)},
+	"Sefa": {skin = Color(0.5, 0.33, 0.23), hair = Color(0.1, 0.08, 0.09), cut = "tied", suit = Color(0.55, 0.38, 0.2), trim = Color(0.98, 0.8, 0.4), wall = Color(0.14, 0.12, 0.07)},
+	"The Lamplighter": {lamp = true, suit = Color(0.1, 0.09, 0.09), trim = Color(1.0, 0.66, 0.3), wall = Color(0.03, 0.025, 0.03)},
 	"Raider leader": {mask = true, suit = Color(0.17, 0.15, 0.17), trim = Color(1.0, 0.3, 0.14), wall = Color(0.14, 0.05, 0.05)},
 }
 
@@ -34,6 +37,10 @@ static func draw(c: CanvasItem, box: Rect2, who: String, t: float, open := 0.0) 
 	# a lit wall behind
 	for i in 4:
 		c.draw_rect(Rect2(-wide + i * (100.0 + wide * 2.0) / 4.0 + 2.0, 0, (100.0 + wide * 2.0) / 4.0 - 4.0, 100), Color(p.trim, 0.05))
+	if p.has("lamp"):
+		_lamp(c, p, t, open)
+		c.draw_set_transform(Vector2.ZERO)
+		return
 	_body(c, p)
 	if p.has("mask"):
 		_mask(c, p, sway, t, open)
@@ -131,6 +138,20 @@ static func _head(c: CanvasItem, p: Dictionary, sway: Vector2, t: float, open: f
 	# the little microphone every pilot wears
 	c.draw_polyline([at + Vector2(-19, 3), at + Vector2(-17.5, 13), at + Vector2(-9, 17.5)], Color(0.1, 0.13, 0.17), 1.5, true)
 	c.draw_circle(at + Vector2(-9, 17.5), 1.8, p.trim, true, -1.0, true)
+
+## No face at all: a lamp that brightens as it speaks.
+static func _lamp(c: CanvasItem, p: Dictionary, t: float, open: float) -> void:
+	var at := Vector2(50, 50)
+	var glow: Color = p.trim
+	for i in 7:
+		c.draw_circle(at, 44.0 - i * 4.0, Color(glow, 0.03 + 0.05 * open), true, -1.0, true)
+	c.draw_circle(at, 13.0 + 3.0 * open + 0.5 * sin(t), glow.lightened(0.25 + 0.5 * open), true, -1.0, true)
+	for i in 3:
+		var a := t * (0.16 + i * 0.09) + i * 2.0
+		c.draw_arc(at, 23.0 + i * 8.0, a, a + 4.6, 48, Color(glow, 0.75 - i * 0.18), 1.6, true)
+	for i in 12:
+		var d := Vector2.from_angle(TAU * i / 12.0)
+		c.draw_line(at + d * 42.0, at + d * 47.0, Color(glow, 0.35), 1.4, true)
 
 static func _mask(c: CanvasItem, p: Dictionary, sway: Vector2, t: float, open: float) -> void:
 	var at := Vector2(50, 42) + sway

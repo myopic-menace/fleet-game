@@ -73,7 +73,7 @@ func setup(id: String, at := "go") -> void:
 	var locked := Modes.SHIP_KEYS.keys().filter(func(s: String) -> bool: return not s in ships)
 	if not locked.is_empty():
 		ship_notes = ship_notes.map(func(s: String) -> String: return s + ". For another ship: " + Modes.SHIP_KEYS[locked[0]].to_lower())
-	var places: Array = World.PLACES.keys() if id in ["race", "skirmish"] else World.open_places()
+	var places: Array = World.all_places() if id in ["race", "skirmish"] else World.open_places()
 	var place: String = pick(id, "place", "home")
 	if not place in places:
 		place = "home"

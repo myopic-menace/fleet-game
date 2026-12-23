@@ -8,10 +8,15 @@ extends Node
 ##   hold {seconds, every, waves}               scan {points, lines}
 ##   giant                                      home
 ##   gather [waves]: come one after another until all are down
+##   through [points]: fly along inside           lamps [points]: like beacons, but each stays lit
+##   friends {kind, count, at, label}: others who fly on our side       come {scene piece}: something arrives
 ##   skim [points], alarm: stay below the canyon rim, or be seen
 ##   siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
+
+## "scene" on the plan lists set pieces {model, at, turn, size, balls}. A point may also be written as
+## "canyon:20:40" (place along the canyon, metres above the water) or "shaft:35".
 
 const PICK_UP := 48.0
 const SCAN_FAR := 190.0
@@ -22,6 +27,8 @@ var plan: Dictionary
 var campaign: Campaign
 var at := 0 # the step being flown
 var _things: Array[Node3D] = []
+var _pieces: Array[Node3D] = []
+var _solid: Array[Dictionary] = []
 
 func begin_at(step: int) -> void:
 	at = step
@@ -33,12 +40,97 @@ func checkpoint() -> int:
 			return i
 	return 0
 
+## Called before anything moves.
+func prepare() -> void:
+	plan = plan.duplicate(true)
+	_places(plan)
+
 func fly() -> void:
+	for piece: Dictionary in plan.get("scene", []):
+		if campaign == null or campaign.allows(piece.get("if", [])):
+			_piece(piece)
 	while at < plan.steps.size() and not battle.over:
 		var s: Dictionary = plan.steps[at]
 		if campaign == null or campaign.allows(s.get("if", [])):
 			await _step(s)
 		at += 1
+
+func _exit_tree() -> void:
+	if is_instance_valid(battle.world):
+		for r in _solid:
+			battle.world.rocks.erase(r)
+
+## Turns points written in words into numbers, once the world is there.
+func _places(x: Variant) -> void:
+	for k: Variant in (x.keys() if x is Dictionary else range(x.size())):
+		var y: Variant = x[k]
+		if y is Dictionary or y is Array:
+			_places(y)
+		elif y is String and y.contains(":") and y.get_slice(":", 0) in ["canyon", "shaft"]:
+			var i := int(y.get_slice(":", 1))
+			if y.begins_with("canyon") and battle.world.ground:
+				x[k] = list(battle.world.ground.canyon[i % 360] + Vector3(0, Ground.WATER + float(y.get_slice(":", 2)), 0))
+			elif y.begins_with("shaft") and battle.world.shaft:
+				x[k] = list(battle.world.shaft.line[i])
+
+## Something big that stands in the scene. balls: rough round shapes to steer around, each [x, y, z, radius].
+func _piece(p: Dictionary) -> Node3D:
+	var n: Node3D = load("res://models/%s.glb" % p.model).instantiate()
+	ShipMaterials.dress(n, 90.0, 18.0, 1.0)
+	battle.add_child(n)
+	n.position = v(p.at)
+	n.rotation.y = deg_to_rad(p.get("turn", 0.0))
+	n.scale = Vector3.ONE * float(p.get("size", 1.0))
+	n.set_meta("model", p.model)
+	_pieces.append(n)
+	if not p.get("ghost", false):
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			if not String(m.name).begins_with("glow"):
+				var body := StaticBody3D.new()
+				body.collision_layer = 1
+				var cs := CollisionShape3D.new()
+				var sh := m.mesh.create_trimesh_shape()
+				sh.backface_collision = true
+				cs.shape = sh
+				body.add_child(cs)
+				m.add_child(body)
+		for b: Array in p.get("balls", []):
+			var one := {at = n.transform * Vector3(b[0], b[1], b[2]), r = float(b[3]) * n.scale.x}
+			_solid.append(one)
+			battle.world.rocks.append(one)
+	return n
+
+## A set piece drops in from far away.
+func _come(p: Dictionary) -> void:
+	var n := _piece(p.merged({ghost = true}))
+	var to := n.position
+	n.position = to - n.basis.z.normalized() * -9000.0
+	Sound.at("jump", to, 8.0, 0.6)
+	var t := battle.create_tween()
+	t.tween_property(n, "position", to, 1.1).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	await t.finished
+	battle.fx.shock(to, 520.0)
+	battle.shake(0.7)
+
+## Ships that fly with us for this mission. They come and go as they please.
+func _friends(f: Dictionary) -> void:
+	for i in int(f.count):
+		var s := Ship.make(f.get("kind", "raider"), battle, 0, f.get("label", "Friend"))
+		s.position = v(f.at) + Vector3((i - 1) * 55.0, i * 12.0, 0)
+		s.regen = 18.0
+		s.hull_max *= 2.0
+		s.hull = s.hull_max
+		battle.add_child(s)
+		s.look_at(Vector3.ZERO)
+		s.speed = s.kind.boost
+		s.reset_physics_interpolation()
+		var p := Pilot.attach(s, 0.5)
+		var slot := Vector3(-90 + i * 60, 40, 80)
+		p.hold_at = func() -> Vector3: return battle.player.position + battle.player.basis * slot
+		battle.guests.append(s)
+		battle.targets.append(s)
+	battle.fx.shock(v(f.at), 160.0)
+	Sound.at("jump", v(f.at), 2.0, 1.2)
 
 func _step(s: Dictionary) -> void:
 	if s.get("check", false) and at > 0:
@@ -50,6 +142,10 @@ func _step(s: Dictionary) -> void:
 		battle.tell(s.say[0], s.say[1])
 	if s.has("music"):
 		Sound.music(s.music)
+	if s.has("friends"):
+		_friends(s.friends)
+	if s.has("come"):
+		await _come(s.come)
 	if s.has("wave"):
 		_wave(s.wave)
 	if s.has("wait"):
@@ -62,7 +158,9 @@ func _step(s: Dictionary) -> void:
 	elif s.has("sneak"): await _sneak(s.sneak)
 	elif s.has("hold"): await _hold(s.hold)
 	elif s.has("scan"): await _scan(s.scan)
-	elif s.has("giant"): await battle._the_gunship()
+	elif s.has("giant"): await battle._the_gunship(s.giant if s.giant is Dictionary else {})
+	elif s.has("through"): await _through(s.through)
+	elif s.has("lamps"): await _lamps(s)
 	elif s.has("skim"): await _skim(s)
 	elif s.has("gather"): await _gather(s.gather)
 	elif s.has("siege"): await _siege(s.siege)
@@ -85,7 +183,7 @@ static func list(p: Vector3) -> Array:
 	return [snappedf(p.x, 0.1), snappedf(p.y, 0.1), snappedf(p.z, 0.1)]
 
 func _wave(w: Dictionary) -> void:
-	battle._arrive(w.get("kind", "raider"), int(w.get("count", 2)), v(w.at), w.get("sharp", 0.4))
+	battle._arrive(w.get("kind", "raider"), int(w.get("count", 2)), v(w.at), w.get("sharp", 0.4), w.get("label", ""))
 
 func _tick() -> float:
 	await battle.get_tree().physics_frame
@@ -141,7 +239,7 @@ func _escort(e: Dictionary) -> void:
 		t += dt
 		while not waves.is_empty() and t >= float(waves[0].when):
 			_wave(waves.pop_front())
-		var flying := battle.guests_flying()
+		var flying := battle.guests_flying().filter(func(g: Ship) -> bool: return g.title == "hauler")
 		var mid := Vector3.ZERO
 		for h: Ship in flying:
 			var leg: int = h.get_meta("leg")
@@ -162,9 +260,9 @@ func _escort(e: Dictionary) -> void:
 		if flying.size() + home < keep:
 			battle._fail("Too many haulers were lost")
 			return
-		if battle.guests_flying().is_empty():
+		if battle.guests_flying().filter(func(g: Ship) -> bool: return g.title == "hauler").is_empty():
 			break
-	battle.guests.clear()
+	battle.guests.assign(battle.guests.filter(func(g: Variant) -> bool: return is_instance_valid(g) and g.title != "hauler"))
 
 func _haul(h: Ship, to: Vector3, dt: float) -> void:
 	var dir := (to - h.position).normalized()
@@ -278,6 +376,45 @@ func _skim(s: Dictionary) -> void:
 			return
 		Sound.play("beacon", -7.0)
 	battle._next_beacon(null, Vector3.ZERO)
+
+## Along the inside of something, past whatever turns in there.
+func _through(path: Array) -> void:
+	Sound.music("deep")
+	for i in path.size():
+		var p := v(path[i])
+		battle.goal_point = p
+		while not _near(p, 66.0) and not battle.over:
+			await _tick()
+			battle.goal_note = "%d%%" % int(100.0 * i / path.size())
+		if battle.over:
+			return
+		if i % 4 == 3:
+			Sound.play("beacon", -12.0, 0.7)
+	battle.goal_point = null
+
+## Lamps to light again. Fly through each one's ring, and it stays lit behind you.
+func _lamps(s: Dictionary) -> void:
+	var path: Array = s.lamps
+	var lines: Array = s.get("lines", [])
+	for i in path.size():
+		var p := v(path[i])
+		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - v(path[i - 1])))
+		while not _near(p, 44.0) and not battle.over:
+			await _tick()
+			battle.goal_note = "%d of %d" % [i, path.size()]
+		if battle.over:
+			return
+		var up := p + Vector3(0, 46, 0)
+		var lamp := _lamp(up, Color(1.0, 0.66, 0.3), 9.0)
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.7, 0.4)
+		l.light_energy = 12.0
+		l.omni_range = 520.0
+		lamp.add_child(l)
+		battle.fx.shock(up, 240.0)
+		Sound.play("beacon", -3.0, 0.8 + i * 0.06)
+		if i < lines.size():
+			battle.tell(lines[i][0], lines[i][1])
 
 ## How fast the watchers become sure, per second.
 static func heard(p: Player, eyes: Array[Vector3]) -> float:

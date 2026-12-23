@@ -18,19 +18,19 @@ enum Order {FREE = -1, ATTACK, PROTECT, STAY, BACK}
 const ORDER_NAMES := ["Attack my target", "Protect the carrier", "Stay with me", "Fall back"]
 ## Short calls that anyone may make. Each is one of several, so they don't wear thin.
 const CALLS := {
-	"kill": [["Ines", "Got one."], ["Tobin", "Woo! Got him!"]],
+	"kill": [["Ines", "Got one."], ["Tobin", "Woo! Got him!"], ["Wick", "That one is done."], ["Sefa", "And stay out."]],
 	"player_kill": [["Ines", "Nice shot."], ["Tobin", "Did you see that?"], ["Captain Adeyemi", "Nice flying, Lark One."]],
-	"tail": [["Ines", "Behind you!"], ["Ines", "Break left, break left!"], ["Tobin", "Uh, there's one behind you."]],
-	"low": [["Ines", "Shields are gone. Cover me."], ["Tobin", "Help would be lovely right now."]],
-	"again": [["Ines", "Back in the fight."], ["Tobin", "Okay. Okay, I'm still here."]],
+	"tail": [["Ines", "Behind you!"], ["Ines", "Break left, break left!"], ["Tobin", "Uh, there's one behind you."], ["Wick", "Check your tail, Lark One."], ["Sefa", "One on your back, friend."]],
+	"low": [["Ines", "Shields are gone. Cover me."], ["Tobin", "Help would be lovely right now."], ["Wick", "I am taking a lot of hits."], ["Sefa", "I could use some company here."]],
+	"again": [["Ines", "Back in the fight."], ["Tobin", "Okay. Okay, I'm still here."], ["Wick", "Patched up. Still with you."], ["Sefa", "Takes more than that."]],
 	"carrier": [["Captain Adeyemi", "We are taking hits here."], ["Captain Adeyemi", "Shields are holding."]],
 	"rocks": [["Ines", "Watch the rocks."]],
 	"clear": [["Ines", "Clear on this side."], ["Captain Adeyemi", "That is all of them. Well done."]],
-	"order-1": [["Ines", "Fighting freely."]],
-	"order0": [["Ines", "I've got your target."], ["Tobin", "Going in!"]],
-	"order1": [["Ines", "Covering the carrier."], ["Tobin", "On my way."]],
-	"order2": [["Ines", "On your wing."], ["Tobin", "Right beside you, Lark One."]],
-	"order3": [["Ines", "Falling back."]],
+	"order-1": [["Ines", "Fighting freely."], ["Tobin", "Off the lead!"], ["Wick", "My way, then."], ["Sefa", "Suits me."]],
+	"order0": [["Ines", "I've got your target."], ["Tobin", "Going in!"], ["Wick", "I see it."], ["Sefa", "On it."]],
+	"order1": [["Ines", "Covering the carrier."], ["Tobin", "On my way."], ["Wick", "Going back to the carrier."], ["Sefa", "Nobody touches that ship."]],
+	"order2": [["Ines", "On your wing."], ["Tobin", "Right beside you, Lark One."], ["Wick", "Close as paint."], ["Sefa", "Right here."]],
+	"order3": [["Ines", "Falling back."], ["Tobin", "Backing off, backing off."], ["Wick", "Pulling back."], ["Sefa", "I am out, for now."]],
 }
 const FOE_NAMES := {"raider": "Raider", "bomber": "Bomber", "ace": "Their leader", "wasp": "Drone", "lancer": "Lancer", "warden": "Warden"}
 ## What each is worth in the scored modes.
@@ -215,6 +215,8 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ the story of the mission
 
 func _run() -> void:
+	if sortie:
+		sortie.prepare()
 	await wait(0.6)
 	if stage == Stage.PATROL and (sortie == null or sortie.at == 0 and not sortie.plan.has("start")):
 		await _launch()
@@ -332,13 +334,16 @@ func _bombers() -> void:
 		say("Captain Adeyemi", "The ring is holding. Thank you, all of you.")
 	await wait(3.5)
 
-func _the_gunship() -> void:
-	Sound.music("calm")
-	say("Tobin", "Something big is dropping in. Really big.")
-	await wait(3.0)
+func _the_gunship(shape := {}) -> void:
+	var own: bool = shape.has("model") # one with its own part in the story brings its own words
+	if not own:
+		Sound.music("calm")
+		say("Tobin", "Something big is dropping in. Really big.")
+		await wait(3.0)
 	Sound.music("grand")
 	gunship = Gunship.new()
 	gunship.battle = self
+	gunship.shape = shape
 	var spot := Vector3(-620, 90, -260)
 	gunship.position = spot + Vector3(-7000, 400, -2500)
 	gunship.set_physics_process(false)
@@ -351,9 +356,11 @@ func _the_gunship() -> void:
 	gunship.set_physics_process(true)
 	fx.shock(spot, 380.0)
 	shake(0.5)
-	goal = "Break the gunship's four shield posts"
-	say("Ines", "A gunship. Its shield comes from those four glowing posts. Break them first.")
-	_arrive("raider", 2, Vector3(-1500, 200, -900), 0.4)
+	goal = "Break the gunship's four shield posts" if not own else "Break its shield posts"
+	if not own:
+		say("Ines", "A gunship. Its shield comes from those four glowing posts. Break them first.")
+	var kind: String = shape.get("helpers", "raider")
+	_arrive(kind, 2 if not own else 5, Vector3(-1500, 200, -900), 0.4, shape.get("label", ""))
 	var fresh := 24.0
 	while is_instance_valid(gunship) and not over:
 		await get_tree().physics_frame
@@ -367,7 +374,7 @@ func _the_gunship() -> void:
 		if fresh <= 0.0 and gunship.dying < 0.0:
 			fresh = 26.0
 			if fighters().size() < 2:
-				_arrive("raider", 2, Vector3(-1300, 300, -1100), 0.4)
+				_arrive(kind, 2 if not own else 5, Vector3(-1300, 300, -1100), 0.4, shape.get("label", ""))
 		if gunship.open and gunship.dying < 0.0 and _flak <= 0.02 and randf() < 0.5:
 			gunship.hurt(4.0, gunship.position + Vector3(randf_range(-20, 20), 10, randf_range(-60, 60)))
 	gunship = null
@@ -376,7 +383,8 @@ func _the_gunship() -> void:
 
 func gunship_open() -> void:
 	goal = "Its shield is down. Hit the hull"
-	say("Captain Adeyemi", "Its shield is gone. All guns, on that ship!")
+	if not gunship.shape.has("model"):
+		say("Captain Adeyemi", "Its shield is gone. All guns, on that ship!")
 	Sound.play("beacon", -3.0, 0.7)
 
 func gunship_dying() -> void:
@@ -473,10 +481,10 @@ func _clear_foes(until := 0) -> void:
 		if left <= until:
 			return
 
-func _arrive(kind: String, count: int, at: Vector3, sharp: float) -> void:
+func _arrive(kind: String, count: int, at: Vector3, sharp: float, called := "") -> void:
 	for i in count:
 		var off := Vector3((i - (count - 1) * 0.5) * 60.0, _rng.randf_range(-20, 20), absf(i - (count - 1) * 0.5) * 40.0)
-		var s := Ship.make(kind, self, 1, FOE_NAMES[kind])
+		var s := Ship.make(kind, self, 1, called if called != "" else FOE_NAMES[kind])
 		var spot := at + off
 		if world.ground:
 			spot.y = maxf(spot.y, world.ground.height(spot) + 140.0)
@@ -746,7 +754,8 @@ func _physics_process(dt: float) -> void:
 			w.hittable = false
 			if clock - float(_warned.get("fallback", -60.0)) > 50.0:
 				_warned.fallback = clock
-				say(w.label, "I'm hit. Falling back." if w.label == "Ines" else "I'm hit, I'm hit!")
+				var hurt: Dictionary = {"Ines": ["Ines", "I'm hit. Falling back."], "Tobin": ["Tobin", "I'm hit, I'm hit!"], "Wick": ["Wick", "They got me. Backing off."], "Sefa": ["Sefa", "Hull is open. I need a minute."]}
+				say(w.label, hurt[w.label][1])
 		if w.has_meta("back") and clock - float(w.get_meta("back")) > 14.0:
 			w.remove_meta("back")
 			w.hittable = true

@@ -22,6 +22,7 @@ class Core extends Target:
 	func take_hit(damage: float, at: Vector3, _from: Target) -> void:
 		ship.hurt(damage, at)
 
+var shape := {} # another model, with its own posts, guns and strength
 var battle: Battle
 var vel := Vector3.ZERO
 var hull := 1100.0
@@ -35,7 +36,9 @@ var _angle := 0.0
 var _boom := 0.0
 
 func _ready() -> void:
-	var m: Node3D = preload("res://models/gunship.glb").instantiate()
+	hull = shape.get("hull", hull)
+	hull_max = hull
+	var m: Node3D = load("res://models/%s.glb" % shape.get("model", "gunship")).instantiate()
 	ShipMaterials.dress(m, 70.0, 15.0, 1.6)
 	add_child(m)
 	var body := AnimatableBody3D.new()
@@ -51,7 +54,7 @@ func _ready() -> void:
 		sh.backface_collision = true
 		cs.shape = sh
 		body.add_child(cs)
-	for at in NODES:
+	for at: Vector3 in _spots("posts", NODES):
 		var p := _part("Shield post", at, 9.0, 150.0)
 		p.post = true
 		p.ball = preload("res://models/shield_node.glb").instantiate()
@@ -61,7 +64,7 @@ func _ready() -> void:
 		var up: Vector3 = Vector3(at.x, at.y if absf(at.x) < 1.0 else 0.0, 0).normalized()
 		p.ball.basis = Basis(Quaternion(Vector3.UP, up)).scaled(Vector3.ONE * 0.9)
 		posts.append(p)
-	for at in TURRETS:
+	for at: Vector3 in _spots("guns", TURRETS):
 		var t := _part("Turret", at, 5.0, 60.0)
 		t.on_map = false
 		turrets.append(t)
@@ -69,10 +72,13 @@ func _ready() -> void:
 	(core as Core).ship = self
 	core.battle = battle
 	core.team = 1
-	core.label = "Gunship"
-	core.radius = 26.0
+	core.label = shape.get("name", "Gunship")
+	core.radius = shape.get("core", 26.0)
 	core.hittable = false
 	add_child(core)
+
+func _spots(key: String, other: Array) -> Array:
+	return shape[key].map(func(a: Array) -> Vector3: return Sortie.v(a)) if shape.has(key) else other
 
 func _part(title: String, at: Vector3, r: float, hp: float) -> Part:
 	var p := Part.new()
@@ -99,7 +105,12 @@ func part_lost(p: Part) -> void:
 		battle.targets.append(core)
 		battle.gunship_open()
 	elif p.post:
-		battle.say("Ines", ["That's one post down.", "Halfway through its shield.", "One post left."][clampi(3 - posts_left(), 0, 2)])
+		if posts_left() == 1:
+			battle.say("Ines", "One post left.")
+		elif posts_left() == posts.size() / 2:
+			battle.say("Ines", "Halfway through its shield.")
+		elif posts_left() == posts.size() - 1:
+			battle.say("Ines", "That's one post down.")
 
 func body_hit(damage: float, at: Vector3, _by: Target, mine: bool) -> void:
 	if dying >= 0.0:
@@ -170,7 +181,7 @@ func _physics_process(dt: float) -> void:
 			aim = near.pick_random() if not near.is_empty() else null
 		var from := t.global_position
 		if aim and aim.alive and from.distance_to(aim.global_position) < 850.0:
-			var out := (global_basis * (Vector3(0, signf(t.position.y), 0)))
+			var out := (global_basis * (Vector3(0, signf(t.position.y), 0) if absf(t.position.y) > 5.0 else Vector3(signf(t.position.x), 0, 0)))
 			var to := aim.global_position + aim.vel * (from.distance_to(aim.global_position) / Bolts.SPEED) * 0.85 + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 13.0
 			var dir := (to - from).normalized()
 			if out.dot(dir) > -0.1:

@@ -17,6 +17,14 @@ func _ready() -> void:
 	c.current = true
 	for id: String in (want if not want.is_empty() else World.PLACES.keys()):
 		w.go(id)
+		if w.shaft:
+			for k in 4:
+				var i: int = [6, 74, 104, 146][k]
+				c.look_at_from_position(w.shaft.line[i] + Vector3(0, 12, 0), w.shaft.line[i + 8] if i < 140 else w.shaft.heart)
+				for j in 3:
+					await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
+			continue
 		if w.ground:
 			for k in 4:
 				var a := w.ground.canyon[k * 90 + 5] + Vector3(0, [20, 60, 330, 12][k], 0)

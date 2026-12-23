@@ -165,7 +165,7 @@ func steer(to: Vector3, hard: float) -> void:
 	var push := battle.world.avoid(ship.position, ship.vel * 1.1 + ship.ahead() * 30.0, 90.0)
 	if battle.gunship and is_instance_valid(battle.gunship):
 		var off := ship.position + ship.vel * 0.6 - battle.gunship.position
-		var gap := off.length() - 105.0
+		var gap := off.length() - float(battle.gunship.shape.get("wide", 105.0))
 		if gap < 90.0:
 			push += off.normalized() * clampf(1.0 - gap / 90.0, 0.0, 1.0)
 	if ship.position.length() > 2300.0:

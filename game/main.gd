@@ -183,6 +183,9 @@ func map() -> void:
 	if campaign.state.asked != "":
 		_ask()
 		return
+	if campaign.ended() and not "end_seen" in campaign.state.flags:
+		_ending()
+		return
 	var m := FleetMap.new()
 	m.campaign = campaign
 	_enter(m)
@@ -208,7 +211,7 @@ func map() -> void:
 	menu.add_child(m.pills)
 	m.pills.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_back = title
-	_corner(Vector2(40, 26), "The Blue Reach", 34)
+	_corner(Vector2(40, 26), "Chapter " + ["one", "two", "three"][campaign.chapter() - 1], 34)
 	_corner(Vector2(40, 68), "%d parts" % campaign.state.parts, 20, Hud.GOLD)
 	var about := _corner(Vector2(40, 0), "", 21)
 	about.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -236,7 +239,7 @@ func map() -> void:
 		row.add_child(_button(it[0], it[1]))
 	var first: Button = m.first()
 	if first == null:
-		about.text = "That is the story so far. The next chapter comes with an update."
+		about.text = "The story is told. The simulator is always open, and a new game can go another way." if campaign.ended() else "That is the story so far. The next chapter comes with an update."
 		first = row.get_child(0)
 	first.grab_focus.call_deferred()
 
@@ -292,6 +295,21 @@ func _ask() -> void:
 	box.add_theme_constant_override("separation", 12)
 	box.offset_top = 240
 	_call = Call.open(menu, [q.say], true)
+
+## The last words, over the lights of the Reach, and then the names of everybody who flew.
+func _ending() -> void:
+	battle_off()
+	world.go("home")
+	show_title_view()
+	_close()
+	Sound.music("deep")
+	_call = Call.open(ui, campaign.ending())
+	_call.done.connect(func() -> void:
+		campaign.state.flags.append("end_seen")
+		campaign.save()
+		Sound.sting("win")
+		var lines := [["Missions flown", str(campaign.state.flown)], ["Ships in the hangar", str(campaign.state.ships.size())], ["Crew", ", ".join(campaign.state.people)]]
+		_menu("The end", "Thank you for flying.", [["The simulator", sim.open], ["Back to the map", map], ["Main menu", title]], title, lines))
 
 func _answer(i: int) -> void:
 	campaign.answer(i)
@@ -480,7 +498,7 @@ func start(from: int, keep := {}) -> void:
 		battle.sortie.campaign = c
 		battle.sortie.begin_at(keep.get("step", 0))
 		battle.add_child(battle.sortie)
-		battle.crew = c.crew()
+		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
 		battle.fit = c.fit()
 	if not keep.is_empty():
 		battle.stats = keep.stats

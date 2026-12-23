@@ -68,7 +68,7 @@ static func today() -> String:
 static func daily(date: String) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("fleet " + date)
-	var place: String = World.PLACES.keys()[rng.randi() % World.PLACES.size()]
+	var place: String = World.all_places()[rng.randi() % World.all_places().size()]
 	var ground: bool = World.PLACES[place].has("ground")
 	var twist: String = TWISTS.keys()[rng.randi() % TWISTS.size()]
 	var pool := ["fight", "race", "rescue", "escort", "hold", "sneak"] if not ground else ["skim", "race", "rescue"]

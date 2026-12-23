@@ -13,6 +13,7 @@ def M(n):
     m=bpy.data.materials.get(n)
     if not m: m=bpy.data.materials.new(n); m.use_nodes=True
     return m
+TAU_=2*math.pi
 GLOW={'glow_blue','glow_warm','glow_red','glow_amber'}
 def finish(p,scale,name,bevel=.015,smooth=45):
     """bevel the solid parts, apply scale, turn to face -Z and write the file"""
@@ -269,6 +270,58 @@ def warden():
         a=math.radians(a); p.box(H,(1.08*math.cos(a),0,1.08*.85*math.sin(a)),(.62,.16,.07),rot=(0,-a,0))
     for s in(1,-1): p.cyl(D,(s*.17,1.74,0),.13,.16,.2,'Y',20); p.cyl(B,(s*.17,1.83,0),.12,.12,.02,'Y',20); p.box(X,(s*.3,1.0,.33),(.14,.4,.1)); p.box(B,(s*.25,-1.25,.1),(.02,.25,.02))
     finish(p,6,'warden',.006)
+def outpost():
+    """a patched old station: a drum with two wheels, many windows and sails for the sun"""
+    p=Part('o'); H,W_,D,G,X,A,B=M(hull),M(win),M(dark),M('copper'),M(greeb),M(warm),M(blue); R=random.Random(41)
+    p.loft(H,[(-3.6,0,0,.18,.18),(-3.3,0,0,.55,.55),(-2.2,0,0,.62,.62),(-2.1,0,0,.9,.9),(1.4,0,0,.9,.9),(1.5,0,0,.66,.66),(2.6,0,0,.7,.7),(3.0,0,0,.3,.3)],48)
+    for y in(-1.75,-1.35,-.95,-.55,-.15,.25,.65,1.05):
+        for k in range(44):
+            if R.random()<.66: a=TAU_*k/44; p.box(A,(.905*math.cos(a),y+R.uniform(-.03,.03),.905*math.sin(a)),(.03,.07,.045),rot=(0,-a,0))
+        p.torus(G,(0,y+.2,0),.905,.012,seg=64,ms=6)
+    for y,rr in((-2.75,2.5),(2.05,1.95)):
+        p.torus(H,(0,y,0),rr,.2,w=1.25,ms=18,seg=96); p.torus(G,(0,y-.2,0),rr+.05,.03,seg=96,ms=6)
+        for k in range(int(rr*34)):
+            a=TAU_*k/int(rr*34)
+            if R.random()<.7: p.box(A,((rr+.2)*math.cos(a),y+R.choice([-.08,.08]),(rr+.2)*math.sin(a)),(.02,.07,.05),rot=(0,-a,0))
+        for k in range(5):
+            a=TAU_*k/5+.3; p.cyl(H,(rr*.5*math.cos(a),y,rr*.5*math.sin(a)),.08,.08,rr,'Z',12,rot=(0,math.pi/2-a,0)) if False else p.sweep(H,[(.5*math.cos(a),y,.5*math.sin(a)),(rr*math.cos(a),y,rr*math.sin(a))],.09,.09)
+    for k in range(70): # patches and add-ons from other ships
+        a=R.random()*TAU_; y=R.uniform(-2.0,2.4); r=.92 if y<1.4 else .7; d=(R.uniform(.06,.2),R.uniform(.1,.5),R.uniform(.1,.3))
+        p.box(R.choice([X,H,X,D,W_]),(r*math.cos(a),y,r*math.sin(a)),d,rot=(0,-a,0))
+    for s in(1,-1): # sails
+        p.cyl(D,(s*2.0,.6,0),.05,.05,2.6,'X',10)
+        for j in range(4):
+            x=s*(1.55+j*.72)
+            if (s,j)!=(-1,2): p.box(D,(x,.6,.0),(.62,1.7,.03)); p.box(B,(x,.6,.02),(.02,1.6,.012)); p.box(G,(x,-.27,0),(.64,.03,.06)); p.box(G,(x,1.47,0),(.64,.03,.06))
+    for k,(a,l) in enumerate(((.8,1.5),(2.5,1.9),(4.4,1.4))): # arms where ships tie up
+        c,z=math.cos(a),math.sin(a); p.sweep(H,[(.6*c,1.9,.6*z),(.9*c,2.6,.9*z),(1.0*c,2.6+l,1.0*z)],.07,.07); p.torus(H,(1.0*c,2.6+l,1.0*z),.2,.04,seg=28,ms=8); p.torus(B,(1.0*c,2.61+l,1.0*z),.17,.01,seg=28,ms=6)
+    p.sweep(D,[(.2,-2.0,.92),(1.1,-1.7,1.25),(2.0,-2.6,.95)],.006,.006) # a washing line
+    for k in range(11):
+        t=.12+k*.075; x=.2+t*1.8; z=.92+.62*t-.62*t*t*1.0; y=-2.0+.62*t-1.2*t*t; p.box(M(R.choice(['copper','hull','gold','greeble'])),(x,y,z-.075),(.07,.008,R.uniform(.09,.16)))
+    finish(p,40,'outpost',.006)
+def colossus():
+    """the great old ship: a long spine, a cage of ribs, and one huge lamp"""
+    p=Part('k'); H,W_,D,G,X,A,B=M('raider'),M(win),M(dark),M(gold),M(greeb),M(amber),M(blue); R=random.Random(77)
+    p.sph(A,(0,-2.2,0),.8,seg=48); p.torus(G,(0,-2.2,0),1.05,.05,seg=96,ms=10); p.torus(G,(0,-2.75,0),.75,.04,seg=80,ms=10); p.torus(G,(0,-1.65,0),.75,.04,seg=80,ms=10)
+    for k in range(12): # the lamp's cage
+        a=TAU_*k/12; c,z=math.cos(a),math.sin(a)
+        p.sweep(H,[(.35*c,-4.6,.35*z),(1.0*c,-4.0,1.0*z),(1.55*c,-2.9,1.55*z),(1.6*c,-1.6,1.6*z),(1.15*c,-.5,1.15*z),(.75*c,.3,.75*z)],.1,.16,up=(c,0,z)); p.box(A,(1.63*c,-2.2,1.63*z),(.03,.4,.03),rot=(0,-a,0))
+    p.torus(H,(0,-4.6,0),.42,.12,seg=48,ms=12); p.torus(A,(0,-4.68,0),.36,.02,seg=48,ms=6)
+    p.loft(H,[(.1,0,0,.6,.6),(.5,0,0,.95,.9),(2.2,0,0,.85,.95),(4.6,0,.05,.6,.8),(7.0,0,.1,.42,.6),(8.4,0,.12,.16,.3)],40,2.5)
+    for k in range(9): # ribs down the back, each smaller
+        y=.9+k*.86; r=1.9-k*.13
+        p.arc(H,(0,y,0),r,.07,1.05,-64,64,w=3.2,seg=40); p.arc(H,(0,y,0),r,.07,1.05,116,244,w=3.2,seg=40); p.arc(G,(0,y-.1,0),r,.015,1.05,-60,60,w=1,seg=40); p.arc(G,(0,y-.1,0),r,.015,1.05,120,240,w=1,seg=40)
+        for s in(1,-1): p.box(H,(s*(r+.8)*.5,y,0),(r-.7,.16,.09)); p.box(A,(s*(r+.02),y-.18,0),(.02,.02,.3))
+    for y,r in((1.6,.93),(3.4,.75),(5.2,.58)):
+        for k in range(26):
+            if R.random()<.5: a=TAU_*k/26; p.box(A,(r*math.cos(a),y+R.uniform(-.5,.5),r*1.05*math.sin(a)),(.03,.05,.025),rot=(0,-a,0))
+    for k in range(150):
+        y=R.uniform(.4,6.6); s=R.choice([1,-1]); p.box(R.choice([X,D,X]),(R.uniform(-.25,.25),y,s*(.98-.06*y)),(R.uniform(.05,.2),R.uniform(.08,.4),R.uniform(.05,.14)))
+    for s in(1,-1): # long arms that reach forward
+        for z in(.55,-.55):
+            p.sweep(H,[(s*1.2,1.2,z),(s*2.3,.2,z*1.5),(s*2.7,-1.8,z*1.6),(s*2.35,-3.9,z*1.3),(s*1.7,-5.1,z)],.08,.12); p.sph(A,(s*1.7,-5.15,z),.09,seg=16); p.torus(G,(s*2.7,-1.8,z*1.6),.17,.035,seg=30,ms=8)
+        p.cyl(D,(s*.2,8.3,.12),.16,.2,.3,'Y',20); p.cyl(A,(s*.2,8.44,.12),.14,.14,.03,'Y',20)
+    finish(p,42,'colossus',.008)
 def hauler():
     """a cab, a long spine with boxes of cargo, a ring and three engines"""
     p=Part('l'); H,D,G,B,X,A,W_=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm),M(win); R=random.Random(33)
@@ -298,6 +351,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,swift=swift,anvil=anvil,hush=hush,wasp=wasp,lancer=lancer,warden=warden,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,swift=swift,anvil=anvil,hush=hush,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

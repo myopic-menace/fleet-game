@@ -96,7 +96,7 @@ func _places() -> void:
 	var last := ""
 	for id: String in Campaign.story().missions:
 		var now := id in open
-		if not now and not id in campaign.state.done:
+		if not now and not id in campaign.state.done or int(Campaign.mission(id).get("chapter", 1)) != campaign.chapter():
 			continue
 		var at := spot(id)
 		var ball := SphereMesh.new()
@@ -105,7 +105,9 @@ func _places() -> void:
 		_mesh(ball, gold if now else blue, at)
 		_line(Vector3(at.x, 0, at.z), at, 0.007, thin)
 		for r: String in Campaign.mission(id).get("needs", []):
-			if r in campaign.state.done:
+			for one in r.split("|"):
+				r = one if one in campaign.state.done else r
+			if r in campaign.state.done and int(Campaign.mission(r).get("chapter", 1)) == campaign.chapter():
 				_line(spot(r), at, 0.011, route)
 		if now:
 			var b := Button.new()
@@ -124,7 +126,8 @@ func _places() -> void:
 			pills.add_child(l)
 			_names.append({node = l, at = at})
 	for id: String in campaign.state.done:
-		last = id
+		if int(Campaign.mission(id).get("chapter", 1)) == campaign.chapter():
+			last = id
 	_carrier = preload("res://models/carrier.glb").instantiate()
 	for m: MeshInstance3D in _carrier.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = ShipMaterials.glow(Color(0.3, 0.68, 1.0), 0.55)
