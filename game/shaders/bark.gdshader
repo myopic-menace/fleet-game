@@ -19,7 +19,9 @@ void fragment() {
 	float crack = texture(noise, q.zy * 0.21).r * w.x + texture(noise, q.xz * 0.21).r * w.y + texture(noise, q.xy * 0.21).r * w.z;
 	float line = smoothstep(0.035, 0.0, abs(crack - 0.5)) * (1.0 - smoothstep(0.2, 0.75, c.r));
 	float run = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(p.y * 0.55 - TIME * 0.9), 3.0);
-	ALBEDO = b * tint * mix(1.0, 0.55, line);
+	float form = 0.55 + 0.75 * smoothstep(-0.9, 0.9, dot(normalize(MODEL_NORMAL_MATRIX * n), vec3(0.54, 0.44, 0.72))); // the sky is brighter on one side, so the dark side of a trunk is still round
+	float furrow = texture(noise, q.zy * vec2(0.09, 0.05)).g * w.x + texture(noise, q.xz * 0.09).g * w.y + texture(noise, q.xy * vec2(0.09, 0.05)).g * w.z; // seen from afar, where the grain has melted away
+	ALBEDO = b * tint * mix(1.0, 0.55, line) * mix(0.5, 1.45, smoothstep(0.38, 0.62, furrow)) * form;
 	EMISSION = sap * line * run * awake * 2.2;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.25;

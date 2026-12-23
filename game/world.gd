@@ -517,7 +517,21 @@ func _quality() -> void:
 		sea.mat.set_shader_parameter("near_step", 1.9 / q.clouds)
 	if _rubble:
 		_rubble.visible_instance_count = int(500 * q.rocks)
-	sun.directional_shadow_max_distance = q.shadow_far
+	sun.directional_shadow_max_distance = 130.0 if _close else q.shadow_far
+
+var _close := false
+
+## In the hangar only the ships throw shadows. The sun would find its way through the thin walls of the hall and put a
+## pattern on them, and with nothing far off to draw, the shadow map is fine enough for clean edges.
+func close_up(on: bool) -> void:
+	if on != _close:
+		_close = on
+		sun.directional_shadow_max_distance = 130.0 if on else Settings.look().shadow_far
+		sun.light_angular_distance = 0.0 if on else 0.4
+		for m: MeshInstance3D in carrier.find_children("*", "MeshInstance3D", true, false):
+			if on:
+				m.set_meta("casts", m.cast_shadow)
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on else m.get_meta("casts")
 
 ## Rough distance from a point to the carrier's hull or ring. Negative means inside.
 static func carrier_distance(p: Vector3) -> float:

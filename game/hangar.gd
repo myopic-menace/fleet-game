@@ -133,6 +133,8 @@ func _park() -> void:
 		for s in [-1.0, 1.0]:
 			var leg := _block(n.position + n.basis * Vector3(s * 1.1, -1.9, 0.6), Vector3(0.3, 3.4, 0.5), dark)
 			leg.rotation = n.rotation
+			var foot := _block(Vector3(leg.position.x, FLOOR + 0.1, leg.position.z), Vector3(0.9, 0.2, 1.2), dark)
+			foot.rotation = n.rotation
 
 func _make_shelf() -> void:
 	var all := campaign.all_keeps()
