@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.16.0"
+const VERSION := "0.17.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -33,6 +33,7 @@ var _robot := false
 var _kept := {}
 var _shots := ""
 var campaign: Campaign
+var _keep := {} # what you are looking at on the shelf
 var flying := "" # the campaign mission in the air, or nothing
 var room: Node3D # the map or the hangar
 var _call: Call
@@ -133,7 +134,7 @@ func show_title_view() -> void:
 	title_cam.current = true
 	if shade.color.a > 0.0:
 		_fade(0.0, 0.8)
-	Sound.music("calm")
+	Sound.music("theme")
 	Sound.quiet()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -227,7 +228,7 @@ func _enter(r: Node3D) -> void:
 	world.go("home")
 	add_child(room)
 	Sound.quiet()
-	Sound.music("calm")
+	Sound.music("tea")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	shade.color.a = 1.0
 	_fade(0.0, 0.7)
@@ -279,7 +280,7 @@ func map() -> void:
 	row.offset_bottom = -30
 	row.add_theme_constant_override("separation", 12)
 	menu.add_child(row)
-	var buttons := [["Hangar" + ("  •" if not campaign.talk().is_empty() else ""), hangar], ["Main menu", title]]
+	var buttons := [["Hangar" + ("  •" if not campaign.talk().is_empty() or not campaign.new_keeps().is_empty() else ""), hangar], ["Main menu", title]]
 	if not campaign.state.done.is_empty():
 		buttons.insert(1, ["Fly again", again])
 		_corner(Vector2(40, 96), "%d of %d stars" % [campaign.star_count(), campaign.state.done.size() * 3], 18, Color(0.68, 0.82, 0.93))
@@ -395,7 +396,7 @@ func _ending(which: int) -> void:
 	world.go("home")
 	show_title_view()
 	_close()
-	Sound.music("deep")
+	Sound.music("theme")
 	_call = Call.open(ui, campaign.ending(which))
 	_call.done.connect(func() -> void:
 		campaign.state.flags.append(Campaign.ENDS[which])
@@ -530,6 +531,20 @@ func _bay(h: Hangar, at: String) -> void:
 				campaign.save()
 			again.call("wing")
 		add.call("wing", "Wing", ("‹ %s ›" if pairs.size() > 1 else "%s") % " and ".join(crew), "Who flies with you", seat.bind(1), seat)
+	var things := campaign.keeps()
+	if not things.is_empty():
+		var fresh := campaign.new_keeps()
+		if not _keep in things or at != "keeps" and not fresh.is_empty():
+			_keep = things[0] if fresh.is_empty() else fresh[0]
+		var step := func(by: int) -> void:
+			_keep = things[wrapi(things.find(_keep) + by, 0, things.size())]
+			again.call("keeps")
+		add.call("keeps", "Your shelf", "New" if not fresh.is_empty() and at != "keeps" else "‹ %s ›" % _keep.name, "%s  (%d of %d)" % [_keep.line, things.size(), campaign.all_keeps().size()], step.bind(1), step)
+		rows.keeps.focus_entered.connect(func() -> void:
+			h.show_keep(_keep.id)
+			if not "keep_" + _keep.id in campaign.state.heard:
+				campaign.state.heard.append("keep_" + _keep.id)
+				campaign.save())
 	var talk := campaign.talk()
 	if not talk.is_empty():
 		add.call("talk", "Talk to " + talk.who, "•", "%s wants a word" % talk.who, func() -> void:
@@ -823,6 +838,7 @@ func _won(_ok: bool) -> void:
 		var had: int = campaign.state.parts
 		var ships: int = campaign.state.ships.size()
 		var before := campaign.stars(flying)
+		var shelf := campaign.keeps().size()
 		var got := Campaign.earned(flying, s, hurt)
 		campaign.star(flying, got)
 		campaign.finish(flying, hurt)
@@ -836,6 +852,8 @@ func _won(_ok: bool) -> void:
 			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
 		if campaign.state.ships.size() > ships:
 			lines.append(["New ship", "The %s is in your hangar" % Campaign.SHIPS[campaign.state.ships[-1]].name])
+		if campaign.keeps().size() > shelf:
+			lines.append(["For your shelf", campaign.new_keeps()[-1].name if not campaign.new_keeps().is_empty() else campaign.keeps()[-1].name])
 		for p: String in campaign.state.healing:
 			lines.append([p, _rest(p)])
 		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name, [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)

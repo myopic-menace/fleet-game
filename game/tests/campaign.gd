@@ -75,6 +75,12 @@ func _init() -> void:
 	check(h.crew() == ["Tobin"], "Ines still rests")
 	h.finish("haulers")
 	check("Ines" in h.crew(), "Ines is back")
+	var all := Campaign.new()
+	all.state.done = Campaign.story().missions.keys()
+	for k: Dictionary in all.all_keeps():
+		check(all.kept(k), k.id + " can be won")
+		check(ResourceLoader.exists("res://models/keeps/%s.glb" % k.id), k.id + " is there to see")
+	check(h.keeps().size() > 0 and h.keeps().size() < all.keeps().size(), "the shelf fills up over time")
 	# a broken save falls back to the one before
 	h.save(file)
 	h.save(file)

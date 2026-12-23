@@ -84,6 +84,8 @@ static func _make(part: String, big: float, small: float, windows: float) -> Mat
 		"cabin": return plain(Color(0.5, 0.53, 0.57), 0.1, 0.45, 0.2)
 		"cabin_soft": return plain(Color(0.085, 0.095, 0.115), 0.0, 0.8)
 		"cabin_dark": return plain(Color(0.02, 0.023, 0.03), 0.2, 0.55)
+	if part.begins_with("paint_"):
+		return plain(Color(part.get_slice("_", 1)), 0.0, 0.5, 0.25)
 	return plain(Color(0.5, 0.5, 0.5), 0.0, 0.5)
 
 static func glow(c: Color, strength: float) -> ShaderMaterial:

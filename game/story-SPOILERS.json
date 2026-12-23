@@ -9641,6 +9641,296 @@
     ["Captain Adeyemi", "I asked her if she was sorry that she came. She said, I got to see how it ends. Hardly anybody gets to see that."],
     ["Captain Adeyemi", "I have been thinking of the people who will be here a hundred and fifty years from now. I left the porch light on. You never know."]
    ]
+  },
+  "cook": {
+   "who": "Ines",
+   "needs": [
+    "pods"
+   ],
+   "lines": [
+    ["Ines", "The cook asked to see our galley. He tasted the soup. He did not say anything for a long time."],
+    ["Tobin", "He is in there now. He has taken his coat off. I think that he lives here."],
+    ["Ines", "He has labelled the salt."]
+   ]
+  },
+  "bagnine": {
+   "who": "Tobin",
+   "needs": [
+    "letters"
+   ],
+   "lines": [
+    ["Tobin", "My cousin wrote back. Four pages. Three of them are about a goat."],
+    ["Ines", "And the fourth?"],
+    ["Tobin", "The fourth one just says: you kept writing. That is all. I am going to go and look at the goat pages again."]
+   ]
+  },
+  "coldbox": {
+   "who": "Tobin",
+   "needs": [
+    "medicine"
+   ],
+   "lines": [
+    ["Tobin", "The box was at four degrees when we got there. It is no good at five."],
+    ["Ines", "I know. I was watching the dial the whole way."],
+    ["Tobin", "You said that it was fine!"],
+    ["Ines", "I said it very calmly. It is not the same thing."]
+   ]
+  },
+  "lampsafter": {
+   "who": "Ines",
+   "needs": [
+    "lamps"
+   ],
+   "lines": [
+    ["Ines", "You can see them from the mess, all nine in a row. Nobody planned it. Everybody just takes the seats on that side now."],
+    ["Tobin", "I counted them twice. I keep thinking that one will be gone."],
+    ["Ines", "So do I. Count them again, if you like. I will wait."]
+   ]
+  },
+  "fallafter": {
+   "who": "Tobin",
+   "needs": [
+    "fall"
+   ],
+   "lines": [
+    ["Tobin", "I have been trying to be cheerful, and it is not working. It was only doing its job."],
+    ["Ines", "It was. And at the end, so were we."],
+    ["Tobin", "I said good night to every lamp on the way home. Out loud. Do not tell anyone."],
+    ["Ines", "Tobin, your microphone was on. We all did."]
+   ]
+  },
+  "pianoowner": {
+   "who": "Tobin",
+   "needs": [
+    "post"
+   ],
+   "lines": [
+    ["Tobin", "Nobody has come for the piano. I have written to the freighter. They say that it was never on the list."],
+    ["Ines", "So whose is it?"],
+    ["Tobin", "I do not know. But it is in tune. Somebody posted a piano, in tune, to nobody. I think that is the best thing I have ever heard."]
+   ]
+  },
+  "spongeday": {
+   "who": "Ines",
+   "needs": [
+    "pudding"
+   ],
+   "lines": [
+    ["Ines", "It is day four. He has started describing the pudding to me while I eat it."],
+    ["Tobin", "Is it soft in the middle?"],
+    ["Ines", "It is very soft in the middle."],
+    ["Tobin", "You are enjoying this."],
+    ["Ines", "More than the pudding."]
+   ]
+  },
+  "marks": {
+   "who": "Rook",
+   "needs": [
+    "lesson"
+   ],
+   "lines": [
+    ["Rook", "The children have asked for you to be their flying teacher. I told them that you were busy."],
+    ["Rook", "They took a vote. I lost, thirty-one to one. I was the one. I have been teaching them about voting, so I suppose that is my own fault."]
+   ]
+  },
+  "wallpaint": {
+   "who": "Sefa",
+   "needs": [
+    "flypast"
+   ],
+   "lines": [
+    ["Sefa", "Have you seen the wall? They have given you eyelashes. On the ship."],
+    ["Tobin", "My two heads are having an argument. It is a very good likeness."],
+    ["Sefa", "They have put me in a kitchen, with a spoon as tall as a house. I have never been so proud."]
+   ]
+  },
+  "afterring": {
+   "who": "Ines",
+   "needs": [
+    "cordon"
+   ],
+   "lines": [
+    ["Ines", "I kept a count. Two hundred and six of them in the water, so to speak. I kept thinking: every one of those lamps is somebody who had breakfast this morning."],
+    ["Captain Adeyemi", "How many did we find, Ines?"],
+    ["Ines", "All of them, Captain. I counted twice."]
+   ]
+  },
+  "elevenyears": {
+   "who": "Commodore Aune",
+   "needs": [
+    "friendly"
+   ],
+   "lines": [
+    ["Commodore Aune", "I have asked for a small ship of my own. My staff think that I have had a knock on the head."],
+    ["Commodore Aune", "I had forgotten that you can hear the wind in them, just before you go too fast. Do you hear it too? Good. I thought that it was only me."]
+   ]
+  },
+  "cousinrace": {
+   "who": "Pell",
+   "needs": [
+    "slalom"
+   ],
+   "lines": [
+    ["Pell", "I told him! I told him at dinner, and he went a colour! I do not know the name of the colour!"],
+    ["Pell", "He says that he wants a race. I said that you are extremely busy being the best. Was that all right? It was all right, was it not?"]
+   ]
+  },
+  "cakecount": {
+   "who": "Sefa",
+   "needs": [
+    "garden"
+   ],
+   "lines": [
+    ["Sefa", "My crowd sent the cake, then. They argued for two hours over what to write on it."],
+    ["Tobin", "It says: thank you for the hole."],
+    ["Sefa", "That was the short version."]
+   ]
+  },
+  "halftan": {
+   "who": "Tobin",
+   "needs": [
+    "sunburn"
+   ],
+   "lines": [
+    ["Tobin", "It is peeling. On one side only. If I turn round slowly, I look like two different people."],
+    ["Ines", "Which one of them does the washing up?"],
+    ["Tobin", "The other one."]
+   ]
+  },
+  "rainday": {
+   "who": "Pell",
+   "needs": [
+    "parasol"
+   ],
+   "lines": [
+    ["Pell", "It is still raining! They will not let anybody turn it off! My aunt has moved her bed to the window!"],
+    ["Pell", "She is ninety-one. She said: so that is what the song was about. We have a song, you see. We never knew what the word meant."]
+   ]
+  },
+  "barge": {
+   "who": "Ines",
+   "needs": [
+    "thunder"
+   ],
+   "lines": [
+    ["Ines", "I keep hearing it. The one that got past us. It was such a small splash."],
+    ["Tobin", "You stopped nineteen."],
+    ["Ines", "I know. I can do sums, Tobin. It does not help."],
+    ["Tobin", "No. I will make tea, then. The good kind. I will ask somebody else to make it."]
+   ]
+  },
+  "darkafter": {
+   "who": "Halla",
+   "needs": [
+    "goodnight"
+   ],
+   "lines": [
+    ["Halla", "Everybody has kept one lamp off. You would not notice, from up there. One on every street."],
+    ["Halla", "Nobody told them to. My gran says that it is so the little ones know which way the bedroom is."]
+   ]
+  },
+  "kneehole": {
+   "who": "Halla",
+   "needs": [
+    "trousers"
+   ],
+   "lines": [
+    ["Halla", "He wore them to the council. With the hole. He stood up and said: this was done by a member of the public."],
+    ["Tobin", "Did they laugh?"],
+    ["Halla", "They voted for a statue. Of the skate."]
+   ]
+  },
+  "piewrong": {
+   "who": "Halla",
+   "needs": [
+    "regatta"
+   ],
+   "lines": [
+    ["Halla", "I have been out to practise every morning since. I did it with one eye shut. I did it backwards."],
+    ["Halla", "Next year I will beat you. And I will give you half of the pie anyway. So really, I do not know why I'm so cross."]
+   ]
+  },
+  "catmap": {
+   "who": "Juniper Vale",
+   "needs": [
+    "compass"
+   ],
+   "lines": [
+    ["Juniper Vale", "I have gone over all my maps again. Do you know, he is on six of them? There is a paw print right across the northern deep."],
+    ["Juniper Vale", "I had put it down as an island. I sent a boat to look for that island. Twice."]
+   ]
+  },
+  "ladle": {
+   "who": "Halla",
+   "needs": [
+    "shelf"
+   ],
+   "lines": [
+    ["Halla", "I told my gran about the Ladle. I thought that she would be sad."],
+    ["Halla", "She asked if they had done the bit behind the rudder. I said yes. It was spotless. She said: well, that is more than your grandad ever did."]
+   ]
+  },
+  "gloves": {
+   "who": "Tobin",
+   "needs": [
+    "nets"
+   ],
+   "lines": [
+    ["Tobin", "I found one of mine. On the glove wall. It is blue, with a hole in the thumb. I lost it when I was seven."],
+    ["Ines", "Did you take it back?"],
+    ["Tobin", "No. It looked happy there. I gave them the other one."]
+   ]
+  },
+  "bite": {
+   "who": "Tobin",
+   "needs": [
+    "lost"
+   ],
+   "lines": [
+    ["Tobin", "I would like to tell everybody that the sandwich was delicious."],
+    ["Ines", "It was not."],
+    ["Tobin", "It was not. It was a terrible, terrible mistake. But I started it, and I finished it. That is called character."]
+   ]
+  },
+  "wishes": {
+   "who": "Doctor Sayer",
+   "needs": [
+    "birthday"
+   ],
+   "lines": [
+    ["Doctor Sayer", "He has made a list. Number two is a dog. Number three is another dog, so that the first one is not lonely."],
+    ["Doctor Sayer", "He is up to forty. All of them are dogs, except for number nineteen. Number nineteen is that I should have a nap. So I did. I had not had one for quite some time."]
+   ]
+  },
+  "dinner": {
+   "who": "Doctor Sayer",
+   "needs": [
+    "sister"
+   ],
+   "lines": [
+    ["Doctor Sayer", "There were twenty-three of them, at one table. They all have her nose. They had kept a chair for me. It had a cushion on it."],
+    ["Doctor Sayer", "I am a doctor. I have a word for nearly everything. I just sat there, and somebody passed me the potatoes."]
+   ]
+  },
+  "lodger": {
+   "who": "Tobin",
+   "needs": ["bees", "!shy"],
+   "lines": [
+    ["Tobin", "Biscuit has moved in. He sleeps in the fruit bowl. I had to take the fruit out. He was guarding it."],
+    ["Ines", "Tobin, that is a weapon of war."],
+    ["Tobin", "He has a ribbon!"],
+    ["Ines", "It is a very nice ribbon."]
+   ]
+  },
+  "greenhouse": {
+   "who": "Rook",
+   "needs": [
+    "longgun"
+   ],
+   "lines": [
+    ["Rook", "They have hung the lens over the beds. At noon the whole greenhouse goes gold. The little ones lie down in it."],
+    ["Rook", "My grandfather made one thing in his life that he could not bear to look at. I sat under it this morning, and I ate a tomato. I think that I will write that on his stone."]
+   ]
   }
  },
  "endings": [
@@ -9930,6 +10220,188 @@
      ]
     }
    ]
+  }
+ ],
+ "keeps": [
+  {
+   "id": "mug",
+   "name": "Mug",
+   "needs": [
+    "morning"
+   ],
+   "line": "Tobin's tea, from the first day. Nobody has been brave enough to wash it.",
+   "size": 0.8
+  },
+  {
+   "id": "piano",
+   "name": "Piano",
+   "needs": [
+    "post"
+   ],
+   "line": "Still nobody has come for it. Tobin knows one song. We all know it now.",
+   "size": 1.1
+  },
+  {
+   "id": "pudding",
+   "name": "Jam sponge",
+   "needs": [
+    "pudding"
+   ],
+   "line": "Won fairly, and kept for ever. It has gone very hard. Tobin still looks at it.",
+   "size": 1.0
+  },
+  {
+   "id": "cake",
+   "name": "Cake",
+   "needs": [
+    "garden"
+   ],
+   "line": "From the haulers. It says: thank you for the hole. This is the second cake. We ate the first.",
+   "size": 0.95
+  },
+  {
+   "id": "drawing",
+   "name": "Drawing",
+   "needs": [
+    "words"
+   ],
+   "line": "The wings are on the wrong way up. It is the nicest picture that anybody has ever made of us.",
+   "size": 0.95
+  },
+  {
+   "id": "sack",
+   "name": "Bag number nine",
+   "needs": [
+    "letters|medicine"
+   ],
+   "line": "It came back empty, apart from one letter. The letter was for you. You have read it several times.",
+   "size": 0.95
+  },
+  {
+   "id": "drone",
+   "name": "Biscuit",
+   "needs": [
+    "bees|shy"
+   ],
+   "line": "Asleep in the fruit bowl. Please do not wake him. Please do not touch the fruit.",
+   "size": 1.05
+  },
+  {
+   "id": "spoon",
+   "name": "Your spoon",
+   "needs": [
+    "market"
+   ],
+   "line": "It hangs in the mess, as a rule. Sefa says that it may visit the hangar, as long as it comes home for supper.",
+   "size": 1.0
+  },
+  {
+   "id": "duck",
+   "name": "The duck",
+   "needs": [
+    "kindling"
+   ],
+   "line": "It burned all night with the others. Tobin went back out for it.",
+   "size": 0.95
+  },
+  {
+   "id": "kettle",
+   "name": "Kettle",
+   "needs": [
+    "kettles"
+   ],
+   "line": "One from Sefa, for luck. It whistles in two notes, and neither of them is right.",
+   "size": 1.0
+  },
+  {
+   "id": "envelope",
+   "name": "Envelope",
+   "needs": [
+    "papers"
+   ],
+   "line": "Stamped, received, and filed for a very long time. It has been answered now. We keep it to remember that.",
+   "size": 0.95
+  },
+  {
+   "id": "cup",
+   "name": "Cup",
+   "needs": [
+    "slalom"
+   ],
+   "line": "Fourteen beacons, four seconds. Pell's cousin still says that the clock was wrong.",
+   "size": 0.95
+  },
+  {
+   "id": "biscuits",
+   "name": "Biscuit tin",
+   "needs": [
+    "friendly"
+   ],
+   "line": "From the Commodore. There are three left. Everybody is being very polite about it.",
+   "size": 0.95
+  },
+  {
+   "id": "tomato",
+   "name": "Tomato plant",
+   "needs": [
+    "longgun"
+   ],
+   "line": "From Rook. It is watered every day, by at least four people. Nobody will admit that it is them.",
+   "size": 0.8
+  },
+  {
+   "id": "pie",
+   "name": "Pie",
+   "needs": [
+    "regatta"
+   ],
+   "line": "Half a promise, and all of the plums. Halla made this one herself. It is a bit burnt, and we said that it was perfect.",
+   "size": 1.2
+  },
+  {
+   "id": "lantern",
+   "name": "Lamp",
+   "needs": [
+    "goodnight"
+   ],
+   "line": "It is off on purpose. When the season turns, everybody gets to light one.",
+   "size": 0.85
+  },
+  {
+   "id": "jar",
+   "name": "Jar of buttons",
+   "needs": [
+    "nets"
+   ],
+   "line": "From Moss. Every one of them fell off somebody, somewhere. Yours is the green one, near the top.",
+   "size": 0.95
+  },
+  {
+   "id": "gavel",
+   "name": "Hammer",
+   "needs": [
+    "hammer"
+   ],
+   "line": "Going, going, gone. It is mostly used for walnuts.",
+   "size": 1.0
+  },
+  {
+   "id": "crown",
+   "name": "Paper crown",
+   "needs": [
+    "birthday"
+   ],
+   "line": "Wim says that whoever wears it is in charge. The captain has been seen wearing it.",
+   "size": 1.1
+  },
+  {
+   "id": "key",
+   "name": "Pot of flowers",
+   "needs": [
+    "sister"
+   ],
+   "line": "A present from a house with a red door. The key goes with it. They said that you might need it one day.",
+   "size": 0.85
   }
  ]
 }

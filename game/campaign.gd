@@ -233,6 +233,20 @@ func talk() -> Dictionary:
 
 # ------------------------------------------------------------------ the hangar
 
+## Things for the shelf. Most flights with something to bring home leave one.
+func all_keeps() -> Array:
+	return story().get("keeps", [])
+
+func kept(k: Dictionary) -> bool:
+	return allows(k.needs)
+
+func keeps() -> Array:
+	return all_keeps().filter(kept)
+
+## What stands on the shelf and has not been looked at yet.
+func new_keeps() -> Array:
+	return keeps().filter(func(k: Dictionary) -> bool: return not "keep_" + k.id in state.heard)
+
 func level(part: String) -> int:
 	return int(state.levels.get(part, 0))
 

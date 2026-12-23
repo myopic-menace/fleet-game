@@ -324,5 +324,6 @@ def well():
 
 
 ALL = dict(well=well, sea=sea, rise=rise, zap=zap, drift=drift, song=song, ping=ping, flare=flare, race=race, deep=deep, grand=grand, win=win, lose=lose, whiz=whiz, charge=charge, lance=lance, down=down)
-for name in sys.argv[1:] or ALL:
-    ALL[name]()
+if __name__ == '__main__':
+    for name in sys.argv[1:] or ALL:
+        ALL[name]()
