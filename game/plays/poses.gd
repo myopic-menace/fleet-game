@@ -33,16 +33,16 @@ func run() -> void:
 			seen += 1
 			asks.pop_front()
 			Sound.play("beacon", -4.0, 1.0 + 0.05 * seen)
-			battle.flash_note("They saw that", true)
+			battle.flash_note(s.get("yes", "They saw that"), true)
 		else:
 			asks.append(asks.pop_front())
 			Sound.play("deny", -8.0)
-			battle.flash_note("They missed it", false)
+			battle.flash_note(s.get("no", "They missed it"), false)
 			hear("missed", 20.0)
 		i += 1
 		if i > all * 4:
-			battle._fail("The class went in for lunch")
-	battle.gain("Poses held for the class", seen, all)
+			battle._fail(s.get("lose", "The class went in for lunch"))
+	battle.gain(s.get("label", "Poses held for the class"), seen, all)
 
 func _right(ask: String, turned: float) -> bool:
 	if soft:

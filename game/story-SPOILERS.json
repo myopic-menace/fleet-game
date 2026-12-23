@@ -2392,22 +2392,27 @@
     {
      "check": true,
      "music": "battle",
-     "say": ["Tobin", "Raiders! They want the piano!"],
-     "goal": "Guard the crates",
-     "gather": [
-      {
-       "kind": "raider",
-       "count": 3,
-       "at": [-1200, 300, 900],
-       "sharp": 0.45
-      },
-      {
-       "kind": "raider",
-       "count": 2,
-       "at": [500, 300, 1500],
-       "sharp": 0.45
-      }
-     ]
+     "say": ["Tobin", "Raiders! They are not even fighting! They are just taking things!"],
+     "goal": "Stop the thieves",
+     "play": "thieves",
+     "model": "crate",
+     "label": "Raider",
+     "count": 7,
+     "once": 3,
+     "every": 6,
+     "keep": 2,
+     "edge": 1900,
+     "from": [
+      [-1300, 300, 900],
+      [500, 300, 1700],
+      [1700, 300, -900]
+     ],
+     "lose": "They have taken nearly all of it",
+     "says": {
+      "grab": ["Tobin", "It has picked one up! It is just walking off with it! Flying off!"],
+      "dropped": ["Ines", "It let go. The crate is all right. Something in it is rattling."],
+      "gone": ["Tobin", "That one got away with the socks!"]
+     }
     },
     {
      "check": true,
@@ -2447,7 +2452,7 @@
    ],
    "log": ["Captain Adeyemi", "Lost property, recovered. The piano has no owner. The kettle has, and the note was uncalled for."],
    "done": "The crates are back with the people who own them. That includes the piano.",
-   "par": 120
+   "par": 200
   },
   "pudding": {
    "side": true,
@@ -4974,28 +4979,27 @@
     },
     {
      "music": "battle",
-     "goal": "Beat the Cordon's best",
+     "goal": "Touch the Commodore three times",
+     "play": "touche",
+     "each": 3,
+     "may": 8,
+     "lose": "The Commodore wins, and is very pleased",
+     "lines": [
+      ["Commodore Aune", "That is one out. He will say that the sun was in his eyes."],
+      ["Tobin", "You got one! She waved! They are really nice about it!"],
+      ["Commodore Aune", "Three. Oh dear. And he is my best."],
+      ["Commodore Aune", "I did tell them. I told all of them."]
+     ],
+     "says": {
+      "touched": ["Commodore Aune", "Ha! Eleven years! It is just like riding a horse!"]
+     },
      "gather": [
       {
        "kind": "pike",
        "count": 3,
        "at": [900, 300, -1500],
-       "sharp": 0.65,
+       "sharp": 0.82,
        "label": "Cordon pilot"
-      },
-      {
-       "kind": "pike",
-       "count": 4,
-       "at": [-1400, 200, -600],
-       "sharp": 0.65,
-       "label": "Cordon pilot"
-      },
-      {
-       "kind": "ace",
-       "count": 2,
-       "at": [1300, 500, 900],
-       "sharp": 0.7,
-       "label": "Commodore's guard"
       }
      ]
     },
@@ -5035,7 +5039,7 @@
    ],
    "log": ["Captain Adeyemi", "The Commodore flew herself today. She lost, and I have never heard anybody so happy about it. We have her biscuits."],
    "done": "You beat the Cordon's best, and nobody was hurt. There were biscuits.",
-   "par": 200
+   "par": 260
   },
   "slalom": {
    "side": true,
@@ -8066,9 +8070,9 @@
     },
     {
      "goal": "Chase the trousers",
-     "chase": true,
      "music": "race",
-     "beacons": [
+     "play": "tag",
+     "path": [
       [420, 130, -500],
       [-50, 60, -250],
       [-600, -40, -500],
@@ -8081,8 +8085,17 @@
       [1050, 160, 400],
       [1000, 60, -200]
      ],
-     "seconds": 26,
-     "back": 4.4
+     "speed": 118,
+     "dodge": 0.9,
+     "touches": 3,
+     "seconds": 140,
+     "word": "Nearly    %d of %d",
+     "lose": "The ceremony began without the trousers",
+     "lines": [
+      ["Tobin", "I had a leg! I had hold of a whole leg! It let go!"],
+      ["Halla", "Mind the crease! That is the only pair with a crease in it!"],
+      ["Tobin", "Got them! They are still warm! I do not want to think about why they are warm!"]
+     ]
     },
     {
      "check": true,
@@ -8116,7 +8129,7 @@
    ],
    "log": ["Captain Adeyemi", "The mayor's trousers have been recovered. I did not think that I would ever write that sentence. I have underlined it."],
    "done": "The mayor has the trousers back, with only one hole.",
-   "par": 160
+   "par": 120
   },
   "regatta": {
    "side": true,
@@ -8151,7 +8164,8 @@
     {
      "goal": "Win the pie",
      "music": "race",
-     "beacons": [
+     "play": "rivals",
+     "course": [
       [450, 40, -300],
       [950, -80, 150],
       [1500, 60, -100],
@@ -8169,8 +8183,34 @@
       [150, 0, 700],
       [250, 60, 0]
      ],
-     "seconds": 25,
-     "back": 4.3
+     "who": [
+      {
+       "name": "Halla",
+       "ship": "swift",
+       "pace": 163,
+       "paint": [0.9, 0.45, 0.3]
+      },
+      {
+       "name": "The mayor",
+       "ship": "lark",
+       "pace": 152,
+       "paint": [0.35, 0.35, 0.4]
+      },
+      {
+       "name": "The baker",
+       "ship": "lark",
+       "pace": 142,
+       "paint": [0.9, 0.85, 0.7]
+      }
+     ],
+     "lose": "Somebody else is eating the pie",
+     "says": {
+      "ahead_Halla": ["Halla", "Wave to me, love! I will be the one eating pie!"],
+      "pass_Halla": ["Halla", "Oi! Who taught you that corner?"],
+      "pass_The mayor": ["Halla", "You have passed the mayor! He is wearing the good trousers as well!"],
+      "pass_The baker": ["Tobin", "You overtook the baker! That is his own pie that he is losing!"],
+      "lose": ["Halla", "That is my pie! Line up again, all of you. I like winning it."]
+     }
     },
     {
      "say": ["Halla", "Good! That was the easy half. The second half goes underneath. There is nothing to see down there, so do try to miss the pipes."],
@@ -8178,8 +8218,9 @@
      "check": true
     },
     {
-     "goal": "Win the second half, under the town",
-     "beacons": [
+     "goal": "Beat Halla under the town",
+     "play": "rivals",
+     "course": [
       [300, -120, -350],
       [-200, -180, -600],
       [-750, -160, -900],
@@ -8193,8 +8234,20 @@
       [950, 20, -300],
       [400, 40, -100]
      ],
-     "seconds": 26,
-     "back": 4.4
+     "who": [
+      {
+       "name": "Halla",
+       "ship": "swift",
+       "pace": 168,
+       "paint": [0.9, 0.45, 0.3]
+      }
+     ],
+     "lose": "Halla is eating the pie",
+     "says": {
+      "ahead_Halla": ["Halla", "I grew up down here! I know where all the pipes are!"],
+      "pass_Halla": ["Halla", "How did you, that is not even a gap!"],
+      "lose": ["Halla", "Smell that? That is plum. Once more?"]
+     }
     },
     {
      "check": true,
@@ -8237,54 +8290,52 @@
       [0, 190, 0, 215],
       [0, -90, 0, 120]
      ]
-    },
-    {
-     "model": "balloon",
-     "at": [-300, 330, -900],
-     "turn": 30,
-     "ghost": true
-    },
-    {
-     "model": "balloon",
-     "at": [-1100, 420, 200],
-     "turn": 30,
-     "ghost": true
-    },
-    {
-     "model": "balloon",
-     "at": [300, 480, 1100],
-     "turn": 30,
-     "ghost": true
-    },
-    {
-     "model": "balloon",
-     "at": [1250, 380, -250],
-     "turn": 30,
-     "ghost": true
     }
    ],
    "steps": [
     {
-     "say": ["Juniper Vale", "Lark One? Do not panic. I sent up four weather balloons this morning, with a little basket on each. And I cannot find Compass."],
+     "say": ["Juniper Vale", "Lark One? Do not panic. I sent up four weather balloons this morning, with a little basket on each. They are still going up. And I cannot find Compass."],
      "wait": 8.5
     },
     {
      "goal": "Look in the baskets",
      "music": "sea",
-     "scan": {
-      "points": [
-       [-300, 350, -900],
-       [-1100, 440, 200],
-       [300, 500, 1100],
-       [1250, 400, -250]
-      ],
-      "lines": [
-       ["Ines", "This one has a thermometer in it. It is very cold. It is not a cat."],
-       ["Tobin", "Sandwiches! No, wait. Half a sandwich. We are on the right track."],
-       ["Ines", "This one is empty. But there are hairs."],
-       ["Tobin", "I have him! He is asleep! He is asleep on the barometer!"]
-      ]
-     }
+     "play": "scoop",
+     "label": "Baskets looked in",
+     "stay": 2.2,
+     "keep": 1,
+     "lines": [
+      ["Ines", "This one has a thermometer in it. It is very cold. It is not a cat."],
+      ["Tobin", "Sandwiches! No, wait. Half a sandwich. We are on the right track."],
+      ["Ines", "This one is empty. But there are hairs."],
+      ["Tobin", "I have him! He is asleep! He is asleep on the barometer!"]
+     ],
+     "things": [
+      {
+       "at": [-300, 260, -900],
+       "vel": [5, 3.5, 4],
+       "model": "balloon",
+       "size": 1
+      },
+      {
+       "at": [-1100, 340, 200],
+       "vel": [-3, 5, 6],
+       "model": "balloon",
+       "size": 1
+      },
+      {
+       "at": [300, 380, 1100],
+       "vel": [7, 4, -5],
+       "model": "balloon",
+       "size": 1
+      },
+      {
+       "at": [1250, 300, -250],
+       "vel": [-4, 6, -6],
+       "model": "balloon",
+       "size": 1
+      }
+     ]
     },
     {
      "check": true,
@@ -8321,7 +8372,7 @@
    ],
    "log": ["Captain Adeyemi", "The cat went up in a balloon, and came down again. He has filed no report."],
    "done": "Compass the cat is home, and pretending that nothing happened.",
-   "par": 150
+   "par": 180
   },
   "shelf": {
    "side": true,
@@ -8525,20 +8576,23 @@
      "wait": 6
     },
     {
+     "say": ["Ines", "There is nothing on the chart out here, so there are no markers. You will have to listen. It gets quicker as you come near, and louder when you face it."],
+     "wait": 7.5
+    },
+    {
      "check": true,
-     "goal": "Listen at the old buoys",
-     "scan": {
-      "points": [
-       [-700, 240, -300],
-       [-200, -160, 650],
-       [700, 180, 700]
-      ],
-      "lines": [
-       ["Ines", "This buoy is older than the ring. It has the hum on it as well. The same hum."],
-       ["Tobin", "There is a bird's nest on this one. There are no birds. I am not going to think about it."],
-       ["Ines", "It is louder on this side. It is coming from down there. From the edge."]
-      ]
-     }
+     "goal": "Follow the sound to the old buoys",
+     "play": "listen",
+     "spots": [
+      [-700, 240, -300],
+      [-200, -160, 650],
+      [700, 180, 700]
+     ],
+     "lines": [
+      ["Ines", "This buoy is older than the ring. It has the hum on it as well. The same hum."],
+      ["Tobin", "There is a bird's nest on this one. There are no birds. I am not going to think about it."],
+      ["Ines", "It is louder on this side. It is coming from down there. From the edge."]
+     ]
     },
     {
      "check": true,
@@ -8597,7 +8651,7 @@
    ],
    "log": ["Captain Adeyemi", "The hum on the radio is a person. She has been saying the same sentence for a hundred and fifty years. It is: hold on, we are coming."],
    "done": "It was not a hum. It was a person, and somebody has heard them now.",
-   "par": 170
+   "par": 240
   },
   "nine": {
    "chapter": 6,
@@ -8765,9 +8819,14 @@
      "wait": 9
     },
     {
-     "goal": "Show Moss that you can fly a stream",
+     "say": ["Moss", "Anybody can go fast. Here is a cup of tea, and it is full to the top. Once round the stream, please, and bring it back."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Fly the stream, and do not spill the tea",
      "music": "race",
-     "beacons": [
+     "play": "spill",
+     "path": [
       [-1500, 250, 300],
       [-1650, 300, -250],
       [-1300, 380, -700],
@@ -8779,12 +8838,15 @@
       [1180, 130, 560],
       [600, 60, 900]
      ],
-     "seconds": 26,
-     "back": 4.2
+     "seconds": 34,
+     "back": 6.5,
+     "says": {
+      "drop": ["Moss", "I can hear it dripping from here."]
+     }
     },
     {
      "check": true,
-     "say": ["Moss", "Hm. You did not spill any. I have grandchildren who spill more than that."],
+     "say": ["Moss", "Hm. There is still tea in it. I have grandchildren who spill more than that."],
      "wait": 6.5
     },
     {
@@ -8816,7 +8878,7 @@
    ],
    "log": ["Captain Adeyemi", "I asked before I hung a chain in somebody's river. It took ten minutes, and it saved us a war. I must remember to always ask."],
    "done": "Moss will let us hang a chain in the river.",
-   "par": 185
+   "par": 220
   },
   "chain": {
    "chapter": 6,
@@ -9840,8 +9902,13 @@
      "music": "race"
     },
     {
-     "goal": "Catch the piano",
-     "beacons": [
+     "say": ["Moss", "It plays as it falls. Go through after it, note for note. It likes company. It will slow down for company."],
+     "wait": 6
+    },
+    {
+     "goal": "Follow the piano, and play along",
+     "play": "tune",
+     "path": [
       [600, 200, 900],
       [1100, 60, 500],
       [1450, -60, -100],
@@ -9853,8 +9920,11 @@
       [-1000, 220, 400],
       [-400, 80, 900]
      ],
-     "seconds": 27,
-     "back": 4.6
+     "notes": [0, 4, 7, 4, 9, 7, 5, 4, 2, 0],
+     "need": 6,
+     "says": {
+      "wrong": ["Tobin", "I do not think that was in the song!"]
+     }
     },
     {
      "say": ["Moss", "Got it. I will tie it down this time. It is only that it plays so nicely when it is falling."],
@@ -9877,7 +9947,7 @@
    ],
    "log": ["Captain Adeyemi", "Moss sends back things that people have lost. Tobin got his sandwich. I have advised him about the sandwich."],
    "done": "The lost things are on their way back to their owners.",
-   "par": 210
+   "par": 320
   },
   "birthday": {
    "side": true,
@@ -9893,13 +9963,14 @@
    "about": "Wim is ten today. Or a hundred and sixty. Either way, there is a wish to see to.",
    "steps": [
     {
-     "say": ["Wim", "I am ten today! Mama says that I am really a hundred and sixty, so I get a hundred and sixty wishes! This is number one! Go fast!"],
+     "say": ["Wim", "I am ten today! Mama says that I am really a hundred and sixty, so I get a hundred and sixty candles! They are all the way round! Light them, and go fast!"],
      "wait": 8
     },
     {
-     "goal": "Go fast",
+     "goal": "Light the candles",
      "music": "race",
-     "beacons": [
+     "play": "candles",
+     "path": [
       [1200, 40, -560],
       [930, 130, -1050],
       [300, 80, -1300],
@@ -9915,12 +9986,18 @@
       [1450, -60, 100],
       [1500, 40, -300]
      ],
-     "seconds": 26,
-     "back": 4.3
+     "many": 160,
+     "need": 120,
+     "seconds": 95,
+     "lines": [
+      ["Wim", "That is the one for being four! I had a fish that year!"],
+      ["Wim", "Now you are at a hundred! I was asleep for that one! I was asleep for all of these!"],
+      ["Wim", "Nearly! Do not blow! Nobody blow! I am going to blow!"]
+     ]
     },
     {
      "check": true,
-     "say": ["Wim", "Again! No. Wait. I feel a bit sick. Again!"],
+     "say": ["Wim", "I blew them out! All in one go! Can we go round again? No. Wait. I feel a bit sick. Again!"],
      "wait": 5
     },
     {
@@ -9952,7 +10029,7 @@
    ],
    "log": ["Captain Adeyemi", "Wim is a hundred and sixty. He was sick twice, and he says that it was the best one so far."],
    "done": "Wim got the wish. Twice, once backwards.",
-   "par": 165
+   "par": 200
   },
   "sister": {
    "side": true,
@@ -10966,27 +11043,32 @@
      "wait": 7
     },
     {
-     "goal": "Get close to the cages. Keep near the branches",
+     "goal": "Get to the cages while the saws are loud",
      "music": "deep",
-     "sneak": {
-      "path": [
-       [450, 160, -450],
-       [760, 280, -100],
-       [620, 360, 480],
-       [230, 420, 760]
-      ],
-      "eyes": [
-       [240, 330, -240],
-       [560, 520, 140],
-       [330, 640, 520]
-      ],
-      "alarm": {
-       "kind": "raider",
-       "count": 5,
-       "at": [-700, 700, 900],
-       "sharp": 0.55,
-       "label": "Magpie"
-      }
+     "play": "hush",
+     "path": [
+      [450, 160, -450],
+      [760, 280, -100],
+      [620, 360, 480],
+      [230, 420, 760]
+     ],
+     "alarm": {
+      "kind": "raider",
+      "count": 5,
+      "at": [-700, 700, 900],
+      "sharp": 0.55,
+      "label": "Magpie"
+     },
+     "calm": [3.6, 5.2],
+     "stir": 4.2,
+     "noise": "charge",
+     "words": [
+      "The saws are loud. Go",
+      "The saws are slowing down",
+      "The saws have stopped. Hold still"
+     ],
+     "says": {
+      "stir": ["Wick", "When the saws are loud, they cannot hear a thing. When the saws stop, so do we."]
      }
     },
     {
@@ -11089,7 +11171,7 @@
    ],
    "log": ["Captain Adeyemi", "Wick opened three cages, and took nothing. I have seen that hand steady before, but never that light."],
    "done": "The cages are open, and the birds are out.",
-   "par": 210
+   "par": 270
   },
   "october": {
    "chapter": 7,
@@ -11745,9 +11827,10 @@
      "wait": 8
     },
     {
-     "goal": "Catch the egg",
+     "goal": "Nudge the egg safely down",
      "music": "race",
-     "beacons": [
+     "play": "nudge",
+     "path": [
       [-150, 240, -1250],
       [250, 160, -1400],
       [800, 240, -1550],
@@ -11761,12 +11844,16 @@
       [-1000, 40, 900],
       [-900, 160, 250]
      ],
-     "seconds": 28,
-     "back": 4.8
+     "speed": 88,
+     "lose": "The egg rolled away",
+     "says": {
+      "bump": ["Linnet", "Gently! It is an egg, not a football!"],
+      "wide": ["Linnet", "It is rolling off! Get on the far side of it, and nudge it back!"]
+     }
     },
     {
      "check": true,
-     "say": ["Tobin", "I have got it! It is lovely and warm. It is, um. It is moving. Linnet? It is moving!"],
+     "say": ["Tobin", "It has stopped! It is lovely and warm. It is, um. It is moving. Linnet? It is moving!"],
      "wait": 6
     },
     {
@@ -11813,7 +11900,7 @@
    ],
    "log": ["Captain Adeyemi", "Tobin is a mother. I have looked in the regulations. There is nothing against it."],
    "done": "The egg was caught, and nothing was broken.",
-   "par": 140
+   "par": 210
   },
   "stuck": {
    "side": true,
@@ -11835,18 +11922,20 @@
     {
      "goal": "Blow the leaves off the carrier",
      "music": "race",
-     "beacons": [
+     "play": "blow",
+     "leaves": [
       [150, 90, -480],
       [-160, 70, -300],
       [190, 120, -60],
       [-190, 110, 120],
       [260, 40, 320],
-      [-60, 240, 420],
-      [-300, 60, 200],
-      [60, 130, -250]
+      [-60, 240, 420]
      ],
-     "seconds": 24,
-     "back": 4.6
+     "again": 2,
+     "says": {
+      "slow": ["Captain Adeyemi", "A little faster, please. It only waved at me."],
+      "back": ["Tobin", "That one came back! It likes us!"]
+     }
     },
     {
      "check": true,
@@ -11855,19 +11944,20 @@
      "wait": 5
     },
     {
-     "goal": "And again",
+     "goal": "Look for the last few",
      "music": "race",
-     "beacons": [
+     "play": "blow",
+     "leaves": [
       [120, 150, -350],
       [280, 60, -120],
       [120, 180, 150],
-      [-150, 170, 250],
-      [-320, 40, 0],
-      [-120, 110, -430],
-      [200, 60, -420]
+      [-150, 170, 250]
      ],
-     "seconds": 22,
-     "back": 4.4
+     "again": 0,
+     "size": 95,
+     "says": {
+      "slow": ["Captain Adeyemi", "Faster than that, if you would."]
+     }
     },
     {
      "check": true,
@@ -11897,7 +11987,7 @@
    ],
    "log": ["Captain Adeyemi", "There was a leaf on my window. It has been removed. There is now a caterpillar. I have called him Lieutenant."],
    "done": "The captain can see out again.",
-   "par": 140
+   "par": 130
   },
   "names": {
    "side": true,
@@ -12140,10 +12230,16 @@
      "wait": 7
     },
     {
-     "goal": "Catch the letter",
+     "say": ["Ines", "I can see three strings hanging off it. One of them must be how you stop it. Fly right up to it, and pull them all."],
+     "wait": 6
+    },
+    {
+     "goal": "Pull the strings on the letter",
      "music": "race",
-     "chase": true,
-     "beacons": [
+     "play": "tag",
+     "model": "keeps/envelope",
+     "size": 30,
+     "path": [
       [500, 140, -700],
       [1050, 240, -900],
       [1500, 120, -350],
@@ -12155,8 +12251,17 @@
       [-1300, 120, -100],
       [-850, 220, -700]
      ],
-     "seconds": 26,
-     "back": 4.4
+     "speed": 140,
+     "dodge": 0.25,
+     "touches": 3,
+     "seconds": 140,
+     "word": "String %d of %d",
+     "lose": "The letter flew away again",
+     "lines": [
+      ["Ines", "That is one string! It has slowed down. No. It has speeded up."],
+      ["Tobin", "Two! There is a drawing of a biscuit on the back!"],
+      ["Ines", "And that is the last one. It has stopped. Good letter."]
+     ]
     },
     {
      "check": true,
@@ -12241,7 +12346,7 @@
    ],
    "log": ["Captain Adeyemi", "A letter came for us, with an engine tied to it. We caught it in the end. It said hello."],
    "done": "Wick's letter was caught, and Wick was seen safely off.",
-   "par": 210
+   "par": 250
   },
   "firstwarm": {
    "side": true,
@@ -12524,10 +12629,11 @@
     },
     {
      "music": "battle",
-     "goal": "Bring the volunteers through the storm",
+     "goal": "Keep the volunteers together",
+     "play": "herd",
      "escort": {
-      "count": 5,
-      "keep": 3,
+      "count": 9,
+      "keep": 6,
       "path": [
        [300, 180, -1100],
        [1000, 260, -900],
@@ -12569,7 +12675,21 @@
         "sharp": 0.5,
         "label": "Overseer"
        }
-      ]
+      ],
+      "label": "Volunteer"
+     },
+     "every": 9,
+     "lose": "Too many of them were lost in the storm",
+     "lines": [
+      ["Sefa", "That is Old Marta. She was following a star. It was a street lamp."],
+      ["Tobin", "This one stopped to look at the lightning. I do understand."],
+      ["Ines", "That is the bakery. It had stopped to hand somebody a bun. Through a window. In a storm."],
+      ["Sefa", "Two brothers in that one. Each of them thought that the other one was steering."],
+      ["Ines", "He says that he was not lost. He says that we were."]
+     ],
+     "says": {
+      "stray": ["Sefa", "One of them is wandering off. Go and fetch them, friend. Fly up close, and they will follow you back."],
+      "gone": ["Ines", "I have lost sight of one. They have turned for home, I think. I hope."]
      }
     },
     {
@@ -12617,7 +12737,7 @@
    ],
    "log": ["Captain Adeyemi", "Nineteen boats came to help. One of them was a bakery. I shall never plan for anything ever again without a bakery."],
    "done": "The volunteers came through the storm, and so did the bakery.",
-   "par": 210
+   "par": 260
   },
   "quietword": {
    "side": true,
@@ -12750,29 +12870,40 @@
      "wait": 8.5
     },
     {
-     "goal": "Slip past the archive guards",
+     "say": ["Commodore Aune", "Every evening, six little boats bring in the papers. Tonight there are seven. Stay exactly in your place, and nobody will look twice."],
+     "wait": 7
+    },
+    {
+     "goal": "Keep your place in the line",
      "music": "deep",
-     "sneak": {
-      "path": [
-       [600, 60, -900],
-       [1200, 40, -1100],
-       [1650, 80, -500],
-       [1500, 40, 300],
-       [900, 70, 700]
-      ],
-      "eyes": [
-       [850, 140, -1150],
-       [1720, 150, -900],
-       [1300, -60, -100],
-       [1450, 160, 650]
-      ],
-      "alarm": {
-       "count": 5,
-       "kind": "pike",
-       "at": [2100, 300, 200],
-       "sharp": 0.5,
-       "label": "Clerk"
-      }
+     "play": "queue",
+     "path": [
+      [600, 60, -900],
+      [1200, 40, -1100],
+      [1650, 80, -500],
+      [1500, 40, 300],
+      [900, 70, 700]
+     ],
+     "guards": [
+      [850, 140, -1150],
+      [1720, 150, -900],
+      [1300, -60, -100],
+      [1450, 160, 650]
+     ],
+     "alarm": {
+      "count": 5,
+      "kind": "pike",
+      "at": [2100, 300, 200],
+      "sharp": 0.5,
+      "label": "Clerk"
+     },
+     "label": "Archive boat",
+     "count": 7,
+     "slot": 3,
+     "says": {
+      "in": ["Tobin", "You are in! Look bored! No, more bored than that!"],
+      "out": ["Commodore Aune", "You are out of line. They will notice that. It is the only thing that they do notice."],
+      "end": ["Commodore Aune", "And in we go. Thirty years of locks and guards, and nobody ever thought of simply queueing."]
      }
     },
     {
@@ -13477,11 +13608,29 @@
      "wait": 6
     },
     {
+     "say": ["Doctor Sayer", "There is nobody at the other end, so it will have to be you. Put your nose against hers, please, and push."],
+     "goal": "Push her until she stops",
+     "play": "push",
+     "model": "evensong",
+     "way": [-0.985, 0, 0.174],
+     "pads": [
+      [826, 197, -1272],
+      [826, 123, -1272],
+      [838, 160, -1274]
+     ],
+     "need": 15,
+     "moves": 34,
+     "music": "race",
+     "says": {
+      "half": ["Tobin", "She is slowing down! I am helping! I am holding on to my seat!"]
+     }
+    },
+    {
      "say": ["Wim", "Hold on to something! I have thrown out the anchor! We do not have an anchor! It was the stove!"],
      "wait": 6
     },
     {
-     "say": ["Ines", "She has stopped. She is about one arm from the wall. I am going to go and lie down."],
+     "say": ["Ines", "She has stopped. She is about one arm from the wall. Well pushed, Lark One. I am going to go and lie down."],
      "wait": 6
     },
     {
@@ -13512,7 +13661,7 @@
    ],
    "log": ["Captain Adeyemi", "The Evensong is in. She missed the wall by one arm. I have asked whose arm, for the record."],
    "done": "The Evensong is in, about one arm from the wall.",
-   "par": 240
+   "par": 330
   },
   "blankets": {
    "side": true,
@@ -13585,12 +13734,20 @@
     {
      "check": true,
      "music": "grove",
-     "goal": "Wrap up the young trees",
-     "lamps": [
+     "goal": "",
+     "say": ["Linnet", "Take one end of a scarf, and fly round the trunk. One and a half times is enough. They are only trees. They are not going anywhere."],
+     "wait": 6.5
+    },
+    {
+     "music": "grove",
+     "goal": "Wrap up the trees",
+     "play": "wrap",
+     "around": [
       [330, 130, 780],
       [-330, 120, -1360],
       [900, 330, -700]
      ],
+     "turns": 1.6,
      "lines": [
       ["Linnet", "Not so tight. It has to breathe. Yes. Like that. Like a small child who does not want to go out."],
       ["Tobin", "This one has got pockets. Somebody has knitted a tree a jumper with pockets."],
@@ -13620,7 +13777,7 @@
    ],
    "log": ["Captain Adeyemi", "We have wrapped a wood in blankets. I have written that sentence down exactly as it happened."],
    "done": "The young trees are wrapped up warm.",
-   "par": 210
+   "par": 360
   },
   "rumour": {
    "side": true,
@@ -13642,24 +13799,72 @@
      "wait": 7
     },
     {
-     "goal": "Catch the newspapers",
+     "goal": "Catch the newspapers before they are out of reach",
      "music": "race",
-     "chase": true,
-     "beacons": [
-      [500, 80, -700],
-      [1000, 200, -1000],
-      [1450, 100, -500],
-      [1500, 240, 200],
-      [1050, 120, 800],
-      [400, 260, 1150],
-      [-300, 140, 1100],
-      [-900, 240, 700],
-      [-1300, 120, 0],
-      [-1000, 220, -700],
-      [-400, 120, -1100]
+     "play": "scoop",
+     "label": "Parcels caught",
+     "keep": 8,
+     "edge": 2350,
+     "lose": "The papers are out, and everybody has read one",
+     "things": [
+      {
+       "at": [500, 80, -700],
+       "vel": [5.8, 1.5, -8.1]
+      },
+      {
+       "at": [1000, 200, -1000],
+       "vel": [10.6, 1.5, -10.6]
+      },
+      {
+       "at": [1450, 100, -500],
+       "vel": [10.4, 1.5, -3.6]
+      },
+      {
+       "at": [1500, 240, 200],
+       "vel": [15.9, 1.5, 2.1]
+      },
+      {
+       "at": [1050, 120, 800],
+       "vel": [9.5, 1.5, 7.3]
+      },
+      {
+       "at": [400, 260, 1150],
+       "vel": [5.6, 1.5, 16.1]
+      },
+      {
+       "at": [-300, 140, 1100],
+       "vel": [-3.4, 1.5, 12.5]
+      },
+      {
+       "at": [-900, 240, 700],
+       "vel": [-14.2, 1.5, 11.1]
+      },
+      {
+       "at": [-1300, 120, 0],
+       "vel": [-14.0, 1.5, 0.0]
+      },
+      {
+       "at": [-1000, 220, -700],
+       "vel": [-8.2, 1.5, -5.7]
+      },
+      {
+       "at": [-400, 120, -1100],
+       "vel": [-5.1, 1.5, -14.1]
+      }
      ],
-     "seconds": 26,
-     "back": 4.2
+     "lines": [
+      ["Tobin", "One! It says, lamps to die by Friday. That is not even what I said!"],
+      ["Ines", "This one has a drawing of the captain. It is not a kind drawing."],
+      ["Tobin", "I am on page two! They have spelled me wrong!"],
+      ["Ines", "Half of this is about the lamps. The other half is a recipe for soup."],
+      ["Pell", "I wrapped these ones myself. I am so sorry."],
+      ["Tobin", "This one says that I am a source! A close source!"],
+      ["Ines", "Four of them left, or so. Keep going."],
+      ["Pell", "That one was for my mother. She knows already. I told her."]
+     ],
+     "says": {
+      "gone": ["Ines", "That one is out of reach. Somebody is going to have a bad breakfast."]
+     }
     },
     {
      "check": true,
@@ -13747,7 +13952,7 @@
    "log": ["Captain Adeyemi", "I kept something from the lane, and Tobin let it out. One of us was in the wrong, and it was not the one who usually is."],
    "fleet": true,
    "done": "Everybody has now heard it from the captain.",
-   "par": 220
+   "par": 300
   },
   "dayoff": {
    "side": true,
@@ -13774,8 +13979,8 @@
     {
      "goal": "Race Rook through the reef",
      "music": "race",
-     "chase": true,
-     "beacons": [
+     "play": "rivals",
+     "course": [
       [500, 80, -750],
       [950, 180, -1050],
       [1400, 80, -700],
@@ -13788,8 +13993,20 @@
       [-1000, 200, -650],
       [-450, 100, -1050]
      ],
-     "seconds": 26,
-     "back": 4.3
+     "who": [
+      {
+       "name": "Rook",
+       "ship": "hush",
+       "pace": 166,
+       "paint": [0.45, 0.3, 0.5]
+      }
+     ],
+     "lose": "Rook won, and was very polite about it",
+     "says": {
+      "ahead_Rook": ["Rook", "I believe that this is called being in front. How nice."],
+      "pass_Rook": ["Rook", "Ah. There you go. I had just started to enjoy myself."],
+      "lose": ["Rook", "I seem to have won. Was that rude? Shall we do it again?"]
+     }
     },
     {
      "check": true,
@@ -13869,7 +14086,7 @@
    ],
    "log": ["Captain Adeyemi", "Rook is going to fly with us now and then. I have hung a cup for them on the hook next to mine. Twenty years ago, I would have had to report myself for that."],
    "done": "Rook had a day off.",
-   "par": 220
+   "par": 290
   },
   "holiday": {
    "side": true,
@@ -14023,19 +14240,53 @@
      "wait": 5.5
     },
     {
-     "goal": "Look at the new lamps",
+     "goal": "Find the lamp that moves",
      "music": "grove",
-     "scan": {
-      "points": [
-       [700, 160, -800],
-       [1300, 60, -100],
-       [400, 260, 1100]
-      ],
-      "lines": [
-       ["Tobin", "This one is a real one. Hello. I have called it Gerald."],
-       ["Ines", "This one is real too. It has a small leaf on it. Tobin, please do not call it Gerald as well."],
-       ["Tobin", "Wait. Look past it. Low down, on the left. That one has got a tail."]
-      ]
+     "play": "odd",
+     "rounds": [
+      {
+       "at": [
+        [620, 160, -760],
+        [820, 240, -900],
+        [1000, 90, -760],
+        [760, 60, -620],
+        [960, 260, -600]
+       ],
+       "odd": 3,
+       "quick": 0.5,
+       "line": ["Tobin", "Got it! Oh. That one is only loose. It was swinging on one screw. I have tightened it. I have called it Gerald."]
+      },
+      {
+       "at": [
+        [1300, 60, -100],
+        [1420, 220, 100],
+        [1200, 160, 240],
+        [1050, 40, 60],
+        [1160, 280, -60],
+        [1380, 20, 260]
+       ],
+       "odd": 1,
+       "quick": 0.42,
+       "line": ["Ines", "That is not a lamp. That is a man with a torch, mending a lamp. Tobin, please do not call him Gerald as well."]
+      },
+      {
+       "at": [
+        [400, 260, 1100],
+        [180, 120, 1000],
+        [-60, 300, 1080],
+        [-160, 100, 900],
+        [240, 340, 820],
+        [20, 40, 760],
+        [420, 80, 860]
+       ],
+       "odd": 3,
+       "quick": 0.35,
+       "line": ["Tobin", "Wait. Look past it. Low down, on the left. That one has got a tail."]
+      }
+     ],
+     "says": {
+      "wrong_1": ["Tobin", "No, that is a good lamp. It is doing its best."],
+      "wrong_2": ["Ines", "That one is real. It has a small leaf on it."]
      }
     },
     {
@@ -14130,7 +14381,7 @@
    "log": ["Captain Adeyemi", "Tobin counted the new lamps, and there was one too many. It was as long as a town, and it asked us where we had put the stars."],
    "fleet": true,
    "done": "You found out that one of the lamps is somebody's home.",
-   "par": 166
+   "par": 260
   },
   "icehome": {
    "chapter": 8,
@@ -14308,20 +14559,54 @@
     },
     {
      "music": "race",
-     "goal": "Catch the people of Lantern Street",
-     "rescue": {
-      "seconds": 75,
-      "keep": 6,
-      "pods": [
-       [-200, 320, -700],
-       [500, 240, -950],
-       [850, 300, -1500],
-       [250, 260, -2050],
-       [-700, 420, -2000],
-       [-1250, 200, -1500],
-       [-1150, 120, -800],
-       [-600, -40, -450]
-      ]
+     "goal": "Catch the people of Lantern Street as they fall",
+     "play": "adrift",
+     "seconds": 62,
+     "keep": 6,
+     "every": 8,
+     "pods": [
+      {
+       "at": [-200, 320, -700],
+       "vel": [0.7, 6.2, 9.1]
+      },
+      {
+       "at": [500, 240, -950],
+       "vel": [8.9, 4.3, 4.8]
+      },
+      {
+       "at": [850, 300, -1500],
+       "vel": [10.2, 3.9, -1.4]
+      },
+      {
+       "at": [250, 260, -2050],
+       "vel": [5.8, 4.4, -8.2]
+      },
+      {
+       "at": [-700, 420, -2000],
+       "vel": [-5.2, 6.2, -7.5]
+      },
+      {
+       "at": [-1250, 200, -1500],
+       "vel": [-10.4, 3.3, -1.6]
+      },
+      {
+       "at": [-1150, 120, -800],
+       "vel": [-9.2, 2.4, 5.6]
+      },
+      {
+       "at": [-600, -40, -450],
+       "vel": [-4.0, 0.9, 10.2]
+      }
+     ],
+     "lines": [
+      ["Hesper", "That is number nine. They have only just put up new curtains."],
+      ["Tobin", "This one is holding a door. Just the door."],
+      ["Hesper", "And number four. Tell her that I have turned her stove off."],
+      ["Tobin", "This one says that he was only getting the milk in!"],
+      ["Hesper", "That is the choir. All of it. They will still be singing."]
+     ],
+     "says": {
+      "loose": ["Ember", "There goes another house! Look for the puff of snow!"]
      }
     },
     {
@@ -14396,7 +14681,7 @@
    ],
    "log": ["Captain Adeyemi", "A street fell off, and Lark One caught it. Everybody is well. Tobin has a scarf."],
    "done": "You caught the people of Lantern Street, and the crack is mended.",
-   "par": 178
+   "par": 280
   },
   "shed": {
    "chapter": 8,
@@ -14440,28 +14725,48 @@
      "wait": 8.5
     },
     {
-     "goal": "Get past the guards without being seen",
-     "sneak": {
-      "path": [
-       [450, 40, -700],
-       [900, 160, -1000],
-       [1250, 40, -1500],
-       [800, -120, -2000],
-       [200, 40, -2150]
-      ],
-      "eyes": [
-       [620, 240, -820],
-       [1150, 220, -1150],
-       [1050, -160, -1700],
-       [520, 160, -2080]
-      ],
-      "alarm": {
-       "kind": "lancer",
-       "count": 3,
-       "at": [300, 500, -1500],
-       "sharp": 0.5,
-       "label": "Wedge"
+     "say": ["Wick", "I came by last night, and hung up some tins. Shoot a tin, and it goes clank. Then the nearest guard goes to see who said that."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Send the guards to look at something else",
+     "play": "decoy",
+     "path": [
+      [450, 40, -700],
+      [900, 160, -1000],
+      [1250, 40, -1500],
+      [800, -120, -2000],
+      [200, 40, -2150]
+     ],
+     "alarm": {
+      "kind": "lancer",
+      "count": 3,
+      "at": [300, 500, -1500],
+      "sharp": 0.5,
+      "label": "Wedge"
+     },
+     "label": "Old guard",
+     "guards": [
+      {
+       "at": [620, 240, -820],
+       "tin": [320, 420, -980]
+      },
+      {
+       "at": [1150, 220, -1150],
+       "tin": [1480, 430, -960]
+      },
+      {
+       "at": [1050, -160, -1700],
+       "tin": [1420, -380, -1750]
+      },
+      {
+       "at": [520, 160, -2080],
+       "tin": [760, 480, -2300]
       }
+     ],
+     "says": {
+      "rattle": ["Wick", "Off it goes to look. Quickly, before it finds out that it is a tin."],
+      "near": ["Commodore Aune", "It is looking straight at you. Move, or give it something better to look at."]
      }
     },
     {
@@ -14564,7 +14869,7 @@
    },
    "log": ["Captain Adeyemi", "The Commodore showed us a thing that she signed for when she was twenty-six. I have been back through my own papers since. It took all night."],
    "done": "You found out what the Commodore signed for.",
-   "par": 259
+   "par": 270
   },
   "stand": {
    "chapter": 8,
@@ -14582,8 +14887,9 @@
     },
     {
      "music": "tail",
-     "goal": "Show each ship where to stand",
-     "lamps": [
+     "goal": "Show each ship exactly where to stand",
+     "play": "exact",
+     "places": [
       [400, 120, -700],
       [950, 260, -950],
       [1450, 80, -500],
@@ -14596,24 +14902,6 @@
       [-1300, 240, -300],
       [-800, 60, -850],
       [-200, 300, -1150]
-     ],
-     "waves": [
-      {
-       "when": 16,
-       "kind": "wasp",
-       "count": 6,
-       "at": [500, 300, -1200],
-       "sharp": 0.5,
-       "label": "Chisel"
-      },
-      {
-       "when": 44,
-       "kind": "lancer",
-       "count": 2,
-       "at": [-400, 500, -1300],
-       "sharp": 0.5,
-       "label": "Wedge"
-      }
      ],
      "lines": [
       ["Sefa", "The Long Patience, standing by. I have hung up my kitchen lamp. It has a frill. She will know that it is me."],
@@ -14628,7 +14916,9 @@
       ["Tobin", "Is this mine? Am I the pointy bit at the end? I am the pointy bit at the end!"],
       ["Commodore Aune", "I shall stand at this one myself. I have some experience of standing still."],
       ["Ines", "And the last one is me. It is Beacon Nine. It was always going to be Beacon Nine."]
-     ]
+     ],
+     "hold": 1.2,
+     "room": 32
     },
     {
      "check": true,
@@ -14704,7 +14994,7 @@
    "log": ["Captain Adeyemi", "Tonight we were all stars. I held up my reading lamp for five hours. I would not have changed places with anybody."],
    "fleet": true,
    "done": "Every ship stood where its lamp was, and the ice turned.",
-   "par": 182
+   "par": 320
   },
   "teach": {
    "chapter": 8,
@@ -14881,11 +15171,21 @@
     {
      "music": "battle",
      "say": ["Ember", "She is moving! It is only a very little bit, but she is moving! Oh, and here come the metal ones."],
-     "goal": "Cover the ships that are pushing",
+     "goal": "Push the ice, and keep them off",
+     "play": "push",
+     "way": [-0.77, -0.15, -0.62],
+     "land": true,
+     "pads": [
+      [430, 60, -620],
+      [500, 150, -760],
+      [330, 130, -560],
+      [560, 0, -820]
+     ],
+     "need": 26,
      "hold": {
       "seconds": 65,
-      "every": 13,
-      "most": 12,
+      "every": 21,
+      "most": 6,
       "waves": [
        {
         "kind": "wasp",
@@ -14902,20 +15202,18 @@
         "label": "Wedge"
        },
        {
-        "kind": "bomber",
-        "count": 3,
-        "at": [900, 600, 200],
-        "sharp": 0.5,
-        "label": "Wrecking ball"
-       },
-       {
         "kind": "wasp",
         "count": 9,
         "at": [-300, 700, -300],
         "sharp": 0.55,
         "label": "Chisel"
        }
-      ]
+      ],
+      "first": 9
+     },
+     "says": {
+      "push": ["Ember", "I felt that! I felt that in my feet!"],
+      "half": ["Sefa", "Come on, you great lump! Think of the piano!"]
      }
     },
     {
@@ -15017,7 +15315,7 @@
    "log": ["Captain Adeyemi", "Everything with an engine put its nose against a mountain and pushed. It moved. I would like to say that I was not surprised."],
    "fleet": true,
    "done": "You all pushed, and the mountain turned.",
-   "par": 242
+   "par": 370
   },
   "doorstop": {
    "chapter": 8,
@@ -15274,7 +15572,7 @@
    "about": "Tobin has been told what a snowball is. Tobin has told Ember that he is very good at it.",
    "steps": [
     {
-     "say": ["Ember", "The rules are, you run, and we throw. And you must not cry. Tobin has already cried."],
+     "say": ["Ember", "The rules are, we throw, and you throw back. And you must not cry. Tobin has already cried."],
      "wait": 6
     },
     {
@@ -15282,30 +15580,46 @@
      "wait": 2.5
     },
     {
-     "goal": "Get round the ice before they hit you",
+     "goal": "Throw back, and do not get hit",
      "music": "race",
-     "beacons": [
+     "play": "snowballs",
+     "path": [
       [-150, 200, -600],
-      [420, 140, -800],
       [620, 220, -1350],
-      [300, 320, -1900],
       [-350, 300, -2100],
-      [-900, 340, -1800],
       [-1100, 140, -1200],
-      [-850, -60, -700],
       [-300, -120, -500],
-      [350, 60, -600],
       [700, 160, -1100],
+      [-300, 520, -1300]
+     ],
+     "from": [
+      [420, 140, -800],
+      [300, 320, -1900],
+      [-900, 340, -1800],
+      [-850, -60, -700],
+      [350, 60, -600],
       [250, 480, -1450],
-      [-300, 520, -1300],
       [-700, 300, -800]
      ],
-     "seconds": 28,
-     "back": 4.7
+     "back": 6,
+     "hits": 7,
+     "every": 1.3,
+     "lose": "You are a snowman",
+     "lines": [
+      ["Ember", "That was my hat! That was a very good shot! Give me back my hat!"],
+      ["Tobin", "Yes! That is for my neck!"],
+      ["Ember", "He was not even playing! He was only carrying the shopping!"],
+      ["Hesper", "I am ninety-one, dear. But well done."],
+      ["Tobin", "Two more! Get the small one! The small one is the worst one!"],
+      ["Ember", "All right! All right! We give up! My ears are full!"]
+     ],
+     "says": {
+      "splat": ["Ember", "Splat! Right on the window!"]
+     }
     },
     {
      "check": true,
-     "say": ["Ember", "Not even once! You are not at all like Tobin! Will you teach me?"],
+     "say": ["Ember", "You got all of us! You are not at all like Tobin! Will you teach me?"],
      "wait": 5.5
     },
     {
@@ -15349,7 +15663,7 @@
    ],
    "log": ["Captain Adeyemi", "I do have a very good arm."],
    "done": "The snow fort held.",
-   "par": 157
+   "par": 160
   },
   "letters9": {
    "side": true,
@@ -15373,23 +15687,49 @@
      "wait": 6
     },
     {
-     "goal": "Catch the bags of post",
+     "say": ["Ember", "And they have got wet, and frozen solid. You could shoot the ice off. But you do have to stop shooting before you get to the letters."],
+     "wait": 7
+    },
+    {
+     "goal": "Get the post out of the ice",
      "music": "tail",
-     "scan": {
-      "points": [
-       [420, 260, -500],
-       [800, 120, -1500],
-       [-200, 520, -2000],
-       [-1200, 300, -1000],
-       [-500, 60, -300]
-      ],
-      "lines": [
-       ["Pell", "The first year! It says: we have only just left, and I miss you already, and I forgot the salt."],
-       ["Pell", "The hundredth year. It says: nobody here has met you. We think that you sound nice."],
-       ["Pell", "Three hundred and six. It is a drawing of a cat. It says: do you still have these?"],
-       ["Pell", "Seven hundred and forty. It says: some of us wondered if we ought to turn round. We had a vote. It was not even close."],
-       ["Pell", "This one is from this morning. It says: I can see a lamp."]
-      ]
+     "play": "chip",
+     "what": "Bags of post saved",
+     "keep": 3,
+     "ice": 150,
+     "heart": 48,
+     "lose": "Too much of the post was broken",
+     "lines": [
+      ["Pell", "The first year! It says: we have only just left, and I miss you already, and I forgot the salt."],
+      ["Pell", "The hundredth year. It says: nobody here has met you. We think that you sound nice."],
+      ["Pell", "Three hundred and six. It is a drawing of a cat. It says: do you still have these?"],
+      ["Pell", "Seven hundred and forty. It says: some of us wondered if we ought to turn round. We had a vote. It was not even close."],
+      ["Pell", "This one is from this morning. It says: I can see a lamp."]
+     ],
+     "blocks": [
+      {
+       "at": [420, 260, -500],
+       "thick": 0.8
+      },
+      {
+       "at": [800, 120, -1500],
+       "thick": 1
+      },
+      {
+       "at": [-200, 520, -2000],
+       "thick": 1.2
+      },
+      {
+       "at": [-1200, 300, -1000],
+       "thick": 0.9
+      },
+      {
+       "at": [-500, 60, -300],
+       "thick": 1.3
+      }
+     ],
+     "says": {
+      "broke": ["Pell", "No! That was the whole of the four hundredth year! There was probably a cat in it!"]
      }
     },
     {
@@ -15446,7 +15786,7 @@
    "log": ["Captain Adeyemi", "Pell has begun knocking on doors. Pell has done forty. Pell has been given tea forty times."],
    "fleet": true,
    "done": "Nine hundred years of post has been caught, and will be delivered.",
-   "par": 133
+   "par": 180
   },
   "verse": {
    "side": true,
@@ -15472,16 +15812,27 @@
      "wait": 7.5
     },
     {
-     "goal": "Wake Marek's buoys",
+     "say": ["Ines", "He put a lock on them. They only open for the tune. Listen to it first, and then fly to them in the same order."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Wake the buoys in the order of the song",
      "music": "leaves",
-     "lamps": [
+     "listen": "Listen to the song",
+     "play": "song",
+     "buoys": [
       [350, 60, -650],
-      [900, 160, -900],
-      [1350, 60, -350],
-      [1100, 200, 350],
-      [550, 80, 900],
-      [-150, 180, 1150]
+      [900, 160, -820],
+      [1240, 80, -330],
+      [980, 210, 190],
+      [420, 120, 60]
      ],
+     "tune": [
+      [0, 1, 2],
+      [2, 0, 3, 4],
+      [4, 1, 3, 0, 2]
+     ],
+     "each": 2,
      "lines": [
       ["Ines", "It still works! He always over-built things. Listen. It says: good morning, keeper, the kettle is on."],
       ["Ines", "The snow is deep, and the night is long. That is the line that my mother used to hum. I never knew where it came from."],
@@ -15489,7 +15840,10 @@
       ["Ines", "I can not. I am only reading it out. Quite high."],
       ["Ines", "And if I am late, then start without me."],
       ["Ines", "Oh. Give me a moment, please."]
-     ]
+     ],
+     "says": {
+      "wrong": ["Ines", "That is not how it goes. Listen. Once more."]
+     }
     },
     {
      "check": true,
@@ -15574,7 +15928,7 @@
    "log": ["Captain Adeyemi", "Ines read us a song. I have had it painted over the door of the mess. The painter had to stop twice."],
    "at": [2.42, -1.6, 0.7],
    "done": "The second verse has been heard at last.",
-   "par": 166
+   "par": 360
   },
   "licence": {
    "side": true,
@@ -15604,9 +15958,10 @@
      "wait": 6.5
     },
     {
-     "goal": "Show Tobin the way round",
+     "goal": "Fly it the way the examiner says",
      "music": "race",
-     "beacons": [
+     "play": "poses",
+     "path": [
       [350, 80, -700],
       [800, 220, -1000],
       [1250, 100, -800],
@@ -15618,8 +15973,26 @@
       [-700, 100, 950],
       [-1100, 240, 500]
      ],
-     "seconds": 30,
-     "back": 6.0
+     "asks": [
+      "level",
+      "slow",
+      "side",
+      "fast",
+      "roll",
+      "slow"
+     ],
+     "yes": "She wrote that down",
+     "no": "She shook her head",
+     "label": "Things done properly",
+     "lose": "The examiner ran out of paper",
+     "says": {
+      "saw_level": ["Commodore Aune", "The right way up. One would hope so."],
+      "saw_slow": ["Commodore Aune", "That was the correct speed. I did not enjoy it."],
+      "saw_side": ["Tobin", "I did it as well! I am on my side! My biscuit is on the ceiling!"],
+      "saw_fast": ["Commodore Aune", "I did not see that. Somebody will have to do it again. No. On reflection, please do not."],
+      "saw_roll": ["Commodore Aune", "It says here, one roll, with dignity. I have written: one roll."],
+      "missed": ["Commodore Aune", "I saw nothing that was worth writing down. Once more, please."]
+     }
     },
     {
      "check": true,
@@ -15716,7 +16089,7 @@
    "log": ["Captain Adeyemi", "Tobin has a licence. He has shown it to me nine times. I have asked to see it again, because it is that sort of a day."],
    "at": [-3.08, -0.4, 0.5],
    "done": "Tobin has a licence.",
-   "par": 223
+   "par": 260
   },
   "vault": {
    "side": true,
@@ -15759,29 +16132,31 @@
      "wait": 3
     },
     {
-     "goal": "Get in without being seen",
+     "say": ["Wick", "Five doors, one behind the other. They open and shut all by themselves, like a tune. Wait for the tune, and then walk through it."],
+     "wait": 7
+    },
+    {
+     "goal": "Get through the doors",
      "music": "deep",
-     "sneak": {
-      "path": [
-       [400, 60, -750],
-       [950, 180, -1150],
-       [1500, 80, -800],
-       [1750, 160, -50],
-       [1350, 60, 600]
-      ],
-      "eyes": [
-       [700, 120, -950],
-       [1300, 200, -1100],
-       [1720, 60, -450],
-       [1550, 220, 280]
-      ],
-      "alarm": {
-       "kind": "raider",
-       "count": 4,
-       "at": [300, 500, -1500],
-       "sharp": 0.55,
-       "label": "Magpie"
-      }
+     "play": "bars",
+     "path": [
+      [400, 60, -750],
+      [950, 180, -1150],
+      [1500, 80, -800],
+      [1750, 160, -50],
+      [1350, 60, 600]
+     ],
+     "alarm": {
+      "kind": "raider",
+      "count": 4,
+      "at": [300, 500, -1500],
+      "sharp": 0.55,
+      "label": "Magpie"
+     },
+     "time": 5.4,
+     "open": 0.45,
+     "says": {
+      "bell": ["Wick", "That was a bell. They will think that it was a cat. They will only think that twice."]
      }
     },
     {
@@ -15884,7 +16259,7 @@
    "log": ["Captain Adeyemi", "I have signed a form that gives a member of my crew permission to rob somebody. I looked for the box where I should object, and there was not one."],
    "at": [1.54, 0.6, 0.9],
    "done": "The shelves are empty, and the things are going home.",
-   "par": 211
+   "par": 290
   },
   "sisters": {
    "side": true,
