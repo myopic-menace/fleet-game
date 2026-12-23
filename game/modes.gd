@@ -40,7 +40,7 @@ const PODS_PAR := [12.0, 24.0, 40.0]
 const GUNS_PAR := [5.0, 9.0, 14.0]
 const LADDER_PAR := [1.0e9, 110.0, 45.0] # how much you may be hurt
 const RACE_PAR := [1.6, 1.35, 1.15] # times the pace of a tidy lap
-const SHIP_KEYS := {"swift": "Win any medal in a ring race", "anvil": "Reach wave 8 in the last stand", "hush": "Finish the patrol of the day", "heron": "Win any medal on the long way home", "comet": "Win a gold medal in the giant hunt"}
+const SHIP_KEYS := {"swift": "Win any medal in a ring race", "anvil": "Reach wave 8 in the last stand", "hush": "Finish the patrol of the day", "heron": "Win any medal on the long way home", "comet": "Win a gold medal in the giant hunt", "goose": "Win a silver medal in Softly, softly"}
 
 ## Picked up on the way. They add up, and last until the run or the stand is over.
 const BOONS := {

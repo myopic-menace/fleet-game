@@ -545,6 +545,8 @@ func over(won: bool, why: String) -> void:
 			lines = [["Points", str(b.points)], ["Most brought home", str(int(Records.best(key)))]]
 			if medal < 3:
 				lines.append([Records.MEDALS[medal + 1] + " needs", "%d lamps" % Modes.HUSH_PAR[medal]])
+			if medal >= 2 and Records.open_ship("goose"):
+				ship = "goose"
 		"hare":
 			var n := int(s.get("rings", 0))
 			key = "hare"

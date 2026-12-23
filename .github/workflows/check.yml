@@ -27,13 +27,13 @@ jobs:
           export HOME=$(mktemp -d)
           bash release/install-fleet.sh --native --no-steam "$PWD"/build/Fleet-*-Linux.zip
           test -x "$HOME/Games/Fleet/Fleet.x86_64"
-  missions: # every mission in the story, in three parts at once
+  missions: # every mission in the story, in five parts at once, the longest first
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [1/3, 2/3, 3/3]
+        part: [1/5, 2/5, 3/5, 4/5, 5/5]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/godot

@@ -373,7 +373,7 @@ func _ready() -> void:
 				var t := c.talk()
 				m.menu.visible = false
 				m._call = Call.open(m.ui, t.lines)
-			"swift", "hush", "tank", "heron", "comet", "arc":
+			"swift", "hush", "tank", "heron", "comet", "arc", "goose":
 				for id: String in Campaign.SHIPS:
 					c.state.ships.append(id)
 				c.state.ship = {"tank": "anvil", "arc": "comet"}.get(spec[k], spec[k])

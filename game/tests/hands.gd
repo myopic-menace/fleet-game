@@ -705,6 +705,23 @@ func simulator() -> void:
 	check(plane.get_children().all(func(n: Node) -> bool: return not n is Decal), "and comes off again")
 	plane.queue_free()
 	check(m.menu != null and m.menu.find_children("*", "Button", true, false).size() == Feats.ALL.size() + Feats.PATCHES.size() + 1, "every badge and patch has a line")
+	# the goose and her goslings
+	m.sim.fly({id = "skirmish", ship = "goose", place = "home", crew = [], foes = "raider", size = "few"})
+	await frames(60)
+	var mother: Player = m.battle.player
+	check(Gosling.all(mother).size() == 2, "two goslings beside her")
+	check(Gosling.all(mother).all(func(g: Gosling) -> bool: return g.position.distance_to(mother.position) < 25.0), "and they stay close")
+	mother.free = true
+	mother.power = 1.0
+	mother.use_special()
+	await frames(5)
+	check(Gosling.all(mother).size() == 6 and mother.special_left > 9.0, "a honk brings the nest")
+	for i in 700:
+		if Gosling.all(mother).size() == 2:
+			break
+		await frames(1)
+	check(Gosling.all(mother).size() == 2, "and they go home again")
+	check(Campaign.SHIPS.keys().all(func(s: String) -> bool: return Art.SPOTS.has(Campaign.SHIPS[s].model) and Campaign.SPECIALS.has(Campaign.SHIPS[s].special)), "every ship has a place for a picture, and a trick")
 	# lamps to steal back, under the noses of the watchers
 	m.sim.setup("hush")
 	await frames(4)

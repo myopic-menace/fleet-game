@@ -78,6 +78,8 @@ func _ready() -> void:
 	if fit.has("color"):
 		ShipMaterials.paint(body, fit.color, kind.panels[0], kind.panels[1])
 	Art.nose(body, String(kind.model), Records.data.nose)
+	if special == "honk":
+		Gosling.pair.call_deferred(self)
 	regen_wait = 3.5
 	regen = 16.0 * shield_max / 100.0
 	camera = Camera3D.new()
@@ -251,6 +253,11 @@ func use_special() -> void:
 					w._shield_flash(w.position + Vector3.UP)
 			if World.with_carrier and World.carrier_distance(position) < 700.0:
 				battle.carrier_hull = minf(battle.carrier_hull + 10.0, 100.0)
+		"honk":
+			special_left = 10.0
+			Gosling.honk(self, 10.0)
+			battle.fx.shock(position, 160.0)
+			Sound.play("honk", -3.0)
 		"arc":
 			var near := battle.fighters().filter(func(f: Ship) -> bool: return f.position.distance_to(position) < 620.0)
 			near.sort_custom(func(a: Ship, b: Ship) -> bool: return a.position.distance_to(position) < b.position.distance_to(position))

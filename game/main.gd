@@ -508,7 +508,7 @@ func again() -> void:
 		for i in 3:
 			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.mission(id).get("par", 0)) if i == 2 else ""))
 		rows.append({id = id, name = Campaign.mission(id).name, value = "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = launch.bind(id)})
-	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and %d of them bring a new ship." % [Campaign.STAR_PARTS, Campaign.COMET_STARS], rows, map)
+	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and a new ship comes at %d and at %d." % ([Campaign.STAR_PARTS] + Campaign.STAR_SHIPS.values()), rows, map)
 
 ## What the captain wrote down after every flight, newest first, and what you decided then.
 func captains_log(at := "") -> void:
@@ -1080,7 +1080,7 @@ func _offer(options: Array) -> void:
 ## For tests: straight into a mode.
 func _test_mode(words: String) -> void:
 	var w := words.split(":")
-	var m := {id = w[0], ship = "lark", place = "home", crew = ["Ines", "Tobin"]}
+	var m := {id = w[0], ship = _kept.get("ship", "lark"), place = "home", crew = ["Ines", "Tobin"]}
 	if w[0] in ["siege", "line", "hunt", "pods", "hush"] and w.size() > 1:
 		m.place = w[1]
 		if w[0] == "hunt" and w.size() > 2:
