@@ -10,6 +10,8 @@ var cockpit := true
 var target: Target
 var lock := 0.0
 var darts := DARTS
+var darts_max := DARTS
+var fit := {}
 var cursor := Vector2.ZERO # mouse stick
 var choosing := false # the orders wheel is open
 var choice := -1 # up, right, down, left
@@ -30,10 +32,28 @@ var _sticky := 0.0
 var _hum := 0.0
 var _behind := 0.0
 
+## Makes this the ship and upgrades chosen in the hangar. Empty means the plain fighter.
+func fit_out(f: Dictionary) -> void:
+	fit = f
+	if f.is_empty():
+		return
+	kind = kind.duplicate()
+	kind.speed *= f.speed
+	kind.boost *= f.speed
+	kind.turn *= f.turn
+	kind.damage *= f.guns
+	hull_max = kind.hull * f.hull
+	hull = hull_max
+	shield_max = kind.shield * f.shield
+	shield = shield_max
+	darts_max = int(f.darts)
+	darts = darts_max
+	boost_share = 1.0 / float(f.boost)
+
 func _ready() -> void:
 	super()
 	regen_wait = 3.5
-	regen = 16.0
+	regen = 16.0 * shield_max / 100.0
 	camera = Camera3D.new()
 	camera.near = 0.08
 	camera.far = 40000.0
@@ -192,6 +212,10 @@ func _robot(dt: float) -> void:
 	if not is_instance_valid(target):
 		target = null
 	robot.think(dt)
+	if battle.creep:
+		throttle = minf(throttle, 0.35)
+		want_boost = false
+		fire = false
 	if is_instance_valid(robot.target) and robot.target.alive:
 		target = robot.target
 	if lock >= 1.0 and darts > 0 and not (target is Torpedo) and randf() < dt * 0.6:

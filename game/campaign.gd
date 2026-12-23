@@ -1,0 +1,211 @@
+class_name Campaign
+extends RefCounted
+## What carries over between missions: what has been flown, choices, who is hurt, ships, parts and upgrades.
+## The missions themselves are data, in story-SPOILERS.json.
+
+const STORY := "res://story-SPOILERS.json"
+const PATH := "user://campaign.json"
+const FORMAT := 1
+const HEAL := 2 # missions a shot-down wingmate sits out
+const TOP := 3 # highest level of an upgrade
+## Each level adds this share to what the ship already has.
+const UPGRADES := {
+	"engine": {name = "Engine", what = "Faster, and boosts for longer", adds = 0.08},
+	"guns": {name = "Guns", what = "Each shot hits harder", adds = 0.12},
+	"shield": {name = "Shield", what = "Takes more, and comes back sooner", adds = 0.18},
+	"hull": {name = "Hull", what = "Survives more once the shield is gone", adds = 0.18},
+	"darts": {name = "Dart rack", what = "Two more darts", adds = 2},
+}
+const PRICES := [20, 45, 80] # parts for levels one, two and three
+## Every ship is a shape of the same numbers, so upgrades work on all of them.
+const SHIPS := {
+	"lark": {name = "Lark", what = "Good at everything", speed = 1.0, turn = 1.0, guns = 1.0, shield = 1.0, hull = 1.0, darts = 8, quiet = 1.0},
+	"swift": {name = "Swift", what = "Very fast, easily hurt", speed = 1.24, turn = 1.12, guns = 0.85, shield = 0.75, hull = 0.7, darts = 4, quiet = 1.0},
+	"anvil": {name = "Anvil", what = "Slow, tough, and heavily armed", speed = 0.86, turn = 0.8, guns = 1.4, shield = 1.4, hull = 1.6, darts = 12, quiet = 1.3},
+	"hush": {name = "Hush", what = "Hard to notice", speed = 1.05, turn = 1.05, guns = 0.95, shield = 0.85, hull = 0.85, darts = 6, quiet = 0.6},
+}
+
+static var _story := {}
+
+var state := fresh()
+
+static func story() -> Dictionary:
+	if _story.is_empty():
+		_story = JSON.parse_string(FileAccess.get_file_as_string(STORY))
+	return _story
+
+static func fresh() -> Dictionary:
+	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0}
+
+static func mission(id: String) -> Dictionary:
+	return story().missions[id]
+
+# ------------------------------------------------------------------ what can be flown
+
+## "word" needs a flag or a finished mission of that name, "!word" needs it missing, "a|b" needs either.
+func holds(rule: String) -> bool:
+	for part in rule.split("|"):
+		var no := part.begins_with("!")
+		var word := part.trim_prefix("!")
+		if (word in state.done or word in state.flags) != no:
+			return true
+	return false
+
+func allows(rules: Array) -> bool:
+	return rules.all(func(r: String) -> bool: return holds(r))
+
+## Missions on the map now. None while a question is waiting for its answer.
+func open() -> Array[String]:
+	var found: Array[String] = []
+	if state.asked != "":
+		return found
+	for id: String in story().missions:
+		if not id in state.done and allows(mission(id).get("needs", [])):
+			found.append(id)
+	return found
+
+func ended() -> bool:
+	return state.asked == "" and allows(story().ends)
+
+# ------------------------------------------------------------------ people
+
+func healthy() -> Array:
+	return state.people.filter(func(p: String) -> bool: return not state.healing.has(p))
+
+## Who flies with you: your own pick if they are well, then anyone else who is.
+func crew() -> Array:
+	var well := healthy()
+	var going: Array = state.wing.filter(func(p: String) -> bool: return p in well)
+	for p: String in well:
+		if going.size() < 2 and not p in going:
+			going.append(p)
+	return going.slice(0, 2)
+
+func put_on_wing(who: String, seat: int) -> bool:
+	if not who in healthy() or seat < 0 or seat > 1:
+		return false
+	var now := crew()
+	var other := now.find(who)
+	if seat >= now.size():
+		if other < 0:
+			now.append(who)
+	elif other >= 0:
+		now[other] = now[seat]
+		now[seat] = who
+	else:
+		now[seat] = who
+	state.wing = now
+	return true
+
+# ------------------------------------------------------------------ flying and deciding
+
+## Called once, after a mission is won. hurt: names of wingmates who were shot down.
+func finish(id: String, hurt := []) -> void:
+	if id in state.done:
+		return
+	var m := mission(id)
+	for p: String in state.healing.keys():
+		state.healing[p] -= 1
+		if state.healing[p] <= 0:
+			state.healing.erase(p)
+	for p: String in hurt:
+		if p in state.people:
+			state.healing[p] = HEAL
+	state.done.append(id)
+	state.flown += 1
+	state.parts += int(m.get("parts", 15))
+	_give(m)
+	state.asked = id if m.has("ask") else ""
+
+func question() -> Dictionary:
+	return mission(state.asked).ask if state.asked != "" else {}
+
+func answer(which: int) -> bool:
+	var options: Array = question().get("options", [])
+	if which < 0 or which >= options.size():
+		return false
+	var o: Dictionary = options[which]
+	state.parts = maxi(state.parts + int(o.get("parts", 0)), 0)
+	_give(o)
+	state.asked = ""
+	return true
+
+func _give(from: Dictionary) -> void:
+	for kind in [["flags", "flags"], ["ship", "ships"], ["people", "people"]]:
+		var what: Variant = from.get(kind[0], [])
+		for one: String in (what if what is Array else [what]):
+			if not one in state[kind[1]]:
+				state[kind[1]].append(one)
+
+# ------------------------------------------------------------------ the hangar
+
+func level(part: String) -> int:
+	return int(state.levels.get(part, 0))
+
+## Parts needed for the next level, or -1 at the top.
+func price(part: String) -> int:
+	return PRICES[level(part)] if level(part) < TOP else -1
+
+func buy(part: String) -> bool:
+	var cost := price(part)
+	if cost < 0 or cost > state.parts:
+		return false
+	state.parts -= cost
+	state.levels[part] = level(part) + 1
+	return true
+
+func pick_ship(id: String) -> bool:
+	if not id in state.ships:
+		return false
+	state.ship = id
+	return true
+
+## The chosen ship with its upgrades: shares of the plain fighter's numbers.
+func fit() -> Dictionary:
+	var f: Dictionary = SHIPS[state.ship].duplicate()
+	f.speed *= 1.0 + UPGRADES.engine.adds * level("engine")
+	f.boost = 1.0 + 0.25 * level("engine")
+	f.guns *= 1.0 + UPGRADES.guns.adds * level("guns")
+	f.shield *= 1.0 + UPGRADES.shield.adds * level("shield")
+	f.hull *= 1.0 + UPGRADES.hull.adds * level("hull")
+	f.darts += UPGRADES.darts.adds * level("darts")
+	return f
+
+# ------------------------------------------------------------------ keeping it
+
+## Written beside the old file first, so losing power halfway never costs a campaign.
+func save(path := PATH) -> bool:
+	var f := FileAccess.open(path + ".new", FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(state))
+	f.close()
+	if FileAccess.file_exists(path):
+		DirAccess.rename_absolute(path, path + ".old")
+	return DirAccess.rename_absolute(path + ".new", path) == OK
+
+static func read(path := PATH) -> Campaign:
+	for p in [path, path + ".old"]:
+		if not FileAccess.file_exists(p):
+			continue
+		var got: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+		if got is Dictionary and int(got.get("format", 0)) == FORMAT:
+			var c := Campaign.new()
+			c.state.merge(got, true)
+			c._tidy()
+			return c
+	return null
+
+## Numbers come back from the file with decimals, and an update may have dropped a mission or a ship.
+func _tidy() -> void:
+	for k in ["format", "parts", "flown"]:
+		state[k] = int(state[k])
+	for box in [state.levels, state.healing]:
+		for k in box:
+			box[k] = int(box[k])
+	state.ships = state.ships.filter(func(s: String) -> bool: return SHIPS.has(s))
+	if not state.ship in state.ships:
+		state.ship = "lark"
+	if state.asked != "" and not story().missions.get(state.asked, {}).has("ask"):
+		state.asked = ""

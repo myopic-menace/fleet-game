@@ -12,6 +12,11 @@ jobs:
         run: tools/package.sh
       - name: Fly every stage in the built game
         run: tools/play_through.sh build/Fleet/Fleet.x86_64
+      - name: Campaign rules and missions
+        run: |
+          timeout 100 godot --headless --path game -s res://tests/campaign.gd 2>&1 | tee campaign.log
+          grep -q "CAMPAIGN PASSED" campaign.log
+          tools/fly_sorties.sh
       - name: Menus, controller, losing and trying again
         run: |
           timeout 200 godot --headless --fixed-fps 60 --path game res://tests/hands.tscn 2>&1 | tee hands.log

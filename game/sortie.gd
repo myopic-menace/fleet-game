@@ -1,0 +1,297 @@
+class_name Sortie
+extends Node
+## Flies a mission that is written as a list of steps, one after another:
+##   say [who, words]     wait seconds          music "calm" or "battle"
+##   wave {kind, count, at, sharp}              clear: until this many are left
+##   beacons [points], optional seconds         escort {count, path, keep}
+##   rescue {pods, seconds, keep}               sneak {path, eyes, alarm}
+##   hold {seconds, every, waves}               scan {points, lines}
+##   giant                                      home
+## "goal" on a step is what the screen says. "check" marks a place to start again from.
+## "if" is a list of campaign rules; the step is skipped unless all hold.
+
+const PICK_UP := 48.0
+const SCAN_FAR := 190.0
+const EYE := 340.0
+
+var battle: Battle
+var plan: Dictionary
+var campaign: Campaign
+var at := 0 # the step being flown
+var _things: Array[Node3D] = []
+
+func begin_at(step: int) -> void:
+	at = step
+
+## The nearest place to start again from.
+func checkpoint() -> int:
+	for i in range(mini(at, plan.steps.size() - 1), 0, -1):
+		if plan.steps[i].get("check", false):
+			return i
+	return 0
+
+func fly() -> void:
+	while at < plan.steps.size() and not battle.over:
+		var s: Dictionary = plan.steps[at]
+		if campaign == null or campaign.allows(s.get("if", [])):
+			await _step(s)
+		at += 1
+
+func _step(s: Dictionary) -> void:
+	if s.get("check", false) and at > 0:
+		battle._supply()
+	if s.has("goal"):
+		battle.goal = s.goal
+		battle.goal_note = ""
+	if s.has("say"):
+		battle.tell(s.say[0], s.say[1])
+	if s.has("music"):
+		Sound.music(s.music)
+	if s.has("wave"):
+		_wave(s.wave)
+	if s.has("wait"):
+		await battle.wait(s.wait)
+	if s.has("clear"):
+		await battle._clear_foes(int(s.clear))
+	if s.has("beacons"): await _beacons(s)
+	elif s.has("escort"): await _escort(s.escort)
+	elif s.has("rescue"): await _rescue(s.rescue)
+	elif s.has("sneak"): await _sneak(s.sneak)
+	elif s.has("hold"): await _hold(s.hold)
+	elif s.has("scan"): await _scan(s.scan)
+	elif s.has("giant"): await battle._the_gunship()
+	elif s.has("home"):
+		battle.stage = Battle.Stage.HOME
+		await battle._home()
+	for t in _things:
+		if is_instance_valid(t):
+			t.queue_free()
+	_things.clear()
+	if not battle.over and not s.has("home"):
+		battle._set_beacon(null)
+		battle.goal_note = ""
+
+static func v(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+func _wave(w: Dictionary) -> void:
+	battle._arrive(w.get("kind", "raider"), int(w.get("count", 2)), v(w.at), w.get("sharp", 0.4))
+
+func _tick() -> float:
+	await battle.get_tree().physics_frame
+	return battle.get_physics_process_delta_time()
+
+func _near(p: Vector3, far: float) -> bool:
+	return battle.player.position.distance_to(p) < far * (1.7 if battle.robot else 1.0)
+
+static func clock_text(seconds: float) -> String:
+	var s := ceili(maxf(seconds, 0.0))
+	return "%d:%02d" % [s / 60, s % 60]
+
+## Rings to fly through. With seconds it is a race, and every ring gives some time back.
+func _beacons(s: Dictionary) -> void:
+	var path: Array = s.beacons
+	var left: float = s.get("seconds", 0.0)
+	var race := left > 0.0
+	for i in path.size():
+		var p := v(path[i])
+		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - (v(path[i - 1]) if i > 0 else battle.player.position)))
+		while not _near(p, 42.0) and not battle.over:
+			left -= await _tick()
+			battle.goal_note = "%d of %d" % [i + 1, path.size()] + ("    " + clock_text(left) if race else "")
+			if race and left <= 0.0:
+				battle._fail("Out of time")
+		if battle.over:
+			return
+		left += s.get("back", 0.0)
+		Sound.play("beacon", -6.0)
+
+## Haulers cross from one end of a path to the other while raiders try to stop them.
+func _escort(e: Dictionary) -> void:
+	var path: Array = e.path
+	var keep := int(e.get("keep", 1))
+	var count := int(e.get("count", 3))
+	var home := 0
+	var waves: Array = e.get("waves", []).duplicate(true)
+	for i in count:
+		var h := Ship.make("hauler", battle, 0, "Hauler")
+		h.position = v(path[0]) + Vector3((i - (count - 1) * 0.5) * 75.0, (i % 2) * 30.0, i * 60.0)
+		h.set_meta("leg", 1)
+		h.set_meta("off", h.position - v(path[0]))
+		battle.add_child(h)
+		h.look_at(v(path[1]) + h.get_meta("off"))
+		h.reset_physics_interpolation()
+		battle.guests.append(h)
+		battle.targets.append(h)
+	var t := 0.0
+	while not battle.over:
+		var dt: float = await _tick()
+		t += dt
+		while not waves.is_empty() and t >= float(waves[0].when):
+			_wave(waves.pop_front())
+		var flying := battle.guests_flying()
+		var mid := Vector3.ZERO
+		for h: Ship in flying:
+			var leg: int = h.get_meta("leg")
+			var to: Vector3 = v(path[leg]) + (h.get_meta("off") as Vector3)
+			_haul(h, to, dt)
+			mid += h.position
+			if h.position.distance_to(to) < 60.0:
+				if leg + 1 < path.size():
+					h.set_meta("leg", leg + 1)
+				else:
+					home += 1
+					battle.fx.shock(h.position, 90.0)
+					Sound.at("jump", h.position, -4.0, 1.2)
+					h.alive = false
+					h.queue_free()
+		battle.goal_point = mid / flying.size() if not flying.is_empty() else null
+		battle.goal_note = "%d of %d still flying" % [flying.size() + home, count]
+		if flying.size() + home < keep:
+			battle._fail("Too many haulers were lost")
+			return
+		if battle.guests_flying().is_empty():
+			break
+	battle.guests.clear()
+
+func _haul(h: Ship, to: Vector3, dt: float) -> void:
+	var dir := (to - h.position).normalized()
+	h.basis = h.basis.slerp(Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT), 1.0 - exp(-0.8 * dt)).orthonormalized()
+	h.throttle = 0.9
+	h.fly(dt)
+
+## Escape pods with little air left. Fly close to each one to take it aboard.
+func _rescue(r: Dictionary) -> void:
+	var pods: Array[Vector3] = []
+	for p: Array in r.pods:
+		pods.append(v(p))
+		_things.append(_lamp(v(p), Color(1.0, 0.75, 0.3), 4.0))
+	var air: Array[float] = []
+	for i in pods.size():
+		air.append(float(r.seconds) * (0.75 + 0.5 * i / maxf(pods.size() - 1, 1.0)))
+	var got := 0
+	var lost := 0
+	while got + lost < pods.size() and not battle.over:
+		var dt: float = await _tick()
+		var best := -1
+		for i in pods.size():
+			if air[i] <= -900.0:
+				continue
+			air[i] -= dt
+			if _near(pods[i], PICK_UP):
+				got += 1
+				air[i] = -999.0
+				Sound.play("beacon", -5.0, 1.15)
+			elif air[i] <= 0.0:
+				lost += 1
+				air[i] = -999.0
+				Sound.play("deny", -6.0)
+			elif best < 0 or air[i] < air[best]:
+				best = i
+			if air[i] <= -900.0:
+				_things[i].visible = false
+		if best >= 0: # always point at the one with the least air
+			battle.goal_point = pods[best]
+			battle.goal_note = "%d of %d aboard    %s of air" % [got, pods.size(), clock_text(air[best])]
+		if pods.size() - lost < int(r.get("keep", 1)):
+			battle._fail("The pods ran out of air")
+	battle.stats.saved = got
+
+## Watching eyes along a path. Speed and closeness make noise; too much of it and the alarm goes.
+func _sneak(s: Dictionary) -> void:
+	var eyes: Array[Vector3] = []
+	for e: Array in s.eyes:
+		eyes.append(v(e))
+		_things.append(_lamp(v(e), Color(1.0, 0.16, 0.05), 7.0))
+	var seen := 0.0
+	battle.creep = true
+	var path: Array = s.path
+	for i in path.size():
+		var p := v(path[i])
+		battle._set_beacon(p, v(path[mini(i + 1, path.size() - 1)]) + Vector3(0, 0, 0.1))
+		while not _near(p, 60.0) and not battle.over:
+			var dt: float = await _tick()
+			seen = clampf(seen + dt * heard(battle.player, eyes) - dt * 0.06, 0.0, 1.0)
+			battle.goal_note = "Unseen" if seen < 0.05 else "Noticed %d%%" % int(seen * 100.0)
+			if seen >= 1.0:
+				battle.creep = false
+				if not s.has("alarm"):
+					battle._fail("You were seen")
+					return
+				battle.stats.seen = true
+				battle.goal = "They saw you. Fight your way out"
+				Sound.play("alarm", -6.0)
+				Sound.music("battle")
+				battle._set_beacon(null)
+				_wave(s.alarm)
+				await battle._clear_foes()
+				return
+		if battle.over:
+			return
+		Sound.play("tick", -8.0)
+	battle.creep = false
+
+## How fast the watchers become sure, per second.
+static func heard(p: Player, eyes: Array[Vector3]) -> float:
+	var loud := clampf(p.speed / 125.0, 0.25, 2.2) * float(p.fit.get("quiet", 1.0))
+	if p.fire:
+		loud += 1.5
+	var most := 0.0
+	for e in eyes:
+		most = maxf(most, 1.0 - e.distance_to(p.position) / (EYE * clampf(loud, 0.4, 1.8)))
+	return most * 0.9
+
+## Keep the carrier safe until the time is up. Help keeps coming for the other side.
+func _hold(h: Dictionary) -> void:
+	var left: float = h.seconds
+	var next := 0.0
+	var i := 0
+	var waves: Array = h.waves
+	while left > 0.0 and not battle.over:
+		var dt: float = await _tick()
+		left -= dt
+		next -= dt
+		if next <= 0.0 and left > 12.0 and battle.fighters().size() < int(h.get("most", 6)):
+			_wave(waves[i % waves.size()])
+			i += 1
+			next = h.get("every", 18.0)
+		battle.goal_note = clock_text(left)
+	if not battle.over:
+		await battle._clear_foes()
+
+## Things worth a closer look: fly near each and keep it ahead of you for a moment.
+func _scan(s: Dictionary) -> void:
+	var points: Array = s.points
+	var lines: Array = s.get("lines", [])
+	for i in points.size():
+		var p := v(points[i])
+		var mark := _lamp(p, Color(0.35, 0.8, 1.0), 5.0)
+		_things.append(mark)
+		battle.goal_point = p
+		var much := 0.0
+		while much < 1.0 and not battle.over:
+			var dt: float = await _tick()
+			var to := p - battle.player.position
+			var looking: bool = to.length() < SCAN_FAR and (battle.robot or battle.player.ahead().angle_to(to) < 0.5)
+			much = clampf(much + (dt / 2.2 if looking else -dt * 0.5), 0.0, 1.0)
+			battle.goal_note = "%d of %d" % [i + 1, points.size()] + ("    %d%%" % int(much * 100.0) if much > 0.0 else "")
+		if battle.over:
+			return
+		mark.visible = false
+		Sound.play("beacon", -6.0, 1.2)
+		if i < lines.size():
+			battle.tell(lines[i][0], lines[i][1])
+
+func _lamp(p: Vector3, c: Color, r: float) -> Node3D:
+	var n := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = r
+	ball.height = r * 2.0
+	ball.radial_segments = 20
+	ball.rings = 10
+	n.mesh = ball
+	n.material_override = ShipMaterials.glow(c, 3.0)
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.position = p
+	battle.add_child(n)
+	return n

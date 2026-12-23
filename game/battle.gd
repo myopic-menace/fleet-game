@@ -56,6 +56,12 @@ var robot := false
 var one_stage := false # for tests: stop after the first stage played
 var carrier_alarm := 0.0
 var stray_time := 0.0
+var sortie: Sortie # a mission written as steps, or null for the first mission
+var crew := ["Ines", "Tobin"] # who flies along
+var fit := {} # the player's ship and upgrades, from Campaign.fit()
+var creep := false # the test robot should fly quietly
+var guests: Array[Ship] = [] # haulers under our care
+var gone: Array[String] = [] # wingmates shot down for good this mission
 
 var order := Order.FREE
 var _said := {} # when each kind of call was last heard
@@ -84,14 +90,15 @@ func _ready() -> void:
 	add_child(bolts)
 	player = Player.new()
 	player.setup("fighter", self, 0, "You")
+	player.fit_out(fit)
 	player.position = HANGAR
 	player.throttle = 0.0
 	player.speed = 0.0
 	add_child(player)
 	targets.append(player)
 	player.camera.current = true
-	for i in 2:
-		var w := Ship.make("fighter", self, 0, ["Ines", "Tobin"][i])
+	for i in crew.size():
+		var w := Ship.make("fighter", self, 0, crew[i])
 		w.position = Vector3([-70, 70][i], -30, -420)
 		w.regen = 20.0
 		w.damage_scale = 0.55
@@ -122,13 +129,17 @@ func _exit_tree() -> void:
 
 func _run() -> void:
 	await wait(0.6)
-	if stage == Stage.PATROL:
+	if stage == Stage.PATROL and (sortie == null or sortie.at == 0):
 		await _launch()
 	else:
 		player.position = Vector3(120, 40, -480)
 		player.speed = 90.0
 		player.free = true
-	while stage <= Stage.HOME and not over:
+	if sortie:
+		if stage != Stage.HOME:
+			stage = Stage.GUNSHIP # no lessons, and the carrier can be hit
+		await sortie.fly()
+	while sortie == null and stage <= Stage.HOME and not over:
 		_supply()
 		match stage:
 			Stage.PATROL: await _patrol()
@@ -350,8 +361,8 @@ func _supply() -> void:
 	goal_note = ""
 	if stage > Stage.PATROL:
 		player.hull = minf(player.hull + 50.0, player.hull_max)
-		if player.darts < Player.DARTS:
-			player.darts = Player.DARTS
+		if player.darts < player.darts_max:
+			player.darts = player.darts_max
 			if stage > Stage.SCOUTS:
 				say("", "Darts reloaded, hull patched")
 	for w in wings:
@@ -414,7 +425,7 @@ func _on_air(who: String) -> bool:
 	for w in wings:
 		if w.label == who:
 			return not w.has_meta("back")
-	return true
+	return not (who in Campaign.story().wingmates)
 
 func _foe_down(t: Target) -> void:
 	if not t is Torpedo:
@@ -480,7 +491,14 @@ func shake(much: float) -> void:
 	if player and is_instance_valid(player):
 		player.jolt(much)
 
+## Radio from someone here. A wingmate who isn't flying today stays silent.
 func say(who: String, line: String) -> void:
+	if who in Campaign.story().wingmates and not wings.any(func(w: Ship) -> bool: return w.label == who):
+		return
+	tell(who, line)
+
+## Radio from anyone, wherever they are.
+func tell(who: String, line: String) -> void:
 	radio.append({who = who, line = line, left = 2.4 + line.length() * 0.052, new = true, spoken = false})
 
 func ray(a: Vector3, b: Vector3) -> Dictionary:
@@ -505,6 +523,17 @@ func fighters() -> Array[Target]:
 func ours() -> Array[Target]:
 	return _living(0)
 
+func guests_flying() -> Array[Ship]:
+	var found: Array[Ship] = []
+	for g: Variant in guests:
+		if is_instance_valid(g) and g.alive:
+			found.append(g)
+	return found
+
+## What the pause menu calls this part of the mission.
+func stage_name() -> String:
+	return sortie.plan.name if sortie else STAGE_NAMES[stage]
+
 func may_fire(_s: Ship) -> bool:
 	return true
 
@@ -518,7 +547,10 @@ func pick_target(s: Ship) -> Target:
 					on_player += 1
 		if player.alive and player.free and on_player < level.hunters:
 			return player
-		return wings.pick_random()
+		var others := guests_flying()
+		if not others.is_empty() and (wings.is_empty() or _rng.randf() < 0.65):
+			return others.pick_random()
+		return wings.pick_random() if not wings.is_empty() else (player if player.alive else null)
 	var mine := s != player # a wingmate, so orders count
 	if mine:
 		if order == Order.BACK:
@@ -573,8 +605,12 @@ func _physics_process(dt: float) -> void:
 		stats.time += dt
 	targets = _living(0) + _living(1)
 	# wingmates never die here: a beaten one falls back, patches up and returns
-	for w in wings:
+	for w: Ship in wings.duplicate():
+		if sortie and w.hull < 25.0 and w.has_meta("down_before") and not w.has_meta("back"):
+			_send_home(w)
+			continue
 		if w.hull < 25.0 and not w.has_meta("back"):
+			w.set_meta("down_before", true)
 			w.set_meta("back", clock)
 			w.hittable = false
 			if clock - float(_warned.get("fallback", -60.0)) > 50.0:
@@ -612,6 +648,16 @@ func _physics_process(dt: float) -> void:
 			var dir := (to - t).normalized()
 			if dir.y * signf(t.y) > -0.15:
 				bolts.shoot(carrier, t + dir * 9.0, dir, 5.0, 1.7)
+
+## Shot down twice in one campaign mission: they leave the fight and need time to heal.
+func _send_home(w: Ship) -> void:
+	gone.append(w.label)
+	wings.erase(w)
+	fx.explode(w.position, 14.0, w.vel * 0.3)
+	fx.pod(w.position, w.vel * 0.3)
+	say("", w.label + " is out of the fight. The carrier has the pod")
+	w.alive = false
+	w.queue_free()
 
 ## Wingmates warn about what the player may not see.
 func _watch() -> void:

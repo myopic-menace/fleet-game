@@ -147,6 +147,28 @@ func _ready() -> void:
 	m.battle.player.reset_physics_interpolation()
 	await frames(60 * 15)
 	check(m.menu != null and m.battle.over, "landing shows the results")
+	# a campaign mission: start again from a checkpoint, and a wingmate shot down twice
+	m._kept.sortie = "battery"
+	m.start(0)
+	await frames(30)
+	check(m.battle.sortie.at == 0 and m.battle.sortie.checkpoint() == 0, "a campaign mission starts at its start")
+	m.battle.sortie.at = 3
+	m.battle.player_down()
+	await frames(260)
+	await press(JOY_BUTTON_A)
+	await frames(60)
+	check(not m.battle.over and m.battle.sortie.at >= 2 and m.battle.player.free, "and again from its last checkpoint")
+	var w: Ship = m.battle.wings[0]
+	w.hull = 5.0
+	await frames(60 * 15)
+	check(m.battle.wings.size() == 2, "the first time down, a wingmate comes back")
+	w.hull = 5.0
+	await frames(10)
+	check(m.battle.wings.size() == 1 and m.battle.gone == ["Ines"], "the second time, they go home hurt")
+	await frames(30)
+	m.title()
+	m._kept.erase("sortie")
+	await frames(30)
 	print("HANDS ", "PASSED" if bad == 0 else "FAILED %d" % bad)
 	get_tree().quit(bad)
 
