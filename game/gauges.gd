@@ -34,9 +34,9 @@ static func flight(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> void
 	_bar(c, Rect2(x, y + 23 * k, r.size.x, 6 * k), p.speed / float(p.kind.boost), INK)
 	_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD)
 	_text(c, f, Vector2(x, y + 58 * k), "Darts", int(18 * k), INK)
-	var step := minf(15 * k, (r.size.x - 56 * k) / Player.DARTS)
-	for i in Player.DARTS:
-		var at := Vector2(r.end.x - (Player.DARTS - i) * step, y + 45 * k)
+	var step := minf(15 * k, (r.size.x - 56 * k) / p.darts_max)
+	for i in p.darts_max:
+		var at := Vector2(r.end.x - (p.darts_max - i) * step, y + 45 * k)
 		c.draw_rect(Rect2(at, Vector2(step * 0.55, 16 * k)), Hud.GOLD if i < p.darts else Color(0.1, 0.2, 0.3, 0.7))
 
 static func radar(c: CanvasItem, battle: Battle, mid: Vector2, r: float, back: bool) -> void:
@@ -51,7 +51,7 @@ static func radar(c: CanvasItem, battle: Battle, mid: Vector2, r: float, back: b
 	var dots: Array = []
 	for z in [-300, 0, 104, 250]:
 		dots.append([Vector3(0, 0, z), Color(0.55, 0.8, 1.0, 0.45), 5.0])
-	for w in battle.wings:
+	for w: Ship in battle.wings + battle.guests_flying():
 		dots.append([w.global_position, Hud.BLUE, 3.6])
 	for t in battle.theirs():
 		if t.on_map:

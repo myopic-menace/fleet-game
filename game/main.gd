@@ -42,6 +42,8 @@ func _ready() -> void:
 			Settings.data.level = a.get_slice("=", 1)
 		elif a.begins_with("--stage="):
 			_kept.stage = int(a.get_slice("=", 1))
+		elif a.begins_with("--sortie="):
+			_kept.sortie = a.get_slice("=", 1)
 	world = World.new()
 	add_child(world)
 	title_cam = Camera3D.new()
@@ -58,7 +60,7 @@ func _ready() -> void:
 	shade.z_index = 10
 	ui.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if _robot or _kept.has("stage"):
+	if _robot or _kept.has("stage") or _kept.has("sortie"):
 		start(_kept.get("stage", 0))
 	else:
 		title()
@@ -125,6 +127,16 @@ func start(from: int, keep := {}) -> void:
 	battle.robot = _robot
 	battle.one_stage = _kept.has("one")
 	battle.stage = from as Battle.Stage
+	if _kept.has("sortie"):
+		var c := Campaign.new()
+		battle.sortie = Sortie.new()
+		battle.sortie.battle = battle
+		battle.sortie.plan = Campaign.mission(_kept.sortie)
+		battle.sortie.campaign = c
+		battle.sortie.begin_at(keep.get("step", 0))
+		battle.add_child(battle.sortie)
+		battle.crew = c.crew()
+		battle.fit = c.fit()
 	if not keep.is_empty():
 		battle.stats = keep.stats
 		battle.carrier_hull = keep.hull
@@ -157,7 +169,7 @@ func pause() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
-	_menu("Paused", Battle.STAGE_NAMES[battle.stage], [["Resume", resume], ["Restart this stage", retry], ["Settings", settings.bind(pause)], ["Leave the mission", title]], resume)
+	_menu("Paused", battle.stage_name(), [["Resume", resume], ["Restart this stage", retry], ["Settings", settings.bind(pause)], ["Leave the mission", title]], resume)
 
 func resume() -> void:
 	_close()
@@ -168,11 +180,14 @@ func resume() -> void:
 func retry() -> void:
 	var s := battle.stats
 	s.retries += 1
-	start(battle.stage, {stats = s, hull = maxf(battle.carrier_hull, 70.0)})
+	var keep := {stats = s, hull = maxf(battle.carrier_hull, 70.0)}
+	if battle.sortie:
+		keep.step = battle.sortie.checkpoint()
+	start(0 if battle.sortie else battle.stage, keep)
 
 func _lost(why: String) -> void:
 	if _robot:
-		print("ROBOT LOST ", why, " in ", Battle.STAGE_NAMES[battle.stage], " ", battle.stats)
+		print("ROBOT LOST ", why, " in ", battle.stage_name(), " ", battle.stats)
 		if battle.stats.retries < 6:
 			retry()
 		else:
@@ -181,7 +196,7 @@ func _lost(why: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
 	hud.visible = false
-	_menu(why, "Start again from: " + Battle.STAGE_NAMES[battle.stage], [["Try again", retry], ["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", title]], Callable())
+	_menu(why, "Start again from: " + battle.stage_name(), [["Try again", retry], ["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", title]], Callable())
 
 func _won(_ok: bool) -> void:
 	var s := battle.stats

@@ -170,7 +170,7 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			continue
 		if t != pl.target:
 			_bracket(pl, t, s, mid, false)
-	for w in battle.wings:
+	for w: Ship in battle.wings + battle.guests_flying():
 		var p: Variant = _spot(where(w) + pl.camera.global_basis.y * 9.0)
 		if p != null:
 			var q: Vector2 = p

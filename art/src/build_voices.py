@@ -35,6 +35,18 @@ def lines():
         for who, said in json.load(open(path)).items():
             for line in said:
                 found[key(who, line)] = (who, line)
+    # the story: every ["Name", "words"] pair, wherever it stands
+    def walk(x):
+        if isinstance(x, dict):
+            for y in x.values():
+                walk(y)
+        elif isinstance(x, list):
+            if len(x) == 2 and all(isinstance(y, str) for y in x) and x[0] in CAST:
+                found[key(*x)] = tuple(x)
+            else:
+                for y in x:
+                    walk(y)
+    walk(json.load(open(os.path.join(ROOT, 'game/story-SPOILERS.json'))))
     return found
 
 

@@ -1,0 +1,84 @@
+extends SceneTree
+## Random players take the campaign from start to end, saving and loading as they go.
+## godot --headless --path game -s res://tests/campaign.gd
+
+var bad := 0
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		bad += 1
+		print("WRONG ", what)
+
+func _init() -> void:
+	var file := "user://campaign_test.json"
+	var story := Campaign.story()
+	for id: String in story.missions:
+		var m: Dictionary = story.missions[id]
+		check(m.has("steps") or m.has("first"), id + " can be flown")
+		for r: String in m.get("needs", []):
+			for w in r.split("|"):
+				check(known(w.trim_prefix("!"), story), id + " needs something that exists: " + w)
+		if m.has("ship"):
+			check(Campaign.SHIPS.has(m.ship), id + " gives a real ship")
+	var seen := {}
+	for run in 300:
+		seed(run)
+		var c := Campaign.new()
+		var steps := 0
+		while not c.ended():
+			steps += 1
+			if steps > 200:
+				check(false, "run %d never ends" % run)
+				break
+			if c.state.asked != "":
+				check(c.open().is_empty(), "nothing opens before the answer")
+				check(not c.answer(9), "an answer that is not there")
+				check(c.answer(randi() % c.question().options.size()), "answer")
+				continue
+			var now := c.open()
+			check(not now.is_empty(), "always somewhere to go")
+			if now.is_empty():
+				break
+			var crew := c.crew()
+			check(crew.size() <= 2, "two seats")
+			for p: String in crew:
+				check(not c.state.healing.has(p), "nobody hurt flies")
+			var id: String = now.pick_random()
+			seen[id] = true
+			c.finish(id, crew.filter(func(_p: String) -> bool: return randf() < 0.4))
+			var parts: int = c.state.parts
+			c.finish(id)
+			check(parts == c.state.parts, "a mission pays once")
+			for u: String in Campaign.UPGRADES:
+				if randf() < 0.5:
+					c.buy(u)
+			check(c.state.parts >= 0, "parts never below zero")
+			c.pick_ship(c.state.ships.pick_random())
+			c.put_on_wing(c.state.people.pick_random(), randi() % 2)
+			check(c.crew().size() == mini(c.healthy().size(), 2) and (c.crew().size() < 2 or c.crew()[0] != c.crew()[1]), "wing stays sensible")
+			if run % 10 == 0:
+				check(c.save(file), "saves")
+				var back := Campaign.read(file)
+				check(back != null and JSON.stringify(back.state) == JSON.stringify(c.state) and back.fit() == c.fit(), "comes back the same")
+	for id: String in story.missions:
+		check(seen.has(id), id + " is reached by someone")
+	# healing takes two missions
+	var h := Campaign.new()
+	h.finish("morning", ["Ines"])
+	check(h.crew() == ["Tobin"], "Ines rests")
+	h.finish("battery")
+	check(h.crew() == ["Tobin"], "Ines still rests")
+	h.finish("haulers")
+	check("Ines" in h.crew(), "Ines is back")
+	# a broken save falls back to the one before
+	h.save(file)
+	h.save(file)
+	FileAccess.open(file, FileAccess.WRITE).store_string("{broken")
+	check(Campaign.read(file) != null, "a broken save falls back")
+	for f in [file, file + ".old"]:
+		DirAccess.remove_absolute(f)
+	print("CAMPAIGN PASSED" if bad == 0 else "CAMPAIGN FAILED %d" % bad)
+	quit(bad)
+
+func known(w: String, story: Dictionary) -> bool:
+	return story.missions.has(w) or JSON.stringify(story).contains('"flags":"%s"' % w)

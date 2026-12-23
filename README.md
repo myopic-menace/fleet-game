@@ -16,6 +16,8 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 
 **Voices:** `build_voices.py` speaks every `say("Name", "words")` line and every line in `art/voice/`. `add_recordings.py` swaps in a real recording. Files with SPOILERS in the name hold story lines the owner has not heard yet: never quote them in pull requests, releases or messages.
 
+**Campaign (being built, not in the menus yet):** `game/campaign.gd` holds the rules, `game/sortie.gd` flies missions written as steps in `game/story-SPOILERS.json`. Try one with `--sortie=NAME`. Tests: `tests/campaign.gd` and `tools/fly_sorties.sh`.
+
 **Useful arguments** (after `--`): `--stage=N` starts at a stage, `--look=deck|high|ultra`, `--level=easy|normal|hard`, `--robot` lets the robot fly.
 
 **Release:** raise the version in `game/project.godot` and `game/main.gd`, add `docs/changelog/<version>.md`, and merge to main. The Release workflow publishes it once per version.
