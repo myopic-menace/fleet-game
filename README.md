@@ -7,11 +7,14 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 | `game/` | The Godot project |
 | `game/tests/` | Pictures and licence helpers, left out of the exported game |
 | `art/src/` | Scripts that build every model, texture and sound. Nothing is drawn by hand |
+| `art/voice/` | Short radio calls to speak, and the list of real recordings |
 | `release/` | Installer, Steam artwork, the zip's README |
 | `tools/play_through.sh` | A robot pilot flies every stage without a picture |
 | `tools/package.sh` | Builds the Linux zip |
 
 **Art:** needs Python 3.13 with `bpy`, `numpy` and `pillow`. Run `python art/src/build_models.py [names]`, `build_textures.py` or `build_audio.py`.
+
+**Voices:** `build_voices.py` speaks every `say("Name", "words")` line and every line in `art/voice/`. `add_recordings.py` swaps in a real recording. Files with SPOILERS in the name hold story lines the owner has not heard yet: never quote them in pull requests, releases or messages.
 
 **Useful arguments** (after `--`): `--stage=N` starts at a stage, `--look=deck|high|ultra`, `--level=easy|normal|hard`, `--robot` lets the robot fly.
 

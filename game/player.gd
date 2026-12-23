@@ -11,6 +11,9 @@ var target: Target
 var lock := 0.0
 var darts := DARTS
 var cursor := Vector2.ZERO # mouse stick
+var choosing := false # the orders wheel is open
+var choice := -1 # up, right, down, left
+var _push := Vector2.ZERO
 var gliding := false # the carrier is bringing us in
 var free := false # false while the launch or landing flies itself
 var lead := Vector3.ZERO
@@ -70,11 +73,23 @@ func swap_view() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if choosing:
+			_push = (_push + e.relative * 0.012).limit_length(1.0)
+			return
 		cursor += e.relative * 0.0032 * float(Settings.data.mouse)
 		cursor = cursor.limit_length(1.0)
 	if not free or robot:
 		return
-	if e.is_action_pressed("view"):
+	if e.is_action_pressed("orders") and not out:
+		choosing = true
+		_push = Vector2.ZERO
+		choice = -1
+		cursor = Vector2.ZERO
+		Sound.play("click", -10.0)
+	elif e.is_action_released("orders") and choosing:
+		choosing = false
+		battle.give_order(choice)
+	elif e.is_action_pressed("view"):
 		swap_view()
 	elif e.is_action_pressed("next_target"):
 		pick(true)
@@ -135,7 +150,31 @@ func _physics_process(dt: float) -> void:
 	if position.length() > 2900.0:
 		battle.stray(dt)
 
+## While the orders wheel is open: which way is it pushed? The D-pad picks outright, stick and mouse by direction.
+func _choose() -> void:
+	var way := Input.get_vector("steer_left", "steer_right", "steer_up", "steer_down")
+	if way.length() < 0.5:
+		way = _push
+	var pad := Vector2(Input.get_axis("pick_left", "pick_right"), Input.get_axis("pick_up", "pick_down"))
+	if pad != Vector2.ZERO:
+		way = pad
+	if way.length() < 0.4:
+		return
+	var was := choice
+	if absf(way.x) > absf(way.y):
+		choice = 1 if way.x > 0.0 else 3
+	else:
+		choice = 0 if way.y < 0.0 else 2
+	if choice != was:
+		Sound.play("tick", -10.0)
+
 func _sticks(dt: float) -> void:
+	if choosing:
+		_choose()
+		stick = Vector2.ZERO
+		roll = 0.0
+		fire = false
+		return
 	var pad := Vector2(Input.get_axis("steer_left", "steer_right"), Input.get_axis("steer_down", "steer_up"))
 	pad = pad.limit_length(1.0)
 	pad *= pad.length() * float(Settings.data.stick) # gentle near the middle
@@ -227,6 +266,7 @@ func take_hit(damage: float, at: Vector3, from: Target) -> void:
 		Sound.play("alarm", -8.0)
 
 func _die(_from: Target) -> void:
+	choosing = false
 	out = true
 	fire = false
 	battle.fx.explode(position, 16.0, vel * 0.3)

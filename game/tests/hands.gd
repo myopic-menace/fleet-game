@@ -104,6 +104,20 @@ func _ready() -> void:
 	check(p.cockpit != inside, "Y switches view")
 	await key(KEY_V)
 	check(p.cockpit == inside and not Controls.pad, "V switches back, and names follow the keyboard")
+	for k in 4:
+		var e := InputEventJoypadButton.new()
+		e.button_index = JOY_BUTTON_LEFT_SHOULDER
+		e.pressed = true
+		Input.parse_input_event(e)
+		await frames(4)
+		check(p.choosing and Engine.time_scale < 0.5, "holding LB opens the wheel and slows time")
+		await press([JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT][k])
+		e = e.duplicate()
+		e.pressed = false
+		Input.parse_input_event(e)
+		await frames(4)
+		check(not p.choosing and Engine.time_scale == 1.0 and int(m.battle.order) == k, "order given: " + Battle.ORDER_NAMES[k])
+	check(Sound.speak("Ines", "On your wing.") > 0.3, "lines are spoken")
 	await press(JOY_BUTTON_START)
 	check(get_tree().paused and m.menu != null, "pause")
 	await press(JOY_BUTTON_B)

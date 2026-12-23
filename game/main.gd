@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.1.0"
+const VERSION := "0.2.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -14,6 +14,7 @@ const FIELDS := [
 	["smooth", "Keep it smooth", [true, false], ["On", "Off"]],
 	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
 	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
+	["voices", "Voices", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
 ]
 
 var world: World
@@ -111,7 +112,7 @@ func title_menu() -> void:
 
 func brief() -> void:
 	var k := Controls.names()
-	var lines := [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Target ahead", k.near_target], ["Switch view", k.view]]
+	var lines := [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
 	_menu("Lark One", "You fly escort for a carrier. Launch, fly the morning circuit, and bring everyone home.", [["Launch", start.bind(0)], ["Back", title]], title, lines)
 
 func start(from: int, keep := {}) -> void:
@@ -306,7 +307,7 @@ func settings(back: Callable) -> void:
 	var first: Button = null
 	for f in FIELDS:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(500, 42)
+		b.custom_minimum_size = Vector2(500, 40)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.text = f[1]
 		var v := Label.new()

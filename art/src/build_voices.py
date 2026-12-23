@@ -1,0 +1,80 @@
+"""Speaks every line in the game into game/voices, one small file per line.
+
+    python art/src/build_voices.py FOLDER_WITH_KOKORO [--all]
+
+Lines come from say("Name", "words") in the game's scripts and from art/voice/*.json.
+A real recording always wins: put NAME/words.wav files through art/src/add_recordings.py and
+they are listed in art/voice/recorded.txt, which this script leaves alone.
+The voice maker is Kokoro 82M (Apache 2.0): kokoro-v1.0.onnx and voices-v1.0.bin from
+github.com/thewh1teagle/kokoro-onnx, release model-files-v1.0. Needs kokoro-onnx, soundfile and ffmpeg.
+"""
+import glob, hashlib, json, os, re, subprocess, sys, tempfile
+import numpy as np
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
+OUT = os.path.join(ROOT, 'game/voices')
+# voice, or two voices mixed by share; speed
+CAST = {
+    'Captain Adeyemi': ({'bm_george': 1.0}, 0.94),
+    'Ines': ({'bf_emma': 0.6, 'af_heart': 0.4}, 1.1),
+    'Tobin': ({'am_puck': 0.7, 'bm_fable': 0.3}, 1.12),
+    'Raider leader': ({'am_onyx': 0.6, 'bm_lewis': 0.4}, 0.9),
+}
+
+
+def key(who, line):
+    return hashlib.md5((who + '|' + line).encode()).hexdigest()[:12]
+
+
+def lines():
+    found = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, 'game/*.gd'))):
+        for who, line in re.findall(r'say\("([^"]+)", "([^"]+)"', open(path).read()):
+            found[key(who, line)] = (who, line)
+    for path in sorted(glob.glob(os.path.join(ROOT, 'art/voice/*.json'))):
+        for who, said in json.load(open(path)).items():
+            for line in said:
+                found[key(who, line)] = (who, line)
+    return found
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    from kokoro_onnx import Kokoro
+    import soundfile
+    engine = Kokoro(os.path.join(sys.argv[1], 'kokoro-v1.0.onnx'), os.path.join(sys.argv[1], 'voices-v1.0.bin'))
+    listed = os.path.join(ROOT, 'art/voice/recorded.txt')
+    recorded = set(open(listed).read().split()) if os.path.exists(listed) else set()
+    os.makedirs(OUT, exist_ok=True)
+    want = lines()
+    for old in glob.glob(OUT + '/*.ogg'):
+        name = os.path.basename(old)[:-4]
+        if name not in want and name not in recorded:
+            os.remove(old)
+    made = 0
+    for name, (who, line) in want.items():
+        path = os.path.join(OUT, name + '.ogg')
+        if name in recorded or (os.path.exists(path) and '--all' not in sys.argv):
+            continue
+        mix, speed = CAST[who]
+        style = sum(engine.get_voice_style(v) * share for v, share in mix.items())
+        british = max(mix, key=mix.get)[0] == 'b'
+        sound, rate = engine.create(line, voice=style.astype(np.float32), speed=speed, lang='en-gb' if british else 'en-us')
+        with tempfile.NamedTemporaryFile(suffix='.wav') as t:
+            soundfile.write(t.name, sound, rate)
+            radio(t.name, path)
+        made += 1
+    print(made, 'made,', len(want), 'lines in all')
+
+
+def radio(src, path):
+    """The sound of a ship's radio: narrow, close and a little rough."""
+    chain = ('silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
+             'highpass=f=240,lowpass=f=4600,equalizer=f=1900:t=q:w=1:g=4,acompressor=threshold=0.09:ratio=4:attack=4:release=90:makeup=3,'
+             'asoftclip=type=tanh:threshold=0.8,loudnorm=I=-17:TP=-2,aresample=24000')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', chain, '-ac', '1', '-c:a', 'libvorbis', '-q:a', '4', path], check=True)
+
+
+if __name__ == '__main__':
+    main()

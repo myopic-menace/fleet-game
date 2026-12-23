@@ -11,4 +11,5 @@ Playing with a controller
 Picture quality is chosen for your computer the first time. Change it under Settings > Picture.
 
 Fleet is made with the Godot Engine (MIT licence) and the Saira typeface (SIL Open Font Licence).
+Voices are made with Kokoro 82M (Apache 2.0 licence).
 See LICENSES.txt.

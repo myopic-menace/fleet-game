@@ -11,6 +11,8 @@ var _engine: AudioStreamPlayer
 var _burn: AudioStreamPlayer
 var _calm: AudioStreamPlayer
 var _fight: AudioStreamPlayer
+var _voice: AudioStreamPlayer
+var _duck := 0.0
 var _mood := ""
 var _burning := false
 
@@ -18,7 +20,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	for n in NAMES:
 		_clips[n] = load("res://audio/%s.wav" % n)
-	for b in ["Music", "Effects"]:
+	for b in ["Music", "Effects", "Voices"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
 	var lim := AudioEffectHardLimiter.new()
@@ -37,6 +39,9 @@ func _ready() -> void:
 		p.attenuation_filter_cutoff_hz = 9000.0
 		add_child(p)
 		_far.append(p)
+	_voice = AudioStreamPlayer.new()
+	_voice.bus = "Voices"
+	add_child(_voice)
 	_engine = _loop("engine", "Effects")
 	_burn = _loop("burn", "Effects")
 	_calm = _loop("music_calm", "Music")
@@ -57,6 +62,7 @@ func _loop(n: String, bus: String) -> AudioStreamPlayer:
 func _levels() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Settings.data.volume, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(Settings.data.music, 0.0001)))
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Voices"), linear_to_db(maxf(Settings.data.voices, 0.0001)))
 
 func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	_i = (_i + 1) % _flat.size()
@@ -65,6 +71,18 @@ func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	p.volume_db = db
 	p.pitch_scale = pitch
 	p.play()
+
+## Speaks a line if there is a recording of it. Returns its length in seconds, or 0.
+func speak(who: String, line: String) -> float:
+	var path := "res://voices/%s.ogg" % (who + "|" + line).md5_text().substr(0, 12)
+	if who == "" or not ResourceLoader.exists(path):
+		return 0.0
+	_voice.stream = load(path)
+	_voice.play()
+	return _voice.stream.get_length()
+
+func hush() -> void:
+	_voice.stop()
 
 func at(n: String, where: Vector3, db := 0.0, pitch := 1.0) -> void:
 	_j = (_j + 1) % _far.size()
@@ -89,6 +107,7 @@ func engine(power: float, boosting: bool) -> void:
 
 func quiet() -> void:
 	_engine.stop()
+	_voice.stop()
 	_burn.stop()
 
 func music(mood: String) -> void:
@@ -98,6 +117,11 @@ func music(mood: String) -> void:
 	_mood = mood
 
 func _process(dt: float) -> void:
+	_voice.stream_paused = get_tree().paused
+	# the music and the engine step back while someone talks
+	_duck = move_toward(_duck, 1.0 if _voice.playing and not get_tree().paused else 0.0, dt * 4.0)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(Settings.data.music, 0.0001)) - 7.0 * _duck)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Effects"), -4.0 * _duck)
 	_calm.volume_db = move_toward(_calm.volume_db, -7.0 if _mood == "calm" else -60.0, dt * (22.0 if _mood == "calm" else 14.0))
 	_fight.volume_db = move_toward(_fight.volume_db, -8.0 if _mood == "battle" else -60.0, dt * (30.0 if _mood == "battle" else 14.0))
 	if get_tree().paused:

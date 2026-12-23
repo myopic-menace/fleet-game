@@ -50,6 +50,7 @@ func _teach() -> void:
 		["boost", "Hold %s to boost    %s to roll" % [k.boost, k.roll], battle.stage == Battle.Stage.PATROL and _hints_shown.has("steer")],
 		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
 		["fire", "%s to fire    %s to target what is ahead of you" % [k.fire, k.near_target], battle.stage == Battle.Stage.SCOUTS and not battle.theirs().is_empty()],
+		["orders", "Hold %s to give your wingmates an order" % k.orders, battle.stage == Battle.Stage.WAVE and _hints_shown.has("fire")],
 		["dart", "%s to launch a dart once the diamond closes" % k.dart, battle.stage == Battle.Stage.WAVE and battle.player.lock >= 1.0],
 	]
 	for t in tips:
@@ -98,6 +99,10 @@ func _draw() -> void:
 			_gauges(pl, s)
 	_orders(s)
 	_radio(s)
+	if pl.choosing:
+		_wheel(pl, mid)
+	elif battle.order != Battle.Order.FREE and pl.free and not pl.out:
+		text(Vector2(34, s.y * 0.5 if pl.cockpit else s.y - 130), "Larks: " + Battle.ORDER_NAMES[battle.order].to_lower(), 18, BLUE)
 	if hint_left > 0.0:
 		var a := minf(hint_left, 1.0)
 		var w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
@@ -106,6 +111,21 @@ func _draw() -> void:
 		text(Vector2(mid.x, y), hint, 21, Color(INK, a), HORIZONTAL_ALIGNMENT_CENTER)
 	if battle.stray_time > 0.0:
 		text(Vector2(mid.x, s.y * 0.3), "Too far out. Turning you back", 24, FOE, HORIZONTAL_ALIGNMENT_CENTER, bold)
+
+func _wheel(pl: Player, mid: Vector2) -> void:
+	draw_circle(mid, 74, Color(0.015, 0.05, 0.1, 0.72), true, -1.0, true)
+	draw_arc(mid, 74, 0, TAU, 72, Color(BLUE, 0.7), 2.0, true)
+	text(mid + Vector2(0, -2), "Fight", 18, GOLD if pl.choice < 0 else Color(INK, 0.6), HORIZONTAL_ALIGNMENT_CENTER)
+	text(mid + Vector2(0, 19), "freely", 18, GOLD if pl.choice < 0 else Color(INK, 0.6), HORIZONTAL_ALIGNMENT_CENTER)
+	for k in 4:
+		var on := pl.choice == k
+		var d := Vector2.from_angle(k * PI / 2 - PI / 2)
+		draw_colored_polygon(PackedVector2Array([mid + d * 68, mid + d * 52 + d.orthogonal() * 9, mid + d * 52 - d.orthogonal() * 9]), GOLD if on else Color(BLUE, 0.8))
+		var f := bold if on else font
+		var wide := f.get_string_size(Battle.ORDER_NAMES[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		var at := mid + Vector2(d.x * (104 + wide * 0.5), d.y * 112)
+		draw_style_box(_pill(0.8), Rect2(at.x - wide * 0.5 - 18, at.y - 20, wide + 36, 40))
+		text(at + Vector2(0, 8), Battle.ORDER_NAMES[k], 22, GOLD if on else INK, HORIZONTAL_ALIGNMENT_CENTER, f)
 
 func _pill(a: float) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
