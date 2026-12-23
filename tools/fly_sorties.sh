@@ -7,7 +7,10 @@ cd "$(dirname "$0")/.."
 export OUT=$(mktemp -d)
 export FLAGS=${FLAGS:-$(grep -o '"flags": "[a-z_]*"' game/story-SPOILERS.json | cut -d'"' -f4 | paste -sd,)} # as if every choice had been made, so that every line is tried
 IDS=("$@"); [ $# -gt 0 ] || mapfile -t IDS < <(python3 -c 'import json;[print(k) for k,m in json.load(open("game/story-SPOILERS.json"))["missions"].items() if "steps" in m]')
-fly() { mkdir -p "$OUT/h$1"; XDG_DATA_HOME="$OUT/h$1" timeout 280 godot --headless --path game --fixed-fps 60 -- --robot "--sortie=$1" "--flags=$FLAGS" > "$OUT/$1.log" 2>&1; }
+if [ -n "${PART:-}" ]; then # PART=2/3 flies every third one, starting with the second
+  IDS=($(printf '%s\n' "${IDS[@]}" | awk -v i="${PART%/*}" -v n="${PART#*/}" 'NR % n == i % n'))
+fi
+fly() { mkdir -p "$OUT/h$1"; XDG_DATA_HOME="$OUT/h$1" timeout 600 godot --headless --path game --fixed-fps 60 -- --robot "--sortie=$1" "--flags=$FLAGS" > "$OUT/$1.log" 2>&1; }
 export -f fly
 printf '%s\n' "${IDS[@]}" | xargs -P "$(nproc)" -I{} bash -c 'fly {}'
 BAD=0

@@ -111,7 +111,7 @@ func setup(id: String, at := "go") -> void:
 	var locked := Modes.SHIP_KEYS.keys().filter(func(s: String) -> bool: return not s in ships)
 	if not locked.is_empty():
 		ship_notes = ship_notes.map(func(s: String) -> String: return s + ". For another ship: " + Modes.SHIP_KEYS[locked[0]].to_lower())
-	var places: Array = World.all_places() if id in ["race", "skirmish", "hare"] else World.open_places()
+	var places: Array = World.all_places() if id in ["race", "skirmish", "hare", "draw"] else World.open_places()
 	Records.know(main.campaign)
 	if "orchard" in Records.data.known:
 		places.append("orchard")
@@ -161,10 +161,16 @@ func setup(id: String, at := "go") -> void:
 		main.world.go(place)
 		var pars := Modes.pars(Modes.course(place, main.world), place)
 		for p: String in places:
+			if own(p):
+				var t := Records.best("race:own_" + p)
+				notes.append("%d rings.%s" % [Records.data.own[p].size() - 1, " Your best: " + clock(t) if t > 0.0 else " Nobody has flown it yet"])
+				continue
 			var b := Records.best("race:" + p)
 			notes.append("Gold %s, silver %s, bronze %s.%s" % [clock(pars[2]), clock(pars[1]), clock(pars[0]), " Your best: %s%s" % [clock(b), (", " + Records.MEDALS[Records.medal("race:" + p)].to_lower()) if Records.medal("race:" + p) > 0 else ""] if b > 0.0 else ""])
-		turn.call("place", "Course", places, places.map(func(p: String) -> String: return Modes.COURSES[p]), notes)
+		turn.call("place", "Course", places, places.map(func(p: String) -> String: return Modes.COURSES[p] if not own(p) else "Your own, " + World.PLACES[p].name), notes)
 		go.about = notes[places.find(place)]
+		if Records.data.own.has(place):
+			turn.call("rings", "Rings", ["usual", "own"], ["The usual ones", "Your own"], "This place has a course that you drew yourself")
 	elif k.place:
 		main.world.go(place)
 		var about: Variant = "Where to fly"
@@ -194,7 +200,7 @@ func setup(id: String, at := "go") -> void:
 		var g: String = pick(id, "giant", "gunship")
 		var giants: Array = Modes.GIANTS.keys().filter(func(x: String) -> bool: return x != "mill" or "everybody" in Records.data.known)
 		turn.call("giant", "Against", giants, giants.map(func(x: String) -> String: return Modes.GIANTS[x]), giants.map(func(x: String) -> String: return Modes.GIANT_NOTES[x]))
-		go.about = "Bronze under %s, silver under %s, gold under %s" % Modes.HUNT_PAR[g].map(func(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60])
+		go.about = "Bronze under %s, silver under %s, gold under %s" % Modes.hunt_par(g).map(func(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60])
 	main.list(k.name, sub, rows, open.bind(id), at)
 
 func _go(id: String) -> void:
@@ -209,8 +215,10 @@ func _go(id: String) -> void:
 		war_map()
 		return
 	var m := {id = id, ship = pick(id, "ship", "lark") if id != "guns" else "lark", place = pick(id, "place", "home"), crew = pair().slice(0, int(pick(id, "wing", 2)))}
-	if id in ["race", "wander", "hare"]:
+	if id in ["race", "wander", "hare", "draw"]:
 		m.crew = []
+		if id == "race" and own(m.place):
+			m.own = true
 	elif id == "daily":
 		m.merge(Modes.daily(Modes.today()), true)
 	elif id == "week":
@@ -227,6 +235,10 @@ func _go(id: String) -> void:
 	if not m.ship in Campaign.SHIPS:
 		m.ship = "lark"
 	fly(m)
+
+## Whether the race here goes through rings of your own.
+func own(place: String) -> bool:
+	return Records.data.own.has(place) and pick("race", "rings", "usual") == "own"
 
 func fly(m: Dictionary) -> void:
 	if not m.has("seed") or m.id in ["siege", "guns", "skirmish", "pods", "hare"]:
@@ -495,8 +507,25 @@ func over(won: bool, why: String) -> void:
 				head = "The line held"
 				fresh = Records.beat(key + ":points", b.points)
 				Records.beat(key, left)
+		"draw":
+			head = "%d rings" % int(s.get("rings", 0))
+			put("race", "rings", "own")
+			put("race", "place", m.place)
+			Records.save()
+			Sound.sting("win")
+			main.result("Your own race", "%s, %s" % [head, World.PLACES[m.place].name], [["Race it now", fly.bind({id = "race", ship = m.ship, place = m.place, own = true, crew = []})], ["Draw it again", again], ["The simulator", open.bind("draw")]], [])
+			return
 		"race":
-			if won:
+			if won and m.get("own", false):
+				key = "race:own_" + String(m.place)
+				head = "%.2f seconds" % s.course
+				fresh = Records.beat(key, s.course, true)
+				if fresh:
+					Records.data.splits["own_" + String(m.place)] = s.splits
+					Records.keep_ghost("own_" + String(m.place), s.path)
+				lines = [["Best", "%.2f" % Records.best(key)]]
+				key = "" # no medals for a course that you made yourself
+			elif won:
 				var pts: Array = b.sortie.plan.steps[0].course
 				var pars := Modes.pars(pts, m.place)
 				key = "race:" + m.place
@@ -514,13 +543,13 @@ func over(won: bool, why: String) -> void:
 		"hunt":
 			if won:
 				var g: String = m.get("giant", "gunship")
-				key = "hunt" if g == "gunship" else "hunt:" + g
-				medal = Modes.medal(s.time, Modes.HUNT_PAR[g], true)
+				key = "hunt" if g == "gunship" else ("hunt:" + g if g != "all" else "hunt:all%d" % Modes._known_giants().size())
+				medal = Modes.medal(s.time, Modes.hunt_par(g), true)
 				head = "Down in " + clock(s.time)
 				fresh = Records.beat(key, s.time, true)
 				lines = [["Best", clock(Records.best(key))]]
 				if medal < 3:
-					lines.append([Records.MEDALS[medal + 1] + " needs", clock(Modes.HUNT_PAR[g][medal])])
+					lines.append([Records.MEDALS[medal + 1] + " needs", clock(Modes.hunt_par(g)[medal])])
 				elif Records.open_ship("comet"):
 					ship = "comet"
 		"ladder":

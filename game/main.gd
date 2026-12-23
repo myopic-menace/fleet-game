@@ -63,6 +63,8 @@ func _ready() -> void:
 			_kept.flags = a.get_slice("=", 1).split(",")
 		elif a == "--friend": # the robot sits at the turret too
 			_kept.friend = true
+		elif a.begins_with("--crew="): # Rook+Linnet, with full trust
+			_kept.crew = Array(a.get_slice("=", 1).split("+"))
 		elif a.begins_with("--mode="): # such as siege, race:reef, daily:2026-12-25, run:fight:5
 			_kept.mode = a.get_slice("=", 1)
 		elif a.begins_with("--grudge="): # who turns up, and how often they were beaten before: Zero:2
@@ -216,12 +218,17 @@ func _so_far() -> String:
 
 func _new_game() -> void:
 	if campaign:
-		_menu("Start over?", "Your saved game will be replaced.", [["Keep my game", title], ["Start over", _begin]], title)
+		var ways := [["Keep my game", title], ["Start over", _begin]]
+		var words := "Your saved game will be replaced."
+		if campaign.can_go_again():
+			ways.insert(1, ["Fly it again with my ships", _begin.bind(campaign)])
+			words += " Fly it again to keep your ships, parts, colours and stars, against sharper pilots. Other answers open other flights."
+		_menu("Start over?", words, ways, title)
 	else:
 		_begin()
 
-func _begin() -> void:
-	campaign = Campaign.new()
+func _begin(from: Campaign = null) -> void:
+	campaign = from.again() if from else Campaign.new()
 	campaign.save()
 	opening()
 
@@ -302,7 +309,7 @@ func map() -> void:
 	if not campaign.state.done.is_empty():
 		buttons.insert(1, ["Fly again", again])
 		buttons.insert(2, ["The log", captains_log])
-		_corner(Vector2(40, 96), "%d of %d stars" % [campaign.star_count(), campaign.state.done.size() * 3], 18, Color(0.68, 0.82, 0.93))
+		_corner(Vector2(40, 96), "%d of %d stars" % [campaign.star_count(), campaign.star_most()], 18, Color(0.68, 0.82, 0.93))
 	if not campaign.left_over().is_empty():
 		buttons.insert(1, ["Side jobs  %d" % campaign.left_over().size(), side_jobs])
 	for it: Array in buttons:
@@ -433,7 +440,7 @@ func _ask() -> void:
 		_enter(m)
 	var items := []
 	for i in q.options.size():
-		items.append([q.options[i].name, _answer.bind(i)])
+		items.append([q.options[i].name + ("   (last time)" if campaign.said_before(q.options[i]) else ""), _answer.bind(i)])
 	var box := _menu("", "", items, Callable())
 	box.add_theme_constant_override("separation", 12)
 	box.offset_top = 240
@@ -670,6 +677,7 @@ func start(from: int, keep := {}) -> void:
 		battle.sortie.battle = battle
 		battle.sortie.plan = Campaign.mission(id)
 		battle.sortie.campaign = c
+		battle.keener = 0.08 * mini(c.state.round - 1, 3)
 		battle.sortie.begin_at(keep.get("step", 0))
 		battle.add_child(battle.sortie)
 		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
@@ -790,13 +798,15 @@ func _test_mode(words: String) -> void:
 		m.place = w[1]
 		if w[0] == "hunt" and w.size() > 2:
 			m.giant = w[2]
+	m.crew = _kept.get("crew", m.crew)
 	match w[0]:
 		"ladder":
 			var i := int(w[1])
 			m.merge({rung = i, place = Rival.all()[i].place, carrier = false, crew = []}, true)
-		"race", "wander", "hare":
+		"race", "wander", "hare", "draw":
 			m.place = w[1]
 			m.crew = []
+			m.own = w.size() > 2
 		"daily":
 			m.merge(Modes.daily(w[1]), true)
 			if w.size() > 2: # daily:2026-12-25:mined

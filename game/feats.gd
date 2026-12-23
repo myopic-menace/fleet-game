@@ -3,7 +3,7 @@ class_name Feats
 ## What has been earned is kept with the simulator's records, so a new game does not lose it.
 
 const PAINTS := {
-	"harbour": Color(0.1, 0.32, 0.36),
+	"harbour": Color(0.1, 0.32, 0.36), "dawn": Color(0.93, 0.47, 0.32),
 	"ember": Color(0.62, 0.16, 0.05), "moss": Color(0.26, 0.36, 0.17), "rose": Color(0.85, 0.5, 0.56), "plum": Color(0.29, 0.13, 0.32),
 	"lemon": Color(0.9, 0.78, 0.2), "steel": Color(0.36, 0.42, 0.48), "ice": Color(0.62, 0.83, 0.9), "midnight": Color(0.03, 0.045, 0.1), "copper": Color(0.55, 0.27, 0.13), "ribbon": Color(0.12, 0.45, 0.5), "deep": Color(0.02, 0.16, 0.19),
 }
@@ -28,6 +28,7 @@ const ALL := {
 	"stars60": {name = "Sixty stars", what = "Earn 60 stars in the story", stars = 60, light = "green"},
 	"side": {name = "Good neighbour", what = "Do ten side jobs", paint = "moss"},
 	"told": {name = "All the way to the end", what = "See the story through"},
+	"again": {name = "Once more, from the top", what = "Fly the story again, as far as its first ending", paint = "dawn"},
 	"wave12": {name = "Still here", what = "Reach wave 12 in the last stand", best = ["siege:wave", 12], paint = "plum"},
 	"chair": {name = "Best seat in the house", what = "Reach wave 9 in the gunner's chair", best = ["guns:wave", 9], light = "white"},
 	"pods": {name = "Room for one more", what = "Bring 30 people home in one go in Out of air", best = ["pods", 30], light = "peach"},
@@ -113,6 +114,7 @@ static func look(c: Campaign) -> Array:
 			got.append(id)
 	if c:
 		if c.ended(): got.append("told")
+		if c.state.round > 1 and Campaign.ENDS[0] in c.state.flags: got.append("again")
 		if 3 in c.trust_levels().values(): got.append("trust")
 		if "goodnight" in c.state.done: got.append("dark")
 		if c.state.done.filter(func(m: String) -> bool: return Campaign.mission(m).get("side", false)).size() >= 10: got.append("side")

@@ -32,6 +32,7 @@ var targets: Array[Target] = []
 var gunship: Gunship
 var carrier := Target.new() # stands for the carrier's own guns
 var level: Dictionary
+var keener := 0.0 # how much sharper they fly when the story is flown again
 var stage := Stage.PATROL
 var carrier_hull := 100.0
 var clock := 0.0
@@ -169,7 +170,7 @@ func _twist() -> void:
 				player.hull = player.hull_max
 
 func scored() -> bool:
-	return not mode.is_empty() and not mode.id in ["race", "wander", "ladder", "hare"]
+	return not mode.is_empty() and not mode.id in ["race", "wander", "ladder", "hare", "draw"]
 
 ## Points for a ship brought down. Your own, one soon after another, are worth more and more.
 func _score(worth: int, mine: bool) -> void:
@@ -534,7 +535,7 @@ func _arrive(kind: String, count: int, at: Vector3, sharp: float, called := "") 
 		s.speed = s.kind.boost
 		s.vel = s.ahead() * s.speed
 		s.reset_physics_interpolation()
-		Pilot.attach(s, clampf(sharp + level.skill, 0.05, 1.0), Pilot.BOMB if kind == "bomber" else Pilot.HUNT)
+		Pilot.attach(s, clampf(sharp + level.skill + keener, 0.05, 1.0), Pilot.BOMB if kind == "bomber" else Pilot.HUNT)
 		s.died.connect(_foe_down)
 		targets.append(s)
 	fx.shock(at, 160.0)
@@ -613,7 +614,7 @@ func _on_air(who: String) -> bool:
 	for w in wings:
 		if w.label == who:
 			return not w.has_meta("back")
-	return not (who in Campaign.story().wingmates)
+	return not Campaign.WHO.has(who)
 
 func _foe_down(t: Target) -> void:
 	if t is Ship and t.last_from == player and theirs().filter(func(o: Target) -> bool: return o != t).is_empty():
@@ -700,7 +701,7 @@ func shake(much: float) -> void:
 
 ## Radio from someone here. A wingmate who isn't flying today stays silent.
 func say(who: String, line: String) -> void:
-	if who in Campaign.story().wingmates and not wings.any(func(w: Ship) -> bool: return w.label == who):
+	if Campaign.WHO.has(who) and not wings.any(func(w: Ship) -> bool: return w.label == who):
 		return
 	tell(who, line)
 
@@ -865,7 +866,7 @@ func _physics_process(dt: float) -> void:
 			w.hittable = false
 			if clock - float(_warned.get("fallback", -60.0)) > 50.0:
 				_warned.fallback = clock
-				var hurt: Dictionary = {"Ines": ["Ines", "I'm hit. Falling back."], "Tobin": ["Tobin", "I'm hit, I'm hit!"], "Wick": ["Wick", "They got me. Backing off."], "Sefa": ["Sefa", "Hull is open. I need a minute."]}
+				var hurt: Dictionary = {"Ines": ["Ines", "I'm hit. Falling back."], "Tobin": ["Tobin", "I'm hit, I'm hit!"], "Wick": ["Wick", "They got me. Backing off."], "Sefa": ["Sefa", "Hull is open. I need a minute."], "Rook": ["Rook", "That will teach me to stand still."], "Linnet": ["Linnet", "I have lost a wing! No. I have found it again."]}
 				say(w.label, hurt[w.label][1])
 		if w.has_meta("back") and clock - float(w.get_meta("back")) > 14.0:
 			w.remove_meta("back")

@@ -28,6 +28,7 @@ func fly(rules: Dictionary) -> void:
 	battle.goal = "Keep up with the Hare"
 	Sound.music("race")
 	var p := battle.player
+	p.unarmed = true
 	hare = preload("res://models/wasp.glb").instantiate()
 	hare.scale = Vector3.ONE * 2.2
 	ShipMaterials.dress(hare, 20.0, 6.0)

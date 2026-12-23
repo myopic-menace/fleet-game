@@ -47,6 +47,8 @@ const WHO := {
 	"Tobin": {ship = "swift", paint = "coral", light = Color(1.0, 0.62, 0.3), trick = "Shows off", what = "draws them off your tail"},
 	"Wick": {ship = "hush", paint = "sand", light = Color(0.55, 1.0, 0.7), trick = "Jams", what = "jams every gun close to you"},
 	"Sefa": {ship = "heron", paint = "sea", light = Color(1.0, 0.85, 0.5), trick = "Mends", what = "refills your shield when it runs low"},
+	"Rook": {ship = "anvil", paint = "night", light = Color(1.0, 0.3, 0.16), trick = "Strikes", what = "puts three darts into whoever you are after"},
+	"Linnet": {ship = "comet", paint = "white", light = Color(0.75, 1.0, 0.35), trick = "Gives", what = "hands you two darts and fills up your boost"},
 }
 const STEPS := [3, 8, 16] # flights together for each level of trust
 const COMET_STARS := 30 # so many stars bring the Comet
@@ -62,7 +64,7 @@ static func story() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
-		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}}
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = []}
 
 static func mission(id: String) -> Dictionary:
 	return story().missions[id]
@@ -96,6 +98,24 @@ func open() -> Array[String]:
 func left_over() -> Array[String]:
 	return open().filter(func(id: String) -> bool: return int(mission(id).get("chapter", 1)) < chapter())
 
+## The same story from the start, for whoever has seen an ending: the ships and what is in them stay, and the answers are open again.
+func again() -> Campaign:
+	var c := Campaign.new()
+	for key: String in ["parts", "levels", "ships", "ship", "paint", "stars", "trust"]:
+		c.state[key] = state[key].duplicate() if state[key] is Array or state[key] is Dictionary else state[key]
+	c.state.round = int(state.round) + 1
+	c.state.before = state.flags.duplicate()
+	c.state.shelf = keeps().map(func(k: Dictionary) -> String: return k.id)
+	if "all_cards" in state.flags:
+		c.state.flags.append("all_cards")
+	return c
+
+func can_go_again() -> bool:
+	return ENDS[0] in state.flags
+
+func said_before(option: Dictionary) -> bool:
+	return option.has("flags") and Array(String(option.flags).split(",")).all(func(f: String) -> bool: return f in state.before)
+
 ## What was picked at the end of a mission, in the words of the question. Empty when there was nothing to pick.
 func chose(id: String) -> String:
 	for o: Dictionary in mission(id).get("ask", {}).get("options", []):
@@ -122,6 +142,11 @@ static func earned(id: String, stats: Dictionary, hurt: Array) -> Array:
 
 func stars(id: String) -> Array:
 	return state.stars.get(id, [false, false, false])
+
+## How many stars there could be by now.
+func star_most() -> int:
+	var flown: Array = state.stars.keys()
+	return 3 * (flown.size() + state.done.filter(func(id: String) -> bool: return not id in flown).size())
 
 func star_count() -> int:
 	var n := 0
@@ -284,7 +309,7 @@ func all_keeps() -> Array:
 	return story().get("keeps", [])
 
 func kept(k: Dictionary) -> bool:
-	return allows(k.needs)
+	return k.id in state.shelf or allows(k.needs)
 
 func keeps() -> Array:
 	return all_keeps().filter(kept)
@@ -353,7 +378,7 @@ static func read(path := PATH) -> Campaign:
 
 ## Numbers come back from the file with decimals, and an update may have dropped a mission or a ship.
 func _tidy() -> void:
-	for k in ["format", "parts", "flown"]:
+	for k in ["format", "parts", "flown", "round"]:
 		state[k] = int(state[k])
 	if state.trust.is_empty() and state.flown > 0: # from before trust was counted
 		for p: String in state.people:

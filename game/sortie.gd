@@ -28,7 +28,7 @@ extends Node
 ##   look name: the marker points at a beast or a piece of the scene while the step lasts
 ##   "out" beside lamps: they are burning already, and go out one by one
 ##   "waves" beside beacons or lamps: who turns up on the way, {when: seconds} each
-##   pods_run {seed}: lifeboats without end    hare {seed}: keep up with something quick    siege {seed}: waves without end            course [points]: a race against the clock and a ghost
+##   pods_run {seed}: lifeboats without end    hare {seed}: keep up with something quick    draw_race: put down rings of your own    siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
 
@@ -87,7 +87,7 @@ func fly() -> void:
 			_arrive_at(plan.steps[i].go)
 			break
 	if campaign and campaign.allows(["planting"]): # what was planted grows where it was planted
-		var where: Variant = {"home": [430, -40, -560] if campaign.allows(["seed_home"]) else null, "canyon": "canyon:141:14" if campaign.allows(["seed_ground"]) else null}.get(plan.get("place", "home"))
+		var where: Variant = {"home": [430, -40, -560] if campaign.allows(["seed_home"]) else null, "canyon": "canyon:141:14" if campaign.allows(["seed_ground"]) or plan.get("sapling", false) else null}.get(plan.get("place", "home"))
 		if where != null:
 			var spot := [where]
 			_places(spot)
@@ -376,6 +376,7 @@ func _step(s: Dictionary) -> void:
 	elif s.has("gather"): await _gather(s.gather)
 	elif s.has("pods_run"): await _pods_run(s.pods_run)
 	elif s.has("hare"): await _hare(s.hare)
+	elif s.has("draw_race"): await _draw_race()
 	elif s.has("siege"): await _siege(s.siege)
 	elif s.has("course"): await _course(s.course)
 	elif s.has("duel"): await _duel(Rival.all()[int(s.duel)])
@@ -838,6 +839,12 @@ func _pods_run(rules: Dictionary) -> void:
 	battle.add_child(r)
 	await r.fly(rules)
 
+func _draw_race() -> void:
+	var r := RingMaker.new()
+	r.battle = battle
+	battle.add_child(r)
+	await r.fly()
+
 ## Waves without end. Every other wave you choose an upgrade; every eighth brings a gunship.
 func _siege(s: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -1025,7 +1032,7 @@ func _wander() -> void:
 
 ## A race over a fixed course. The clock starts at the first ring; the best run flies along as a ghost.
 func _course(points: Array) -> void:
-	var id: String = battle.mode.place
+	var id: String = ("own_" if battle.mode.get("own", false) else "") + String(battle.mode.place)
 	var best: Array = Records.data.splits.get(id, [])
 	var ghost := Ghost.new()
 	ghost.path = Records.ghost(id)

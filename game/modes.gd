@@ -16,7 +16,8 @@ const KINDS := {
 	"hare": {name = "Keep up", what = "Tobin has built a practice drone, and nobody has ever kept up with her. No guns. Only flying.", place = true},
 	"ladder": {name = "The ladder", what = "Ten pilots, ten names on a wall, and yours at the bottom. One at a time, two darts each.", place = false},
 	"race": {name = "Ring races", what = "Ten courses against the clock, and against the ghost of your best run.", place = true},
-	"hunt": {name = "Giant hunt", what = "Three giants, one stopwatch.", place = true},
+	"draw": {name = "Draw a race", what = "Fly wherever you like and put down rings as you go. Then race your own course, and the ghost of your best run.", place = true},
+	"hunt": {name = "Giant hunt", what = "Giants, one at a time or all in a row, and one stopwatch.", place = true},
 	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},
 }
 const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run", "well": "Downstream", "orchard": "Under the branches"}
@@ -27,9 +28,9 @@ const LEGS := 8
 const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Giant", "skim": "Stay low", "lamps": "Light the lamps"}
 const LINE_NAMES := ["Daybreak", "Second Helping", "Good Company"]
 const WEEK_PAR := [1.0e9, 320.0, 130.0] # how much you may be hurt
-const GIANTS := {"gunship": "The gunship", "hive": "The hive", "needle": "The needle", "mill": "The sawmill"}
-const GIANT_NOTES := {"gunship": "Four shield posts and a lot of guns", "hive": "Six bays, and drones out of every one of them", "needle": "One great beam. Find something to hide behind", "mill": "Six power boxes, and saws all the way round"}
-const HUNT_PAR := {"gunship": [300.0, 210.0, 150.0], "hive": [330.0, 230.0, 165.0], "needle": [330.0, 230.0, 165.0], "mill": [330.0, 230.0, 165.0]} # bronze, silver, gold
+const GIANTS := {"gunship": "The gunship", "hive": "The hive", "needle": "The needle", "mill": "The sawmill", "all": "All of them"}
+const GIANT_NOTES := {"gunship": "Four shield posts and a lot of guns", "hive": "Six bays, and drones out of every one of them", "needle": "One great beam. Find something to hide behind", "mill": "Six power boxes, and saws all the way round", "all": "One after another, with a breath and an upgrade in between"}
+const HUNT_PAR := {"gunship": [300.0, 210.0, 150.0], "hive": [330.0, 230.0, 165.0], "needle": [330.0, 230.0, 165.0], "mill": [330.0, 230.0, 165.0], "all": [340.0, 245.0, 180.0]} # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
 const HARE_PAR := [15.0, 32.0, 55.0] # rings
 const PODS_PAR := [12.0, 24.0, 40.0]
@@ -162,16 +163,20 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 		"wander":
 			p.name = "Just fly"
 			p.steps = [{wander = true}]
+		"draw":
+			p.steps = [{wait = 1.0}, {draw_race = true}]
 		"race":
-			var pts := course(m.place, world)
-			p.name = COURSES[m.place]
+			var pts: Array = Records.data.own[m.place] if m.get("own", false) else course(m.place, world)
+			p.name = COURSES[m.place] if not m.get("own", false) else "A course of your own"
 			p.steps = [{course = pts}]
 			var a := Sortie.v(pts[0])
 			var b := Sortie.v(pts[1])
-			p.start = Sortie.list(a - (b - a).normalized() * 330.0) if not world.ground else along(world, 349, 1, 1, 60.0)[0]
+			p.start = Sortie.list(a - (b - a).normalized() * 330.0) if not world.ground or m.get("own", false) else along(world, 349, 1, 1, 60.0)[0]
 			p.face = pts[0]
 		"hunt":
 			p.steps = [{wait = 1.0}, {giant = m.get("giant", "gunship")}]
+			if m.get("giant", "") == "all":
+				p.steps = _giants(rng)
 		"skirmish":
 			p.steps = _skirmish(m, rng)
 		"daily", "week":
@@ -308,6 +313,24 @@ static func _war(m: Dictionary, rng: RandomNumberGenerator, world: World) -> Arr
 	for s: Dictionary in steps: # nothing is flown twice in a war
 		s.erase("check")
 	steps.append({music = "calm", say = _one(rng, TAKEN), wait = 4.0})
+	return steps
+
+static func hunt_par(g: String) -> Array:
+	return HUNT_PAR[g] if g != "all" else HUNT_PAR.all.map(func(t: float) -> float: return t * _known_giants().size())
+
+static func _known_giants() -> Array:
+	return Gunship.KINDS.keys().filter(func(g: String) -> bool: return g != "mill" or "everybody" in Records.data.known)
+
+## Every giant there is, or every one that you have met.
+static func _giants(rng: RandomNumberGenerator) -> Array:
+	var steps := []
+	var all := _known_giants()
+	for i in all.size():
+		steps.append({music = "grand", say = _one(rng, INTRO.giant), wait = 2.5})
+		steps.append({goal = "Giant %d of %d" % [i + 1, all.size()], giant = all[i]})
+		if i + 1 < all.size():
+			steps.append({music = "calm", goal = "", say = _one(rng, WELL), wait = 3.0, refit = 0.5, boon = rng.randi()})
+	steps.append({music = "calm", wait = 2.0})
 	return steps
 
 ## Four rounds against more and more cruisers, with a breath and an upgrade after each.
