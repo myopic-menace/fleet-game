@@ -574,7 +574,20 @@ func pause() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
-	_menu("Paused", battle.stage_name(), [["Resume", resume], ["Restart this stage" if mode.is_empty() else "Start again", retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+	_menu("Paused", battle.stage_name(), [["Resume", resume], ["Take a picture", photo], ["Restart this stage" if mode.is_empty() else "Start again", retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+
+## The camera comes loose while everything stands still.
+func photo() -> void:
+	_close()
+	var p := Photo.new()
+	p.battle = battle
+	p.world = world
+	p.theme = _theme()
+	add_child(p)
+	p.done.connect(func() -> void:
+		p.queue_free()
+		battle.player.camera.current = true
+		pause())
 
 func leave() -> void:
 	if not mode.is_empty():
