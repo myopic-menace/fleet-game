@@ -14,9 +14,9 @@ jobs:
         run: tools/play_through.sh build/Fleet/Fleet.x86_64
       - name: Campaign rules
         run: |
-          timeout 100 godot --headless --path game -s res://tests/campaign.gd 2>&1 | tee campaign.log
+          timeout 100 godot --headless --path game res://tests/campaign.tscn 2>&1 | tee campaign.log
           grep -q "CAMPAIGN PASSED" campaign.log
-          timeout 100 godot --headless --path game -s res://tests/war.gd 2>&1 | tee war.log
+          timeout 100 godot --headless --path game res://tests/war.tscn 2>&1 | tee war.log
           grep -q "WAR PASSED" war.log
       - name: Menus, controller, losing and trying again
         run: |

@@ -1,6 +1,6 @@
-extends SceneTree
+extends Node
 ## Random players take the campaign from start to end, saving and loading as they go.
-## godot --headless --path game -s res://tests/campaign.gd
+## godot --headless --path game res://tests/campaign.tscn
 
 var bad := 0
 
@@ -9,7 +9,7 @@ func check(ok: bool, what: String) -> void:
 		bad += 1
 		print("WRONG ", what)
 
-func _init() -> void:
+func _ready() -> void:
 	var file := "user://campaign_test.json"
 	var story := Campaign.story()
 	for id: String in story.missions:
@@ -193,7 +193,7 @@ func _init() -> void:
 	for f in [file, file + ".old"]:
 		DirAccess.remove_absolute(f)
 	print("CAMPAIGN PASSED" if bad == 0 else "CAMPAIGN FAILED %d" % bad)
-	quit(bad)
+	get_tree().quit(bad)
 
 ## "all_cards" comes from finding every tin, not from the story.
 func known(w: String, story: Dictionary) -> bool:

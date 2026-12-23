@@ -1,6 +1,6 @@
-extends SceneTree
+extends Node
 ## Many wars by players of different skill, played by the rules alone.
-## godot --headless --path game -s res://tests/war.gd
+## godot --headless --path game res://tests/war.tscn
 
 var bad := 0
 
@@ -9,7 +9,7 @@ func check(ok: bool, what: String) -> void:
 		bad += 1
 		print("WRONG ", what)
 
-func _init() -> void:
+func _ready() -> void:
 	for id: String in War.NODES:
 		check(not War.near(id).is_empty(), id + " has ways to it")
 	for skill: float in [0.6, 0.8, 0.95]:
@@ -47,4 +47,4 @@ func _init() -> void:
 		flights.sort()
 		print("skill %.2f: %d of 400 won, half of them within %d flights, the quickest %d" % [skill, won, flights[flights.size() / 2], flights[0]])
 	print("WAR PASSED" if bad == 0 else "WAR FAILED %d" % bad)
-	quit(0 if bad == 0 else 1)
+	get_tree().quit(0 if bad == 0 else 1)

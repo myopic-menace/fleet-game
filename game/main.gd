@@ -483,8 +483,6 @@ func map() -> void:
 		_corner(Vector2(40, 96), "%d of %d stars" % [campaign.star_count(), campaign.star_most()], 18, Color(0.68, 0.82, 0.93))
 	if Board.open(campaign):
 		buttons.insert(1, ["Notice board", board])
-	if not campaign.left_over().is_empty():
-		buttons.insert(1, ["Side jobs  %d" % campaign.left_over().size(), side_jobs])
 	for it: Array in buttons:
 		row.add_child(_button(it[0], it[1]))
 	var first: Button = m.first()
@@ -499,7 +497,7 @@ func side_jobs() -> void:
 	for id in campaign.left_over():
 		var x := Campaign.mission(id)
 		rows.append({id = id, name = x.name, value = FleetMap.KINDS[x.kind], about = x.about, act = brief_mission.bind(id)})
-	list("Side jobs", "Nobody has to, and nobody forgets it when you do.", rows, map)
+	list("Side jobs", "Nobody has to, and nobody forgets it when you do.", rows, board.bind("side"))
 
 ## Small paid jobs. Whoever wrote a notice reads it out.
 func board(at := "") -> void:
@@ -510,7 +508,9 @@ func board(at := "") -> void:
 			seen = func() -> void: Sound.speak(n.who, n.text), act = func() -> void:
 				Sound.hush()
 				brief_mission(id)})
-	rows.append({id = "other", name = "Other notices", value = "", about = "Turn over whatever you do not like the look of.", act = func() -> void:
+	if not campaign.left_over().is_empty():
+		rows.append({id = "side", name = "Side jobs from before", value = str(campaign.left_over().size()), about = "Parts of the story that nobody has flown yet, from earlier chapters.", seen = Sound.hush, act = side_jobs})
+	rows.append({id = "other", name = "Other notices", seen = Sound.hush, value = "", about = "Turn over whatever you do not like the look of.", act = func() -> void:
 		Board.shuffle(campaign)
 		campaign.save()
 		board("other")})

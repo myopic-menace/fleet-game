@@ -344,7 +344,7 @@ func halfway() -> void:
 	await frames(2)
 	var air: String = m.battle.goal_note
 	await frames(60 * 30)
-	check(air.contains("of air") and m.battle.goal_note == air, "nobody runs out of air while the game is paused")
+	check(air.contains("left") and m.battle.goal_note == air, "nobody runs out of air while the game is paused")
 	m.photo()
 	await frames(120)
 	check(m.battle.goal_note == air, "nor while a picture is taken")
@@ -395,6 +395,40 @@ func _forget() -> void:
 			DirAccess.remove_absolute(f)
 
 ## Finishes whatever is being flown in the simulator, without flying it.
+## A job from the notice board, from the map and back.
+func small_job() -> void:
+	m.campaign = Campaign.new()
+	m.campaign.state.done = Campaign.story().missions.keys().slice(0, 30)
+	m.campaign.state.flags = Campaign.ENDS.duplicate()
+	m.mode = {}
+	m.campaign.state.healing = {"Tobin": 1}
+	var story: int = m.campaign.state.done.size()
+	m.map()
+	await frames(4)
+	_row("Notice board")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	var id: String = m.campaign.state.board.up[0]
+	check(get_viewport().gui_get_focus_owner().text == Board.notice(id).name, "the first notice is ready to be read")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	await press(JOY_BUTTON_A)
+	await frames(60)
+	check(m.battle != null and m.flying == id and m.battle.sortie.plan.name == Board.notice(id).name, "and to be flown")
+	var had: int = m.campaign.state.parts
+	await _end(true)
+	check(m.campaign.state.parts == had + Board.pay(id) and m.campaign.state.done.size() == story and m.campaign.state.healing.is_empty(), "a job is paid, and is no part of the story")
+	check(m.campaign.state.place.is_empty() and not id in m.campaign.state.board.up, "its notice comes down")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(m.campaign.state.board.up.size() == Board.SPOTS, "and another one goes up")
+	m.launch(m.campaign.state.board.up[1])
+	await frames(60)
+	await _end(false)
+	check(m.menu != null and m.campaign.state.board.count == 1, "a lost job can be tried again")
+	m.leave()
+	await frames(4)
+
 func _end(won: bool) -> void:
 	await frames(20)
 	m.battle.over = true
@@ -838,6 +872,7 @@ func simulator() -> void:
 		var two: PackedStringArray = big.twist.split("+")
 		if two.size() != 2 or two[0] == two[1] or big.legs.size() != 5 or not World.PLACES.has(big.place):
 			check(false, "week %d" % i)
+	await small_job()
 	await deck()
 	m.title()
 	await frames(12)
