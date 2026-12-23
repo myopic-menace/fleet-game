@@ -317,6 +317,8 @@ func _orders(s: Vector2) -> void:
 		text(Vector2(s.x * 0.5, y), battle.goal, 25, INK.lerp(GOLD, glow), HORIZONTAL_ALIGNMENT_CENTER, bold)
 		if battle.goal_note != "":
 			text(Vector2(s.x * 0.5, y + 28), battle.goal_note, 20, Color(GOLD, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
+	if battle.player.in_cloud and battle.player.alive:
+		text(Vector2(s.x * 0.5, s.y * 0.6), "Hidden in cloud" if battle.player.unseen() else "They heard you fire", 20, Color(INK if battle.player.unseen() else FOE, 0.85), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	if battle.scored():
 		_points()
 	if battle.note_left > 0.0:

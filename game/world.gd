@@ -12,6 +12,7 @@ var env: Environment
 var sun: DirectionalLight3D
 var carrier: Node3D
 var shaft: Shaft # only inside
+var sea: CloudSea # only over the clouds
 var ground: Ground # only where there is a planet right below
 var rocks: Array[Dictionary] = [] # {at, r}
 var _rubble: MultiMesh
@@ -103,6 +104,8 @@ const PLACES := {
 		drifts = [[Vector3(0, 200, -1200), Vector3(1200, 400, 600)], [Vector3(1100, -100, 500), Vector3(600, 400, 900)]]},
 	"rings": {name = "The Rings", sun = Vector3(0.45, 0.34, -0.82), turn = Vector2(0.9, 0.5), planet = Vector3(-7600, 1500, -14500), radius = 4300.0, spin = Vector3(0.2, 1.4, 0.42), tilt = Vector3(0.36, 0.0, -0.3), look = "gold", seed = 71, rocks = 260, warm = 0.3, tint = Color(0.82, 0.78, 0.72),
 		drifts = [[Vector3(600, -60, -1000), Vector3(1100, 130, 700)], [Vector3(-900, 40, 500), Vector3(900, 130, 1000)], [Vector3(1000, 20, 900), Vector3(900, 130, 700)]]},
+	"clouds": {name = "The Cloud Sea", sun = Vector3(-0.62, 0.3, -0.72), turn = Vector2(0.72, 0.15), planet = Vector3(15000, 5200, -11500), radius = 2600.0, spin = Vector3(0.4, 1.0, 0.2), look = "slate", seed = 83, rocks = 90, warm = 0.55, sea = true, haze = Color(0.62, 0.42, 0.5), high = 260.0, tint = Color(0.7, 0.62, 0.62),
+		drifts = [[Vector3(900, 260, -1000), Vector3(800, 160, 700)], [Vector3(-1000, 300, 600), Vector3(900, 160, 800)]]},
 	"canyon": {name = "Canyon World", sun = Vector3(0.75, 0.42, -0.5), turn = Vector2(0.66, -0.1), warm = 0.45, ground = true, haze = Color(0.3, 0.42, 0.62)},
 	"shaft": {name = "Inside", sun = Vector3(0.2, 0.9, 0.3), turn = Vector2(0, 0), shaft = true, hidden = true}, # only used by the story
 }
@@ -159,8 +162,9 @@ func _settle() -> void:
 	sun.look_at_from_position(sun_dir, Vector3.ZERO, Vector3.UP)
 	sun.light_color = Color(1.0, 0.94, 0.86).lerp(Color(1.0, 0.66, 0.4), p.get("warm", 0.0))
 	sun.light_energy = 2.6 * (0.8 if p.has("dim") else 1.0)
-	_sky_mat.set_shader_parameter("haze_much", 0.96 if p.has("ground") else 0.0)
+	_sky_mat.set_shader_parameter("haze_much", 0.96 if p.has("ground") else 0.85 if p.has("sea") else 0.0)
 	ground = null
+	sea = null
 	shaft = null
 	sun.visible = not p.has("shaft")
 	env.ambient_light_energy = 0.75 if not p.has("shaft") else 0.3
@@ -180,6 +184,12 @@ func _settle() -> void:
 		shaft = Shaft.new()
 		_here.add_child(shaft)
 		return
+	if p.has("sea"):
+		_sky_mat.set_shader_parameter("haze", p.haze)
+		sea = CloudSea.new()
+		_here.add_child(sea)
+		sea.mat.set_shader_parameter("sun_dir", sun_dir)
+		sea.mat.set_shader_parameter("haze", p.haze)
 	_planet(p)
 	_rocks(p)
 	if p.get("wrecks", false):
@@ -190,7 +200,7 @@ func _settle() -> void:
 		_bolt_light.light_color = Color(0.6, 0.85, 1.0)
 		_bolt_light.light_energy = 0.0
 		_here.add_child(_bolt_light)
-	if _rubble:
+	if _rubble or sea:
 		_quality()
 
 func _process(dt: float) -> void:
@@ -317,6 +327,8 @@ func _rocks(p: Dictionary) -> void:
 		var dist := rng.randf_range(3300, 6500)
 		var at := Vector3(cos(a) * dist, rng.randfn() * 260.0 + sin(a * 2.0) * 500.0, sin(a) * dist)
 		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(a, a * 7, a * 3)).scaled(Vector3.ONE * (6.0 + 60.0 * pow(rng.randf(), 4.0))), at))
+	if p.has("sea"):
+		return
 	var far := MultiMeshInstance3D.new()
 	far.multimesh = mm
 	far.material_override = mat
@@ -349,6 +361,9 @@ func _quality() -> void:
 	env.ssao_enabled = q.ssao
 	env.ssao_radius = 3.0
 	env.ssao_intensity = 1.6
+	if sea:
+		sea.mat.set_shader_parameter("steps", q.clouds)
+		sea.mat.set_shader_parameter("near_step", 1.9 / q.clouds)
 	if _rubble:
 		_rubble.visible_instance_count = int(500 * q.rocks)
 	sun.directional_shadow_max_distance = q.shadow_far
@@ -385,6 +400,8 @@ func avoid(p: Vector3, ahead: Vector3, margin: float) -> Vector3:
 			var gap: float = off.length() - r.r
 			if gap < margin * 0.6:
 				push += off.normalized() * (1.0 - maxf(gap, 0.0) / (margin * 0.6))
+		if sea and q.y < -380.0:
+			push += Vector3.UP * clampf((-380.0 - q.y) / 90.0, 0.0, 1.0)
 		if ground:
 			var up := q.y - ground.height(q)
 			if up < margin * 0.55:
