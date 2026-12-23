@@ -37,6 +37,11 @@ const CALLS := {
 	"fleet1": [["Captain Brandt", "Closing around the carrier. Nothing gets past us."], ["Captain Brandt", "Frigates, make a wall."]],
 	"fleet2": [["Captain Brandt", "Coming to you, Lark One. We are not quick, but we are coming."], ["Captain Brandt", "Frigates, form on the Lark."]],
 	"fleet3": [["Captain Brandt", "Pulling out of the line. Shields first, then plates."], ["Captain Brandt", "Falling back to mend. Keep them busy for us."]],
+	"fleet_plain": [["Captain Brandt", "Plain Sailing is here, Lark One. On time, as usual."]],
+	"fleet_kettle": [["Captain Brandt", "Kettle On is with you. If you get hurt, fly close to her."]],
+	"fleet_sorry": [["Captain Brandt", "So Sorry is here. She says that she is sorry about the noise."]],
+	"fleet_night": [["Captain Brandt", "Night Light is here, with every lamp lit. Let them shoot at her. She likes it."]],
+	"fleet_down": [["Captain Brandt", "She is finished, but everybody is off. They even saved the teapot. We will tow her home."]],
 	"frigate_low": [["Captain Brandt", "One of ours is burning. Pull us out, or hurry."], ["Captain Brandt", "We cannot take much more of this."]],
 	"big": [["Ines", "The big one is going. Give it room!"], ["Tobin", "Oh, that is a lot of ship. That was a lot of ship."], ["Wick", "I never thought I would see one of those break."], ["Sefa", "Down she goes."], ["Captain Adeyemi", "That is their heavy gone. Good work, everybody."], ["Rook", "I once dreamed of owning one of those. It was a bad dream."], ["Linnet", "Timber!"]],
 }

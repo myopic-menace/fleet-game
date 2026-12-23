@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.23.0"
+const VERSION := "0.24.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -128,6 +128,8 @@ func _fade(to: float, time: float) -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
+	if Disk.trouble != _worried:
+		_worry(Disk.trouble)
 	if _slept():
 		_hold_still()
 	if title_cam.current:
@@ -143,6 +145,8 @@ func _input(e: InputEvent) -> void:
 		Controls.pad = true
 	elif e is InputEventKey or e is InputEventMouseButton or (e is InputEventMouseMotion and e.relative.length() > 6.0):
 		Controls.pad = false
+	if menu and menu.has_meta("pad") and menu.get_meta("pad") != Controls.pad: # the names of the buttons follow whatever is in the hands
+		_name_buttons()
 	if e.is_action_pressed("pause"):
 		if menu and _back.is_valid():
 			_back.call()
@@ -194,6 +198,26 @@ func badges() -> void:
 
 var _news := [] # badges still to be shown
 var _news_box: Label
+
+var _worried := false
+var _worry_box: Label
+
+## Stays on the screen until a save works again.
+func _worry(on: bool) -> void:
+	_worried = on
+	if _worry_box:
+		_worry_box.queue_free()
+		_worry_box = null
+	if on:
+		_worry_box = Label.new()
+		_worry_box.theme = _theme()
+		_worry_box.text = "The game could not be saved. Is the disk full?"
+		_worry_box.z_index = 12
+		_worry_box.add_theme_font_size_override("font_size", 22)
+		_worry_box.add_theme_color_override("font_color", Hud.FOE)
+		_worry_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui.add_child(_worry_box)
+		_worry_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 18)
 
 ## Shows new badges one after another at the top of the screen.
 func cheer(ids: Array) -> void:
@@ -461,6 +485,8 @@ func brief_mission(id: String) -> void:
 		ways[0][0] = "Start from the beginning"
 		ways.push_front(["Carry on from the checkpoint", carry_on.bind(id)])
 	_menu(x.name, x.about, ways, map, lines)
+	if x.has("first"):
+		_name_buttons()
 
 ## "Part 3 of 5", for a step of a mission, or for a stage of the first one.
 func _part(id: String, step: int) -> String:
@@ -637,6 +663,8 @@ func _bay(h: Hangar, at: String) -> void:
 				campaign.save()
 			again.call("wing")
 		add.call("wing", "Wing", ("‹ %s ›" if pairs.size() > 1 else "%s") % " and ".join(crew), campaign.about(crew), seat.bind(1), seat)
+	if Yard.open(campaign):
+		add.call("fleet", "Your fleet", "%d of %d" % [campaign.state.fleet.size(), Yard.SHIPS.size()], "Frigates that come along to the largest battles, and work on the carrier", fleet_page)
 	var things := campaign.keeps()
 	if not things.is_empty():
 		var fresh := campaign.new_keeps()
@@ -669,8 +697,53 @@ func _bay(h: Hangar, at: String) -> void:
 		box.add_child(l)
 	box.add_child(_gap(6))
 	add.call("map", "To the map", "", "Turn your ship with the right stick, or drag it", map)
+	if rows.size() > 11: # everything stays on the screen
+		for b: Button in rows.values():
+			b.custom_minimum_size.y = 37
 	parts.text = "%d parts" % campaign.state.parts
 	(rows.get(at, rows.ship) as Button).grab_focus.call_deferred()
+
+## The frigates, and what the carrier can be fitted with.
+func fleet_page(at := "plain") -> void:
+	var rows := []
+	for id: String in Yard.SHIPS.keys() + Yard.CARRIER.keys():
+		var ship := Yard.SHIPS.has(id)
+		var x: Dictionary = Yard.SHIPS[id] if ship else Yard.CARRIER[id]
+		var cost := Yard.price(campaign, id)
+		var n := int(campaign.state.carrier.get(id, 0))
+		var value := "%d parts" % cost if cost >= 0 else "Best"
+		if not ship:
+			value = "●".repeat(n) + "○".repeat(Yard.PRICES.size() - n) + "   " + value
+		elif cost < 0:
+			value = Yard.rest(campaign, id) if Yard.rest(campaign, id) != "" else "Comes along" if id in campaign.state.along else "Stays home"
+		rows.append({id = id, name = x.name, value = value, about = x.what + ".", act = func() -> void:
+			if ship and cost < 0:
+				Yard.ask_along(campaign, id)
+				Sound.play("click", -8.0)
+			elif Yard.buy(campaign, id):
+				Sound.play("beacon", -6.0, 1.2)
+				cheer(Feats.look(campaign))
+			else:
+				Sound.play("deny", -8.0)
+				if cost >= 0:
+					(menu.find_child("note", true, false) as Label).text = "You need %d more parts" % (cost - int(campaign.state.parts))
+				return
+			campaign.save()
+			fleet_page(id)})
+	var page := list("Your fleet", "%d parts. Two frigates can come along to the larger battles. Against a giant, everybody comes." % campaign.state.parts, rows, func() -> void:
+		if room is Hangar:
+			_bay(room, "fleet")
+		else:
+			hangar(), at)
+	page.get_meta("note").name = "note"
+
+## Fills in the list of controls on the screen again, for a pad or for a keyboard.
+func _name_buttons() -> void:
+	menu.set_meta("pad", Controls.pad)
+	for l: Label in menu.find_children("*", "Label", true, false):
+		for row: Array in _controls():
+			if l.text == row[0]:
+				(l.get_parent().get_child(l.get_index() + 1) as Label).text = row[1]
 
 func title_menu() -> void:
 	title()
@@ -681,6 +754,7 @@ func _controls() -> Array:
 
 func brief() -> void:
 	_menu("Practice patrol", "This is practice, and not part of the story. You fly escort for a carrier. Launch, fly the morning circuit, and bring everyone home.", [["Launch", start.bind(0)], ["Back", sim.open.bind("patrol")]], sim.open.bind("patrol"), _controls())
+	_name_buttons()
 
 func start(from: int, keep := {}) -> void:
 	_close()
@@ -696,7 +770,11 @@ func start(from: int, keep := {}) -> void:
 	var id: String = _kept.get("sortie", flying)
 	var c := Campaign.new() if _kept.has("sortie") else campaign
 	if _kept.has("sortie"):
-		c.state.flags.append_array(Array(_kept.get("flags", [])))
+		for f: String in _kept.get("flags", []):
+			if f.begins_with("fleet_"):
+				Yard.take(c, f.trim_prefix("fleet_"))
+			else:
+				c.state.flags.append(f)
 		c.state.ships.append(_kept.get("ship", "lark"))
 		c.state.ship = c.state.ships[-1]
 	if not mode.is_empty():
@@ -733,6 +811,9 @@ func start(from: int, keep := {}) -> void:
 		battle.fit = c.fit()
 		battle.bonds = c.bonds()
 		battle.trust = c.trust_levels()
+	if mode.is_empty():
+		battle.plating = 1.0 + Yard.CARRIER.plating.adds * int(c.state.carrier.get("plating", 0)) if c else 1.0
+		battle.gunners = 1.0 + Yard.CARRIER.gunners.adds * int(c.state.carrier.get("gunners", 0)) if c else 1.0
 	if not keep.is_empty():
 		battle.stats.merge(keep.stats, true)
 		battle.carrier_hull = keep.hull
@@ -760,6 +841,8 @@ func start(from: int, keep := {}) -> void:
 	_fade(0.0, 1.2)
 
 func _end_battle() -> void:
+	if get_tree().paused and battle: # left from the pause menu: nobody finishes that sentence
+		Sound.hush()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	if hud:
@@ -773,6 +856,7 @@ func _end_battle() -> void:
 
 func pause() -> void:
 	get_tree().paused = true
+	Sound.hold(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
 	var again := "Start again" if not mode.is_empty() or _step() == 0 else "Back to the checkpoint"
@@ -846,6 +930,7 @@ func resume() -> void:
 	_friend()
 	hud.visible = true
 	get_tree().paused = false
+	Sound.hold(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 ## The simulator's own way in.
@@ -943,7 +1028,12 @@ func _lost(why: String) -> void:
 		campaign.state.place.stats.retries = battle.stats.retries + 1
 		campaign.save()
 	var from := "from the beginning" if _step() == 0 else "from the checkpoint, " + _part(flying, _step()).to_lower()
-	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from], [["Try again", retry], ["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
+	var ways := [["Try again", retry]]
+	if battle.stats.retries >= 1 and Settings.data.level != "easy": # the second time down
+		ways.append(["Try again, a little easier", func() -> void:
+			Settings.put("level", "normal" if Settings.data.level == "hard" else "easy")
+			retry()])
+	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from], ways + [["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
 
 func _won(_ok: bool) -> void:
 	var s := battle.stats
@@ -985,6 +1075,7 @@ func _won(_ok: bool) -> void:
 		campaign.fly_with(battle.crew, hurt)
 		campaign.finish(flying, hurt)
 		campaign.drop_place(flying)
+		Yard.after(campaign, battle.sunk)
 		campaign.save()
 		cheer(Feats.look(campaign))
 		var gunner := int(s.get("gunner", 0))
@@ -1007,6 +1098,8 @@ func _won(_ok: bool) -> void:
 			lines.append(["For your shelf", campaign.new_keeps()[-1].name if not campaign.new_keeps().is_empty() else campaign.keeps()[-1].name])
 		for p: String in campaign.state.healing:
 			lines.append([p, _rest(p)])
+		for id: String in battle.sunk:
+			lines.append([Yard.SHIPS[id].name, Yard.rest(campaign, id)])
 		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
 		return
 	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["The simulator", sim.open.bind("patrol")], ["Main menu", title]], Callable(), lines)
@@ -1186,7 +1279,7 @@ func _gap(h: float) -> Control:
 func _note(s: String) -> void:
 	var l := Label.new()
 	l.text = s
-	l.add_theme_font_size_override("font_size", 16)
+	l.add_theme_font_size_override("font_size", 18)
 	l.modulate.a = 0.6
 	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 0)
 	l.position += Vector2(84, -22)

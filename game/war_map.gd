@@ -50,7 +50,7 @@ func _places() -> void:
 		else:
 			var l := Label.new()
 			l.text = War.NODES[id].name
-			l.add_theme_font_size_override("font_size", 16)
+			l.add_theme_font_size_override("font_size", 18)
 			l.add_theme_color_override("font_color", Color(1.0, 0.62, 0.5, 0.75))
 			pills.add_child(l)
 			_names.append({node = l, at = at})

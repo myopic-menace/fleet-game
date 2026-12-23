@@ -5,7 +5,7 @@ set -uo pipefail
 ulimit -f 60000 # a broken script repeats its error every frame; stop before that fills the disk
 cd "$(dirname "$0")/.."
 export OUT=$(mktemp -d)
-export FLAGS=${FLAGS:-$(grep -o '"flags": "[a-z_]*"' game/story-SPOILERS.json | cut -d'"' -f4 | paste -sd,)} # as if every choice had been made, so that every line is tried
+export FLAGS=${FLAGS:-$(grep -o '"flags": "[a-z_]*"' game/story-SPOILERS.json | cut -d'"' -f4 | paste -sd,),fleet_plain,fleet_kettle,fleet_sorry,fleet_night} # as if every choice had been made, so that every line is tried
 IDS=("$@"); [ $# -gt 0 ] || mapfile -t IDS < <(python3 -c 'import json;[print(k) for k,m in json.load(open("game/story-SPOILERS.json"))["missions"].items() if "steps" in m]')
 if [ -n "${PART:-}" ]; then # PART=2/3 flies every third one, starting with the second
   IDS=($(printf '%s\n' "${IDS[@]}" | awk -v i="${PART%/*}" -v n="${PART#*/}" 'NR % n == i % n'))

@@ -26,7 +26,7 @@ var _no_help := false
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	var f := ConfigFile.new()
-	if f.load(PATH) == OK:
+	if f.load(PATH) == OK or f.load(PATH + ".old") == OK:
 		for k in data:
 			data[k] = f.get_value("s", k, data[k])
 	if not LOOKS.has(data.look):
@@ -59,7 +59,7 @@ func save() -> void:
 	var f := ConfigFile.new()
 	for k in data:
 		f.set_value("s", k, data[k])
-	f.save(PATH)
+	Disk.write(PATH, f.encode_to_text())
 
 func apply() -> void:
 	var q := look()

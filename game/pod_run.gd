@@ -42,7 +42,7 @@ func fly(rules: Dictionary) -> void:
 	for i in 3:
 		_add(58.0 + i * 14.0)
 	while not battle.over:
-		await battle.get_tree().physics_frame
+		await battle.frame()
 		if battle.over:
 			return
 		_tick(battle.get_physics_process_delta_time())

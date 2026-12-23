@@ -124,10 +124,7 @@ func setup(id: String, at := "go") -> void:
 	if id == "run" and not Records.data.run.is_empty():
 		var r: Dictionary = Records.data.run
 		sub = "You are %d of %d flights along, in the %s, with %d%% hull." % [r.leg, Modes.LEGS, Campaign.SHIPS[r.ship].name, roundi(float(r.hull) * 100.0)]
-		rows = [{id = "go", name = "Go on", value = "", about = "", act = fork}, {id = "drop", name = "Start a new one", value = "", about = "Gives up the one under way", act = func() -> void:
-			Records.data.run = {}
-			Records.save()
-			setup(id)}]
+		rows = [{id = "go", name = "Go on", value = "", about = "", act = fork}, {id = "drop", name = "Start a new one", value = "", about = "Gives up the one under way", act = _sure.bind(id, "run")}]
 		main.list(k.name, sub, rows, open.bind(id), at)
 		return
 	if id == "ladder":
@@ -136,10 +133,7 @@ func setup(id: String, at := "go") -> void:
 	if id == "war" and not Records.data.war.is_empty():
 		var w := War.read(Records.data.war)
 		sub = "You hold %d of %d places after %d flights." % [w.s.own.size(), War.NODES.size(), w.s.turn]
-		rows = [{id = "go", name = "To the map", value = "", about = "", act = war_map}, {id = "drop", name = "Start a new one", value = "", about = "Gives up the one under way", act = func() -> void:
-			Records.data.war = {}
-			Records.save()
-			setup(id)}]
+		rows = [{id = "go", name = "To the map", value = "", about = "", act = war_map}, {id = "drop", name = "Start a new one", value = "", about = "Gives up the one under way", act = _sure.bind(id, "war")}]
 		main.list(k.name, sub, rows, open.bind(id), at)
 		return
 	rows.append(go)
@@ -279,10 +273,20 @@ func _next_rung(i: int, ship: String) -> void:
 
 # ------------------------------------------------------------------ the run
 
+## Nobody gives up a long run by accident.
+func _sure(id: String, what: String) -> void:
+	main._menu("Give up the one under way?", "It cannot be brought back.", [["Keep it", setup.bind(id)], ["Give it up", func() -> void:
+		Records.data[what] = {}
+		Records.save()
+		setup(id)]], setup.bind(id))
+
 func fork() -> void:
 	main.battle_off()
 	main.show_title_view()
 	var r: Dictionary = Records.data.run
+	if r.get("offer", false): # an upgrade is still waiting to be picked
+		_pick_boon()
+		return
 	var ways := Modes.fork(r)
 	main.world.go(ways[0].place)
 	var rows := []
@@ -323,6 +327,11 @@ func undress(b: Battle) -> void:
 
 func war_map() -> void:
 	var w := War.read(Records.data.war)
+	if w.s.get("offer", "") != "": # an upgrade is still waiting to be picked
+		main.battle_off()
+		main.show_title_view()
+		_pick_works(w)
+		return
 	var m := WarMap.new()
 	m.war = w
 	main._enter(m)
@@ -430,21 +439,27 @@ func _war_over(won: bool, why: String) -> void:
 		Sound.sting("win" if end == "won" else "lose")
 		main.result("The Reach is free" if end == "won" else "The Reach is lost", ("A new record." if fresh else "Every light on the map is blue.") if end == "won" else why if int(w.s.lives) <= 0 else "Lark's Rest has fallen.", [["A new war", setup.bind("war")], ["The simulator", open.bind("war")]], lines)
 		return
+	if gift == "works":
+		w.s.offer = id
 	Records.data.war = w.s
 	Records.save()
 	Sound.sting("win" if won else "lose")
 	if gift == "works":
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash([w.s.seed, w.s.turn, "works"])
-		var next := func(one: String) -> void:
-			w.s.boons.append(one)
-			Records.data.war = w.s
-			Records.save()
-			Sound.play("beacon", -4.0, 1.25)
-			war_map()
-		offer(Modes.offers(rng, w.s.boons + ["patch", "patch"], false, false), next, War.NODES[id].name + " is ours")
+		_pick_works(w)
 		return
 	main.result(War.NODES[id].name + ((" is safe" if had else " is ours") if won else (" has fallen" if had else " holds against us")), why if not won else "", [["Back to the map", war_map]], w.s.news.map(func(n: String) -> Array: return ["", n]))
+
+func _pick_works(w: War) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([w.s.seed, w.s.turn, "works"])
+	var next := func(one: String) -> void:
+		w.s.boons.append(one)
+		w.s.offer = ""
+		Records.data.war = w.s
+		Records.save()
+		Sound.play("beacon", -4.0, 1.25)
+		war_map()
+	offer(Modes.offers(rng, w.s.boons + ["patch", "patch"], false, false), next, War.NODES[w.s.offer].name + " is ours")
 
 # ------------------------------------------------------------------ choosing an upgrade
 
@@ -580,7 +595,7 @@ func over(won: bool, why: String) -> void:
 			if b.points > int(Records.data.days.get(m.date, 0)):
 				Records.data.days[m.date] = b.points
 				fresh = true
-			lines.append(["Best today", str(int(Records.data.days[m.date]))])
+			lines.append(["Best today", str(int(Records.data.days.get(m.date, 0)))])
 			lines.append(["Days flown", str(Records.data.days.size())])
 		"week":
 			key = "week:%d" % m.week
@@ -659,11 +674,17 @@ func _run_over(won: bool, why: String) -> void:
 		Sound.sting("win")
 		main.result("Home", "Eight flights, one ship. Nobody can take that one away.", [["Set out again", _go.bind("run")], ["The simulator", open.bind("run")]], lines)
 		return
+	r.offer = true
 	Records.save()
+	_pick_boon()
+
+func _pick_boon() -> void:
+	var r: Dictionary = Records.data.run
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([int(r.seed), int(r.leg), "boon"])
 	var next := func(id: String) -> void:
 		r.boons.append(id)
+		r.offer = false
 		if id == "patch":
 			r.hull = 1.0
 			r.carrier = minf(float(r.carrier) + 50.0, 100.0)

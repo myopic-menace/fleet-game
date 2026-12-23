@@ -60,6 +60,11 @@ func _init() -> void:
 			for u: String in Campaign.UPGRADES:
 				if randf() < 0.5:
 					c.buy(u)
+			if Yard.open(c):
+				Yard.after(c, [])
+				for y: String in Yard.SHIPS.keys() + Yard.CARRIER.keys():
+					if randf() < 0.3:
+						Yard.buy(c, y)
 			check(c.state.parts >= 0, "parts never below zero")
 			c.pick_ship(c.state.ships.pick_random())
 			c.put_on_wing(c.state.people.pick_random(), randi() % 2)
@@ -88,6 +93,25 @@ func _init() -> void:
 	t.state.flown = 20
 	t.save(file)
 	check(Campaign.read(file).trust_levels().Tobin == 2, "an older save is not forgotten")
+	# a fleet of your own
+	var y := Campaign.new()
+	check(not Yard.open(y), "the yard is shut at first")
+	y.state.parts = 900
+	check(Yard.buy(y, "kettle") and Yard.buy(y, "sorry") and Yard.buy(y, "plating") and int(y.state.parts) == 900 - 220 - 300 - 60, "parts pay for frigates and plating")
+	check(not Yard.buy(y, "night") and Yard.price(y, "night") == 380, "but not more than there are")
+	check(Yard.coming(y, false) == ["kettle", "sorry"], "both come along")
+	y._give({frigate = "plain"})
+	check(Yard.coming(y, false) == ["kettle", "sorry"] and Yard.coming(y, true).size() == 3, "the third waits, except for a giant")
+	Yard.ask_along(y, "plain")
+	check(Yard.coming(y, false) == ["sorry", "plain"], "or takes the place of the first")
+	Yard.after(y, ["sorry"])
+	y.save(file)
+	y = Campaign.read(file)
+	check(Yard.coming(y, false) == ["plain"] and Yard.rest(y, "sorry") == "In the yard for 2 more missions", "one that went down is in the yard")
+	Yard.after(y, [])
+	Yard.after(y, [])
+	check(Yard.coming(y, false).size() == 2, "and comes back")
+	check(y.again().state.fleet.size() == 3, "the fleet stays for another go at the story")
 	# a mission left halfway
 	var old := t.state.duplicate(true)
 	old.erase("place")
@@ -144,4 +168,6 @@ func _init() -> void:
 
 ## "all_cards" comes from finding every tin, not from the story.
 func known(w: String, story: Dictionary) -> bool:
+	if w.begins_with("fleet_"):
+		return Yard.SHIPS.has(w.trim_prefix("fleet_"))
 	return w == "all_cards" or story.missions.has(w) or JSON.stringify(story).contains('"flags":"%s"' % w)

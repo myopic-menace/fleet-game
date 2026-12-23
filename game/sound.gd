@@ -95,10 +95,15 @@ func speak(who: String, line: String, pitch := 1.0) -> float:
 		return 0.0
 	if _mute:
 		return (load(path) as AudioStream).get_length()
+	_voice.stream_paused = false
 	_voice.pitch_scale = pitch
 	_voice.stream = load(path)
 	_voice.play()
 	return _voice.stream.get_length() / pitch
+
+## Somebody stops in the middle of a word while the flight is paused, and then goes on.
+func hold(on: bool) -> void:
+	_voice.stream_paused = on
 
 func hush() -> void:
 	_voice.stop()

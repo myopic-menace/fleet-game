@@ -9,7 +9,7 @@ static var data := {}
 static var folder := "user://" # tests use another place
 
 static func fresh() -> Dictionary:
-	return {format = 1, best = {}, medal = {}, splits = {}, ships = ["lark"], picks = {}, run = {}, war = {}, days = {}, played = 0, feats = [], known = [], totals = {}, light = "blue", tins = {}, foes = {}, own = {}}
+	return {format = 1, best = {}, medal = {}, splits = {}, ships = ["lark"], picks = {}, run = {}, war = {}, days = {}, played = 0, feats = [], known = [], totals = {}, light = "blue", tins = {}, foes = {}, own = {}, taught = {}}
 
 static func open() -> void:
 	data = fresh()
@@ -31,15 +31,7 @@ static func late_places() -> Array:
 	return World.STORY_PLACES.keys().filter(func(p: String) -> bool: return World.STORY_PLACES[p] in data.known)
 
 static func save() -> void:
-	var p := folder + "records.json"
-	var f := FileAccess.open(p + ".new", FileAccess.WRITE)
-	if f == null:
-		return
-	f.store_string(JSON.stringify(data))
-	f.close()
-	if FileAccess.file_exists(p):
-		DirAccess.rename_absolute(p, p + ".old")
-	DirAccess.rename_absolute(p + ".new", p)
+	Disk.write(folder + "records.json", JSON.stringify(data))
 
 static func best(key: String) -> float:
 	return float(data.best.get(key, 0.0))

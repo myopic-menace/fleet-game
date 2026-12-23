@@ -64,7 +64,7 @@ static func story() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
-		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = [], place = {}}
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = [], place = {}, fleet = {}, along = [], carrier = {}}
 
 static func mission(id: String) -> Dictionary:
 	return story().missions[id]
@@ -101,7 +101,7 @@ func left_over() -> Array[String]:
 ## The same story from the start, for whoever has seen an ending: the ships and what is in them stay, and the answers are open again.
 func again() -> Campaign:
 	var c := Campaign.new()
-	for key: String in ["parts", "levels", "ships", "ship", "paint", "stars", "trust"]:
+	for key: String in ["parts", "levels", "ships", "ship", "paint", "stars", "trust", "fleet", "along", "carrier"]:
 		c.state[key] = state[key].duplicate() if state[key] is Array or state[key] is Dictionary else state[key]
 	c.state.round = int(state.round) + 1
 	c.state.before = state.flags.duplicate()
@@ -221,7 +221,7 @@ func next_ending() -> int:
 func last_of(which: int) -> String:
 	var ends: Array = story().ends if which == 0 else story().afters[which - 1].ends
 	for i in range(state.done.size() - 1, -1, -1):
-		if state.done[i] in ends:
+		if ends.any(func(e: String) -> bool: return state.done[i] in e.split("|")):
 			return state.done[i]
 	return ""
 
@@ -301,6 +301,11 @@ func _give(from: Dictionary) -> void:
 		for one: String in (what if what is Array else [what]):
 			if not one in state[kind[1]]:
 				state[kind[1]].append(one)
+	if from.has("frigate"):
+		if state.fleet.has(from.frigate): # paid for already: the parts come back
+			state.parts += Yard.SHIPS[from.frigate].price
+		else:
+			Yard.take(self, from.frigate)
 
 ## Something the crew would like to say in the hangar, or nothing.
 func talk() -> Dictionary:
@@ -363,14 +368,7 @@ func fit() -> Dictionary:
 
 ## Written beside the old file first, so losing power halfway never costs a campaign.
 func save(path := PATH) -> bool:
-	var f := FileAccess.open(path + ".new", FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(state))
-	f.close()
-	if FileAccess.file_exists(path):
-		DirAccess.rename_absolute(path, path + ".old")
-	return DirAccess.rename_absolute(path + ".new", path) == OK
+	return Disk.write(path, JSON.stringify(state))
 
 static func read(path := PATH) -> Campaign:
 	for p in [path, path + ".old"]:
@@ -415,7 +413,7 @@ func _tidy() -> void:
 		for k: String in p.stats:
 			if p.stats[k] is float and not k in ["time", "hurt", "course"]:
 				p.stats[k] = int(p.stats[k])
-	for box in [state.levels, state.healing, state.trust]:
+	for box in [state.levels, state.healing, state.trust, state.fleet, state.carrier]:
 		for k in box:
 			box[k] = int(box[k])
 	state.ships = state.ships.filter(func(s: String) -> bool: return SHIPS.has(s))
