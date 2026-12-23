@@ -91,18 +91,20 @@ func _places() -> void:
 	var open := campaign.open()
 	var blue := ShipMaterials.glow(Color(0.35, 0.75, 1.0), 1.8)
 	var gold := ShipMaterials.glow(Color(1.0, 0.66, 0.25), 2.6)
+	var teal := ShipMaterials.glow(Color(0.25, 1.0, 0.75), 2.0)
 	var thin := ShipMaterials.glow(Color(0.25, 0.6, 1.0), 0.7)
 	var route := ShipMaterials.glow(Color(0.4, 0.75, 1.0), 0.9)
 	var last := ""
 	for id: String in Campaign.story().missions:
 		var now := id in open
-		if not now and not id in campaign.state.done or int(Campaign.mission(id).get("chapter", 1)) != campaign.chapter():
+		var side: bool = Campaign.mission(id).get("side", false)
+		if not now and not id in campaign.state.done or not (now and side) and int(Campaign.mission(id).get("chapter", 1)) != campaign.chapter():
 			continue
 		var at := spot(id)
 		var ball := SphereMesh.new()
-		ball.radius = 0.13 if now else 0.075
+		ball.radius = (0.09 if side else 0.13) if now else 0.075
 		ball.height = ball.radius * 2.0
-		_mesh(ball, gold if now else blue, at)
+		_mesh(ball, (teal if side else gold) if now else blue, at)
 		_line(Vector3(at.x, 0, at.z), at, 0.007, thin)
 		for r: String in Campaign.mission(id).get("needs", []):
 			for one in r.split("|"):
@@ -112,6 +114,10 @@ func _places() -> void:
 		if now:
 			var b := Button.new()
 			b.text = Campaign.mission(id).name
+			if side:
+				b.add_theme_font_size_override("font_size", 18)
+				b.add_theme_color_override("font_color", Color(0.6, 1.0, 0.86))
+				b.add_theme_color_override("font_focus_color", Color(0.6, 1.0, 0.86))
 			b.pressed.connect(func() -> void: chosen.emit(id))
 			b.focus_entered.connect(func() -> void: looked.emit(id))
 			b.mouse_entered.connect(b.grab_focus)
@@ -120,7 +126,7 @@ func _places() -> void:
 			_names.append({node = b, at = at})
 		else:
 			var l := Label.new()
-			l.text = Campaign.mission(id).name
+			l.text = Campaign.mission(id).name + star_text(campaign.stars(id))
 			l.add_theme_font_size_override("font_size", 16)
 			l.add_theme_color_override("font_color", Color(0.62, 0.8, 0.94, 0.8))
 			pills.add_child(l)
@@ -157,6 +163,9 @@ func _process(dt: float) -> void:
 				r.position.y = other.end.y + 6
 		taken.append(r)
 		c.position = r.position
+
+static func star_text(s: Array) -> String:
+	return " " + "★".repeat(s.count(true)) if s.count(true) > 0 else ""
 
 func first() -> Button:
 	for n in _names:

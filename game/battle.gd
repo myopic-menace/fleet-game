@@ -65,6 +65,7 @@ var carrier_alarm := 0.0
 var stray_time := 0.0
 var sortie: Sortie # a mission written as steps, or null for the first mission
 var crew := ["Ines", "Tobin"] # who flies along
+var bonds: Array = [] # those among them who fly better, for a favour done
 var fit := {} # the player's ship and upgrades, from Campaign.fit()
 var creep := false # the test robot should fly quietly
 var guests: Array[Ship] = [] # haulers under our care
@@ -124,8 +125,12 @@ func _ready() -> void:
 		w.regen = 20.0
 		w.set_meta("seat", i)
 		w.damage_scale = 0.55
+		if crew[i] in bonds:
+			w.hull_max *= 1.35
+			w.hull = w.hull_max
+			w.regen = 30.0
 		add_child(w)
-		var p := Pilot.attach(w, 0.55)
+		var p := Pilot.attach(w, 0.78 if crew[i] in bonds else 0.55)
 		var slot := Vector3([-34, 34][i], 4, 26)
 		p.hold_at = func() -> Vector3:
 			if order == Order.BACK:
