@@ -30,6 +30,7 @@ extends Node
 ##   "out" beside lamps: they are burning already, and go out one by one
 ##   "waves" beside beacons or lamps: who turns up on the way, {when: seconds} each
 ##   pods_run {seed}: lifeboats without end    hare {seed}: keep up with something quick    draw_race: put down rings of your own    siege {seed}: waves without end            course [points]: a race against the clock and a ghost
+##   play name: a way to play that only a few missions have. Each is a file in plays/, with what it needs written at its top
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
 
@@ -65,6 +66,8 @@ func checkpoint() -> int:
 ## What kind of thing is being done right now, for the tips.
 func task() -> String:
 	if at < plan.steps.size() and (campaign == null or campaign.allows(plan.steps[at].get("if", []))):
+		if plan.steps[at].has("play"):
+			return "play_" + String(plan.steps[at].play)
 		for kind: String in ["sneak", "rescue", "scan", "escort", "skim", "lamps", "beacons", "giant"]:
 			if plan.steps[at].has(kind):
 				return kind
@@ -149,6 +152,8 @@ func fly() -> void:
 			if at > 0 and s.get("check", false):
 				battle.reached.emit()
 			await _step(s)
+		if battle.over: # lost: the same part again, not the one after it
+			return
 		at += 1
 
 func _exit_tree() -> void:
@@ -404,7 +409,8 @@ func _step(s: Dictionary) -> void:
 		await battle.wait(1.0)
 	if s.has("clear"):
 		await battle._clear_foes(int(s.clear))
-	if s.has("beacons"): await _beacons(s)
+	if s.has("play"): await _play(s)
+	elif s.has("beacons"): await _beacons(s)
 	elif s.has("escort"): await _escort(s.escort)
 	elif s.has("rescue"): await _rescue(s.rescue)
 	elif s.has("sneak"): await _sneak(s.sneak)
@@ -777,6 +783,7 @@ func _lamps(s: Dictionary) -> void:
 
 func _big_lamp(at_: Vector3) -> Node3D:
 	var lamp := _lamp(at_, Color(1.0, 0.66, 0.3), 9.0)
+	lamp.set_meta("lamp", true)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.7, 0.4)
 	l.light_energy = 12.0
@@ -873,6 +880,14 @@ func _gather(waves: Array) -> void:
 		battle.goal_note = "%d left" % (here + later)
 		if here == 0 and coming.is_empty():
 			return
+
+func _play(s: Dictionary) -> void:
+	var play := Play.make(battle, s)
+	battle.add_child(play)
+	_later(s)
+	await play.run()
+	play.after()
+	play.queue_free()
 
 func _hare(rules: Dictionary) -> void:
 	var r := HareRun.new()

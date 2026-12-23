@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.27.0"
+const VERSION := "0.28.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -64,6 +64,10 @@ func _ready() -> void:
 			_kept.ship = a.get_slice("=", 1)
 		elif a.begins_with("--flags="): # pretend these story choices were made
 			_kept.flags = a.get_slice("=", 1).split(",")
+		elif a == "--clumsy": # the robot does it wrong, to see that it matters
+			Play.clumsy = true
+		elif a == "--strict": # it gets no more room than a person
+			Play.strict = true
 		elif a == "--friend": # the robot sits at the turret too
 			_kept.friend = true
 		elif a.begins_with("--crew="): # Rook+Linnet, with full trust

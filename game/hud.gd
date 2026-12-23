@@ -86,6 +86,8 @@ func _teach() -> void:
 		["special", "%s: %s. It fills up again" % [k.special, Campaign.SPECIALS[battle.player.special].name.to_lower()], not battle.fighters().is_empty() and battle.player.power >= 1.0 and battle.player.shield < battle.player.shield_max * 0.8],
 		["dart", "%s to launch a dart once the diamond closes" % k.dart, (battle.stage == Battle.Stage.WAVE or story) and battle.player.lock >= 1.0],
 	]
+	if step.begins_with("play_"):
+		tips.push_front([step, Play.TIPS.get(step.trim_prefix("play_"), ""), Play.TIPS.has(step.trim_prefix("play_"))])
 	for t in tips:
 		if t[2] and not _hints_shown.has(t[0]) and not _known(t[0]):
 			_hints_shown[t[0]] = true
