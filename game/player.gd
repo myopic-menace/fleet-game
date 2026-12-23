@@ -465,6 +465,7 @@ func _bump(before: Vector3) -> void:
 			take_hit(into * 0.22, position - n * 3.0, null)
 			battle.shake(clampf(into / 90.0, 0.2, 0.8))
 			Sound.play("thud", -4.0)
+			battle.call_out("rocks", 35.0)
 
 func take_hit(damage: float, at: Vector3, from: Target) -> void:
 	if out or not free or special == "dash" and special_left > 0.0:

@@ -27,12 +27,12 @@ extends Node
 ##   look name: the marker points at a beast or a piece of the scene while the step lasts
 ##   "out" beside lamps: they are burning already, and go out one by one
 ##   "waves" beside beacons or lamps: who turns up on the way, {when: seconds} each
-##   siege {seed}: waves without end            course [points]: a race against the clock and a ghost
+##   pods_run {seed}: lifeboats without end    siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
 
 ## "scene" on the plan lists set pieces {model, at, turn, size, balls}. A point may also be written as
-## "canyon:20:40" (place along the canyon, metres above the water) or "shaft:35".
+## "canyon:20:40" (place along the canyon, metres above the water) or "shaft:35", or "canyon:20:5:80" (80 m beside the river, 5 m above the ground there).
 
 const PICK_UP := 48.0
 const SCAN_FAR := 190.0
@@ -63,6 +63,19 @@ func checkpoint() -> int:
 func prepare() -> void:
 	plan = plan.duplicate(true)
 	_places(plan)
+	if at > 0 and battle.world.ground: # starting again far down the canyon: from where the last part ended
+		var been := []
+		var next := []
+		for i: int in plan.steps.size():
+			for key: String in ["skim", "beacons", "lamps"]:
+				(been if i < at else next).append_array(plan.steps[i].get(key, []))
+			if plan.steps[i].has("scan"):
+				(been if i < at else next).append_array(plan.steps[i].scan.points)
+			if plan.steps[i].has("go"):
+				return
+		if been.size() > 1:
+			plan.start = list(v(been[-1]) + Vector3(0, 25, 0))
+			plan.face = next[0] if not next.is_empty() else list(v(been[-1]) * 2.0 - v(been[-2]))
 
 func fly() -> void:
 	for piece: Dictionary in plan.get("scene", []):
@@ -113,7 +126,14 @@ func _places(x: Variant) -> void:
 			_places(y)
 		elif y is String and y.contains(":") and y.get_slice(":", 0) in ["canyon", "shaft"]:
 			var i := int(y.get_slice(":", 1))
-			if y.begins_with("canyon") and battle.world.ground:
+			if y.get_slice_count(":") > 3 and battle.world.ground: # canyon:206:5:80 is 80 m to the side of the river, 5 m above the ground there
+				var g := battle.world.ground
+				var side := (g.canyon[(i + 3) % 360] - g.canyon[i % 360]).normalized().cross(Vector3.UP) * float(y.get_slice(":", 3))
+				var p: Vector3 = g.canyon[i % 360] + side
+				x[k] = list(Vector3(p.x, g.height(p) + float(y.get_slice(":", 2)), p.z))
+				if x is Dictionary and not x.has("turn"): # its front toward the water
+					x.turn = rad_to_deg(atan2(side.x, side.z))
+			elif y.begins_with("canyon") and battle.world.ground:
 				x[k] = list(battle.world.ground.canyon[i % 360] + Vector3(0, Ground.WATER + float(y.get_slice(":", 2)), 0))
 			elif y.begins_with("shaft") and battle.world.shaft:
 				x[k] = list(battle.world.shaft.line[i])
@@ -342,6 +362,7 @@ func _step(s: Dictionary) -> void:
 	elif s.has("lamps"): await _lamps(s)
 	elif s.has("skim"): await _skim(s)
 	elif s.has("gather"): await _gather(s.gather)
+	elif s.has("pods_run"): await _pods_run(s.pods_run)
 	elif s.has("siege"): await _siege(s.siege)
 	elif s.has("course"): await _course(s.course)
 	elif s.has("duel"): await _duel(Rival.all()[int(s.duel)])
@@ -536,12 +557,13 @@ func _haul(h: Ship, to: Vector3, dt: float) -> void:
 ## Escape pods with little air left. Fly close to each one to take it aboard.
 func _rescue(r: Dictionary) -> void:
 	var pods: Array[Vector3] = []
+	var boats: Array[Pod] = []
 	for p: Array in r.pods:
 		pods.append(v(p))
-		_things.append(_lamp(v(p), Color(1.0, 0.75, 0.3), 4.0))
 	var air: Array[float] = []
 	for i in pods.size():
 		air.append(float(r.seconds) * (0.75 + 0.5 * i / maxf(pods.size() - 1, 1.0)))
+		boats.append(Pod.make(battle, pods[i], air[i]))
 	var got := 0
 	var lost := 0
 	while got + lost < pods.size() and not battle.over:
@@ -554,15 +576,16 @@ func _rescue(r: Dictionary) -> void:
 			if _near(pods[i], PICK_UP):
 				got += 1
 				air[i] = -999.0
-				Sound.play("beacon", -5.0, 1.15)
+				boats[i].taken()
 			elif air[i] <= 0.0:
 				lost += 1
 				air[i] = -999.0
 				Sound.play("deny", -6.0)
+				boats[i].queue_free()
 			elif best < 0 or air[i] < air[best]:
 				best = i
-			if air[i] <= -900.0:
-				_things[i].visible = false
+			if air[i] > -900.0:
+				boats[i].air = air[i]
 		if best >= 0: # always point at the one with the least air
 			battle.goal_point = pods[best]
 			battle.goal_note = "%d of %d aboard    %s of air" % [got, pods.size(), clock_text(air[best])]
@@ -784,6 +807,12 @@ func _gather(waves: Array) -> void:
 		battle.goal_note = "%d left" % (here + later)
 		if here == 0 and coming.is_empty():
 			return
+
+func _pods_run(rules: Dictionary) -> void:
+	var r := PodRun.new()
+	r.battle = battle
+	battle.add_child(r)
+	await r.fly(rules)
 
 ## Waves without end. Every other wave you choose an upgrade; every eighth brings a gunship.
 func _siege(s: Dictionary) -> void:

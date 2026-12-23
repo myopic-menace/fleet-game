@@ -380,7 +380,8 @@
    ],
    "at": [0.6, -2.6, 1.5],
    "chapter": 1,
-   "par": 120
+   "par": 120,
+   "hushed": true
   },
   "lantern": {
    "name": "Where they go",
@@ -492,7 +493,8 @@
       [0, 0, 82, 85]
      ]
     }
-   ]
+   ],
+   "hushed": true
   },
   "ring": {
    "name": "Hold the ring",
@@ -614,7 +616,8 @@
    ],
    "at": [3.4, -2.7, 1.5],
    "chapter": 1,
-   "par": 220
+   "par": 220,
+   "hushed": true
   },
   "clouds": {
    "name": "Below the rim",
@@ -721,6 +724,14 @@
      "wait": 7
     }
    ],
+   "scene": [
+    {
+     "model": "mast",
+     "at": "canyon:206:3:-46",
+     "size": 1.0
+    }
+   ],
+   "hushed": true,
    "par": 180
   },
   "rivals": {
@@ -1047,6 +1058,17 @@
      "home": true
     }
    ],
+   "scene": [
+    {
+     "model": "hauler",
+     "at": [260, 80, -900],
+     "turn": 60,
+     "size": 1.6,
+     "balls": [
+      [0, 0, 0, 30]
+     ]
+    }
+   ],
    "par": 190
   },
   "words": {
@@ -1133,6 +1155,7 @@
      "home": true
     }
    ],
+   "hushed": true,
    "par": 250
   },
   "hello": {
@@ -1239,6 +1262,7 @@
      }
     ]
    },
+   "hushed": true,
    "par": 130
   },
   "away": {
@@ -2017,6 +2041,32 @@
      "home": true
     }
    ],
+   "scene": [
+    {
+     "model": "crate",
+     "at": [700, 46, -706],
+     "turn": 20,
+     "size": 1.1
+    },
+    {
+     "model": "crate",
+     "at": [1250, 166, -106],
+     "turn": 130,
+     "size": 1.1
+    },
+    {
+     "model": "crate",
+     "at": [600, -74, 794],
+     "turn": 250,
+     "size": 1.1
+    },
+    {
+     "model": "crate",
+     "at": [-600, 106, 694],
+     "turn": 310,
+     "size": 1.1
+    }
+   ],
    "par": 120
   },
   "pudding": {
@@ -2174,6 +2224,7 @@
      "home": true
     }
    ],
+   "hushed": true,
    "par": 170
   },
   "toby": {
@@ -2372,6 +2423,7 @@
      "home": true
     }
    ],
+   "hushed": true,
    "par": 240
   },
   "patience": {
@@ -3234,6 +3286,13 @@
      "music": "calm",
      "say": ["Pell", "I have it all. I am going back through tonight. If I am not on the air by morning, please keep the lamp on anyway."],
      "wait": 8
+    }
+   ],
+   "scene": [
+    {
+     "model": "village",
+     "at": "canyon:212:10:-58",
+     "size": 1.15
     }
    ],
    "par": 180
@@ -4992,6 +5051,7 @@
      "home": true
     }
    ],
+   "hushed": true,
    "par": 190
   },
   "bait": {
@@ -5382,6 +5442,7 @@
      "home": true
     }
    ],
+   "hushed": true,
    "par": 190
   },
   "kindling": {
@@ -8871,6 +8932,13 @@
      "music": "calm",
      "say": ["Doctor Sayer", "Lark One, would you come back up and get me, please? I seem to be expected."],
      "wait": 8.5
+    }
+   ],
+   "scene": [
+    {
+     "model": "village",
+     "at": "canyon:145:10:-58",
+     "size": 1.15
     }
    ],
    "par": 135

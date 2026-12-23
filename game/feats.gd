@@ -9,7 +9,7 @@ const PAINTS := {
 }
 const LIGHTS := {
 	"blue": Color(0.16, 0.55, 1.0), "gold": Color(1.0, 0.62, 0.16), "green": Color(0.2, 1.0, 0.45), "violet": Color(0.62, 0.3, 1.0),
-	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06), "amber": Color(1.0, 0.42, 0.1), "sea": Color(0.1, 0.95, 0.8), "chalk": Color(1.0, 0.95, 0.75),
+	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06), "amber": Color(1.0, 0.42, 0.1), "sea": Color(0.1, 0.95, 0.8), "chalk": Color(1.0, 0.95, 0.75), "peach": Color(1.0, 0.6, 0.42),
 }
 const ALL := {
 	"home": {name = "Good morning", what = "Come home from a flight"},
@@ -29,6 +29,7 @@ const ALL := {
 	"told": {name = "All the way to the end", what = "See the story through"},
 	"wave12": {name = "Still here", what = "Reach wave 12 in the last stand", best = ["siege:wave", 12], paint = "plum"},
 	"chair": {name = "Best seat in the house", what = "Reach wave 9 in the gunner's chair", best = ["guns:wave", 9], light = "white"},
+	"pods": {name = "Room for one more", what = "Bring 30 people home in one go in Out of air", best = ["pods", 30], light = "peach"},
 	"line": {name = "Nobody sinks today", what = "Bring all three frigates home from the battle line", best = ["line", 3], paint = "harbour"},
 	"racer": {name = "Round and round", what = "Win a medal on every ring race", light = "rose"},
 	"golds": {name = "All that glitters", what = "Win five gold medals"},

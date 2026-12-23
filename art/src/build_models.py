@@ -473,6 +473,110 @@ def evensong():
     for k in range(60):
         a=R.uniform(.35,2.8); y=R.uniform(-3.4,3.9); w=wide(y); p.box(R.choice([X,G,D]),(w*math.cos(a),y,w*math.sin(a)),(.1,R.uniform(.08,.35),.05),rot=(0,-a+math.pi/2,0))
     finish(p,15,'evensong',.006,50)
+def pod():
+    """a lifeboat for one: a stubby drum with a round window, a striped collar, four small jets and a lamp on top"""
+    p=Part('p'); H,D,G,X,A,S,C=M(hull),M(dark),M('copper'),M(greeb),M(warm),M('sail'),M('canopy')
+    p.loft(H,[(-1.35,0,0,.5,.5),(-1.25,0,0,.74,.74),(-.8,0,0,.95,.95),(.5,0,0,1.0,1.0),(.85,0,0,.86,.86),(1.1,0,0,.6,.6)],40)
+    p.cyl(G,(0,-1.36,0),.56,.6,.1,'Y',36); p.cyl(C,(0,-1.4,0),.46,.46,.06,'Y',36); p.sph(A,(0,-1.36,0),.3,(1,.35,1),24)
+    p.torus(S,(0,-.55,0),.985,.05,w=2.6,seg=64,ms=10); p.torus(D,(0,.1,0),1.0,.02,w=2,seg=64,ms=8); p.torus(S,(0,.42,0),1.0,.04,w=2.4,seg=64,ms=10)
+    for k in range(4):
+        a=math.pi/4+k*math.pi/2; c,z=math.cos(a),math.sin(a)
+        p.loft(X,[(.35,c*1.06,z*1.06,.1,.1),(.6,c*1.1,z*1.1,.2,.2),(1.25,c*1.1,z*1.1,.19,.19)],16); p.cyl(D,(c*1.1,1.28,z*1.1),.13,.18,.1,'Y',16)
+        p.box(D,(c*1.0,-.1,z*1.0),(.05,.62,.1),rot=(0,-a,0))
+    for s in(1,-1): p.cyl(D,(s*.97,-.15,0),.24,.24,.12,'X',24); p.sph(A,(s*.99,-.15,0),.17,(.4,1,1),16)
+    p.torus(G,(0,1.12,0),.34,.05,seg=28,ms=8)
+    p.cyl(X,(0,-.1,1.12),.05,.07,.36,'Z',12); p.sph(M(amber),(0,-.1,1.38),.14,seg=16)
+    finish(p,4.2,'pod',.02)
+def mast():
+    """an old relay on three legs, leaning a little, with dishes that nobody has turned for a long time"""
+    p=Part('m'); H,D,G,X,A,B,C=M(hull),M(dark),M('copper'),M(greeb),M(warm),M(blue),M('barnacle'); R=random.Random(17)
+    legs=[(1.9*math.cos(a),1.9*math.sin(a)) for a in(.4,.4+TAU_/3,.4+2*TAU_/3)]
+    for x,y in legs:
+        p.sweep(C,[(x*1.5,y*1.5,-5),(x,y,-.2),(x*.42,y*.42,4.2),(x*.2,y*.2,8.6)],.24,.24,up=(1,.3,0)); p.cyl(C,(x*1.03,y*1.03,-.1),.62,.5,.5,'Z',18); p.torus(G,(x*1.0,y*1.0,.2),.34,.05,axis='Z',seg=24,ms=6)
+    for k in range(9): # ties between the legs, crossing
+        z0,z1=k*.92,(k+1)*.92; f=lambda z:1-(.58*z/4.2 if z<4.2 else .58+.22*(z-4.2)/4.4)
+        for i in range(3):
+            (xa,ya),(xb,yb)=legs[i],legs[(i+1)%3]; p.sweep(X,[(xa*f(z0),ya*f(z0),z0),(xb*f(z1),yb*f(z1),z1)],.055,.055,up=(.2,1,.1)); p.sweep(X,[(xb*f(z0),yb*f(z0),z0),(xa*f(z1),ya*f(z1),z1)],.045,.045,up=(.2,1,.1))
+            if k%3==0: p.sweep(G,[(xa*f(z0),ya*f(z0),z0),(xb*f(z0),yb*f(z0),z0)],.08,.08,up=(0,0,1))
+    p.cyl(H,(0,0,8.9),.62,.55,1.0,'Z',28); p.cyl(D,(0,0,9.45),.68,.68,.12,'Z',28); p.torus(G,(0,0,8.5),.64,.05,axis='Z',seg=40,ms=8)
+    for k in range(8):
+        a=k*TAU_/8; p.box(A if k in(1,2,5) else D,(.6*math.cos(a),.6*math.sin(a),8.95),(.03,.16,.2),rot=(0,0,a))
+    def dish(c,r,yaw,tilt,broken=False):
+        q=Vector(c); d=Vector((math.cos(yaw)*math.cos(tilt),math.sin(yaw)*math.cos(tilt),math.sin(tilt))); u=d.cross(Vector((0,0,1))).normalized(); w=u.cross(d); n=30; b=p.bm(H); rows=[]
+        for t in(0.06,.3,.55,.8,1.0):
+            rows.append([b.verts.new(q+(u*math.cos(TAU_*i/n)+w*math.sin(TAU_*i/n))*r*t+d*r*.42*t*t) for i in range(n)])
+        for t0,t1 in zip(rows,rows[1:]):
+            for i in range(n):
+                if broken and 4<i<11 and t1 is rows[-1]: continue
+                b.faces.new((t0[i],t0[(i+1)%n],t1[(i+1)%n],t1[i])); b.faces.new((t1[i].co and b.verts.new(t1[i].co-d*.05),b.verts.new(t1[(i+1)%n].co-d*.05),b.verts.new(t0[(i+1)%n].co-d*.05),b.verts.new(t0[i].co-d*.05)))
+        for i in(0,10,20): e=q+(u*math.cos(TAU_*i/n)+w*math.sin(TAU_*i/n))*r*.8+d*r*.27; p.sweep(X,[tuple(e),tuple(q+d*r*.95)],.03,.03,up=(.1,.2,1))
+        p.sph(G,tuple(q+d*r*.97),.09,seg=12); p.sweep(H,[tuple(q),tuple(q-d*.5),(0,0,c[2]-.2)],.12,.12,up=(.1,.2,1))
+    dish((1.1,0,7.6),1.5,.1,.35); dish((-.95,.75,6.2),1.15,2.4,.2,True); dish((-.3,-1.1,5.0),.9,4.4,.1)
+    p.cyl(G,(0,0,10.9),.035,.06,2.9,'Z',10); p.sph(M(red),(0,0,12.4),.13,seg=16)
+    for k in range(4): p.box(X,(0,0,10+k*.5),(.9-.15*k,.03,.03),rot=(0,0,k*.6)); p.box(X,(0,0,10.1+k*.5),(.03,.8-.14*k,.03),rot=(0,0,k*.6))
+    p.sweep(D,[(.3,0,8.4),(1.6,1.0,5.8),(1.9,1.8,2.6),(1.5,1.6,-1)],.03,.03) # a cable that came loose
+    finish(p,9,'mast',.006)
+def crate():
+    """freight, adrift: three boxes still strapped together and one that burst open"""
+    p=Part('c'); H,D,G,X,A,S=M(hull),M(dark),M('copper'),M(greeb),M(warm),M('sail'); R=random.Random(5)
+    def box(c,m,d=(1.5,2.5,1.4),rot=(0,0,0),lid=True):
+        q=Matrix.Translation(c)@Euler(rot).to_matrix().to_4x4()
+        def at(v): return tuple(q@Vector(v))
+        w,l,h=d; p.box(m,c,(w,l,h) if lid else (w,l,h*.12),rot=rot)
+        if not lid:
+            for s in(1,-1): p.box(m,at((s*w*.47,0,h*.35)),(w*.06,l,h*.7),rot=rot); p.box(m,at((0,s*l*.48,h*.35)),(w,l*.04,h*.7),rot=rot)
+        for sx in(1,-1):
+            for sy in(1,-1): p.box(D,at((sx*w*.5,sy*l*.5,0 if lid else h*.35)),(.12,.12,h*1.03 if lid else h*.76),rot=rot)
+            for k in range(6): p.box(X,at((sx*w*.505,-l*.4+k*l*.16,0 if lid else h*.35)),(.05,.09,h*.86 if lid else h*.6),rot=rot)
+        if lid:
+            for y in(-.3,.3): p.box(S,at((0,y*l,0)),(w*1.03,.1,h*1.04),rot=rot)
+            p.box(A,at((0,-l*.505,h*.3)),(.3,.02,.1),rot=rot)
+    box((0,0,0),H); box((1.62,.15,.02),G); box((.7,-.1,1.5),X,rot=(0,0,.12)); box((-2.9,1.5,.9),H,rot=(.5,.3,.7),lid=False)
+    for k in range(26): p.box(R.choice([S,G,H,X]),(-2.9+R.gauss(0,1.1),1.4+R.gauss(0,1.2),2.0+R.gauss(0,.8)),(R.uniform(.08,.3),R.uniform(.08,.34),R.uniform(.04,.2)),rot=(R.random()*3,R.random()*3,R.random()*3))
+    p.sweep(D,[(-.7,.6,.3),(-1.4,1.0,.9),(-2.0,1.0,.6),(-2.4,1.4,.7)],.05,.05)
+    finish(p,6,'crate',.02)
+def village():
+    """a village on a river: a boardwalk on stilts, small houses with their lamps lit, a long roof with a chimney, a jetty with boats"""
+    p=Part('v'); H,D,G,X,A,S,W_=M(hull),M(dark),M('copper'),M(greeb),M(warm),M('sail'),M(win); R=random.Random(23)
+    def walk(x0,x1,y,z,w=.5):
+        p.box(X,((x0+x1)/2,y,z),(x1-x0,w,.07)); n=int((x1-x0)/.55)
+        for k in range(n+1):
+            x=x0+k*(x1-x0)/n
+            for s in(1,-1): p.cyl(D,(x,y+s*w*.42,z-2.5),.045,.05,5,'Z',8)
+            if k%2==0: p.box(D,(x,y+w*.47,z+.16),(.03,.03,.3)); p.sph(A,(x,y+w*.47,z+.34),.045,seg=10)
+        p.box(D,((x0+x1)/2,y+w*.47,z+.28),(x1-x0,.02,.02))
+    def house(x,y,z,big=1.,roof=None):
+        w,l,h=R.uniform(.55,.85)*big,R.uniform(.5,.75)*big,R.uniform(.45,.95)*big; a=R.uniform(-.09,.09); m=R.choice([H,H,G,X,W_]); r=roof or R.choice([S,D,G,S])
+        p.box(m,(x,y,z+h/2),(w,l,h),rot=(0,0,a)); b=p.bm(r); q=[(-w*.58,-l*.58,h),(w*.58,-l*.58,h),(w*.58,l*.58,h),(-w*.58,l*.58,h),(-w*.58,0,h+.34*big),(w*.58,0,h+.34*big)]; c,s=math.cos(a),math.sin(a)
+        V=[b.verts.new((x+c*i-s*j,y+s*i+c*j,z+k)) for i,j,k in q]
+        for f in((0,1,5,4),(2,3,4,5),(0,4,3),(1,2,5),(3,2,1,0)): b.faces.new([V[i] for i in f])
+        for k in range(max(1,int(h/.36))):
+            for i in(-1,0,1):
+                if R.random()<.7: p.box(A,(x+i*w*.29,y-l*.505,z+.2+k*.34),(.1,.02,.13),rot=(0,0,a))
+                if R.random()<.4: p.box(A,(x+i*w*.29,y+l*.505,z+.2+k*.34),(.1,.02,.13),rot=(0,0,a))
+        if R.random()<.5: p.cyl(G,(x+w*.3,y+.05,z+h+.3),.05,.06,.5,'Z',10)
+        for i in(1,-1):
+            for j in(1,-1): p.cyl(D,(x+i*w*.4,y+j*l*.4,z-2.5),.05,.05,5,'Z',8)
+    for row,(y,z,n) in enumerate(((0,0,15),(1.15,.75,13),(2.35,1.65,10))):
+        walk(-n*.52,n*.52,y-.62,z)
+        for k in range(n):
+            if not(row==0 and k in(7,8)): house(-n*.52+.5+k*1.04+R.uniform(-.1,.1),y,z+.04)
+    # the bakery: a long roof, two ovens, the biggest chimney in the place
+    p.box(H,(.55,0,.42),(1.9,.85,.8)); p.box(S,(.55,0,.9),(2.05,1.0,.12)); p.cyl(G,(1.2,.15,1.5),.13,.17,1.5,'Z',16); p.torus(D,(1.2,.15,2.2),.15,.03,axis='Z',seg=20,ms=6)
+    for k in range(6): p.box(A,(-.2+k*.3,-.43,.4),(.2,.02,.36))
+    p.box(S,(.55,-.62,.72),(1.7,.4,.03),rot=(.35,0,0))
+    for x in(-5.2,3.6): # steps from row to row
+        for z,y in((0,0),(.75,1.15)):
+            for k in range(9): p.box(X,(x,y-.3+k*.1,z+k*.09),(.3,.12,.04))
+    p.box(X,(-2.2,-2.0,-.1),(.45,2.4,.06)); p.box(X,(-2.2,-3.2,-.1),(1.8,.45,.06))
+    for k in range(5): p.cyl(D,(-2.4+.4*(k%2),-1.1-k*.5,-2.6),.05,.05,5,'Z',8)
+    for x,y,a in((-3.0,-2.7,.1),(-1.4,-2.6,-.2),(-2.9,-3.8,1.4),(2.4,-1.6,.5)): # boats
+        b=[(-.5,0,0,.02,.02),(-.25,0,-.02,.12,.08),(.2,0,-.02,.14,.09),(.45,0,0,.1,.06)]; c,s=math.cos(a),math.sin(a)
+        for (l0,_,_,w0,_),(l1,_,_,w1,_) in zip(b,b[1:]): m=(l0+l1)/2; p.box(R.choice([S,G]),(x-s*m,y+c*m,-.3),(w0+w1,l1-l0+.02,.12),rot=(0,0,a))
+    for k in range(16): # lamps on a line over the front walk
+        x=-7+k*.93; p.sph(A,(x,-.95,1.05-.16*math.sin((k%4)*math.pi/4)),.035,seg=8)
+    p.sweep(D,[(-7.2+i*.45,-.95,1.08-.13*abs(math.sin(i*.48))) for i in range(32)],.012,.012)
+    finish(p,9,'village',.008)
 def balloon():
     """a small balloon with a basket, for measuring the weather"""
     p=Part('b'); S,G,D=M('sail'),M('copper'),M(dark); prof=[(-1.0,.04),(-.8,.35),(-.3,.8),(.2,1.0),(.6,.92),(.9,.55),(1.02,.05)]
@@ -714,6 +818,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,harvester=harvester,perch=perch,balloon=balloon,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,harvester=harvester,perch=perch,balloon=balloon,mast=mast,pod=pod,crate=crate,village=village,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

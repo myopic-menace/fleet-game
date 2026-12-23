@@ -18,28 +18,6 @@ enum Order {FREE = -1, ATTACK, PROTECT, STAY, BACK}
 const ORDER_NAMES := ["Attack my target", "Protect the carrier", "Stay with me", "Fall back"]
 ## The same four ways on the wheel, for the frigates.
 const FLEET_NAMES := ["All guns on my target", "Guard the carrier", "Close up on me", "Pull out and mend"]
-## Short calls that anyone may make. Each is one of several, so they don't wear thin.
-const CALLS := {
-	"kill": [["Ines", "Got one."], ["Tobin", "Woo! Got him!"], ["Wick", "That one is done."], ["Sefa", "And stay out."]],
-	"player_kill": [["Ines", "Nice shot."], ["Tobin", "Did you see that?"], ["Captain Adeyemi", "Nice flying, Lark One."]],
-	"tail": [["Ines", "Behind you!"], ["Ines", "Break left, break left!"], ["Tobin", "Uh, there's one behind you."], ["Wick", "Check your tail, Lark One."], ["Sefa", "One on your back, friend."]],
-	"low": [["Ines", "Shields are gone. Cover me."], ["Tobin", "Help would be lovely right now."], ["Wick", "I am taking a lot of hits."], ["Sefa", "I could use some company here."]],
-	"again": [["Ines", "Back in the fight."], ["Tobin", "Okay. Okay, I'm still here."], ["Wick", "Patched up. Still with you."], ["Sefa", "Takes more than that."]],
-	"carrier": [["Captain Adeyemi", "We are taking hits here."], ["Captain Adeyemi", "Shields are holding."]],
-	"rocks": [["Ines", "Watch the rocks."]],
-	"clear": [["Ines", "Clear on this side."], ["Captain Adeyemi", "That is all of them. Well done."]],
-	"order-1": [["Ines", "Fighting freely."], ["Tobin", "Off the lead!"], ["Wick", "My way, then."], ["Sefa", "Suits me."]],
-	"order0": [["Ines", "I've got your target."], ["Tobin", "Going in!"], ["Wick", "I see it."], ["Sefa", "On it."]],
-	"order1": [["Ines", "Covering the carrier."], ["Tobin", "On my way."], ["Wick", "Going back to the carrier."], ["Sefa", "Nobody touches that ship."]],
-	"order2": [["Ines", "On your wing."], ["Tobin", "Right beside you, Lark One."], ["Wick", "Close as paint."], ["Sefa", "Right here."]],
-	"order3": [["Ines", "Falling back."], ["Tobin", "Backing off, backing off."], ["Wick", "Pulling back."], ["Sefa", "I am out, for now."]],
-	"fleet-1": [["Captain Brandt", "Frigates, fight as you see fit."], ["Captain Brandt", "Free hand. My favourite order."]],
-	"fleet0": [["Captain Brandt", "All frigates, that one. Together now."], ["Captain Brandt", "Your target is our target, Lark One."]],
-	"fleet1": [["Captain Brandt", "Closing around the carrier. Nothing gets past us."], ["Captain Brandt", "Frigates, make a wall."]],
-	"fleet2": [["Captain Brandt", "Coming to you, Lark One. We are not quick, but we are coming."], ["Captain Brandt", "Frigates, form on the Lark."]],
-	"fleet3": [["Captain Brandt", "Pulling out of the line. Shields first, then plates."], ["Captain Brandt", "Falling back to mend. Keep them busy for us."]],
-	"frigate_low": [["Captain Brandt", "One of ours is burning. Pull us out, or hurry."], ["Captain Brandt", "We cannot take much more of this."]],
-}
 const FOE_NAMES := {"raider": "Raider", "bomber": "Bomber", "ace": "Their leader", "wasp": "Drone", "lancer": "Lancer", "pike": "Pike", "warden": "Warden", "skate": "Skate"}
 ## What each is worth in the scored modes.
 const WORTH := {"cruiser": 900, "raider": 100, "wasp": 40, "skate": 60, "bomber": 220, "lancer": 180, "pike": 130, "warden": 240, "ace": 500}
@@ -63,6 +41,7 @@ var kill_mark := 0.0
 var _slow_left := 0.0
 var goal := "" # what to do now
 var goal_note := "" # progress, such as 2 of 4
+var extras: Array[Dictionary] = [] # smaller markers: {at, words, hot}
 var goal_point: Variant = null
 var shade_point: Variant = null # where to hide from the sun
 var flares: Flares
@@ -98,7 +77,7 @@ var fleet_order := Order.FREE
 var above := 0.0 # how many days it has been for everybody at home, soon
 var above_time := 0.0
 var _said := {} # when each kind of call was last heard
-var _last_call := ""
+var _quiet := 0.0 # how long nothing has happened
 var _back_time := 0.0
 
 var _beacon: MeshInstance3D
@@ -470,6 +449,10 @@ func _home() -> void:
 	goal = "Fly back to the hangar"
 	var door := Vector3(0, -58, -470)
 	_set_beacon(door, door + Vector3(0, 0, 400))
+	if mode.is_empty() and player.position.distance_to(door) > 450.0 and (sortie == null or int(sortie.plan.get("chapter", 9)) <= 2 and not sortie.plan.get("hushed", false)):
+		get_tree().create_timer(3.0, false, true).timeout.connect(func() -> void:
+			if goal == "Fly back to the hangar":
+				small_talk())
 	while player.position.distance_to(door) > (110.0 if robot else 55.0) and not over:
 		await get_tree().physics_frame
 	if over:
@@ -608,13 +591,23 @@ func frigates() -> Array[Capital]:
 func call_out(kind: String, every: float) -> void:
 	if over or not radio.is_empty() or clock - float(_said.get(kind, -100.0)) < every:
 		return
-	var found: Array = CALLS[kind].filter(func(c: Array) -> bool: return c[1] != _last_call and _on_air(c[0]))
-	if found.is_empty():
+	var c := Chatter.pick(kind, _on_air)
+	if c.is_empty():
 		return
-	var c: Array = found.pick_random()
 	_said[kind] = clock
-	_last_call = c[1]
 	say(c[0], c[1])
+
+## A few words between friends, while nothing is happening.
+func small_talk() -> void:
+	if over or not radio.is_empty() or not theirs().is_empty():
+		return
+	for c: Array in Chatter.small_talk(_on_air):
+		radio.append({who = c[0], line = c[1], pitch = 1.0, left = 2.4 + c[1].length() * 0.052, new = true, spoken = false, chat = true})
+	_said.talk = clock
+
+## Whatever was still to be said can wait.
+func _hush() -> void:
+	radio = radio.filter(func(r: Dictionary) -> bool: return not r.get("chat", false) or not r.new)
 
 func _on_air(who: String) -> bool:
 	for w in wings:
@@ -626,7 +619,13 @@ func _foe_down(t: Target) -> void:
 	if t is Ship and t.last_from == player and theirs().filter(func(o: Target) -> bool: return o != t).is_empty():
 		slow(0.55) # the last one
 	if not t is Torpedo:
+		if t is Capital:
+			call_out("big", 6.0)
+		if t.last_from == player and combo >= 2:
+			call_out("streak", 30.0)
 		call_out("player_kill" if t.last_from == player else "kill", 14.0)
+		if sortie and not mode.is_empty() and theirs().all(func(o: Target) -> bool: return o == t):
+			call_out("clear", 40.0)
 	if t is Ship:
 		_score(WORTH.get((t as Ship).title, 100), t.last_from == player)
 	if t is Capital:
@@ -707,6 +706,7 @@ func say(who: String, line: String) -> void:
 
 ## Radio from anyone, wherever they are.
 func tell(who: String, line: String, pitch := 1.0) -> void:
+	_hush()
 	radio.append({who = who, line = line, pitch = pitch, left = 2.4 + line.length() * 0.052, new = true, spoken = false})
 
 func ray(a: Vector3, b: Vector3) -> Dictionary:
@@ -846,6 +846,14 @@ func _physics_process(dt: float) -> void:
 	if not over:
 		stats.time += dt
 	targets = _living(0) + _living(1)
+	if not theirs().is_empty():
+		if _quiet > 0.0:
+			_hush()
+		_quiet = 0.0
+	else:
+		_quiet = _quiet + dt if radio.is_empty() and player.free and not over else 0.0
+		if _quiet > 5.0 and mode.get("id", "") in ["war", "run", "daily", "week", "skirmish", "line"] and clock - float(_said.get("talk", -30.0)) > 55.0 and not creep:
+			small_talk()
 	# wingmates never die here: a beaten one falls back, patches up and returns
 	for w: Ship in wings.duplicate():
 		if sortie and w.hull < 25.0 and w.has_meta("down_before") and not w.has_meta("back"):

@@ -279,6 +279,15 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 		_bracket(pl, pl.target, s, mid, true)
 	if battle.shade_point != null:
 		_pointer(battle.shade_point, BLUE, s, mid, "Shade  %d m" % int(pl.position.distance_to(battle.shade_point)))
+	for e in battle.extras:
+		var c := FOE if e.hot else Color(GOLD, 0.7)
+		var at: Variant = _spot(e.at)
+		if at == null or not Rect2(Vector2(30, 30), s - Vector2(60, 60)).has_point(at):
+			_arrow(e.at, c, s, mid, 0.8)
+		else:
+			var q: Vector2 = at
+			draw_polyline(PackedVector2Array([q + Vector2(0, -8), q + Vector2(8, 0), q + Vector2(0, 8), q + Vector2(-8, 0), q + Vector2(0, -8)]), c, 1.8, true)
+			text(q + Vector2(0, 26), e.words, 15, c, HORIZONTAL_ALIGNMENT_CENTER)
 	if battle.goal_point != null:
 		_pointer(battle.goal_point, GOLD, s, mid, "%d m" % int(pl.position.distance_to(battle.goal_point)))
 
