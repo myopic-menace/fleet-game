@@ -36,6 +36,7 @@ func show_ship() -> void:
 		ship.position = SPOT
 		_shown = f.model
 	ShipMaterials.paint(ship, f.color, 22.0, 5.0)
+	ShipMaterials.light_up(ship, Feats.light())
 
 ## Turns the ship so that the part being changed is in view.
 func face(part: String) -> void:

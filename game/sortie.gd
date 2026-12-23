@@ -577,7 +577,7 @@ func _siege(s: Dictionary) -> void:
 			return
 		battle.goal = "Wave %d" % n
 		var sharp := clampf(0.22 + n * 0.035, 0.0, 0.95)
-		await _gather(Modes.groups(rng, n, 2.2 + n * 1.35, true, sharp, battle.twist))
+		await _gather(Modes.groups(rng, n, (2.2 + n * 1.35) * (1.4 if battle.player.seat else 1.0), true, sharp, battle.twist))
 		if battle.over:
 			return
 		battle.points += 100 * n
@@ -588,7 +588,7 @@ func _siege(s: Dictionary) -> void:
 		battle.player.hull = minf(battle.player.hull + 12.0, battle.player.hull_max)
 		await battle.wait(2.2)
 		if n % 2 == 0 and not battle.over:
-			await battle.offer(Modes.offers(rng, battle.boons, true, battle.wings.is_empty()))
+			await battle.offer(Modes.offers(rng, battle.boons, true, battle.wings.is_empty(), battle.player.seat != null))
 			await battle.wait(1.2)
 		n += 1
 

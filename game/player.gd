@@ -6,6 +6,7 @@ const DARTS := 8
 
 var camera: Camera3D
 var cabin: Node3D
+var seat: GunSeat # set when this is one of the carrier's guns, not a ship
 var cockpit := true
 var target: Target
 var lock := 0.0
@@ -40,6 +41,7 @@ var _fov := 65.0
 var _sticky := 0.0
 var _hum := 0.0
 var _behind := 0.0
+var _glide := 0.0
 
 ## Makes this the ship and upgrades chosen in the hangar. Empty means the plain fighter.
 func fit_out(f: Dictionary) -> void:
@@ -64,8 +66,12 @@ func fit_out(f: Dictionary) -> void:
 	boost_share = 1.0 / float(f.boost)
 	special = f.get("special", "burst")
 
+func _light() -> Color:
+	return Feats.light()
+
 func _ready() -> void:
 	super()
+	ShipMaterials.light_up(body, Feats.light())
 	if fit.has("color"):
 		ShipMaterials.paint(body, fit.color, kind.panels[0], kind.panels[1])
 	regen_wait = 3.5
@@ -135,10 +141,13 @@ func screens() -> Array[MeshInstance3D]:
 	return found
 
 func _show_view() -> void:
-	cabin.visible = cockpit
-	body.visible = not cockpit
+	cabin.visible = cockpit and seat == null
+	body.visible = not cockpit and seat == null
 
 func swap_view() -> void:
+	if seat:
+		seat.next_seat()
+		return
 	cockpit = not cockpit
 	Settings.data.cockpit = cockpit
 	Settings.save()
@@ -148,6 +157,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if choosing:
 			_push = (_push + e.relative * 0.012).limit_length(1.0)
+			return
+		if seat:
+			seat.move += Vector2(e.relative.x, -e.relative.y)
 			return
 		cursor += e.relative * 0.0032 * float(Settings.data.mouse)
 		cursor = cursor.limit_length(1.0)
@@ -178,6 +190,7 @@ func use_special() -> void:
 		Sound.play("deny", -10.0)
 		return
 	power = 0.0
+	battle.stats.tricks = int(battle.stats.get("tricks", 0)) + 1
 	battle.flash_note(Campaign.SPECIALS[special].name, true)
 	Controls.rumble(0.5, 0.7, 0.3)
 	match special:
@@ -301,7 +314,7 @@ func _physics_process(dt: float) -> void:
 	if out or gliding:
 		stick = Vector2.ZERO
 		return
-	if free:
+	if free and seat == null:
 		if robot:
 			_robot(dt)
 		else:
@@ -309,6 +322,9 @@ func _physics_process(dt: float) -> void:
 	_dart_cool -= dt
 	_specials(dt)
 	_aim(dt)
+	if seat:
+		seat.man(dt)
+		return
 	var before := position
 	fly(dt)
 	_bump(before)
@@ -448,6 +464,9 @@ func take_hit(damage: float, at: Vector3, from: Target) -> void:
 		Sound.play("alarm", -8.0)
 
 func _die(_from: Target) -> void:
+	if seat and seat.lost():
+		alive = true
+		return
 	choosing = false
 	out = true
 	fire = false
@@ -459,6 +478,19 @@ func _die(_from: Target) -> void:
 	cockpit = false
 	battle.player_down()
 
+func _landing(now: Transform3D) -> void:
+	_glide += get_process_delta_time()
+	cabin.visible = false
+	body.visible = true
+	var me := now.origin
+	if _glide < 3.4:
+		var from := Vector3(64, -34, -455).lerp(Vector3(52, -30, -430), _glide / 3.4)
+		camera.fov = 46.0
+		camera.look_at_from_position(from, me + Vector3(0, 1, 0))
+	else:
+		camera.fov = 50.0
+		camera.look_at_from_position(Vector3(-11, -56, -13), me + Vector3(1.5, 0.5, 0))
+
 func jolt(much: float) -> void:
 	if much > 0.25:
 		Controls.rumble(much * 0.5, much, 0.18 + much * 0.3)
@@ -469,6 +501,9 @@ func _process(dt: float) -> void:
 	super(dt)
 	hurt_glow = maxf(hurt_glow - dt * 1.4, 0.0)
 	_shake = maxf(_shake - dt * 1.7, 0.0)
+	if seat and not out:
+		seat.look(dt)
+		return
 	var now := get_global_transform_interpolated()
 	_behind = lerpf(_behind, 1.0 if free and not robot and Input.is_action_pressed("look_back") else 0.0, 1.0 - exp(-14.0 * dt))
 	var goal_fov := (68.0 if cockpit else 62.0) + clampf((speed - kind.speed) / (kind.boost - kind.speed), 0.0, 1.0) * 14.0
@@ -486,6 +521,8 @@ func _process(dt: float) -> void:
 		var rear := _look * Basis(Vector3.UP, _behind * PI)
 		var back := 21.0 + clampf(speed / kind.boost, 0.0, 1.0) * 5.0
 		camera.global_transform = Transform3D(rear * Basis.from_euler(Vector3(-0.045 + jig.x * 0.012, jig.y * 0.012, 0)), now.origin + rear * Vector3(_sway.x * 1.6, 5.6 + _sway.y * 1.2, back) + jig * 0.2)
+	if gliding and not out: # the carrier brings us in: a picture from outside, then one from inside the bay
+		_landing(now)
 	battle.fx.dust(camera.global_position, vel)
 	_hum = lerpf(_hum, clampf(speed / kind.boost, 0.0, 1.0), 1.0 - exp(-5.0 * dt))
 	Sound.engine(_hum if not out else 0.0, boosting)

@@ -1,0 +1,114 @@
+class_name Feats
+## Badges for things done anywhere in the game. Each may bring a new paint or a new engine colour.
+## What has been earned is kept with the simulator's records, so a new game does not lose it.
+
+const PAINTS := {
+	"ember": Color(0.62, 0.16, 0.05), "moss": Color(0.26, 0.36, 0.17), "rose": Color(0.85, 0.5, 0.56), "plum": Color(0.29, 0.13, 0.32),
+	"lemon": Color(0.9, 0.78, 0.2), "steel": Color(0.36, 0.42, 0.48), "ice": Color(0.62, 0.83, 0.9), "midnight": Color(0.03, 0.045, 0.1), "copper": Color(0.55, 0.27, 0.13),
+}
+const LIGHTS := {
+	"blue": Color(0.16, 0.55, 1.0), "gold": Color(1.0, 0.62, 0.16), "green": Color(0.2, 1.0, 0.45), "violet": Color(0.62, 0.3, 1.0),
+	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06),
+}
+const ALL := {
+	"home": {name = "Good morning", what = "Come home from a flight"},
+	"busy": {name = "Busy hands", what = "Bring down 100 ships", total = ["kills", 100], paint = "ember"},
+	"busier": {name = "Busier hands", what = "Bring down 500 ships", total = ["kills", 500], light = "gold"},
+	"busiest": {name = "Please rest your hands", what = "Bring down 2000 ships", total = ["kills", 2000], light = "red"},
+	"sharp": {name = "Hardly any wasted", what = "Win with 3 of 4 shots on target, and at least 40 fired", paint = "steel"},
+	"untouched": {name = "Not a scratch", what = "Win a fight with 8 ships or more without being hit"},
+	"thread": {name = "By a thread", what = "Win with less than a tenth of your hull left", paint = "copper"},
+	"darts": {name = "Every dart counts", what = "Hit with five darts in one flight, and miss with none"},
+	"tricks": {name = "Old tricks", what = "Use your ship's own trick 50 times", total = ["tricks", 50], light = "violet"},
+	"big": {name = "Bigger they are", what = "Break 10 cruisers or gunships", total = ["big", 10], paint = "midnight"},
+	"wing": {name = "Nobody left behind", what = "Win 20 flights without losing a wingmate", total = ["safe", 20], paint = "rose"},
+	"stars20": {name = "Twenty stars", what = "Earn 20 stars in the story", stars = 20, paint = "lemon"},
+	"stars60": {name = "Sixty stars", what = "Earn 60 stars in the story", stars = 60, light = "green"},
+	"side": {name = "Good neighbour", what = "Do ten side jobs", paint = "moss"},
+	"told": {name = "All the way to the end", what = "See the story through"},
+	"wave12": {name = "Still here", what = "Reach wave 12 in the last stand", best = ["siege:wave", 12], paint = "plum"},
+	"chair": {name = "Best seat in the house", what = "Reach wave 9 in the gunner's chair", best = ["guns:wave", 9], light = "white"},
+	"racer": {name = "Round and round", what = "Win a medal on every ring race", light = "rose"},
+	"golds": {name = "All that glitters", what = "Win five gold medals"},
+	"days": {name = "Early riser", what = "Fly the patrol of the day on five different days"},
+	"blue": {name = "Blue again", what = "Win back the Reach", paint = "ice"},
+	"photo": {name = "Hold still", what = "Take a picture"},
+}
+
+static func has(id: String) -> bool:
+	return id in Records.data.feats
+
+static func paints() -> Dictionary:
+	var p: Dictionary = Campaign.PAINTS.duplicate()
+	for id: String in ALL:
+		if ALL[id].has("paint") and has(id):
+			p[ALL[id].paint] = PAINTS[ALL[id].paint]
+	return p
+
+static func lights() -> Array:
+	var l := ["blue"]
+	for id: String in ALL:
+		if ALL[id].has("light") and has(id):
+			l.append(ALL[id].light)
+	return l
+
+static func paint(id: String) -> Color:
+	return Campaign.PAINTS.get(id, PAINTS.get(id, Campaign.PAINTS.white))
+
+static func light() -> Color:
+	return LIGHTS.get(Records.data.get("light", "blue"), LIGHTS.blue)
+
+## How far along a badge is, in words, or nothing.
+static func progress(id: String) -> String:
+	var f: Dictionary = ALL[id]
+	if f.has("total"):
+		return "%d of %d" % [mini(int(Records.data.totals.get(f.total[0], 0)), f.total[1]), f.total[1]]
+	return ""
+
+static func reward(id: String) -> String:
+	var f: Dictionary = ALL[id]
+	return "%s paint" % String(f.paint).capitalize() if f.has("paint") else "%s engines" % String(f.light).capitalize() if f.has("light") else ""
+
+## Counts a flight that has just ended. Returns the badges it brought.
+static func flight(b: Battle, won: bool) -> Array:
+	var s := b.stats
+	var t: Dictionary = Records.data.totals
+	for k in ["kills", "tricks", "big"]:
+		t[k] = int(t.get(k, 0)) + int(s.get(k, 0))
+	var got := []
+	if won:
+		if b.gone.is_empty() and not b.crew.is_empty():
+			t.safe = int(t.get("safe", 0)) + 1
+		got.append("home")
+		if s.shots >= 40 and s.hits >= s.shots * 0.75: got.append("sharp")
+		if s.kills >= 8 and s.hurt <= 0.0: got.append("untouched")
+		if b.player.hull < b.player.hull_max * 0.1: got.append("thread")
+		if s.missiles >= 5 and s.missile_hits >= s.missiles: got.append("darts")
+	return _add(got)
+
+## Looks at everything that is counted elsewhere. Call after records or the campaign have changed.
+static func look(c: Campaign) -> Array:
+	var got := []
+	for id: String in ALL:
+		var f: Dictionary = ALL[id]
+		if f.has("total") and int(Records.data.totals.get(f.total[0], 0)) >= f.total[1] \
+				or f.has("best") and Records.best(f.best[0]) >= f.best[1] \
+				or f.has("stars") and c and c.star_count() >= f.stars:
+			got.append(id)
+	if c:
+		if c.ended(): got.append("told")
+		if c.state.done.filter(func(m: String) -> bool: return Campaign.mission(m).get("side", false)).size() >= 10: got.append("side")
+	if Modes.COURSES.keys().all(func(p: String) -> bool: return Records.medal("race:" + p) > 0): got.append("racer")
+	if Records.medals(3) >= 5: got.append("golds")
+	if Records.data.days.size() >= 5: got.append("days")
+	if Records.medal("war") > 0: got.append("blue")
+	return _add(got)
+
+static func one(id: String) -> Array:
+	return _add([id])
+
+static func _add(ids: Array) -> Array:
+	var fresh := ids.filter(func(id: String) -> bool: return not has(id))
+	Records.data.feats.append_array(fresh)
+	Records.save()
+	return fresh

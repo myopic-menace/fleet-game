@@ -56,6 +56,14 @@ static func paint(root: Node, c: Color, big: float, small: float) -> void:
 					_made[key] = hull(c, 0.05, 0.32, big, small, 0.5, 0.2, 0.22, 0.0, 0.5)
 				m.set_surface_override_material(i, _made[key])
 
+## Another colour for the lit parts that are blue as built.
+static func light_up(root: Node, c: Color) -> void:
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var src: Material = m.mesh.surface_get_material(i)
+			if src and src.resource_name == "glow_blue":
+				m.set_surface_override_material(i, glow(c, 5.0))
+
 static func _make(part: String, big: float, small: float, windows: float) -> Material:
 	match part:
 		"glow_blue": return glow(BLUE, 5.0)

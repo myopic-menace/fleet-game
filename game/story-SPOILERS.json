@@ -3980,6 +3980,127 @@
     }
    ],
    "par": 100
+  },
+  "cold": {
+   "side": true,
+   "parts": 25,
+   "name": "A cold in the gun room",
+   "kind": "hold",
+   "chapter": 2,
+   "place": "home",
+   "gunner": true,
+   "start": [0, 40, -176],
+   "needs": [
+    "rivals"
+   ],
+   "at": [0.2, 2.3, 1.3],
+   "about": "All four of the carrier's gunners are in bed with a cold. Somebody will have to mind the guns.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "My gunners are all in bed, with hot water bottles. You have good eyes, Lark One. Take the chair."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Tobin", "I will be out here in my ship, so please remember that I am the blue one."],
+     "wait": 5
+    },
+    {
+     "music": "battle",
+     "goal": "Man the guns",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [300, 300, -1700],
+       "sharp": 0.45
+      },
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [-1500, 400, -500],
+       "sharp": 0.45
+      },
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [1300, 500, 900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-300, 300, -1900],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "check": true,
+     "say": ["Ines", "More of them, from below this time. There are guns down there as well."],
+     "goal": "Man the guns",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [900, -900, -1300],
+       "sharp": 0.5
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-1300, -500, 900],
+       "sharp": 0.45
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [1500, -600, 300],
+       "sharp": 0.45
+      },
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [-200, -900, -1500],
+       "sharp": 0.45,
+       "label": "Tidier"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "say": ["Tobin", "Something large is coming, and I am quite small. Would you mind?"],
+     "ships": [
+      {
+       "kind": "cruiser",
+       "at": [300, 240, -1500],
+       "label": "Raider cruiser"
+      }
+     ],
+     "goal": "Stop the cruiser",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1300, 500, -900],
+       "sharp": 0.5
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-1500, 300, -600],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "The whole gun room has been watching from their beds. They would like you to know that it is much harder with a cold."],
+     "wait": 8
+    }
+   ],
+   "par": 240
   }
  },
  "talks": {
@@ -4272,6 +4393,16 @@
    ],
    "lines": [
     ["Tobin", "I am answering the boy with the dogs. His great-granddaughter runs a bakery. She has three dogs. I am sending her everything."]
+   ]
+  },
+  "cold2": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "cold"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "The gunners sent you a card. It has all of their names on it, and it has been sneezed on."],
+    ["Captain Adeyemi", "I would keep it in a bag."]
    ]
   }
  },

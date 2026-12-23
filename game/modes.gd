@@ -7,6 +7,7 @@ const KINDS := {
 	"siege": {name = "Last stand", what = "Waves that never end. Guard the carrier, and pick an upgrade every other wave.", place = true},
 	"run": {name = "The long way home", what = "Eight flights in a row on one ship. Choose your route, keep your upgrades, and don't get shot down. Damage stays.", place = false},
 	"war": {name = "Win back the Reach", what = "Twelve places, two fleets, one map. Take one at a time, share out your frigates, and hold what you have.", place = false},
+	"guns": {name = "The gunner's chair", what = "Leave the ship at home and man the carrier's own guns. Four of them, and waves that never end.", place = true},
 	"race": {name = "Ring races", what = "Seven courses against the clock, and against the ghost of your best run.", place = true},
 	"daily": {name = "Patrol of the day", what = "A new mission with a twist every day. Fly it as often as you like; your best score counts.", place = false},
 	"hunt": {name = "Giant hunt", what = "One gunship, one stopwatch.", place = true},
@@ -20,6 +21,7 @@ const LEGS := 8
 const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Gunship", "skim": "Stay low"}
 const HUNT_PAR := [300.0, 210.0, 150.0] # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
+const GUNS_PAR := [5.0, 9.0, 14.0]
 const RACE_PAR := [1.6, 1.35, 1.15] # times the pace of a tidy lap
 const SHIP_KEYS := {"swift": "Win any medal in a ring race", "anvil": "Reach wave 8 in the last stand", "hush": "Finish the patrol of the day", "heron": "Win any medal on the long way home", "comet": "Win a gold medal in the giant hunt"}
 
@@ -60,7 +62,7 @@ static func ships(c: Campaign) -> Array:
 static func fit(ship: String, paint := "white") -> Dictionary:
 	var f: Dictionary = Campaign.SHIPS[ship].duplicate()
 	f.boost = 1.0
-	f.color = Campaign.PAINTS.get(paint, Campaign.PAINTS.white)
+	f.color = Feats.paint(paint)
 	return f
 
 static func today() -> String:
@@ -89,6 +91,9 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 	match m.id:
 		"siege":
 			p.steps = [{music = "battle", wait = 1.5}, {siege = {seed = rng.randi()}}]
+		"guns":
+			p.gunner = true
+			p.steps = [{music = "battle", wait = 1.5, say = ["Captain Adeyemi", "Take the gunner's chair, Lark One. They are coming to us today."]}, {siege = {seed = rng.randi()}}]
 		"race":
 			var pts := course(m.place, world)
 			p.name = COURSES[m.place]
@@ -400,8 +405,11 @@ static func fork(run: Dictionary) -> Array:
 	return found
 
 ## Three different upgrades to choose from.
-static func offers(rng: RandomNumberGenerator, had: Array, carrier: bool, alone: bool) -> Array:
+static func offers(rng: RandomNumberGenerator, had: Array, carrier: bool, alone: bool, seated := false) -> Array:
 	var pool: Array = BOONS.keys()
+	if seated: # nothing that flies
+		for one in ["engine", "turn", "spare"]:
+			pool.erase(one)
 	if alone:
 		pool.erase("wings")
 	if not carrier and had.count("patch") > 1:

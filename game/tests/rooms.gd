@@ -81,6 +81,28 @@ func _ready() -> void:
 			"map":
 				c.finish("haulers")
 				m.map()
+			"photo": # after mission-..., with a look by number
+				m._robot = false
+				m.pause()
+				m.photo()
+				var ph: Photo = m.get_children().filter(func(n: Node) -> bool: return n is Photo)[0]
+				for i in int(words[1]):
+					ph.colours(1)
+				ph._cam.global_position = m.battle.player.global_transform * Vector3(-13, 3.5, -12)
+				ph._yaw = m.battle.player.rotation.y + PI + 0.8
+				ph._tilt = 0.0
+				ph.blur()
+			"badges":
+				Records.data.feats = ["home", "busy", "busier", "tricks", "told", "blue"]
+				Records.data.totals = {kills = 731, big = 6, safe = 12, tricks = 61}
+				m.badges()
+				m.cheer(["busier"])
+			"lit": # a ship in other colours
+				Records.data.feats = Feats.ALL.keys()
+				Records.data.light = words[1]
+				c.state.paint = words[2]
+				c.finish("haulers")
+				m.hangar()
 			"jobs":
 				for i in 9:
 					c.finish(c.open()[0])

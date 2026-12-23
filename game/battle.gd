@@ -238,6 +238,8 @@ func _run() -> void:
 				w.position = player.position + player.basis * Vector3(-40.0 + 80.0 * w.get_meta("seat"), 5, 40)
 				w.basis = player.basis
 				w.reset_physics_interpolation()
+		if sortie and sortie.plan.get("gunner", false):
+			GunSeat.give(player)
 		player._look = player.basis
 		player.reset_physics_interpolation()
 		player.speed = 90.0
@@ -424,6 +426,7 @@ func _let_go() -> void:
 func gunship_gone() -> void:
 	_giant_there = false
 	stats.kills += 1
+	stats.big = int(stats.get("big", 0)) + 1
 	_score(1500, true)
 	targets = _living(0) + _living(1, true)
 	slow(1.1)

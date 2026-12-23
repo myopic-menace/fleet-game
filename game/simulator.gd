@@ -36,8 +36,8 @@ func open(at := "siege") -> void:
 
 func _best(id: String) -> String:
 	match id:
-		"siege":
-			var w := int(Records.best("siege:wave"))
+		"siege", "guns":
+			var w := int(Records.best(id + ":wave"))
 			return "Best: wave %d" % w if w > 0 else ""
 		"run":
 			if not Records.data.run.is_empty():
@@ -111,7 +111,7 @@ func setup(id: String, at := "go") -> void:
 		var p := int(Records.data.days.get(d.date, 0))
 		go.value = "Best %d" % p if p > 0 else ""
 		rows.append({id = "ship", name = "Ship", value = Campaign.SHIPS[d.ship].name, about = "Today everybody flies this one", act = func() -> void: pass})
-	else:
+	elif id != "guns":
 		turn.call("ship", "Ship", ships, ship_names, ship_notes)
 	if id == "race":
 		var notes := []
@@ -129,10 +129,10 @@ func setup(id: String, at := "go") -> void:
 		var foes := Modes.FOES.keys().filter(func(f: String) -> bool: return not World.PLACES[place].has("ground") or not f in ["bomber", "giant", "fleet"]) # nothing for them to attack there
 		turn.call("foes", "Against", foes, foes.map(func(f: String) -> String: return Modes.FOES[f]), "Who comes")
 		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
-	if id in ["skirmish", "siege", "hunt"]:
+	if id in ["skirmish", "siege", "guns", "hunt"]:
 		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], ["Ines and Tobin", "Ines", "Nobody"] if id == "skirmish" else ["Ines and Tobin", "Nobody"], "Who flies with you")
-	if id == "siege":
-		go.about = "Bronze for wave %d, silver for %d, gold for %d" % Modes.SIEGE_PAR
+	if id in ["siege", "guns"]:
+		go.about = "Bronze for wave %d, silver for %d, gold for %d" % (Modes.SIEGE_PAR if id == "siege" else Modes.GUNS_PAR)
 	elif id == "war":
 		go.about = "Bronze within %d flights, silver %d, gold %d. You have %d lives" % (War.PAR + [War.LIVES])
 	elif id == "hunt":
@@ -150,7 +150,7 @@ func _go(id: String) -> void:
 		Records.save()
 		war_map()
 		return
-	var m := {id = id, ship = pick(id, "ship", "lark"), place = pick(id, "place", "home"), crew = ["Ines", "Tobin"].slice(0, int(pick(id, "wing", 2)))}
+	var m := {id = id, ship = pick(id, "ship", "lark") if id != "guns" else "lark", place = pick(id, "place", "home"), crew = ["Ines", "Tobin"].slice(0, int(pick(id, "wing", 2)))}
 	if id == "race":
 		m.crew = []
 	elif id == "daily":
@@ -167,7 +167,7 @@ func _go(id: String) -> void:
 	fly(m)
 
 func fly(m: Dictionary) -> void:
-	if not m.has("seed") or m.id in ["siege", "skirmish"]:
+	if not m.has("seed") or m.id in ["siege", "guns", "skirmish"]:
 		m.seed = randi()
 	_last = m
 	main.fly_mode(m)
@@ -366,15 +366,15 @@ func over(won: bool, why: String) -> void:
 	var key := ""
 	var ship := ""
 	match m.id:
-		"siege":
+		"siege", "guns":
 			var held := int(s.get("wave", 1)) - 1
 			var reached := int(s.get("wave", 1))
-			key = "siege"
-			medal = Modes.medal(reached, Modes.SIEGE_PAR, false)
-			fresh = Records.beat("siege:points", b.points)
-			fresh = Records.beat("siege:wave", reached) or fresh
-			lines = [["Waves held", str(held)], ["Points", str(b.points)], ["Best points", str(int(Records.best("siege:points")))]]
-			if reached >= 8 and Records.open_ship("anvil"):
+			key = m.id
+			medal = Modes.medal(reached, Modes.SIEGE_PAR if key == "siege" else Modes.GUNS_PAR, false)
+			fresh = Records.beat(key + ":points", b.points)
+			fresh = Records.beat(key + ":wave", reached) or fresh
+			lines = [["Waves held", str(held)], ["Points", str(b.points)], ["Best points", str(int(Records.best(key + ":points")))]]
+			if key == "siege" and reached >= 8 and Records.open_ship("anvil"):
 				ship = "anvil"
 		"race":
 			if won:
