@@ -1,0 +1,500 @@
+[
+ {
+  "name": "Captain Dread",
+  "ship": "raider",
+  "about": "The terror of the Reach, by his own account",
+  "skill": 0.45,
+  "hull": 150,
+  "shield": 110,
+  "damage": 5.5,
+  "tricks": [
+   "burst"
+  ],
+  "paint": [
+   0.12,
+   0.05,
+   0.16
+  ],
+  "light": [
+   0.8,
+   0.2,
+   1
+  ],
+  "says": {
+   "meet": [
+    "Tremble, Lark One! It is I, Captain Dread! You may have heard the music!",
+    "I am Captain Dread, and this is my cackle. Ha. Ha ha. It is better indoors."
+   ],
+   "won": [
+    "Ha! We meet again! Last time I won, and I have told absolutely everyone!",
+    "The one that I beat! I have a cape now. I bought it with the feeling of beating you."
+   ],
+   "lost": [
+    "You! Do you know how long it takes to get scorch marks out of velvet?",
+    "Captain Dread is back! My mother says hello. She thinks that you are very talented."
+   ],
+   "fled": [
+    "Last time I did not run away! I went to fetch my hat!",
+    "I retreated dramatically, and now I return dramatically. That is called pacing."
+   ],
+   "hurt": [
+    "Not the cape! Not the cape!",
+    "This is all part of the plan! It is quite a sad plan!"
+   ],
+   "flee": [
+    "Captain Dread vanishes into the night! Do not look! It takes a moment!",
+    "I shall return! I have left the oven on!"
+   ],
+   "down": [
+    "Curse you, Lark One! And well done! But mostly curse you!",
+    "I am floating! Tell them that I floated with menace!"
+   ],
+   "win": [
+    "I won? I mean, of course I won. Cackle. Ha!"
+   ],
+   "peace": [
+    "All right. All right. My name is Kevin. You have been a wonderful nemesis. Would you like to get a coffee, some day?"
+   ],
+   "friend": [
+    "Captain Dread fights on the side of good today! It is a one time thing! Again!",
+    "Hello, it is Kevin! I was passing! Which ones are we cross with?"
+   ]
+  }
+ },
+ {
+  "name": "The Duchess",
+  "ship": "swift",
+  "about": "Never raises her voice, and never misses tea",
+  "skill": 0.6,
+  "hull": 130,
+  "shield": 150,
+  "damage": 6,
+  "tricks": [
+   "dash"
+  ],
+  "paint": [
+   0.78,
+   0.72,
+   0.85
+  ],
+  "light": [
+   1,
+   0.75,
+   0.9
+  ],
+  "says": {
+   "meet": [
+    "Good afternoon. You must be Lark One. I am going to shoot you down now, if it is convenient.",
+    "How do you do. I am the Duchess. Do sit up straight, dear, when I am firing at you."
+   ],
+   "won": [
+    "Oh, it is you again. I did enjoy last time. Shall we say, best of nine?",
+    "You look well. I was afraid that I had dented you quite badly."
+   ],
+   "lost": [
+    "We meet again. That was a very good suit, you know. I had to be fished out of it.",
+    "I have been thinking about you all week. None of it was polite."
+   ],
+   "fled": [
+    "I was called away last time. One does not stay when one is losing. It is bad manners.",
+    "Now then. Where were we, before I remembered my appointment?"
+   ],
+   "hurt": [
+    "Well, really.",
+    "That was my good wing."
+   ],
+   "flee": [
+    "I am afraid that I am expected elsewhere. Do carry on.",
+    "Lovely to see you. I must dash."
+   ],
+   "down": [
+    "Oh, bother.",
+    "Beautifully done. I am extremely annoyed."
+   ],
+   "win": [
+    "There we are. No hard feelings. Do have your people call mine."
+   ],
+   "peace": [
+    "Three times. Nobody has ever done that. I think that we had better be friends, dear, it is so much cheaper. You will come to tea."
+   ],
+   "friend": [
+    "Good afternoon. I could not help noticing that you are outnumbered. How rude of them.",
+    "Do not get up. I shall take the ones on the left."
+   ]
+  }
+ },
+ {
+  "name": "Sprocket",
+  "ship": "anvil",
+  "about": "Built the whole ship out of other ships",
+  "skill": 0.45,
+  "hull": 260,
+  "shield": 170,
+  "damage": 5.5,
+  "tricks": [
+   "mines"
+  ],
+  "paint": [
+   0.72,
+   0.42,
+   0.12
+  ],
+  "light": [
+   1,
+   0.55,
+   0.1
+  ],
+  "says": {
+   "meet": [
+    "Ooh, a Lark! I have always wanted a Lark! I only need the left half!",
+    "Hello! I am Sprocket! Hold still, I want to see how you come apart!"
+   ],
+   "won": [
+    "It is you! I built a toaster out of your wing! It does both sides!",
+    "You came back! And you brought more parts!"
+   ],
+   "lost": [
+    "I fixed it! It only took nine days, and most of a tractor!",
+    "Hello again! You see this bit here? That bit is new! You broke the old bit!"
+   ],
+   "fled": [
+    "Sorry about last time! Something fell off, and I had to go and look for it!",
+    "I found the bit that fell off! It was important! Let us go again!"
+   ],
+   "hurt": [
+    "That is fine! It has another one of those!",
+    "That was holding on the other thing!"
+   ],
+   "flee": [
+    "Back in a moment! I am on fire in a new place!",
+    "I need a bigger spanner!"
+   ],
+   "down": [
+    "It lasted four whole minutes! That is a record!",
+    "Look at all the pieces! I am going to need a bigger bag!"
+   ],
+   "win": [
+    "You came apart beautifully! I am going to label everything!"
+   ],
+   "peace": [
+    "You know what? You have broken every single part of it now. It is all brand new, because of you. I think that you might be my best customer. Free repairs for life!"
+   ],
+   "friend": [
+    "I heard banging! I love banging! Can I help?",
+    "Hello, best customer! I brought the big spanner!"
+   ]
+  }
+ },
+ {
+  "name": "Mister Teeth",
+  "ship": "raider",
+  "about": "An accountant. Keeps a record of everything",
+  "skill": 0.6,
+  "hull": 170,
+  "shield": 150,
+  "damage": 7,
+  "tricks": [
+   "salvo"
+  ],
+  "paint": [
+   0.22,
+   0.24,
+   0.26
+  ],
+  "light": [
+   1,
+   0.95,
+   0.8
+  ],
+  "says": {
+   "meet": [
+    "Good day. My name is Teeth. You are item fourteen on my list. This should take six minutes.",
+    "Lark One. You have cost my employers eleven thousand in ships. I have brought the receipt."
+   ],
+   "won": [
+    "According to my records, I am ahead. Let us see if the trend holds.",
+    "Ah. A repeat customer. I have a form for that."
+   ],
+   "lost": [
+    "I have written you down under losses. I do not care for that column.",
+    "My records show that you owe me one ship, one pod, and a pair of shoes."
+   ],
+   "fled": [
+    "I left early last time. It has been taken out of my holiday.",
+    "I have done the sums again. I should have stayed one minute longer."
+   ],
+   "hurt": [
+    "That is not covered.",
+    "I will be adding that to the bill."
+   ],
+   "flee": [
+    "I am cutting my losses. It is only good practice.",
+    "This meeting is over. I will send you the minutes."
+   ],
+   "down": [
+    "Total loss. How very round.",
+    "I would like it noted that I was winning on paper."
+   ],
+   "win": [
+    "Item fourteen, closed. Thank you for your time."
+   ],
+   "peace": [
+    "I have added it all up. It would be cheaper to like you. So I have decided to do that. Please sign here, and here."
+   ],
+   "friend": [
+    "Good day. I had an hour left over this week. I have decided to spend it on you.",
+    "I have checked, and you are due a refund. I will be paying it in bullets."
+   ]
+  }
+ },
+ {
+  "name": "Vesper",
+  "ship": "hush",
+  "about": "A poet. The poems do not rhyme",
+  "skill": 0.62,
+  "hull": 150,
+  "shield": 170,
+  "damage": 6,
+  "tricks": [
+   "veil"
+  ],
+  "paint": [
+   0.1,
+   0.12,
+   0.3
+  ],
+  "light": [
+   0.45,
+   0.5,
+   1
+  ],
+  "says": {
+   "meet": [
+    "Dark, and then a light, and the light is you. I am Vesper. I am sorry about this.",
+    "I wrote a poem about shooting you down. It is quite short."
+   ],
+   "won": [
+    "You again. I wrote eleven verses about last time. You come out of it quite well.",
+    "The one who fell. I have been looking for a word that goes with Lark. There is only dark."
+   ],
+   "lost": [
+    "You put me in the cold, among the stars. It was very good for the poems.",
+    "I floated for six hours, and I thought of nothing. It was the best day of my life. Again, please."
+   ],
+   "fled": [
+    "I left before the last line. One should never finish a poem on the first day.",
+    "I went away. I came back. That is all that anybody ever does."
+   ],
+   "hurt": [
+    "Oh. That one stings. I must write it down.",
+    "Red light, red light, red light. No. Too many."
+   ],
+   "flee": [
+    "The night is large, and I am going into it.",
+    "I am leaving. Imagine something beautiful here."
+   ],
+   "down": [
+    "And so, softly, the end. That was not bad, actually.",
+    "I am going to need another pencil."
+   ],
+   "win": [
+    "You fell like snow. That is the whole poem."
+   ],
+   "peace": [
+    "I have finished the book. It is all about you. It is called: The One Who Kept Hitting Me. I would like you to have the first copy."
+   ],
+   "friend": [
+    "I saw your light from a long way off. There were too many shadows round it.",
+    "I came to help. I also came for material."
+   ]
+  }
+ },
+ {
+  "name": "Big Agnes",
+  "ship": "anvil",
+  "about": "Ran a bakery for thirty years. Then somebody stole a pie",
+  "skill": 0.55,
+  "hull": 330,
+  "shield": 180,
+  "damage": 6.5,
+  "tricks": [
+   "mend",
+   "salvo"
+  ],
+  "paint": [
+   0.62,
+   0.2,
+   0.2
+  ],
+  "light": [
+   1,
+   0.6,
+   0.35
+  ],
+  "says": {
+   "meet": [
+    "Hello, love! I am Agnes! I am going to knock you out of the sky, and then you are going to have something to eat!",
+    "Look at you, all skin and bones! Come here and be shot at!"
+   ],
+   "won": [
+    "Back again, love? You did not eat anything after last time, I can tell!",
+    "There is my favourite! Did you put ice on it, like I said?"
+   ],
+   "lost": [
+    "You hit me like a proper baker, last time! From the shoulder! I was ever so proud!",
+    "I had to walk home, love! In a space suit! With my knees!"
+   ],
+   "fled": [
+    "I had buns in the oven last time! You cannot argue with buns!",
+    "Right! The buns are out, and I have got all afternoon!"
+   ],
+   "hurt": [
+    "Oof! That is the spirit!",
+    "Cheeky!"
+   ],
+   "flee": [
+    "I have to go, love, it is the dough! It will not wait!",
+    "That is me done! Mind how you go!"
+   ],
+   "down": [
+    "Lovely shot, sweetheart! I am going to have a sit down!",
+    "Right in the oven! Oh, that was a good oven!"
+   ],
+   "win": [
+    "Up you get, love! There is soup in your pod! I put it there myself!"
+   ],
+   "peace": [
+    "Three times! You have got arms on you like a baker! I have stopped being cross now. I have made you a pie. I cannot stay cross at somebody and make them a pie. I have tried."
+   ],
+   "friend": [
+    "Who is being horrible to my Lark? You? And you? Right!",
+    "I was in the area with some pies, love! Budge up!"
+   ]
+  }
+ },
+ {
+  "name": "Zero",
+  "ship": "comet",
+  "about": "Nineteen. Has never been impressed by anything",
+  "skill": 0.7,
+  "hull": 140,
+  "shield": 140,
+  "damage": 6.5,
+  "tricks": [
+   "dash",
+   "burst"
+  ],
+  "paint": [
+   0.95,
+   0.95,
+   0.98
+  ],
+  "light": [
+   0.2,
+   1,
+   0.8
+  ],
+  "says": {
+   "meet": [
+    "So you are Lark One. I thought that you would be taller.",
+    "I am Zero. That is how many times I have lost. It is also how much I care."
+   ],
+   "won": [
+    "Oh. You. I forgot about last time. I have forgotten it twice today already.",
+    "Again? Fine. I have nothing on until four."
+   ],
+   "lost": [
+    "Last time does not count. The sun was in my eyes. All of the suns.",
+    "I have been practising. Not because of you. I just happened to practise, for nine hours, every day."
+   ],
+   "fled": [
+    "I did not run. I got bored, very quickly, in the other direction.",
+    "My mum called, last time. It was important. Shut up."
+   ],
+   "hurt": [
+    "Whatever.",
+    "That was lucky. That was also lucky."
+   ],
+   "flee": [
+    "This is boring now. Bye.",
+    "I have a thing. It is a better thing."
+   ],
+   "down": [
+    "Okay. That was a bit cool.",
+    "Nobody saw that. Did anybody see that?"
+   ],
+   "win": [
+    "Zero. Still zero. Tell your friends."
+   ],
+   "peace": [
+    "Okay. Fine. You are good. You are really good. Can you show me how you do the turn? The one at the end? I will not tell anybody that I asked."
+   ],
+   "friend": [
+    "I am not helping. I am just shooting at the same people as you.",
+    "Watch this. No, really. Please watch this. I did your turn!"
+   ]
+  }
+ },
+ {
+  "name": "The Understudy",
+  "ship": "lark",
+  "about": "Has studied every flight that you ever flew",
+  "skill": 0.68,
+  "hull": 170,
+  "shield": 170,
+  "damage": 6,
+  "tricks": [
+   "decoys"
+  ],
+  "paint": [
+   0.83,
+   0.86,
+   0.89
+  ],
+  "light": [
+   0.16,
+   0.55,
+   1
+  ],
+  "says": {
+   "meet": [
+    "Hello, Lark One. I am Lark One. I have learned all of your lines.",
+    "I have watched every flight you ever flew. I think that I could be you, on a good day."
+   ],
+   "won": [
+    "I was better at being you than you were. The crew would hardly notice.",
+    "I beat you, as you. I have been thinking about what that means. Haven't we?"
+   ],
+   "lost": [
+    "I see what I did wrong. I hesitated. You would not have hesitated.",
+    "I have been practising your face. In the mirror. It is going very well."
+   ],
+   "fled": [
+    "I left, because you would have left. Would you have left?",
+    "Take two."
+   ],
+   "hurt": [
+    "That is not in the script!",
+    "You would have dodged that. I would have dodged that."
+   ],
+   "flee": [
+    "Exit, on the left!",
+    "I need to go and look at my notes."
+   ],
+   "down": [
+    "And that is how you would have done it. Yes. I see it now.",
+    "So this is what it is like, when it happens to somebody else."
+   ],
+   "win": [
+    "Take a bow, Lark One. No, not you. Me."
+   ],
+   "peace": [
+    "I have worked it out. I do not want to be you. I want to be as good at being me, as you are at being you. I am called Philip. I have not said that in years."
+   ],
+   "friend": [
+    "It is Philip! I am playing a friend today! I have been rehearsing!",
+    "Two of us! They will not know which one to be afraid of!"
+   ]
+  }
+ }
+]

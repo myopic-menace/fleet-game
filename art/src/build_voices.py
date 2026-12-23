@@ -44,6 +44,14 @@ CAST = {
     'Miss Ottoline': ({'bf_isabella': 0.8, 'bf_alice': 0.2}, 0.93),
     'Nobody': ({'af_nicole': 0.8, 'am_echo': 0.2}, 0.95),
     'Magnus the Enormous': ({'am_fenrir': 0.7, 'am_onyx': 0.3}, 1.0),
+    'Captain Dread': ({'bm_fable': 0.45, 'am_onyx': 0.55}, 1.04),
+    'The Duchess': ({'bf_isabella': 0.5, 'bf_emma': 0.5}, 0.9),
+    'Sprocket': ({'am_eric': 0.6, 'am_puck': 0.4}, 1.2),
+    'Mister Teeth': ({'bm_daniel': 0.6, 'am_echo': 0.4}, 0.93),
+    'Vesper': ({'af_nicole': 0.6, 'bm_lewis': 0.4}, 0.9),
+    'Big Agnes': ({'bf_lily': 0.4, 'af_bella': 0.6}, 1.06),
+    'Zero': ({'af_nova': 0.55, 'am_liam': 0.45}, 1.08),
+    'The Understudy': ({'am_echo': 0.5, 'bm_george': 0.5}, 1.0),
     'The Lamplighter': ({'bf_lily': 0.5, 'bm_daniel': 0.5}, 0.76),
 }
 
@@ -80,6 +88,10 @@ def lines():
         for line in place['cards']:
             found[key(place['who'], line)] = (place['who'], line)
     walk(json.load(open(os.path.join(ROOT, 'game/rivals-SPOILERS.json'))))
+    for foe in json.load(open(os.path.join(ROOT, 'game/grudges-SPOILERS.json'))):
+        for said in foe['says'].values():
+            for line in said:
+                found[key(foe['name'], line)] = (foe['name'], line)
     return found
 
 

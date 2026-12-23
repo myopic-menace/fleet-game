@@ -54,6 +54,7 @@ var carrier_alarm := 0.0
 var stray_time := 0.0
 var sortie: Sortie # a mission written as steps, or null for the first mission
 var crew := ["Ines", "Tobin"] # who flies along
+var trust := {} # how far each of them trusts you, 0 to 3
 var bonds: Array = [] # those among them who fly better, for a favour done
 var fit := {} # the player's ship and upgrades, from Campaign.fit()
 var creep := false # the test robot should fly quietly
@@ -113,17 +114,15 @@ func _ready() -> void:
 	targets.append(player)
 	player.camera.current = true
 	for i in crew.size():
-		var w := Ship.make("fighter", self, 0, crew[i])
+		var step := mini(int(trust.get(crew[i], 0)) + (1 if crew[i] in bonds else 0), 3)
+		var w := Buddy.make(crew[i], self, step)
 		w.position = Vector3([-70, 70][i], -30, -420)
-		w.regen = 20.0
 		w.set_meta("seat", i)
 		w.damage_scale = 0.55
-		if crew[i] in bonds:
-			w.hull_max *= 1.35
-			w.hull = w.hull_max
-			w.regen = 30.0
 		add_child(w)
-		var p := Pilot.attach(w, 0.78 if crew[i] in bonds else 0.55)
+		Buddy.dress(w)
+		Buddy.attach(w, step)
+		var p := Pilot.attach(w, 0.55 + 0.1 * step)
 		var slot := Vector3([-34, 34][i], 4, 26)
 		p.hold_at = func() -> Vector3:
 			if order == Order.BACK:
@@ -144,6 +143,7 @@ func _ready() -> void:
 		if b != "patch":
 			player.boon(b)
 	_twist()
+	Grudge.attach(self)
 	_run.call_deferred()
 
 ## The trick of the day.
@@ -753,8 +753,8 @@ func stage_name() -> String:
 		return "Wave %d" % stats.wave
 	return sortie.plan.name if sortie else STAGE_NAMES[stage]
 
-func may_fire(_s: Ship) -> bool:
-	return true
+func may_fire(s: Ship) -> bool:
+	return s.jammed_until < clock
 
 ## Shares targets out, so that only a few raiders go for the player at once.
 func pick_target(s: Ship) -> Target:

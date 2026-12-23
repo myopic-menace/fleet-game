@@ -41,6 +41,14 @@ const SPECIALS := {
 	"mend": {name = "Mend", what = "Repairs everyone around you, and a little of yourself"},
 	"arc": {name = "Lightning", what = "Strikes up to five of them at once"},
 }
+## Those who may fly with you: a ship and colours of their own, and one thing that only they do.
+const WHO := {
+	"Ines": {ship = "lark", paint = "sky", light = Color(0.45, 0.8, 1.0), trick = "Marks", what = "marks one to hit harder, and your darts lock at once"},
+	"Tobin": {ship = "swift", paint = "coral", light = Color(1.0, 0.62, 0.3), trick = "Shows off", what = "draws them off your tail"},
+	"Wick": {ship = "hush", paint = "sand", light = Color(0.55, 1.0, 0.7), trick = "Jams", what = "jams every gun close to you"},
+	"Sefa": {ship = "heron", paint = "sea", light = Color(1.0, 0.85, 0.5), trick = "Mends", what = "refills your shield when it runs low"},
+}
+const STEPS := [3, 8, 16] # flights together for each level of trust
 const COMET_STARS := 30 # so many stars bring the Comet
 
 static var _story := {}
@@ -54,7 +62,7 @@ static func story() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
-		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}}
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}}
 
 static func mission(id: String) -> Dictionary:
 	return story().missions[id]
@@ -131,6 +139,29 @@ func star(id: String, got: Array) -> int:
 ## Wingmates you have done a favour fly better for it.
 func bonds() -> Array:
 	return state.people.filter(func(p: String) -> bool: return "bond_" + p.to_lower() in state.flags)
+
+## Every flight you bring somebody home from counts. Being shot down costs nothing but the flight.
+func fly_with(crew_: Array, hurt: Array) -> void:
+	for p: String in crew_:
+		if p in state.people and not p in hurt:
+			state.trust[p] = int(state.trust.get(p, 0)) + 1
+
+static func trust_level(flights: int) -> int:
+	return STEPS.filter(func(n: int) -> bool: return flights >= n).size()
+
+func trust_levels() -> Dictionary:
+	var t := {}
+	for p: String in state.people:
+		t[p] = trust_level(int(state.trust.get(p, 0)))
+	return t
+
+func dots(p: String) -> String:
+	var n: int = trust_levels().get(p, 0)
+	return "●".repeat(n) + "○".repeat(STEPS.size() - n)
+
+## Who they are to you, for the hangar.
+func about(crew_: Array) -> String:
+	return ". ".join(crew_.map(func(p: String) -> String: return "%s %s %s" % [p, dots(p), WHO[p].what] if WHO.has(p) else p))
 
 ## What is said at the very end, put together from what you decided on the way.
 func ending(which := 0) -> Array:
@@ -309,7 +340,10 @@ static func read(path := PATH) -> Campaign:
 func _tidy() -> void:
 	for k in ["format", "parts", "flown"]:
 		state[k] = int(state[k])
-	for box in [state.levels, state.healing]:
+	if state.trust.is_empty() and state.flown > 0: # from before trust was counted
+		for p: String in state.people:
+			state.trust[p] = mini(state.flown / 2, 10)
+	for box in [state.levels, state.healing, state.trust]:
 		for k in box:
 			box[k] = int(box[k])
 	state.ships = state.ships.filter(func(s: String) -> bool: return SHIPS.has(s))

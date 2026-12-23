@@ -432,7 +432,7 @@ func _aim(dt: float) -> void:
 		aim_at = lead
 	var seen := ahead().angle_to(to) < 0.16 and dist < 1500.0 and not (target is Torpedo)
 	var was := lock
-	lock = clampf(lock + (dt / lock_time if seen else -dt * 1.5), 0.0, 1.0)
+	lock = clampf(lock + (dt / (0.15 if target is Ship and (target as Ship).marked_until > battle.clock else lock_time) if seen else -dt * 1.5), 0.0, 1.0)
 	if lock >= 1.0 and was < 1.0 and darts > 0:
 		Sound.play("lock", -10.0)
 
