@@ -36,7 +36,25 @@ func _ready() -> void:
 				get_viewport().disable_3d = not RenderingServer.render_loop_enabled # drawing without a graphics card is slow
 			get_viewport().disable_3d = false
 			m._robot = false
-			if words[0] == "fly" and words.size() > 3: # fly-3-wander:ice-260: the same for the first animal there, or -j260 for small ones
+			if words[0] == "fly" and words.size() > 3 and words[3].begins_with("g") and m.battle.gunship: # fly-14-hunt:home:needle-g420: beside the giant, its beam burning
+				var big: Gunship = m.battle.gunship
+				var pl: Player = m.battle.player
+				pl.robot = null
+				pl.fire = false
+				pl.stick = Vector2.ZERO
+				pl.position = big.position + big.basis * Vector3(0.8, 0.35, -0.75).normalized() * float(words[3].trim_prefix("g"))
+				pl.look_at(big.position + big.basis * Vector3(0, 30, -60))
+				pl.vel = Vector3.ZERO
+				pl.reset_physics_interpolation()
+				if big.beam:
+					big.beam._begin(big.beam.global_position)
+					big.beam._mark = pl
+					big.beam.way = (pl.position + pl.basis * Vector3(70, 45, 0) - big.beam.global_position).normalized()
+					big.beam.charge = 0.0
+					big.beam.burning = 2.4
+				for i in 4:
+					await get_tree().process_frame
+			elif words[0] == "fly" and words.size() > 3: # fly-3-wander:ice-260: the same for the first animal there, or -j260 for small ones
 				var small := words[3].begins_with("j")
 				for a: Node3D in m.battle.find_children("*", "Node3D", true, false):
 					if a is Jellies if small else a is Drifter:

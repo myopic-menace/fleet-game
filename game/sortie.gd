@@ -6,7 +6,7 @@ extends Node
 ##   beacons [points], optional seconds         escort {count, path, keep}
 ##   rescue {pods, seconds, keep}               sneak {path, eyes, alarm}
 ##   hold {seconds, every, waves}               scan {points, lines}
-##   giant                                      home
+##   giant (or giant "hive", "needle")          home
 ##   gather [waves]: come one after another until all are down
 ##   through [points]: fly along inside           lamps [points]: like beacons, but each stays lit
 ##   ships [{kind: frigate or cruiser, count, at, label}]: large ones, ours or theirs
@@ -337,7 +337,7 @@ func _step(s: Dictionary) -> void:
 	elif s.has("sneak"): await _sneak(s.sneak)
 	elif s.has("hold"): await _hold(s.hold)
 	elif s.has("scan"): await _scan(s.scan)
-	elif s.has("giant"): await battle._the_gunship(s.giant if s.giant is Dictionary else {})
+	elif s.has("giant"): await battle._the_gunship(s.giant if s.giant is Dictionary else Gunship.KINDS[s.giant] if s.giant is String else {})
 	elif s.has("through"): await _through(s.through)
 	elif s.has("lamps"): await _lamps(s)
 	elif s.has("skim"): await _skim(s)
@@ -798,7 +798,7 @@ func _siege(s: Dictionary) -> void:
 		Sound.play("beacon", -4.0, 0.8)
 		if n % 8 == 0:
 			battle.tell("Tobin", "Big one. Big, big one.")
-			await battle._the_gunship()
+			await battle._the_gunship(Modes.giant(rng))
 		elif n % 8 == 1 and n > 1:
 			battle.tell("Captain Adeyemi", "Still here. Still flying. Here comes the next lot.")
 		if battle.over:

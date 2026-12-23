@@ -8874,6 +8874,195 @@
     }
    ],
    "par": 135
+  },
+  "bees": {
+   "side": true,
+   "parts": 35,
+   "name": "One careless owner",
+   "kind": "giant",
+   "chapter": 2,
+   "place": "dusk",
+   "needs": [
+    "rivals"
+   ],
+   "at": [-1.9, -2.5, 0.9],
+   "about": "Somebody has bought a drone carrier, second hand, and lost the instructions.",
+   "steps": [
+    {
+     "say": ["Rook", "You remember my old second in command. He has bought himself a drone carrier. Second hand. It does not do what he says, and it has followed him home."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Tobin", "Like a puppy."],
+     "wait": 2.2
+    },
+    {
+     "say": ["Rook", "Like nine hundred puppies, with knives. There are two haulers on that road. Please get there first."],
+     "wait": 6
+    },
+    {
+     "music": "battle",
+     "goal": "Get the haulers clear",
+     "escort": {
+      "count": 2,
+      "keep": 1,
+      "path": [
+       [-900, 420, -1300],
+       [100, 480, -1000],
+       [1200, 460, -1100],
+       [1800, 480, -200]
+      ],
+      "waves": [
+       {
+        "when": 7,
+        "kind": "wasp",
+        "count": 5,
+        "at": [300, 500, -2100],
+        "sharp": 0.45,
+        "label": "Drone"
+       },
+       {
+        "when": 20,
+        "kind": "wasp",
+        "count": 6,
+        "at": [1700, 300, -1700],
+        "sharp": 0.45,
+        "label": "Drone"
+       },
+       {
+        "when": 34,
+        "kind": "wasp",
+        "count": 5,
+        "at": [2300, 200, -400],
+        "sharp": 0.45,
+        "label": "Drone"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "wait": 1.5
+    },
+    {
+     "giant": "hive"
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Rook", "He asks me to say thank you. He also asks if you want to buy a drone carrier. It has one careless owner."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Tobin", "One of the little ones is still following me. It is not shooting. It just looks at me. Captain, I am calling it Biscuit."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 420
+  },
+  "longgun": {
+   "side": true,
+   "parts": 40,
+   "name": "The long gun",
+   "kind": "giant",
+   "chapter": 4,
+   "place": "reef",
+   "needs": [
+    "papers"
+   ],
+   "at": [1.2, 1.1, 0.9],
+   "about": "A very old weapon has woken up in the reef. Rook knows who built it.",
+   "steps": [
+    {
+     "say": ["Rook", "There is a ship in that reef that is mostly a gun. It is older than I am. My grandfather helped to build it, and he was sorry about it for the rest of his life."],
+     "wait": 9
+    },
+    {
+     "say": ["Rook", "The scrap crews have found it, and they have found the switch. I would like it to be over. I would like to be there when it is."],
+     "wait": 7.5
+    },
+    {
+     "goal": "Go in between the rocks",
+     "music": "deep",
+     "beacons": [
+      [450, 40, -800],
+      [950, 120, -1050],
+      [1400, 60, -600]
+     ],
+     "lines": []
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Ines", "Scrap crews, dead ahead. They know we are here."],
+     "goal": "Clear the way",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [1700, 300, 300],
+       "sharp": 0.5,
+       "label": "Scrapper"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-900, 300, -1500],
+       "sharp": 0.5,
+       "label": "Scrapper"
+      },
+      {
+       "kind": "lancer",
+       "count": 1,
+       "at": [600, 500, 1500],
+       "sharp": 0.5,
+       "label": "Scrapper"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "friends": {
+      "count": 2,
+      "at": [-700, 200, -900],
+      "label": "Rook's pilot"
+     },
+     "say": ["Rook", "It is awake. Stay behind the rocks when it looks at you. My grandfather used to say: the gun is not clever, it is only patient."],
+     "wait": 7.5
+    },
+    {
+     "giant": "needle"
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Rook", "That is that, then. That is that, old man. You can sleep."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Rook", "The lens did not break. I have an idea about that. The gardeners at Hollow Station say they are short of sunshine."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Ines", "He is going to grow tomatoes with it."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Rook", "I am going to grow a great many tomatoes with it."],
+     "wait": 4
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 480
   }
  },
  "talks": {

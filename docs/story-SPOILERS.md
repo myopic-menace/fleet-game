@@ -102,3 +102,5 @@ have said good night to the slow lamp for six generations), the Auctioneer and t
 37. evening: she answers the Lamplighter's old question without having to learn it.
 Side jobs: lost, birthday, sister (a letter for every first of May). Tins: Wim's, thrown out of the window; the last one waves good night to
 the gleaners' lamp.
+
+Later side jobs (0.15): bees (chapter two, Rook's old second in command and a drone carrier), longgun (chapter four, the gun Rook's grandfather helped to build; its lens goes to the gardeners).

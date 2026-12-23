@@ -162,7 +162,9 @@ func setup(id: String, at := "go") -> void:
 	elif id == "war":
 		go.about = "Bronze within %d flights, silver %d, gold %d. You have %d lives" % (War.PAR + [War.LIVES])
 	elif id == "hunt":
-		go.about = "Bronze under %s, silver under %s, gold under %s" % Modes.HUNT_PAR.map(func(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60])
+		var g: String = pick(id, "giant", "gunship")
+		turn.call("giant", "Against", Modes.GIANTS.keys(), Modes.GIANTS.values(), Modes.GIANT_NOTES.values())
+		go.about = "Bronze under %s, silver under %s, gold under %s" % Modes.HUNT_PAR[g].map(func(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60])
 	main.list(k.name, sub, rows, open.bind(id), at)
 
 func _go(id: String) -> void:
@@ -183,6 +185,8 @@ func _go(id: String) -> void:
 		m.merge(Modes.daily(Modes.today()), true)
 	elif id == "week":
 		m.merge(Modes.weekly(Modes.this_week()), true)
+	elif id == "hunt":
+		m.giant = pick(id, "giant", "gunship")
 	elif id == "skirmish":
 		m.foes = pick(id, "foes", "mixed")
 		m.size = pick(id, "size", "few")
@@ -459,13 +463,14 @@ func over(won: bool, why: String) -> void:
 					ship = "swift"
 		"hunt":
 			if won:
-				key = "hunt"
-				medal = Modes.medal(s.time, Modes.HUNT_PAR, true)
+				var g: String = m.get("giant", "gunship")
+				key = "hunt" if g == "gunship" else "hunt:" + g
+				medal = Modes.medal(s.time, Modes.HUNT_PAR[g], true)
 				head = "Down in " + clock(s.time)
 				fresh = Records.beat(key, s.time, true)
 				lines = [["Best", clock(Records.best(key))]]
 				if medal < 3:
-					lines.append([Records.MEDALS[medal + 1] + " needs", clock(Modes.HUNT_PAR[medal])])
+					lines.append([Records.MEDALS[medal + 1] + " needs", clock(Modes.HUNT_PAR[g][medal])])
 				elif Records.open_ship("comet"):
 					ship = "comet"
 		"ladder":

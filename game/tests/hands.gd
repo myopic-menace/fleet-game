@@ -380,7 +380,7 @@ func simulator() -> void:
 	await press(JOY_BUTTON_A)
 	await frames(6)
 	check(m.menu != null and get_viewport().gui_get_focus_owner().text == "Last stand", "the simulator opens")
-	for k in Modes.KINDS.size() - 1:
+	for k in Modes.KINDS.size() - 1 - Modes.KINDS.keys().find("siege"):
 		await press(JOY_BUTTON_DPAD_DOWN)
 	check(get_viewport().gui_get_focus_owner().text == "Free battle", "the D-pad walks the whole list")
 	await press(JOY_BUTTON_A)

@@ -719,6 +719,8 @@ func _test_mode(words: String) -> void:
 	var m := {id = w[0], ship = "lark", place = "home", crew = ["Ines", "Tobin"]}
 	if w[0] in ["siege", "line", "hunt"] and w.size() > 1:
 		m.place = w[1]
+		if w[0] == "hunt" and w.size() > 2:
+			m.giant = w[2]
 	match w[0]:
 		"ladder":
 			var i := int(w[1])
