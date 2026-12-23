@@ -7172,6 +7172,1502 @@
     }
    ],
    "par": 100
+  },
+  "hum": {
+   "chapter": 6,
+   "parts": 40,
+   "name": "A long, low word",
+   "kind": "explore",
+   "place": "well",
+   "needs": [
+    "goodnight"
+   ],
+   "at": [-3.1, 1.3, 0.8],
+   "about": "There is a hum on every radio in the lane. It comes from the one place that nobody visits.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Past Perch there is a place where everything falls. Nobody goes there. But something there is making a noise, and it has been making it since before my grandmother was born."],
+     "wait": 10
+    },
+    {
+     "say": ["Pell", "The Hum! It is on all our charts! We use it to tune the radios!"],
+     "wait": 4.5
+    },
+    {
+     "goal": "Follow the bright stream",
+     "music": "well",
+     "beacons": [
+      [1290, 60, -560],
+      [930, 130, -1130],
+      [150, 90, -1290],
+      [-560, 60, -1020],
+      [-1000, 20, -400]
+     ]
+    },
+    {
+     "say": ["Tobin", "It carried us. Did you feel that? It just picked us up and carried us, like a very fast river!"],
+     "wait": 6
+    },
+    {
+     "check": true,
+     "goal": "Listen at the old buoys",
+     "scan": {
+      "points": [
+       [-700, 240, -300],
+       [-200, -160, 650],
+       [700, 180, 700]
+      ],
+      "lines": [
+       ["Ines", "This buoy is older than the ring. It has the hum on it as well. The same hum."],
+       ["Tobin", "There is a bird's nest on this one. There are no birds. I am not going to think about it."],
+       ["Ines", "It is louder on this side. It is coming from down there. From the edge."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 4.5
+    },
+    {
+     "music": "battle",
+     "say": ["Moss", "You with the wings on wrong! That stream is ours! Every time one of you flies through it, my nets fill up with nothing!"],
+     "goal": "Hold off the gleaners",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [-1500, 300, 300],
+       "sharp": 0.5,
+       "label": "Gleaner"
+      },
+      {
+       "kind": "pike",
+       "count": 2,
+       "at": [-1300, 400, 900],
+       "sharp": 0.5,
+       "label": "Gleaner"
+      },
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [1500, 300, 900],
+       "sharp": 0.5,
+       "label": "Gleaner"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "say": ["Pell", "Captain? I did something silly. I was bored, so I played the Hum faster. I kept on making it faster. Six thousand times. Listen."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Doctor Sayer", "Hold on, please. This is the hospital ship Evensong. Hold on. We are coming."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Tobin", "That is not a hum."],
+     "wait": 3
+    },
+    {
+     "say": ["Captain Adeyemi", "No. That is a person. They have been saying it for a hundred and fifty years."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 170
+  },
+  "nine": {
+   "chapter": 6,
+   "parts": 40,
+   "name": "Nine days",
+   "kind": "race",
+   "place": "well",
+   "needs": [
+    "hum"
+   ],
+   "at": [-1.2, -1.5, 1.2],
+   "about": "If somebody has been talking to us for a hundred and fifty years, it is only polite to answer.",
+   "steps": [
+    {
+     "say": ["Commodore Aune", "I looked in the old papers. On the night that we shut the ring, somebody stole a ship. A white one. It is only one line, and it has been crossed out."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Ines", "Close to the edge, time runs slowly. If we want them to hear us, we have to talk slowly as well. One short sentence takes us eight hours."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Set the eight mirrors before they drift",
+     "music": "race",
+     "beacons": [
+      [640, 260, -900],
+      [1230, 80, -520],
+      [1500, 210, 60],
+      [1180, -60, 640],
+      [560, -200, 1130],
+      [-160, 40, 1220],
+      [-900, 280, 900],
+      [-1380, 300, 250]
+     ],
+     "seconds": 30,
+     "back": 5.2
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "Skates! They think that the mirrors are fish!"],
+     "goal": "Keep the skates off the mirrors",
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 5,
+       "at": [-1500, 400, -300],
+       "sharp": 0.5
+      },
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [-900, 300, 1500],
+       "sharp": 0.5
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "say": ["Ines", "This is Lark One. We can hear you. Who are you?"],
+     "wait": 5
+    },
+    {
+     "wait": 2,
+     "dark": 3
+    },
+    {
+     "say": ["Doctor Sayer", "Oh! Oh, somebody answered! I am Doctor Sayer. We took the long way round with the medicine, and we got a little stuck. I am so sorry that we are late. It has been nine days."],
+     "wait": 12
+    },
+    {
+     "say": ["Wim", "Is that the Reach? Ask them if they have got any biscuits!"],
+     "wait": 4.5
+    },
+    {
+     "say": ["Doctor Sayer", "Wim, not now. Please, tell me. How are the children?"],
+     "wait": 5
+    },
+    {
+     "wait": 2
+    },
+    {
+     "say": ["Captain Adeyemi", "Nine days. She thinks that it has been nine days."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Captain Adeyemi", "The fever was over in nine weeks. Everybody that she is hurrying to save has been dead for a century, of old age. We get one sentence tonight, and then we have to go down there and fetch them. Do we tell her now, or when she is safe?"],
+    "options": [
+     {
+      "name": "Tell her now",
+      "flags": "told_doctor"
+     },
+     {
+      "name": "Wait until she is safe",
+      "flags": "kept_doctor"
+     }
+    ]
+   },
+   "par": 170
+  },
+  "nets": {
+   "chapter": 6,
+   "parts": 40,
+   "name": "Everything ends up here",
+   "kind": "explore",
+   "place": "well",
+   "needs": [
+    "nine"
+   ],
+   "at": [0.7, 1.7, 0.9],
+   "about": "To reach the ship, we have to hang a chain in somebody else's river. We should probably ask.",
+   "scene": [
+    {
+     "model": "harvester",
+     "at": [-1180, 330, 520],
+     "turn": 70,
+     "size": 3.2,
+     "balls": [
+      [0, 0, 0, 70]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "The gleaners have fished that dust for six generations. I am not hanging a chain through their front garden without asking. Be charming."],
+     "wait": 8.5,
+     "look": "harvester"
+    },
+    {
+     "say": ["Moss", "You came in the front way. That is new. I am Moss. Those are my nets. If you break one, you mend it."],
+     "wait": 7,
+     "look": "harvester"
+    },
+    {
+     "goal": "Look at what the nets caught",
+     "music": "well",
+     "scan": {
+      "points": [
+       [-1080, 260, 330],
+       [-1290, 410, 660],
+       [-1010, 380, 710]
+      ],
+      "lines": [
+       ["Ines", "Buttons. Thousands of buttons, in jars. Sorted by colour."],
+       ["Tobin", "There is a whole wall of single gloves! All of the ones that ever went missing!"],
+       ["Ines", "There is a window here, with a chair in front of it. It looks straight down, at the edge."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 5
+    },
+    {
+     "say": ["Moss", "Anything that anybody ever dropped comes past here, in the end. Three hundred families live on it. If your chain chokes my stream, what do they eat?"],
+     "wait": 9
+    },
+    {
+     "goal": "Show Moss that you can fly a stream",
+     "music": "race",
+     "beacons": [
+      [-1500, 250, 300],
+      [-1650, 300, -250],
+      [-1300, 380, -700],
+      [-700, 300, -900],
+      [50, 130, -1290],
+      [720, 130, -1190],
+      [1220, 60, -700],
+      [1460, 110, -100],
+      [1180, 130, 560],
+      [600, 60, 900]
+     ],
+     "seconds": 26,
+     "back": 4.2
+    },
+    {
+     "check": true,
+     "say": ["Moss", "Hm. You did not spill any. I have grandchildren who spill more than that."],
+     "wait": 6.5
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "say": ["Moss", "You want the slow lamp. You do not have to look so surprised. There is one light down there that never moves. My gran showed it to me from that chair. We all say good night to it."],
+     "wait": 12
+    },
+    {
+     "say": ["Ines", "Moss, there are people on it. They are alive. There is a boy who wants biscuits."],
+     "wait": 6
+    },
+    {
+     "wait": 2
+    },
+    {
+     "say": ["Moss", "Six generations, we have been saying good night to that lamp. And nobody ever thought to say, hello?"],
+     "wait": 7.5
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Moss", "Hang your chain. I will move the nets myself."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 185
+  },
+  "chain": {
+   "chapter": 6,
+   "parts": 45,
+   "name": "The longest chain",
+   "kind": "escort",
+   "place": "well",
+   "needs": [
+    "nets"
+   ],
+   "at": [2.6, -0.7, 1.4],
+   "about": "Four haulers, two frigates, and every link of chain between Perch and Hollow Station.",
+   "scene": [
+    {
+     "model": "harvester",
+     "at": [-1180, 330, 520],
+     "turn": 70,
+     "size": 3.2,
+     "balls": [
+      [0, 0, 0, 70]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [420, 160, -420],
+       "label": "Second Wind"
+      },
+      {
+       "kind": "frigate",
+       "at": [-420, 200, -420],
+       "label": "Good Intentions"
+      }
+     ],
+     "say": ["Sefa", "Four haulers, two frigates, and nine hundred miles of chain. I have borrowed it from everybody. There is a swing on the end of one bit."],
+     "wait": 9
+    },
+    {
+     "goal": "Protect the haulers",
+     "music": "battle",
+     "escort": {
+      "count": 4,
+      "keep": 2,
+      "path": [
+       [700, 120, -700],
+       [200, 40, -1150],
+       [-500, -20, -1350],
+       [-900, -120, -1750]
+      ],
+      "waves": [
+       {
+        "when": 12,
+        "kind": "raider",
+        "count": 4,
+        "at": [1300, 400, -1500],
+        "sharp": 0.55,
+        "label": "Magpie"
+       },
+       {
+        "when": 30,
+        "kind": "lancer",
+        "count": 2,
+        "at": [-1500, 500, -600],
+        "sharp": 0.55,
+        "label": "Magpie"
+       },
+       {
+        "when": 44,
+        "kind": "raider",
+        "count": 4,
+        "at": [300, 500, -2000],
+        "sharp": 0.55,
+        "label": "Magpie"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "deep",
+     "rope": [
+      [-900, -120, -1750],
+      [-1100, -300, -3200],
+      [-1500, 500, -7000]
+     ],
+     "say": ["Tobin", "Those were not gleaners. Who were they? One of them had a little hammer painted on the side."],
+     "wait": 7.5
+    },
+    {
+     "check": true,
+     "say": ["The Auctioneer", "Good evening, good evening. A white hospital ship, a hundred and fifty years old, one careful owner. I have nine buyers already. Kindly stand away from the merchandise."],
+     "wait": 10.5
+    },
+    {
+     "say": ["Sefa", "There are people on that ship, you overgrown magpie!"],
+     "wait": 4.5
+    },
+    {
+     "say": ["The Auctioneer", "How marvellous. I shall put them in the catalogue."],
+     "wait": 4.5
+    },
+    {
+     "music": "grand",
+     "goal": "Guard the chain",
+     "ships": [
+      {
+       "kind": "cruiser",
+       "count": 2,
+       "at": [900, 260, -2000],
+       "label": "Auction barge"
+      }
+     ],
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1500, 400, -1300],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-1500, 400, -1500],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [500, 500, -2100],
+       "sharp": 0.62,
+       "label": "Magpie"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["The Auctioneer", "Going, going. We shall be back, with a bigger hammer."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Captain Adeyemi", "Chain is holding. Now somebody has to take the other end down. It has to be one small ship. I am sorry, Lark One. I would go myself."],
+     "wait": 9
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 210
+  },
+  "down": {
+   "chapter": 6,
+   "parts": 50,
+   "name": "Slowly, slowly",
+   "kind": "explore",
+   "place": "well",
+   "alone": true,
+   "needs": [
+    "chain"
+   ],
+   "at": [-2.2, 0.2, 1.7],
+   "about": "One small ship, one long chain, and a clock on the wall that nobody is going to like.",
+   "scene": [
+    {
+     "model": "hauler",
+     "at": [-400, 40, -1300],
+     "turn": 20,
+     "size": 1.6,
+     "balls": [
+      [0, 0, 0, 34]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Ines", "I am going to talk to you the whole way down. It will be a few minutes for you. It will be a bit longer for me. I do not mind. I have made tea."],
+     "wait": 9.5
+    },
+    {
+     "goal": "Follow the chain to the edge",
+     "music": "well",
+     "rope": [
+      [-400, 40, -1300],
+      [-900, 60, -2200],
+      [-1500, 500, -7000]
+     ],
+     "beacons": [
+      [-200, 60, -700],
+      [-420, 110, -1420],
+      [-760, 90, -1950]
+     ]
+    },
+    {
+     "go": {
+      "place": "brink",
+      "start": [0, 260, 1500],
+      "face": [0, 0, 0],
+      "scene": [
+       {
+        "model": "evensong",
+        "at": [0, -20, -1250],
+        "turn": 20,
+        "size": 1.0,
+        "balls": [
+         [0, 0, 0, 60],
+         [0, 0, 70, 50],
+         [0, 0, -70, 45]
+        ]
+       }
+      ]
+     },
+     "above": 0.2,
+     "check": true,
+     "music": "deep",
+     "say": ["Tobin", "Oh. Oh, wow. Lark One, you look all stretched. Like toffee."],
+     "wait": 5.5
+    },
+    {
+     "goal": "Go down to the slow lamp",
+     "above": 3,
+     "beacons": [
+      [60, 200, 950],
+      [-60, 120, 450]
+     ]
+    },
+    {
+     "say": ["Ines", "Still here. It is Tuesday. Tobin burned the soup again. How do you burn soup?"],
+     "pitch": 1.05,
+     "wait": 2
+    },
+    {
+     "above": 22,
+     "beacons": [
+      [80, 90, 0],
+      [-40, 60, -420]
+     ]
+    },
+    {
+     "say": ["Wick", "It is Wick. Ines is asleep on the radio, so I am doing it. It has been three weeks. I have learned to whistle."],
+     "pitch": 1.12,
+     "wait": 2
+    },
+    {
+     "above": 64,
+     "beacons": [
+      [60, 60, -780]
+     ]
+    },
+    {
+     "say": ["Ines", "It was my birthday. I saved you a piece of cake. Then I waited, and then I ate it. I am still here."],
+     "pitch": 1.18,
+     "wait": 6.5
+    },
+    {
+     "check": true,
+     "above": 108,
+     "goal": "Fly round the Evensong",
+     "scan": {
+      "points": [
+       [150, 20, -1180],
+       [-120, 30, -1330],
+       [10, 90, -1100]
+      ],
+      "lines": [
+       ["Wim", "Mama! There is a ship outside! There is a real ship! It has got its wings on wrong!"],
+       ["Doctor Sayer", "It is all right, Wim. You can wave. Everybody, you can wave."],
+       ["Doctor Sayer", "Forty of us, and eleven boxes. We have been holding hands since the engine stopped. Hello. Hello, Lark One."]
+      ]
+     }
+    },
+    {
+     "wait": 6.5,
+     "goal": ""
+    },
+    {
+     "goal": "Hook the chain on",
+     "above": 121,
+     "scan": {
+      "points": [
+       [0, 30, -1390]
+      ],
+      "lines": [
+       ["Doctor Sayer", "It is on! It is holding! Oh, you clever thing. You came all the way down here, for us."]
+      ]
+     }
+    },
+    {
+     "wait": 6,
+     "goal": "",
+     "rope": [
+      [0, 0, -1300],
+      [100, 700, 600],
+      [300, 2600, 4200]
+     ]
+    },
+    {
+     "if": [
+      "told_doctor"
+     ],
+     "say": ["Doctor Sayer", "I read your sentence. I read it a good many times. We did it to save the children, and the children got better without us. I keep on crying, and I think that it is because I am happy."],
+     "wait": 12
+    },
+    {
+     "if": [
+      "kept_doctor"
+     ],
+     "say": ["Doctor Sayer", "You are very quiet, Lark One. It is all right. I am a doctor. I know what it sounds like, when somebody is waiting to tell me something."],
+     "wait": 9.5
+    },
+    {
+     "check": true,
+     "say": ["Ines", "Lark One. It is me. I have not got much voice left. It has been four months. Please come up now."],
+     "pitch": 1.1,
+     "wait": 8.5
+    },
+    {
+     "goal": "Climb out",
+     "above": 148,
+     "music": "race",
+     "beacons": [
+      [100, 220, -700],
+      [-60, 380, 0],
+      [80, 520, 700],
+      [0, 640, 1500]
+     ]
+    },
+    {
+     "go": {
+      "place": "well",
+      "start": [-800, 200, -1900],
+      "face": [0, 0, 0]
+     },
+     "above": 0,
+     "check": true,
+     "music": "calm",
+     "say": ["Ines", "There you are. There you are. You have been gone for five months. You have still got crumbs on you, from breakfast."],
+     "wait": 9.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Sefa", "The chain will hold, but it will not hold for ever. We can bring the people up tonight, in their pods, and leave the old ship where she is. Or we can pull up the whole ship, very slowly, with everybody in it, and pray over every link."],
+    "options": [
+     {
+      "name": "Bring up the people",
+      "flags": "pods_up"
+     },
+     {
+      "name": "Bring up the whole ship",
+      "flags": "ship_up"
+     }
+    ]
+   },
+   "par": 200
+  },
+  "hammer": {
+   "chapter": 6,
+   "parts": 50,
+   "name": "Going, going",
+   "kind": "giant",
+   "place": "well",
+   "needs": [
+    "down"
+   ],
+   "at": [1.6, 0.3, 1.6],
+   "about": "The Auctioneer is back, with a bigger hammer. The chain cannot move, and neither can we.",
+   "scene": [
+    {
+     "model": "harvester",
+     "at": [-1180, 330, 520],
+     "turn": 70,
+     "size": 3.2,
+     "balls": [
+      [0, 0, 0, 70]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "rope": [
+      [-900, -120, -1750],
+      [-1100, -300, -3200],
+      [-1500, 500, -7000]
+     ],
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [-600, 60, -1300],
+       "label": "Second Wind"
+      },
+      {
+       "kind": "frigate",
+       "at": [-1100, 60, -1200],
+       "label": "Good Intentions"
+      },
+      {
+       "kind": "frigate",
+       "at": [-300, 160, -1500],
+       "label": "Old Friend"
+      }
+     ],
+     "say": ["Captain Adeyemi", "The chain is moving, one link at a time. For the next hour, nothing touches it. The frigates are yours, Lark One. Put them where you want them."],
+     "wait": 9
+    },
+    {
+     "say": ["The Auctioneer", "Ladies and gentlemen, lot forty-one! One ship, one chain, and one very stubborn captain! Who will start me off?"],
+     "wait": 6.5
+    },
+    {
+     "music": "grand",
+     "goal": "Guard the chain",
+     "ships": [
+      {
+       "kind": "cruiser",
+       "count": 2,
+       "at": [-300, 260, -2300],
+       "label": "Auction barge"
+      }
+     ],
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [900, 400, -1900],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-1900, 400, -1700],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1700, 500, -500],
+       "sharp": 0.55,
+       "label": "Magpie"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "refit": 0.4,
+     "say": ["The Auctioneer", "Do I hear more? I do! I hear a great deal more!"],
+     "wait": 4.5
+    },
+    {
+     "goal": "Guard the chain",
+     "ships": [
+      {
+       "kind": "cruiser",
+       "count": 2,
+       "at": [-1900, 260, -900],
+       "label": "Auction barge"
+      }
+     ],
+     "gather": [
+      {
+       "kind": "lancer",
+       "count": 3,
+       "at": [900, 500, -1700],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "pike",
+       "count": 4,
+       "at": [200, 500, -2200],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "ace",
+       "count": 2,
+       "at": [-1900, 500, -1500],
+       "sharp": 0.62,
+       "label": "Magpie"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "refit": 0.4,
+     "music": "deep",
+     "goal": "",
+     "say": ["Tobin", "Captain, there is a really big one coming. It has got a flag with a price on it."],
+     "wait": 5.5
+    },
+    {
+     "friends": {
+      "kind": "pike",
+      "count": 3,
+      "at": [-900, 300, 300],
+      "label": "Gleaner"
+     },
+     "music": "grand",
+     "say": ["Moss", "That is our lamp, you jumped-up rag merchant! We have said good night to it for six generations! Nobody sells our lamp!"],
+     "wait": 8.5
+    },
+    {
+     "goal": "Break the big hammer",
+     "giant": true
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["The Auctioneer", "Withdrawn from sale. Withdrawn! Good night to you all."],
+     "wait": 5
+    },
+    {
+     "say": ["Moss", "And do not come back without a receipt."],
+     "wait": 4
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 450
+  },
+  "upstream": {
+   "chapter": 6,
+   "parts": 50,
+   "name": "Upstream",
+   "kind": "rescue",
+   "place": "well",
+   "needs": [
+    "hammer"
+   ],
+   "at": [3.2, 1.4, 1.1],
+   "about": "The last mile is the hardest one.",
+   "scene": [
+    {
+     "model": "harvester",
+     "at": [-1180, 330, 520],
+     "turn": 70,
+     "size": 3.2,
+     "balls": [
+      [0, 0, 0, 70]
+     ]
+    },
+    {
+     "if": [
+      "ship_up"
+     ],
+     "model": "evensong",
+     "at": [-900, -960, -1500],
+     "turn": 150,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 60],
+      [0, 0, 70, 50],
+      [0, 0, -70, 45]
+     ],
+     "ghost": true
+    }
+   ],
+   "steps": [
+    {
+     "if": [
+      "ship_up"
+     ],
+     "move": {
+      "model": "evensong",
+      "by": [0, 540, 0],
+      "seconds": 9
+     },
+     "look": "evensong",
+     "music": "deep",
+     "rope": [
+      [-900, -420, -1500],
+      [-200, 200, -900],
+      [380, 60, 0]
+     ],
+     "say": ["Sefa", "I can see her. I can see her! She is white all over! Slowly, everybody, slowly."],
+     "wait": 7
+    },
+    {
+     "if": [
+      "pods_up"
+     ],
+     "music": "deep",
+     "say": ["Sefa", "The pods are off. Forty people, seven pods. They are coming up the chain like beads on a string. I am not breathing until I have counted them."],
+     "wait": 9
+    },
+    {
+     "check": true,
+     "boom": [-900, -300, -2100],
+     "storm": 1,
+     "say": ["Sefa", "No! The chain! The chain has gone!"],
+     "wait": 4
+    },
+    {
+     "say": ["Captain Adeyemi", "Moss, which way does your stream run?"],
+     "wait": 3.5
+    },
+    {
+     "say": ["Moss", "Down, you daft woman. It has always run down. That is the whole trouble with it."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Moss", "Unless. Unless somebody opens all of the nets at once. Six generations of net. It would turn round. For a minute, it would run up."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Open the nets",
+     "music": "race",
+     "lamps": [
+      [-1000, 200, -900],
+      [-1500, 300, -200],
+      [-1100, 340, 700],
+      [-300, 100, 1150],
+      [600, -60, 1000],
+      [1250, 40, 200],
+      [1100, 60, -700]
+     ],
+     "lines": [
+      ["Moss", "That one was my mother's. Let it go."],
+      ["Tobin", "It is full of gloves! There are gloves everywhere!"],
+      ["Moss", "That is the wedding net. Let it go."],
+      ["Pell", "I am holding a rope! I do not know what it does, but I am holding it!"],
+      ["Moss", "That one is mine. I made it when I was seven. Let it go."],
+      ["Wick", "Six! It is starting to turn! Look at it!"],
+      ["Moss", "That is all of them. That is every net we ever made. Now. Come on up, my loves."]
+     ]
+    },
+    {
+     "if": [
+      "ship_up"
+     ],
+     "check": true,
+     "music": "rise",
+     "goal": "",
+     "look": "evensong",
+     "move": {
+      "model": "evensong",
+      "by": [700, 560, 900],
+      "seconds": 24
+     },
+     "say": ["Wim", "We are going up! Mama, the gold bits are pushing us! We are going up!"],
+     "wait": 9
+    },
+    {
+     "if": [
+      "ship_up"
+     ],
+     "goal": "Fly beside the Evensong",
+     "beacons": [
+      [-700, -200, -1200],
+      [-450, -20, -900],
+      [-220, 120, -620]
+     ]
+    },
+    {
+     "if": [
+      "pods_up"
+     ],
+     "check": true,
+     "music": "rise",
+     "goal": "Catch the pods",
+     "rescue": {
+      "seconds": 80,
+      "keep": 6,
+      "pods": [
+       [-900, -260, -1500],
+       [-500, -160, -1800],
+       [100, -100, -1500],
+       [500, 60, -1000],
+       [-100, 240, -700],
+       [-700, 200, -300],
+       [-200, 300, 400]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 3
+    },
+    {
+     "say": ["Sefa", "Thirty-eight. Thirty-nine. Forty. That is all of them. I am going to sit down now."],
+     "wait": 7
+    },
+    {
+     "say": ["Doctor Sayer", "I can see stars that are not moving. Lark One, is this it? Is this the Reach?"],
+     "wait": 6
+    },
+    {
+     "if": [
+      "pods_up"
+     ],
+     "say": ["Doctor Sayer", "We left the lamp on, on the ship. Somebody might be lost down there one day. They will be glad of it."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Ines", "This is it. Welcome to the Reach, Doctor. You are just in time for supper."],
+     "wait": 6.5
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "wait": 1
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 235
+  },
+  "evening": {
+   "chapter": 6,
+   "parts": 0,
+   "name": "Good evening",
+   "kind": "explore",
+   "place": "home",
+   "needs": [
+    "upstream"
+   ],
+   "at": [-3.3, -1.7, 1.5],
+   "about": "A hospital ship is coming home. It is a hundred and fifty years late, and right on time.",
+   "scene": [
+    {
+     "if": [
+      "ship_up"
+     ],
+     "model": "evensong",
+     "at": [420, 40, -900],
+     "turn": 60,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 60],
+      [0, 0, 70, 50],
+      [0, 0, -70, 45]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "if": [
+      "pods_up"
+     ],
+     "friends": {
+      "kind": "raider",
+      "count": 2,
+      "at": [300, 100, -700],
+      "label": "Rook's pilot"
+     },
+     "wait": 1
+    },
+    {
+     "say": ["Captain Adeyemi", "Doctor Sayer, this is Lark's Rest. Lark One will show you in. Take your time. You have been in enough of a hurry."],
+     "wait": 8.5
+    },
+    {
+     "if": [
+      "kept_doctor"
+     ],
+     "say": ["Doctor Sayer", "I think that you had better tell me now, Captain. How are the children?"],
+     "wait": 5.5
+    },
+    {
+     "if": [
+      "kept_doctor"
+     ],
+     "say": ["Captain Adeyemi", "They got better, Doctor. All on their own, in nine weeks. And they grew up. They had children, and those had children. It has been a hundred and fifty years. There is nobody left here who is ill."],
+     "wait": 12.5
+    },
+    {
+     "if": [
+      "told_doctor"
+     ],
+     "say": ["Doctor Sayer", "I have forty people here with a great deal of medicine, Captain, and nobody to give it to. I would like to see them anyway. I would like to see all of them."],
+     "wait": 10
+    },
+    {
+     "goal": "Show the Evensong the way in",
+     "music": "deep",
+     "lamps": [
+      [500, 80, -700],
+      [950, 120, -900],
+      [1300, 100, -300],
+      [1250, 60, 400],
+      [700, 40, 900],
+      [0, 80, 1000],
+      [-600, 60, 800]
+     ],
+     "lines": [
+      ["Sefa", "Good evening, Doctor. There is soup. There is so much soup."],
+      ["Pell", "Good evening! I found your name! I have uncrossed it! It is in the book now, in ink!"],
+      ["Commodore Aune", "Good evening. On behalf of the far end, I should like to apologise about the door."],
+      ["Halla", "Good evening! My gran says, has anybody got a cough? She has got a cough!"],
+      ["Moss", "Good evening, my loves. We usually only get to say good night."],
+      ["Wick", "Good evening. That ship you waved at was my friend. Is. Is my friend."],
+      ["Rook", "Good evening. I have four thousand people here who have made one very long banner. It is spelled wrong."]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 5
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "Good morning. Who is there, please?"],
+     "wait": 4.5
+    },
+    {
+     "if": [
+      "!watch"
+     ],
+     "say": ["Ines", "There used to be a keeper on this lane, Doctor. It asked everybody the same question. It is gone now. But I kept its lamp, and I always say it, when somebody comes in. Good morning. Who is there, please?"],
+     "wait": 12.5
+    },
+    {
+     "wait": 1.5
+    },
+    {
+     "say": ["Doctor Sayer", "Oh, how nice! Good morning, keeper of the lane. The road is open, and we are glad of your light."],
+     "wait": 7.5
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "That is. That is the right answer. Everybody here had to learn it. You just knew."],
+     "wait": 7
+    },
+    {
+     "if": [
+      "!watch"
+     ],
+     "say": ["Ines", "You knew it. We had to dig it out of the ice, a word at a time, and you just knew it."],
+     "wait": 7
+    },
+    {
+     "say": ["Doctor Sayer", "Well, of course. We say it to every lamp. It is only manners."],
+     "wait": 5.5
+    },
+    {
+     "check": true,
+     "music": "rise",
+     "wait": 1
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "I have waited a hundred and fifty years for somebody to say it who was not frightened of me. Good morning. Good morning! Come in, come in!"],
+     "wait": 9.5
+    },
+    {
+     "if": [
+      "!watch"
+     ],
+     "say": ["Ines", "I think that it would have liked you so much."],
+     "wait": 4.5
+    },
+    {
+     "jellies": [
+      [200, 160, -500]
+     ],
+     "beast": [
+      {
+       "name": "x1",
+       "at": [-300, 150, -900],
+       "size": 1.0,
+       "round": 300
+      },
+      {
+       "name": "x2",
+       "at": [-200, 220, -800],
+       "size": 0.4,
+       "round": 240
+      }
+     ],
+     "goal": "Fly past the windows",
+     "beacons": [
+      [-700, 60, 300],
+      [-420, 70, -300],
+      [-150, 60, -620],
+      [320, 60, -420],
+      [330, 60, 120],
+      [260, 60, 520]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "say": ["Wim", "There are so many windows. Is there somebody in every one of them?"],
+     "wait": 5.5
+    },
+    {
+     "say": ["Doctor Sayer", "Yes, Wim. There is. That is what I wanted you to see."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Doctor Sayer", "I was a good doctor, I think. But this is the only time that everybody got better."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Tobin", "Nobody look at me. I have got something in both of my eyes."],
+     "wait": 5
+    },
+    {
+     "say": ["Captain Adeyemi", "Somebody stole a ship, and flew the long way round the dark, for people that they had never met. Remember that one, Lark One. When you are tired. Remember that somebody was always on the way."],
+     "wait": 12.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 245
+  },
+  "lost": {
+   "side": true,
+   "parts": 30,
+   "name": "Lost and found",
+   "kind": "explore",
+   "chapter": 6,
+   "place": "well",
+   "needs": [
+    "nets"
+   ],
+   "at": [-0.6, 2.4, 0.8],
+   "about": "Moss has a shelf of things that somebody ought to have back.",
+   "scene": [
+    {
+     "model": "harvester",
+     "at": [-1180, 330, 520],
+     "turn": 70,
+     "size": 3.2,
+     "balls": [
+      [0, 0, 0, 70]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Moss", "Three nets came loose in the night, and they are full of things that somebody wants back. Fetch them in, would you? Mind the piano."],
+     "wait": 7.5
+    },
+    {
+     "goal": "Look in the loose nets",
+     "music": "well",
+     "scan": {
+      "points": [
+       [900, 240, -1000],
+       [1400, 60, 350],
+       [-300, -220, 1100],
+       [-1250, 120, -500]
+      ],
+      "lines": [
+       ["Tobin", "The piano! It is the piano! It got out again!"],
+       ["Ines", "A kettle. It says: property of the captain. I think that we had better not say where we found it."],
+       ["Tobin", "My sandwich. This is my sandwich! It still has the one bite out of it! I told you all!"],
+       ["Ines", "A ring, with a name inside. Moss, it says Moss."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 5
+    },
+    {
+     "say": ["Moss", "That is my gran's. She lost it when she was twenty. She always said that it would come past again, if she sat there long enough. So that is what the chair was for."],
+     "wait": 10
+    },
+    {
+     "music": "battle",
+     "say": ["Tobin", "Skates! They want the sandwich! They can not have it!"],
+     "goal": "Defend the sandwich",
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [1200, 300, 900],
+       "sharp": 0.5
+      },
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [-900, 400, 1400],
+       "sharp": 0.5
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Tobin", "I have decided to eat it. Do not tell Ines."],
+     "wait": 4.5
+    },
+    {
+     "say": ["Ines", "I am on this channel, Tobin."],
+     "wait": 3.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 125
+  },
+  "birthday": {
+   "side": true,
+   "parts": 35,
+   "name": "A hundred and sixty candles",
+   "kind": "race",
+   "chapter": 6,
+   "place": "well",
+   "needs": [
+    "upstream"
+   ],
+   "at": [2.3, 2.2, 0.9],
+   "about": "Wim is ten today. Or a hundred and sixty. Either way, there is a wish to see to.",
+   "steps": [
+    {
+     "say": ["Wim", "I am ten today! Mama says that I am really a hundred and sixty, so I get a hundred and sixty wishes! This is number one! Go fast!"],
+     "wait": 8
+    },
+    {
+     "goal": "Go fast",
+     "music": "race",
+     "beacons": [
+      [1200, 40, -560],
+      [930, 130, -1050],
+      [300, 80, -1300],
+      [-330, 40, -1210],
+      [-900, 20, -600],
+      [-1500, 260, -260],
+      [-1650, 290, 250],
+      [-1300, 250, 800],
+      [-650, 120, 1100],
+      [0, -120, 1250],
+      [650, -230, 1300],
+      [1150, -180, 800],
+      [1450, -60, 100],
+      [1500, 40, -300]
+     ],
+     "seconds": 26,
+     "back": 4.3
+    },
+    {
+     "check": true,
+     "say": ["Wim", "Again! No. Wait. I feel a bit sick. Again!"],
+     "wait": 5
+    },
+    {
+     "goal": "Do it again, backwards",
+     "music": "race",
+     "beacons": [
+      [1300, 60, 300],
+      [800, 60, 800],
+      [100, 60, 1050],
+      [-600, 150, 1000],
+      [-1200, 260, 700],
+      [-1500, 300, 0],
+      [-1000, 260, -600],
+      [-300, 120, -900],
+      [400, 100, -1000]
+     ],
+     "seconds": 30,
+     "back": 6
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Wim", "That was the best one of all of my birthdays. Even the ones that I missed."],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 165
+  },
+  "sister": {
+   "side": true,
+   "parts": 40,
+   "name": "Every year, on the first of May",
+   "kind": "explore",
+   "start": "canyon:8:70",
+   "face": "canyon:20:40",
+   "chapter": 6,
+   "place": "canyon",
+   "needs": [
+    "evening"
+   ],
+   "at": [-1.5, -2.3, 1.1],
+   "about": "Doctor Sayer had a little sister, who moved to the Reach. There is a house in the canyon with a very full letter box.",
+   "steps": [
+    {
+     "say": ["Doctor Sayer", "I had a little sister. Ada. She came out here before the fever. She was the reason, if I am honest. There is an address, on the planet. Would you go and look? I do not think that I can."],
+     "wait": 12
+    },
+    {
+     "goal": "Follow the river to the house",
+     "music": "deep",
+     "beacons": [
+      "canyon:20:40",
+      "canyon:32:40",
+      "canyon:44:40",
+      "canyon:56:40",
+      "canyon:68:40",
+      "canyon:80:40",
+      "canyon:92:40",
+      "canyon:104:40",
+      "canyon:116:40",
+      "canyon:128:40"
+     ]
+    },
+    {
+     "check": true,
+     "goal": "Look at the house",
+     "scan": {
+      "points": ["canyon:141:60", "canyon:149:66"],
+      "lines": [
+       ["Ines", "It is here. It has a red door. Somebody still paints it."],
+       ["Tobin", "The letter box is enormous. It is more of a letter shed. And it is full."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 4.5
+    },
+    {
+     "say": ["Ines", "There is one for every year, on the first of May. Dear Imre, everybody is well. Come when you can. The key is under the pot."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Ines", "They go on after she died. Her daughter wrote them. And then her daughter. The last one is from this spring."],
+     "wait": 8.5
+    },
+    {
+     "wait": 2,
+     "music": "rise"
+    },
+    {
+     "say": ["Doctor Sayer", "What does it say? The last one?"],
+     "wait": 3.5
+    },
+    {
+     "say": ["Ines", "It says: Dear Great Aunt Imre. Everybody is well. Come when you can. The key is under the pot."],
+     "wait": 8
+    },
+    {
+     "wait": 3
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Doctor Sayer", "Lark One, would you come back up and get me, please? I seem to be expected."],
+     "wait": 8.5
+    }
+   ],
+   "par": 135
   }
  },
  "talks": {
@@ -7611,6 +9107,77 @@
    "lines": [
     ["Sefa", "I hummed so low that my teeth hurt. Forty years I have been told I cannot sing. Well. Somebody came."]
    ]
+  },
+  "river": {
+   "who": "Tobin",
+   "needs": [
+    "hum"
+   ],
+   "lines": [
+    ["Tobin", "I flew it three more times after supper. Do not tell the captain. You have to say wheee on the bend. It does not work if you do not say it."]
+   ]
+  },
+  "hurry": {
+   "who": "Ines",
+   "needs": [
+    "nine"
+   ],
+   "lines": [
+    ["Ines", "I keep thinking about it. Nine days of holding hands in the dark, and being sorry that you are late. And all that time, everybody was fine."]
+   ]
+  },
+  "gran": {
+   "who": "Moss",
+   "needs": [
+    "chain"
+   ],
+   "lines": [
+    ["Moss", "I went and sat in the chair again last night. I said good night to it, as you do. And then I said, hold on, we are coming. It felt a bit bold."]
+   ]
+  },
+  "voice": {
+   "who": "Wick",
+   "needs": ["down", "wick_stayed"],
+   "lines": [
+    ["Wick", "Ines did not leave that radio for five months. We brought her food. When she lost her voice, she tapped on it with a spoon, so you would know somebody was there. You probably did not notice. It would have been about one second."]
+   ]
+  },
+  "cake": {
+   "who": "Ines",
+   "needs": [
+    "down"
+   ],
+   "lines": [
+    ["Ines", "I am not angry that you missed my birthday. I would like it noted that it was lemon."]
+   ]
+  },
+  "receipt": {
+   "who": "Rook",
+   "needs": [
+    "hammer"
+   ],
+   "lines": [
+    ["Rook", "I sold stolen cores for six years, and even I never gave a man a number and a little hammer. There are standards."]
+   ]
+  },
+  "thread": {
+   "who": "Moss",
+   "needs": [
+    "upstream"
+   ],
+   "lines": [
+    ["Moss", "We have started on a new net. Everybody has tied one knot. Wim tied eleven. They will not hold, but I am not going to be the one to tell him."]
+   ]
+  },
+  "late": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "evening"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "I asked her if she was sorry that she came. She said, I got to see how it ends. Hardly anybody gets to see that."],
+    ["Captain Adeyemi", "I have been thinking of the people who will be here a hundred and fifty years from now. I left the porch light on. You never know."]
+   ]
   }
  },
  "endings": [
@@ -7834,6 +9401,69 @@
       ["Pell", "The little one came back! It came past my window! It did not stay, it had places to be. But it looked in. It remembered the soup."],
       ["Ines", "Captain, there is a new song on every channel this morning. It has no words. Everybody already knows it."],
       ["Captain Adeyemi", "Good morning, Lark One. Mind the little ones on your way out."]
+     ]
+    }
+   ]
+  },
+  {
+   "ends": [
+    "evening"
+   ],
+   "seen": "fall_seen",
+   "lines": [
+    {
+     "if": [
+      "ship_up"
+     ],
+     "lines": [
+      ["Doctor Sayer", "The Evensong is a clinic now. She hangs just off Lark's Rest, with all her windows lit. Mostly it is coughs, and Tobin."]
+     ]
+    },
+    {
+     "if": [
+      "pods_up"
+     ],
+     "lines": [
+      ["Moss", "The slow lamp is still burning down there. There is nobody on it now, but we say good night to it. It would be odd not to."]
+     ]
+    },
+    {
+     "if": [
+      "told_doctor"
+     ],
+     "lines": [
+      ["Doctor Sayer", "I kept your first sentence. It is on my wall. It says: they all grew up. It took you eight hours to say it. Thank you for taking the trouble."]
+     ]
+    },
+    {
+     "if": [
+      "kept_doctor"
+     ],
+     "lines": [
+      ["Doctor Sayer", "You were kind to wait, and I was cross about it for almost an hour. Then somebody's great-great-grandson brought me a biscuit."]
+     ]
+    },
+    {
+     "if": [
+      "sister"
+     ],
+     "lines": [
+      ["Doctor Sayer", "I have moved into the house with the red door. On the first of May, I wrote a letter. Dear everybody. I am well. I came when I could."]
+     ]
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "lines": [
+      ["The Lamplighter", "The doctor says good morning to me every day. She says it the old way. I have started to say it back a little early, so that I do not miss it."]
+     ]
+    },
+    {
+     "lines": [
+      ["Pell", "I turned the radio on this morning, and there was no hum. I had to tune it by ear. It took me an hour. It is the nicest quiet I have ever heard."],
+      ["Wim", "Lark One? I have got a hundred and fifty-eight wishes left. What are you doing tomorrow?"],
+      ["Captain Adeyemi", "Good morning, Lark One. Somebody is always on the way. Today, I think that it is you."]
      ]
     }
    ]

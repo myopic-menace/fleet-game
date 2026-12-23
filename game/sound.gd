@@ -3,7 +3,7 @@ extends Node
 
 const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "zap"]
 ## Loudness of each piece of music. Calm and battle share their bars, so they run together and cross over in step.
-const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "sea": -5.0, "rise": -5.0, "grand": -7.0}
+const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "sea": -5.0, "well": -6.0, "rise": -5.0, "grand": -7.0}
 var _clips := {}
 var _flat: Array[AudioStreamPlayer] = []
 var _far: Array[AudioStreamPlayer3D] = []
@@ -83,15 +83,16 @@ func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	p.play()
 
 ## Speaks a line if there is a recording of it. Returns its length in seconds, or 0.
-func speak(who: String, line: String) -> float:
+func speak(who: String, line: String, pitch := 1.0) -> float:
 	var path := "res://voices/%s.ogg" % (who + "|" + line).md5_text().substr(0, 12)
 	if who == "" or not ResourceLoader.exists(path):
 		return 0.0
 	if _mute:
 		return (load(path) as AudioStream).get_length()
+	_voice.pitch_scale = pitch
 	_voice.stream = load(path)
 	_voice.play()
-	return _voice.stream.get_length()
+	return _voice.stream.get_length() / pitch
 
 func hush() -> void:
 	_voice.stop()

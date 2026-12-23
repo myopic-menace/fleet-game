@@ -129,7 +129,7 @@ func setup(id: String, at := "go") -> void:
 	if id == "race":
 		var notes := []
 		main.world.go(place)
-		var pars := Modes.pars(Modes.course(place, main.world))
+		var pars := Modes.pars(Modes.course(place, main.world), place)
 		for p: String in places:
 			var b := Records.best("race:" + p)
 			notes.append("Gold %s, silver %s, bronze %s.%s" % [clock(pars[2]), clock(pars[1]), clock(pars[0]), " Your best: %s%s" % [clock(b), (", " + Records.MEDALS[Records.medal("race:" + p)].to_lower()) if Records.medal("race:" + p) > 0 else ""] if b > 0.0 else ""])
@@ -437,7 +437,7 @@ func over(won: bool, why: String) -> void:
 		"race":
 			if won:
 				var pts: Array = b.sortie.plan.steps[0].course
-				var pars := Modes.pars(pts)
+				var pars := Modes.pars(pts, m.place)
 				key = "race:" + m.place
 				medal = Modes.medal(s.course, pars, true)
 				head = "%.2f seconds" % s.course

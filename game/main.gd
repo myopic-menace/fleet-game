@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.13.0"
+const VERSION := "0.14.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -255,7 +255,7 @@ func map() -> void:
 	_enter(m)
 	table_screen(m)
 	_back = title
-	_corner(Vector2(40, 26), "Chapter " + ["one", "two", "three", "four", "five"][campaign.chapter() - 1], 34)
+	_corner(Vector2(40, 26), "Chapter " + ["one", "two", "three", "four", "five", "six"][campaign.chapter() - 1], 34)
 	_corner(Vector2(40, 68), "%d parts" % campaign.state.parts, 20, Hud.GOLD)
 	var about := _corner(Vector2(40, 0), "", 21)
 	about.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -402,7 +402,7 @@ func _ending(which: int) -> void:
 		campaign.save()
 		Sound.sting("win")
 		var lines := [["Missions flown", str(campaign.state.flown)], ["Ships in the hangar", str(campaign.state.ships.size())], ["Crew", ", ".join(campaign.state.people)]]
-		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
+		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late.", "Somebody is always on the way."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
 
 func _answer(i: int) -> void:
 	campaign.answer(i)
@@ -838,7 +838,7 @@ func _robot_mode(won: bool) -> void:
 	var s := battle.stats.duplicate()
 	s.erase("path")
 	s.erase("splits")
-	print("ROBOT MODE ", _kept.get("mode", mode.id), " ", "won" if won else "lost", " points ", battle.points, " boons ", battle.boons.size(), " carrier ", int(battle.carrier_hull), " hull ", int(battle.player.hull), " frigates ", battle.frigates().size(), " ", s, " pars ", Modes.pars(battle.sortie.plan.steps[0].course) if mode.id == "race" else [])
+	print("ROBOT MODE ", _kept.get("mode", mode.id), " ", "won" if won else "lost", " points ", battle.points, " boons ", battle.boons.size(), " carrier ", int(battle.carrier_hull), " hull ", int(battle.player.hull), " frigates ", battle.frigates().size(), " ", s, " pars ", Modes.pars(battle.sortie.plan.steps[0].course, mode.place) if mode.id == "race" else [])
 	if get_parent() == get_tree().root:
 		get_tree().quit()
 

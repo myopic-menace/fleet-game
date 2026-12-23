@@ -391,6 +391,39 @@ def perch():
         a=R.random()*TAU_; r=R.uniform(3.6,4.4); x,y=r*math.cos(a),r*math.sin(a)
         for j in range(7): p.box(M(R.choice(['copper','sail','gold','hull'])),(x+j*.09,y+j*.03,.95-.02*abs(j-3)),(.06,.01,R.uniform(.09,.15)))
     finish(p,40,'perch',.008)
+def evensong():
+    """a hospital ship from long ago: a white hull with rows of tall windows, a wheel of wards, and a lantern on the bow"""
+    p=Part('v'); H,D,G,A,X,W_,C=M(hull),M(dark),M('copper'),M(warm),M(greeb),M(win),M('gold'); R=random.Random(150)
+    ys=[(-5.6,.16,.16),(-5.2,.42,.4),(-4.2,.78,.74),(-2.6,.98,.95),(0,1.05,1.05),(2.6,1.0,1.0),(4.2,.82,.8),(5.0,.6,.56),(5.3,.42,.4)]
+    p.loft(H,[(y,0,0,w,h) for y,w,h in ys],48,2.3)
+    wide=lambda y:np.interp(y,[a for a,_,_ in ys],[b for _,b,_ in ys]) if 'np' in globals() else next((b0+(b1-b0)*(y-a0)/(a1-a0) for (a0,b0,_),(a1,b1,_) in zip(ys,ys[1:]) if a0<=y<=a1),.4)
+    for y in(-4.2,-2.6,2.6,4.2): p.torus(G,(0,y,0),wide(y)*1.0,.035,axis='Y',seg=72,ms=8)
+    for s in(1,-1): # tall windows, two decks of them, some dark
+        for z,h in((.34,.26),(-.12,.2)):
+            for k in range(38):
+                y=-3.9+k*.21; w=wide(y)*(1-abs(z)**2.3*.6)
+                if abs(y)<.62: continue
+                p.box(A if R.random()<.8 else D,(s*(w+.004),y,z),(.03,.07,h)); p.box(G,(s*(w+.006),y,z+h/2+.02),(.03,.1,.018))
+        for k in range(9): # the small boats, still in their places
+            y=2.75-.62*k
+            if abs(y)<.75: continue
+            p.cyl(H,(s*(wide(y)+.02),y,-.52),.13,.1,.36,'Y',20); p.torus(G,(s*(wide(y)+.02),y,-.52),.135,.015,axis='Y',seg=24,ms=6)
+    p.torus(H,(0,0,0),2.9,.3,axis='Y',seg=128,ms=20); p.torus(G,(0,-.3,0),2.9,.045,axis='Y',seg=128,ms=8); p.torus(G,(0,.3,0),2.9,.045,axis='Y',seg=128,ms=8)
+    for k in range(96):
+        a=TAU_*k/96; c,s=math.cos(a),math.sin(a)
+        if R.random()<.8: p.box(A,(3.2*c,0,3.2*s),(.03,.2,.1),rot=(0,-a,0))
+        for y in(-.26,.26):
+            if R.random()<.7: p.box(A,(2.9*c,y*1.12,2.9*s),(.1,.03,.1),rot=(0,-a,0))
+    for k in range(6): a=TAU_*k/6+.26; c,s=math.cos(a),math.sin(a); p.sweep(H,[(.9*c,0,.9*s),(2.7*c,0,2.7*s)],.13,.1); p.sweep(G,[(.9*c,-.12,.9*s),(2.7*c,-.12,2.7*s)],.02,.02)
+    # the lantern
+    p.sweep(G,[(0,-5.4,0),(0,-6.3,.1),(0,-6.75,.55)],.06,.04); p.cyl(G,(0,-6.75,.5),.2,.16,.06,'Z',24); p.sph(A,(0,-6.75,.18),.2,seg=28); p.cyl(G,(0,-6.75,-.1),.12,.17,.05,'Z',24)
+    for k in range(6): a=TAU_*k/6; p.sweep(D,[(.17*math.cos(a),-6.75+.17*math.sin(a),.48),(.24*math.cos(a),-6.75+.24*math.sin(a),.18),(.15*math.cos(a),-6.75+.15*math.sin(a),-.08)],.012,.012)
+    # cold engines, a bell tower, and wear
+    for s in(1,-1): p.cyl(H,(s*.62,5.0,0),.34,.28,1.1,'Y',32); p.torus(G,(s*.62,5.55,0),.29,.04,axis='Y',seg=48,ms=8); p.cyl(D,(s*.62,5.52,0),.25,.25,.05,'Y',32)
+    p.cyl(H,(0,2.0,1.25),.3,.22,.7,'Z',28); p.cyl(G,(0,2.0,1.66),.27,.05,.24,'Z',28); p.sph(A,(0,2.0,1.4),.1,seg=16); p.sweep(D,[(0,2.0,1.75),(0,2.0,2.3)],.012,.012)
+    for k in range(60):
+        a=R.uniform(.35,2.8); y=R.uniform(-3.4,3.9); w=wide(y); p.box(R.choice([X,G,D]),(w*math.cos(a),y,w*math.sin(a)),(.1,R.uniform(.08,.35),.05),rot=(0,-a+math.pi/2,0))
+    finish(p,15,'evensong',.006,50)
 def balloon():
     """a small balloon with a basket, for measuring the weather"""
     p=Part('b'); S,G,D=M('sail'),M('copper'),M(dark); prof=[(-1.0,.04),(-.8,.35),(-.3,.8),(.2,1.0),(.6,.92),(.9,.55),(1.02,.05)]
@@ -632,6 +665,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,harvester=harvester,perch=perch,balloon=balloon,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,harvester=harvester,perch=perch,balloon=balloon,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

@@ -13,6 +13,7 @@ var sun: DirectionalLight3D
 var carrier: Node3D
 var shaft: Shaft # only inside
 var sea: CloudSea # only over the clouds
+var well: Well # only where the streams are
 var ground: Ground # only where there is a planet right below
 var rocks: Array[Dictionary] = [] # {at, r}
 var _rubble: MultiMesh
@@ -106,6 +107,10 @@ const PLACES := {
 		drifts = [[Vector3(600, -60, -1000), Vector3(1100, 130, 700)], [Vector3(-900, 40, 500), Vector3(900, 130, 1000)], [Vector3(1000, 20, 900), Vector3(900, 130, 700)]]},
 	"clouds": {name = "The Cloud Sea", sun = Vector3(-0.62, 0.3, -0.72), turn = Vector2(0.72, 0.15), planet = Vector3(15000, 5200, -11500), radius = 2600.0, spin = Vector3(0.4, 1.0, 0.2), look = "slate", seed = 83, rocks = 80, warm = 0.55, sea = true, haze = Color(0.62, 0.42, 0.5), high = 260.0, tint = Color(0.7, 0.62, 0.62),
 		drifts = [[Vector3(1650, 420, 700), Vector3(480, 150, 700)], [Vector3(-300, 400, 1750), Vector3(800, 150, 380)]]},
+	"well": {name = "The Long Fall", sun = Well.FAR, turn = Vector2(0.36, -0.35), planet = Vector3(12500, -5200, -9000), radius = 3000.0, spin = Vector3(0.6, 2.6, 0.3), look = "sand", seed = 97, rocks = 170, warm = 0.6, bright = 0.85, well = true, tint = Color(0.78, 0.7, 0.66),
+		drifts = [[Vector3(-1100, 100, -900), Vector3(800, 350, 600)], [Vector3(1200, 200, 900), Vector3(700, 350, 700)], [Vector3(0, -400, 0), Vector3(1500, 130, 1500)]]},
+	"brink": {name = "The Edge", sun = Vector3(-0.25, -0.12, -1.0), turn = Vector2(0.36, -0.35), planet = Vector3(26000, 9000, 9000), radius = 900.0, spin = Vector3(0.6, 2.6, 0.3), look = "sand", seed = 98, rocks = 60, warm = 0.75, bright = 0.8, well = true, hidden = true, alone = true, fall = Vector3(-3200, -1500, -13500), heavy = 2300.0, tint = Color(0.78, 0.7, 0.66),
+		drifts = [[Vector3(-1100, 100, -900), Vector3(800, 350, 600)], [Vector3(1200, 200, 900), Vector3(700, 350, 700)]]}, # only used by the story
 	"canyon": {name = "Canyon World", sun = Vector3(0.75, 0.42, -0.5), turn = Vector2(0.66, -0.1), warm = 0.45, ground = true, haze = Color(0.3, 0.42, 0.62)},
 	"shaft": {name = "Inside", sun = Vector3(0.2, 0.9, 0.3), turn = Vector2(0, 0), shaft = true, hidden = true}, # only used by the story
 }
@@ -136,7 +141,7 @@ static func all_places() -> Array:
 
 ## Moves everything to another place. Cheap when already there.
 func go(id: String, carrier_there := true) -> void:
-	carrier_there = carrier_there and not PLACES[id].has("ground") and not PLACES[id].has("shaft")
+	carrier_there = carrier_there and not PLACES[id].has("ground") and not PLACES[id].has("shaft") and not PLACES[id].has("alone")
 	if carrier_there != with_carrier:
 		with_carrier = carrier_there
 		carrier.visible = carrier_there
@@ -165,6 +170,7 @@ func _settle() -> void:
 	_sky_mat.set_shader_parameter("haze_much", 0.96 if p.has("ground") else 0.85 if p.has("sea") else 0.0)
 	ground = null
 	sea = null
+	well = null
 	shaft = null
 	sun.visible = not p.has("shaft")
 	env.ambient_light_energy = 0.75 if not p.has("shaft") else 0.3
@@ -190,6 +196,13 @@ func _settle() -> void:
 		_here.add_child(sea)
 		sea.mat.set_shader_parameter("sun_dir", sun_dir)
 		sea.mat.set_shader_parameter("haze", p.haze)
+	if p.has("well"):
+		well = Well.new()
+		well.fall = p.get("fall", Well.FAR)
+		well.heavy = p.get("heavy", Well.SIZE)
+		_here.add_child(well)
+		for k in ["turn", "glow", "mix_violet"]:
+			well.hole.set_shader_parameter(k, _sky_mat.get_shader_parameter(k))
 	_planet(p)
 	_rocks(p)
 	if p.get("wrecks", false):
@@ -297,6 +310,8 @@ func _rocks(p: Dictionary) -> void:
 		var d: Array = drifts[i % drifts.size()]
 		var at: Vector3 = d[0] + Vector3(rng.randfn(), rng.randfn() * 0.8, rng.randfn()) * 0.62 * d[1]
 		var r := 7.0 + 85.0 * pow(rng.randf(), 3.2)
+		if well and well.streams.any(func(c: Curve3D) -> bool: return c.get_closest_point(at).distance_to(at) < r + Well.WIDE + 15.0):
+			continue
 		if hull_distance(at) < r + 170.0 or at.length() > 2700.0:
 			continue
 		var n := MeshInstance3D.new()

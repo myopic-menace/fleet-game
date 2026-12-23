@@ -301,6 +301,28 @@ def rise():
     save('music_rise', p.done(4.0, 5200), .6, True)
 
 
-ALL = dict(sea=sea, rise=rise, zap=zap, drift=drift, song=song, ping=ping, flare=flare, race=race, deep=deep, grand=grand, win=win, lose=lose, whiz=whiz, charge=charge, lance=lance, down=down)
+def well():
+    """The Long Fall: one tune at three speeds at once, quick bells above, strings in the middle, and the same notes so slow below that they are only a hum."""
+    p = Tape(84, 32)
+    notes = (62, 69, 65, 72, 70, 67, 69, 64) # the tune
+    ch = [(38, (62, 65, 69)), (41, (60, 65, 69)), (34, (58, 62, 65)), (36, (60, 64, 67)), (38, (62, 65, 69)), (43, (58, 62, 67)), (33, (57, 61, 64)), (38, (62, 65, 69))]
+    for i, (root, c) in enumerate(ch):
+        b0 = i * 16; s = 16 * p.b
+        p.put(strings(root, s, .35, 2.5) * .42, b0, wet=.7); p.put(strings(root - 12, s, .2, 3) * .3, b0, wet=.5)
+        for k, m in enumerate(c):
+            p.put(strings(m, s, .5, 3.5) * .13, b0, 1 - .3 * k, .4 + .3 * k, 1); p.put(choir(m, s) * .06, b0, .5 + .2 * k, .9 - .2 * k, 1.4)
+        for k in range(8): p.put(taiko() * (.15 if k % 4 else .28), b0 + k * 2, wet=.8)
+        for k in range(32): # the quick one, bent to the chord
+            n = min((m + o for m in c for o in (12, 24)), key=lambda q: abs(q - notes[k % 8] - 12))
+            p.put(bell(n, 1.6) * .075 * (1 if k % 8 == 0 else .55 + .3 * rng.random()), b0 + k * .5, .5 + .45 * np.sin(k * .7), .5 - .45 * np.sin(k * .7), 1.2)
+    for r in range(2): # the same at a quarter of the speed
+        for k, m in enumerate(notes):
+            b = r * 64 + 16 + k * 4
+            if b < 128:
+                p.put(strings(m, 4 * p.b, 1.0, .5) * .2, b, .9, 1, 1); p.put(choir(m + (12 if r else 0), 4 * p.b) * .13, b, 1, .85, 1.3)
+    save('music_well', p.done(5.0, 3800), .55, True)
+
+
+ALL = dict(well=well, sea=sea, rise=rise, zap=zap, drift=drift, song=song, ping=ping, flare=flare, race=race, deep=deep, grand=grand, win=win, lose=lose, whiz=whiz, charge=charge, lance=lance, down=down)
 for name in sys.argv[1:] or ALL:
     ALL[name]()

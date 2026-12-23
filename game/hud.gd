@@ -63,6 +63,7 @@ func _teach() -> void:
 		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
 		["fire", "%s to fire    %s to target what is ahead of you" % [k.fire, k.near_target], battle.stage == Battle.Stage.SCOUTS and not battle.theirs().is_empty()],
 		["orders", "Hold %s to give your wingmates an order" % k.orders, battle.stage == Battle.Stage.WAVE and _hints_shown.has("fire")],
+		["stream", "The bright streams carry you along, and fill your boost", battle.world.well != null],
 		["fleet", "Hold %s, then press %s, to give the frigates an order" % [k.orders, k.special], not battle.frigates().is_empty() and not battle.theirs().is_empty()],
 		["special", "%s: %s. It fills up again" % [k.special, Campaign.SPECIALS[battle.player.special].name.to_lower()], not battle.fighters().is_empty() and battle.player.power >= 1.0 and battle.player.shield < battle.player.shield_max * 0.8],
 		["dart", "%s to launch a dart once the diamond closes" % k.dart, battle.stage == Battle.Stage.WAVE and battle.player.lock >= 1.0],
@@ -352,6 +353,14 @@ func _orders(s: Vector2) -> void:
 		text(Vector2(s.x * 0.5, s.y * 0.6), "Hidden in cloud" if battle.player.unseen() else "They heard you fire", 20, Color(INK if battle.player.unseen() else FOE, 0.85), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	if battle.scored():
 		_points()
+	if battle.above > 0.0:
+		var t := battle.above_time
+		var days := int(t / 86400.0)
+		var words := "%02d:%02d" % [int(t / 3600.0) % 24, int(t / 60.0) % 60]
+		if days > 0:
+			words = "%d day%s  %s" % [days, "" if days == 1 else "s", words]
+		text(Vector2(32, 42), "At home", 19, Color(INK, 0.8))
+		text(Vector2(32, 70), words, 26, GOLD, HORIZONTAL_ALIGNMENT_LEFT, bold)
 	if battle.note_left > 0.0 and not battle.player.choosing:
 		text(Vector2(s.x * 0.5, s.y * 0.36), battle.note, 30, Color(GOLD if battle.note_good else FOE, minf(battle.note_left * 2.0, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	if World.with_carrier and (battle.mode.is_empty() or not battle.mode.id in ["race", "wander", "ladder"]) and battle.stage >= Battle.Stage.SCOUTS and battle.stage < Battle.Stage.HOME:

@@ -84,3 +84,19 @@ if the tins are done.
 29. goodnight: every lamp is put out on purpose, and the herd rises.
 Side jobs: trousers, regatta, compass (the cat), shelf (the elders keep the lost boats in a ring, cleaned).
 Skates are hungry animals, not enemies: they flee, they never die.
+
+## Act six: the slow ones (the Long Fall)
+**The truth.** On the night the ring shut, Doctor Sayer stole the hospital ship Evensong and forty people, and took the medicine to the
+Reach the long way round. The Long Fall caught them. Close to the edge time runs six thousand times slower: they have been late for nine
+days, and everybody out here for a hundred and fifty years. The Hum on every radio is her voice, stretched: "Hold on. We are coming."
+The fever was over in nine weeks. Nobody needs the medicine. It is the best news a doctor ever had.
+
+**New people.** Doctor Sayer (Imre; always in a hurry, always polite), Wim (nine and three quarters), Moss (head of the gleaners, who sift the dust and
+have said good night to the slow lamp for six generations), the Auctioneer and the Magpies (polite thieves, the only real villains).
+
+30. hum (explore), 31. nine (race; mirrors, first answer). CHOICE: tell her now, or when she is safe. 32. nets (explore; ask Moss),
+33. chain (escort; the Auctioneer), 34. down (alone, to the Edge; a clock runs for everybody at home). CHOICE: the people, or the whole ship.
+35. hammer (grand battle with three frigates), 36. upstream (the chain breaks; the gleaners open every net and the stream turns),
+37. evening: she answers the Lamplighter's old question without having to learn it.
+Side jobs: lost, birthday, sister (a letter for every first of May). Tins: Wim's, thrown out of the window; the last one waves good night to
+the gleaners' lamp.
