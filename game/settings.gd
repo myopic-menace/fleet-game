@@ -4,9 +4,9 @@ extends Node
 const PATH := "user://settings.cfg"
 const LOOKS := {
 	# scale: share of the screen's pixels drawn before upscaling. rocks: how much far-off rubble. fire: how full explosions are.
-	"deck": {name = "Steam Deck", scale = 0.77, msaa = 0, ssao = false, shadow = 2048, shadow_far = 900.0, rocks = 0.6, fire = 0.6, fsr = true},
-	"high": {name = "High", scale = 1.0, msaa = 2, ssao = true, shadow = 4096, shadow_far = 1600.0, rocks = 1.0, fire = 1.0, fsr = false},
-	"ultra": {name = "Ultra", scale = 1.0, msaa = 3, ssao = true, shadow = 8192, shadow_far = 2400.0, rocks = 1.5, fire = 1.4, fsr = false},
+	"deck": {name = "Steam Deck", scale = 0.77, msaa = 0, ssao = false, shadow = 2048, shadow_far = 900.0, rocks = 0.6, fire = 0.6, clouds = 34, fsr = true},
+	"high": {name = "High", scale = 1.0, msaa = 2, ssao = true, shadow = 4096, shadow_far = 1600.0, rocks = 1.0, fire = 1.0, clouds = 52, fsr = false},
+	"ultra": {name = "Ultra", scale = 1.0, msaa = 3, ssao = true, shadow = 8192, shadow_far = 2400.0, rocks = 1.5, fire = 1.4, clouds = 72, fsr = false},
 }
 const LEVELS := {"easy": "Relaxed", "normal": "Normal", "hard": "Hard"}
 

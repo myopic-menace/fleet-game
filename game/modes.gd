@@ -15,8 +15,8 @@ const KINDS := {
 	"hunt": {name = "Giant hunt", what = "One gunship, one stopwatch.", place = true},
 	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},
 }
-const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "canyon": "Canyon run"}
-const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "canyon": 66}
+const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run"}
+const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66}
 const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "ace": "Aces", "giant": "A gunship", "fleet": "Their fleet"}
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8

@@ -34,7 +34,7 @@ static func total() -> int:
 
 ## Places to wander. The last one opens once the story has been there.
 static func places(c: Campaign) -> Array:
-	return World.all_places().filter(func(p: String) -> bool: return p != "rings" or c != null and "across" in c.state.done or not found("rings").is_empty())
+	return World.all_places().filter(func(p: String) -> bool: return cards().has(p) and (p != "rings" or c != null and "across" in c.state.done or not found("rings").is_empty()))
 
 ## Where the tins are: tucked behind the larger rocks, far from each other, and always the same.
 static func spots(world: World) -> Array[Vector3]:

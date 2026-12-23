@@ -251,9 +251,15 @@ func use_special() -> void:
 
 ## Nobody can find the ship now.
 func unseen() -> bool:
-	return special == "veil" and special_left > 0.0
+	return special == "veil" and special_left > 0.0 or in_cloud and not fire
+
+## Deep in cloud, as long as nothing is fired.
+var in_cloud := false
+func _look_for_cloud() -> void:
+	in_cloud = battle.world.sea != null and battle.world.sea.thick(position) > 0.5
 
 func _specials(dt: float) -> void:
+	_look_for_cloud()
 	if special_left > 0.0:
 		special_left -= dt
 		if special == "dash":

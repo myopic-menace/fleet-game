@@ -34,6 +34,17 @@ func _ready() -> void:
 					await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
 			continue
+		if w.sea:
+			for k in 4:
+				var a: float = k * 1.6 + 2.3
+				var at := Vector3(sin(a) * 700, [220, 60, 420, -60][k], cos(a) * 700)
+				c.look_at_from_position(at, at + Vector3(sin(a * 1.7), [0.02, 0.1, -0.35, 0.12][k], cos(a * 1.7)))
+				if k == 0:
+					c.look_at_from_position(at, at + w.sun_dir * Vector3(1, 0.3, 1))
+				for i in 8:
+					await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
+			continue
 		var eye := Vector3(-260, 90, 620)
 		var to := (World.PLACES[id].planet as Vector3).normalized()
 		eye = -to * 700.0 + Vector3(0, 160, 0) if absf(to.y) < 0.6 else Vector3(-420, 160, 560)
