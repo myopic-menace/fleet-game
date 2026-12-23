@@ -26,6 +26,17 @@ CAST = {
     'Commodore Aune': ({'bf_emma': 0.8, 'af_sarah': 0.2}, 0.9),
     'Juniper Vale': ({'bf_isabella': 0.65, 'af_bella': 0.35}, 1.04),
     'Bo': ({'am_michael': 0.7, 'bm_lewis': 0.3}, 0.98),
+    'Marlow': ({'bf_alice': 0.5, 'af_nova': 0.5}, 0.98),
+    'Crumb': ({'am_liam': 0.7, 'am_puck': 0.3}, 1.18),
+    'Gran Tulip': ({'bf_lily': 0.6, 'bf_emma': 0.4}, 0.86),
+    'The Weather': ({'bm_daniel': 0.8, 'bm_george': 0.2}, 1.0),
+    'Left': ({'af_river': 1.0}, 1.1),
+    'Right': ({'af_jessica': 1.0}, 1.12),
+    'Old Barnaby': ({'bm_lewis': 0.8, 'am_santa': 0.2}, 0.9),
+    'Professor Quill': ({'bm_fable': 0.8, 'bm_daniel': 0.2}, 0.92),
+    'Miss Ottoline': ({'bf_isabella': 0.8, 'bf_alice': 0.2}, 0.93),
+    'Nobody': ({'af_nicole': 0.8, 'am_echo': 0.2}, 0.95),
+    'Magnus the Enormous': ({'am_fenrir': 0.7, 'am_onyx': 0.3}, 1.0),
     'The Lamplighter': ({'bf_lily': 0.5, 'bm_daniel': 0.5}, 0.76),
 }
 
@@ -61,6 +72,7 @@ def lines():
     for place in json.load(open(os.path.join(ROOT, 'game/cards-SPOILERS.json'))).values():
         for line in place['cards']:
             found[key(place['who'], line)] = (place['who'], line)
+    walk(json.load(open(os.path.join(ROOT, 'game/rivals-SPOILERS.json'))))
     return found
 
 

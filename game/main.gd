@@ -693,6 +693,9 @@ func _test_mode(words: String) -> void:
 	var w := words.split(":")
 	var m := {id = w[0], ship = "lark", place = "home", crew = ["Ines", "Tobin"]}
 	match w[0]:
+		"ladder":
+			var i := int(w[1])
+			m.merge({rung = i, place = Rival.all()[i].place, carrier = false, crew = []}, true)
 		"race", "wander":
 			m.place = w[1]
 			m.crew = []

@@ -252,6 +252,7 @@ func _step(s: Dictionary) -> void:
 	elif s.has("gather"): await _gather(s.gather)
 	elif s.has("siege"): await _siege(s.siege)
 	elif s.has("course"): await _course(s.course)
+	elif s.has("duel"): await _duel(Rival.all()[int(s.duel)])
 	elif s.has("wander"): await _wander()
 	elif s.has("follow"): await _follow(s.follow)
 	elif s.has("lead"): await _lead(s.lead)
@@ -667,6 +668,65 @@ func _lead(l: Dictionary) -> void:
 	d.lead = false
 	d.home = v(l.path[-1])
 	battle._set_beacon(null)
+
+## One against one, or nearly.
+func _duel(w: Dictionary) -> void:
+	Sound.music("calm")
+	battle.goal = w.name
+	battle.player.darts_max = 2 # house rules
+	battle.player.darts = 2
+	battle.tell(w.call[0], w.call[1])
+	await battle.wait(3.0)
+	var names: Array = w.get("speakers", [w.name])
+	var foes: Array[Ship] = []
+	for i in names.size():
+		var s := Rival.craft(battle, w, names[i])
+		s.position = Vector3(-60.0 + i * 120.0, 90, -900) if battle.world.rocks.is_empty() else _clear_of_rocks(Vector3(-60.0 + i * 120.0, 90, -900))
+		s.look_at(battle.player.position)
+		s.speed = s.kind.boost
+		s.vel = s.ahead() * s.speed
+		s.reset_physics_interpolation()
+		var r := Rival.new()
+		r.ship = s
+		r.who = w
+		s.add_child(r)
+		s.died.connect(battle._foe_down)
+		battle.targets.append(s)
+		foes.append(s)
+		battle.fx.shock(s.position, 160.0)
+	Sound.at("jump", Vector3(0, 90, -900), 4.0, 1.2)
+	Sound.music("grand" if int(battle.mode.rung) == Rival.all().size() - 1 else "battle")
+	for l: Array in w.intro:
+		battle.tell(l[0], l[1])
+	var most := 0.0
+	for f in foes:
+		most += f.hull_max + f.shield_max
+	var halfway := false
+	while not battle.over:
+		await _tick()
+		var left := 0.0
+		for f: Variant in foes:
+			if is_instance_valid(f) and f.alive:
+				left += f.hull + f.shield
+		battle.goal_note = "%d%%" % ceili(100.0 * left / most)
+		if left < most * 0.5 and not halfway:
+			halfway = true
+			for l: Array in w.half:
+				battle.tell(l[0], l[1])
+		if left <= 0.0:
+			break
+	battle.goal_note = ""
+	var last: Array = w.lose if not battle.over else w.win
+	if not battle.over:
+		Sound.music("calm")
+		battle.slow(0.9)
+	battle.radio.clear()
+	for l: Array in last:
+		battle.tell(l[0], l[1])
+	if not battle.over:
+		await battle.wait(2.0)
+		while not battle.radio.is_empty() and not battle.over:
+			await _tick()
 
 ## Nothing to do but look round. It ends when the player leaves.
 func _wander() -> void:

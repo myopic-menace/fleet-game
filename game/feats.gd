@@ -8,7 +8,7 @@ const PAINTS := {
 }
 const LIGHTS := {
 	"blue": Color(0.16, 0.55, 1.0), "gold": Color(1.0, 0.62, 0.16), "green": Color(0.2, 1.0, 0.45), "violet": Color(0.62, 0.3, 1.0),
-	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06), "amber": Color(1.0, 0.42, 0.1), "sea": Color(0.1, 0.95, 0.8),
+	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06), "amber": Color(1.0, 0.42, 0.1), "sea": Color(0.1, 0.95, 0.8), "chalk": Color(1.0, 0.95, 0.75),
 }
 const ALL := {
 	"home": {name = "Good morning", what = "Come home from a flight"},
@@ -35,6 +35,7 @@ const ALL := {
 	"tins": {name = "Somebody was here", what = "Find ten old tins", tins = 10, light = "amber"},
 	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 40, paint = "ribbon"},
 	"friend": {name = "Good company", what = "Make a friend while just flying", light = "sea"},
+	"ladder": {name = "Top of the wall", what = "Beat everybody on the ladder", light = "chalk"},
 	"photo": {name = "Hold still", what = "Take a picture"},
 }
 
@@ -103,6 +104,7 @@ static func look(c: Campaign) -> Array:
 		if c.ended(): got.append("told")
 		if c.state.done.filter(func(m: String) -> bool: return Campaign.mission(m).get("side", false)).size() >= 10: got.append("side")
 	if Modes.COURSES.keys().all(func(p: String) -> bool: return Records.medal("race:" + p) > 0): got.append("racer")
+	if range(Rival.all().size()).all(func(i: int) -> bool: return Records.medal("rung:%d" % i) > 0): got.append("ladder")
 	if Records.medals(3) >= 5: got.append("golds")
 	if Records.data.days.size() >= 5: got.append("days")
 	if Records.medal("war") > 0: got.append("blue")

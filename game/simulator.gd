@@ -49,6 +49,9 @@ func _best(id: String) -> String:
 				return "Under way"
 			var n := int(Records.best("war"))
 			return "Best: %d flights" % n if n > 0 else ""
+		"ladder":
+			var n: int = Records.data.medal.keys().filter(func(k: String) -> bool: return k.begins_with("rung:")).size()
+			return "%d of %d beaten" % [n, Rival.all().size()] if n > 0 else ""
 		"wander":
 			return "%d of %d tins" % [Wander.count(), Wander.total()] if Wander.count() > 0 else ""
 		"race":
@@ -96,6 +99,9 @@ func setup(id: String, at := "go") -> void:
 			Records.save()
 			setup(id)}]
 		main.list(k.name, sub, rows, open.bind(id), at)
+		return
+	if id == "ladder":
+		_ladder(at, turn, ships, ship_names, ship_notes, rows)
 		return
 	if id == "war" and not Records.data.war.is_empty():
 		var w := War.read(Records.data.war)
@@ -186,6 +192,19 @@ func fly(m: Dictionary) -> void:
 func again() -> void:
 	fly(_last)
 
+## The names on the wall, from the bottom up. Beating one opens the next.
+func _ladder(at: String, turn: Callable, ships: Array, names: Array, notes: Array, rows: Array) -> void:
+	var open_ := 0
+	while open_ < Rival.all().size() and Records.medal("rung:%d" % open_) > 0:
+		open_ += 1
+	turn.call("ship", "Ship", ships, names, notes)
+	for i in mini(open_ + 1, Rival.all().size()):
+		var w: Dictionary = Rival.all()[i]
+		var got := Records.medal("rung:%d" % i)
+		rows.append({id = "go" if i == open_ else str(i), name = "%d. %s" % [i + 1, w.name], value = Records.MEDALS[got], about = "%s. %s" % [w.about, "Silver for losing less than %d shield and hull, gold for less than %d" % [Modes.LADDER_PAR[1], Modes.LADDER_PAR[2]]], act = func() -> void:
+			fly({id = "ladder", rung = i, place = w.place, carrier = false, ship = pick("ladder", "ship", "lark"), crew = []})})
+	main.list(Modes.KINDS.ladder.name, Modes.KINDS.ladder.what if open_ < Rival.all().size() else "Your name is at the top. Anybody may ask for a rematch.", rows, open.bind("ladder"), at)
+
 ## Every postcard found so far, to read and hear again.
 func postcards(at := "") -> void:
 	var rows := []
@@ -197,6 +216,9 @@ func postcards(at := "") -> void:
 	main.list("Postcards", "Choose one to hear it.", rows, func() -> void:
 		Sound.hush()
 		setup("wander", "cards"), at)
+
+func _next_rung(i: int, ship: String) -> void:
+	fly({id = "ladder", rung = i, place = Rival.all()[i].place, carrier = false, ship = ship, crew = []})
 
 # ------------------------------------------------------------------ the run
 
@@ -425,6 +447,23 @@ func over(won: bool, why: String) -> void:
 					lines.append([Records.MEDALS[medal + 1] + " needs", clock(Modes.HUNT_PAR[medal])])
 				elif Records.open_ship("comet"):
 					ship = "comet"
+		"ladder":
+			var w: Dictionary = Rival.all()[int(m.rung)]
+			var last: Array = (w.lose if won else w.win)[-1]
+			lines = [["Time", clock(s.time)], ["Hurt", str(roundi(s.hurt))]]
+			if won:
+				key = "rung:%d" % int(m.rung)
+				medal = maxi(Modes.medal(s.hurt, Modes.LADDER_PAR, true), 1)
+				was = Records.medal(key)
+				Records.award(key, medal)
+				lines.push_front(["Medal", Records.MEDALS[medal]])
+			Records.save()
+			Sound.sting("win" if won else "lose")
+			var items := [["Fly again", again], ["The ladder", setup.bind("ladder")]]
+			if won and int(m.rung) + 1 < Rival.all().size():
+				items.push_front(["Next name", func() -> void: _next_rung(int(m.rung) + 1, m.ship)])
+			main.result("%s beaten" % w.name if won else "%s wins" % w.name, "\"%s\"" % last[1], items, lines)
+			return
 		"daily":
 			if won:
 				b.points += maxi(int(600.0 - s.time) * 5, 0) + int(b.carrier_hull) * 5

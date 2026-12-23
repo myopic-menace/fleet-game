@@ -83,7 +83,7 @@ func _physics_process(dt: float) -> void:
 				_state = 0
 				_clock = every
 	heat = move_toward(heat, 1.0 if _state == 2 else 0.18 if _state == 1 else 0.0, dt * (1.6 if _state == 2 else 0.6))
-	battle.world.sun.light_energy = _energy * (1.0 + heat * 4.0)
+	battle.world.sun.light_energy = _energy * (1.0 + heat * 2.6)
 	battle.world.env.tonemap_exposure = _expose * (1.0 + heat * (0.12 if shaded else 0.55))
 	battle.world.env.glow_intensity = 0.55 + heat * (0.2 if shaded else 0.8)
 	if _state == 2 and not shaded:

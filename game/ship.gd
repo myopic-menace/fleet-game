@@ -79,7 +79,10 @@ func setup(kind_name: String, b: Battle, side: int, name_ := "") -> void:
 	speed = kind.speed * 0.6
 
 ## The colour of its engines.
+var light := Color(0, 0, 0, 0)
 func _light() -> Color:
+	if light.a > 0.0:
+		return light
 	return ShipMaterials.BLUE if team == 0 else Color(1.0, 0.22, 0.05)
 
 func _ready() -> void:
