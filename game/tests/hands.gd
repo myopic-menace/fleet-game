@@ -705,6 +705,51 @@ func simulator() -> void:
 	check(plane.get_children().all(func(n: Node) -> bool: return not n is Decal), "and comes off again")
 	plane.queue_free()
 	check(m.menu != null and m.menu.find_children("*", "Button", true, false).size() == Feats.ALL.size() + Feats.PATCHES.size() + 1, "every badge and patch has a line")
+	# the goose and her goslings
+	m.sim.fly({id = "skirmish", ship = "goose", place = "home", crew = [], foes = "raider", size = "few"})
+	await frames(60)
+	var mother: Player = m.battle.player
+	check(Gosling.all(mother).size() == 2, "two goslings beside her")
+	check(Gosling.all(mother).all(func(g: Gosling) -> bool: return g.position.distance_to(mother.position) < 25.0), "and they stay close")
+	mother.free = true
+	mother.power = 1.0
+	mother.use_special()
+	await frames(5)
+	check(Gosling.all(mother).size() == 6 and mother.special_left > 9.0, "a honk brings the nest")
+	for i in 700:
+		if Gosling.all(mother).size() == 2:
+			break
+		await frames(1)
+	check(Gosling.all(mother).size() == 2, "and they go home again")
+	check(Campaign.SHIPS.keys().all(func(s: String) -> bool: return Art.SPOTS.has(Campaign.SHIPS[s].model) and Campaign.SPECIALS.has(Campaign.SHIPS[s].special)), "every ship has a place for a picture, and a trick")
+	# lamps to steal back, under the noses of the watchers
+	m.sim.setup("hush")
+	await frames(4)
+	m.sim._go("hush")
+	await frames(150)
+	var run: LampRun = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is LampRun)[0]
+	var thief: Player = m.battle.player
+	check(run.lamps.size() == 4 and run.watchers.size() == 3, "four lamps, three watchers")
+	for eye in run.watchers:
+		eye.set_process(false)
+	thief.position = run.lamps[0].position
+	await frames(3)
+	check(run.held == 1 and run.lamps.size() == 4, "a lamp comes aboard, and another is hung up")
+	thief.position = Battle.HANGAR + Vector3(0, -30, -170)
+	await frames(3)
+	check(run.saved == 1 and run.held == 0, "and is home")
+	var eye: Watcher = run.watchers[0]
+	thief.position = eye.position - eye._beam.global_basis.z * 200.0
+	check(eye.lights(thief.position) and not eye.lights(eye.position + eye._beam.global_basis.z * 200.0), "the beam shines one way")
+	for i in 300:
+		if run.awake:
+			break
+		thief.position = eye.position - eye._beam.global_basis.z * 60.0
+		await frames(2)
+	check(run.awake and run.alarms == 1 and not m.battle.creep, "standing in it wakes them")
+	run.alarms = 2
+	run._wake()
+	check(m.battle.over and int(m.battle.stats.saved) == 1, "the third alarm ends it")
 	m.sim.setup("wander")
 	m.sim._go("wander")
 	await frames(60)
@@ -712,10 +757,30 @@ func simulator() -> void:
 	m.battle.player.position = w._tins[0].at + Vector3(0, 30, 0)
 	await frames(6)
 	check(Wander.count() == 1 and not m.battle.radio.is_empty(), "a tin is found, and its card is read out")
+	check(w.new_sights().size() == 2, "two sights stand here")
+	var sight: Sight = w.new_sights()[0]
+	m.battle.radio.clear()
+	for i in 200:
+		if sight.known:
+			break
+		m.battle.player.position = sight.position + Vector3(0, 0, sight.radius + 120.0)
+		m.battle.player.look_at(sight.position)
+		await frames(2)
+	check(Sight.count() == 1 and Sight.has(sight.id) and not m.battle.radio.is_empty(), "looking at one for a moment is enough, and it is talked about")
 	m.pause()
 	m.leave()
 	m.sim.postcards()
 	check(m.menu.find_children("*", "Button", true, false).size() == 2, "the card can be read again")
+	m.sim.sights()
+	check(m.menu.find_children("*", "Button", true, false).size() > 12, "and there is a page of sights")
+	await frames(3)
+	check(m._art != null, "with a picture of the one just seen")
+	m.sim.setup("wander", "sights")
+	check(m._art == null, "which goes away again")
+	for p: String in Sight.all():
+		for s: Dictionary in Sight.all()[p]:
+			check(World.PLACES.has(p) and Art.get_picture("sights/" + s.id) != null and ResourceLoader.exists("res://models/sights/%s.glb" % s.id), "%s is all there" % s.id)
+	check(Sight.total() == Feats.ALL.allsights.sights, "the badge for all sights asks for as many as there are")
 	for i in 2: # a duel lost, then won
 		m.sim._next_rung(0, "lark")
 		await frames(320)

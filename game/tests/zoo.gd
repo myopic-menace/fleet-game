@@ -43,6 +43,6 @@ func _ready() -> void:
 			c.look_at_from_position(mid + [Vector3(0.75, 0.35, -1.0), Vector3(-0.9, -0.22, 0.8)][k].normalized() * r * 2.3, mid)
 			for i in 6:
 				await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, p[0], k])
+			get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, p[0].get_file(), k])
 		n.queue_free()
 	get_tree().quit()

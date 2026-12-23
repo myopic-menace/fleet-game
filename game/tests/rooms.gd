@@ -70,6 +70,26 @@ func _ready() -> void:
 						break
 				for i in 5:
 					await get_tree().process_frame
+			if words[0] == "fly" and words.size() > 3 and words[3].begins_with("s"): # fly-3-wander:home-s260: on the way to the first sight there
+				var me: Player = m.battle.player
+				var sight: Sight = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Sight)[0]
+				me.position = sight.position + (Vector3(-0.3, 0.2, 1.0) if sight.position.z > 0 else Vector3(0.3, 0.2, -1.0)).normalized() * float(words[3].trim_prefix("s"))
+				me.look_at(sight.position)
+				me.vel = Vector3.ZERO
+				me.reset_physics_interpolation()
+				for i in 4:
+					await get_tree().process_frame
+			if words[0] == "fly" and words.size() > 3 and words[3].begins_with("w"): # fly-4-hush:quiet-w260: a watcher from so far off, its beam to one side
+				var w: Watcher = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Watcher)[0]
+				var you: Ship = m.battle.player
+				you.robot = null
+				you.position = w.position + Vector3(0.75, 0.25, 0.6).normalized() * float(words[3].trim_prefix("w"))
+				w._turn = atan2(-0.6, -1.0)
+				you.look_at(w.position + Vector3(0, 10, -30))
+				you.vel = Vector3.ZERO
+				you.reset_physics_interpolation()
+				for i in 5:
+					await get_tree().process_frame
 			if words[0] == "mission" and words.size() > 4 and m.battle: # mission-10-night-5-900: stand 900 m from the big thing and look at it
 				var big: Node3D = m.battle.gunship if m.battle.gunship else (null if m.battle.sortie._pieces.is_empty() else m.battle.sortie._pieces.back())
 				if words[4].begins_with("b"): # b900: from 900 m off, the largest animal
@@ -115,6 +135,9 @@ func _ready() -> void:
 			"tins":
 				Records.data.tins = {"home": [0, 1, 2, 3, 4], "reef": [2, 0], "ice": [1]}
 				m.sim.postcards()
+			"sights": # sights-anchor: the page of sights, that one chosen
+				Records.data.sights = ["lighthouse", "busstop", "anchor", "snowman", "theatre", "library", "kite", "carousel", "rowboat"]
+				m.sim.sights(words[1] if words.size() > 1 else "")
 			"ladder":
 				for i in int(words[1]):
 					Records.data.medal["rung:%d" % i] = 1 + i % 3
@@ -362,7 +385,7 @@ func _ready() -> void:
 				var t := c.talk()
 				m.menu.visible = false
 				m._call = Call.open(m.ui, t.lines)
-			"swift", "hush", "tank", "heron", "comet", "arc":
+			"swift", "hush", "tank", "heron", "comet", "arc", "goose":
 				for id: String in Campaign.SHIPS:
 					c.state.ships.append(id)
 				c.state.ship = {"tank": "anvil", "arc": "comet"}.get(spec[k], spec[k])

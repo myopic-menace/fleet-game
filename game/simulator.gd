@@ -59,6 +59,9 @@ func _best(id: String) -> String:
 		"pods":
 			var n := int(Records.best("pods"))
 			return "Best: %d saved" % n if n > 0 else ""
+		"hush":
+			var n := int(Records.best("hush"))
+			return "Best: %d lamps" % n if n > 0 else ""
 		"hare":
 			var n := int(Records.best("hare"))
 			return "Best: %d rings" % n if n > 0 else ""
@@ -170,7 +173,7 @@ func setup(id: String, at := "go") -> void:
 		main.world.go(place)
 		var about: Variant = "Where to fly"
 		if id == "wander":
-			about = places.map(func(p: String) -> String: return "%d of %d tins found here" % [Wander.found(p).size(), Wander.EACH])
+			about = places.map(func(p: String) -> String: return "%d of %d tins and %d of %d sights found here" % [Wander.found(p).size(), Wander.EACH, Sight.all()[p].filter(func(s: Dictionary) -> bool: return Sight.has(s.id)).size(), Sight.all()[p].size()])
 			go.about = about[places.find(place)]
 		turn.call("place", "Place", places, places.map(func(p: String) -> String: return World.PLACES[p].name), about)
 	if id == "skirmish":
@@ -184,10 +187,14 @@ func setup(id: String, at := "go") -> void:
 		turn.call("fleet", "Frigates", sets.map(func(f: Array) -> String: return "+".join(f)), sets.map(func(f: Array) -> String: return "The usual three" if f.is_empty() else ("Your own" if sets.size() == 2 else "Without " + _missing(f))), sets.map(func(f: Array) -> String: return ", ".join(range(Modes.LINE_NAMES.size()).map(func(i: int) -> String: return Yard.SHIPS[f[i]].name if i < f.size() else Modes.LINE_NAMES[i]))))
 	if id == "wander" and Wander.count() > 0:
 		rows.append({id = "cards", name = "Read the postcards", value = "%d of %d" % [Wander.count(), Wander.total()], about = "Everything you have found so far", act = postcards})
+	if id == "wander" and Sight.count() > 0:
+		rows.append({id = "sights", name = "Look at the sights", value = "%d of %d" % [Sight.count(), Sight.total()], about = "Everything worth a look that you have seen so far", act = sights})
 	if id in ["siege", "guns"]:
 		go.about = "Bronze for wave %d, silver for %d, gold for %d" % (Modes.SIEGE_PAR if id == "siege" else Modes.GUNS_PAR)
 	elif id == "pods":
 		go.about = "Bronze for %d people, silver for %d, gold for %d" % Modes.PODS_PAR
+	elif id == "hush":
+		go.about = "Bronze for %d lamps, silver for %d, gold for %d" % Modes.HUSH_PAR
 	elif id == "hare":
 		go.about = "Bronze for %d rings, silver for %d, gold for %d" % Modes.HARE_PAR
 	elif id == "line":
@@ -213,7 +220,7 @@ func _go(id: String) -> void:
 		war_map()
 		return
 	var m := {id = id, ship = pick(id, "ship", "lark") if id != "guns" else "lark", place = pick(id, "place", "home"), crew = pair().slice(0, int(pick(id, "wing", 2)))}
-	if id in ["race", "wander", "hare", "draw"]:
+	if id in ["race", "wander", "hare", "draw", "hush"]:
 		m.crew = []
 		if id == "race" and own(m.place):
 			m.own = true
@@ -260,7 +267,7 @@ func own(place: String) -> bool:
 	return Records.data.own.has(place) and pick("race", "rings", "usual") == "own"
 
 func fly(m: Dictionary) -> void:
-	if not m.has("seed") or m.id in ["siege", "guns", "skirmish", "pods", "hare"]:
+	if not m.has("seed") or m.id in ["siege", "guns", "skirmish", "pods", "hare", "hush"]:
 		m.seed = randi()
 	_last = m
 	main.fly_mode(m)
@@ -293,6 +300,20 @@ func postcards(at := "") -> void:
 	main.list("Postcards", "Choose one to hear it.", rows, func() -> void:
 		Sound.hush()
 		setup("wander", "cards"), at)
+
+## Every sight seen so far, each with its picture and what was said about it.
+func sights(at := "") -> void:
+	var rows := []
+	for p: String in Wander.places(main.campaign):
+		for s: Dictionary in Sight.all()[p]:
+			if Sight.has(s.id):
+				rows.append({id = s.id, name = s.name, value = World.PLACES[p].name, about = "%s: %s" % [s.lines[0][0], s.lines[0][1]], act = func() -> void: Sound.speak(s.lines[0][0], s.lines[0][1]), seen = func() -> void: main.picture(Art.get_picture("sights/" + s.id))})
+			else:
+				rows.append({id = s.id, name = "Not seen yet", value = World.PLACES[p].name, about = "Somewhere in this place", act = func() -> void: pass, seen = func() -> void: main.picture(null)})
+	main.list("Sights", "Choose one to hear about it.", rows, func() -> void:
+		Sound.hush()
+		main.picture(null)
+		setup("wander", "sights"), at)
 
 func _next_rung(i: int, ship: String) -> void:
 	fly({id = "ladder", rung = i, place = Rival.all()[i].place, carrier = false, ship = ship, crew = []})
@@ -530,6 +551,18 @@ func over(won: bool, why: String) -> void:
 			lines = [["Points", str(b.points)], ["Most brought home", str(int(Records.best(key)))]]
 			if medal < 3:
 				lines.append([Records.MEDALS[medal + 1] + " needs", "%d people" % Modes.PODS_PAR[medal]])
+		"hush":
+			var n := int(s.get("saved", 0))
+			key = "hush"
+			medal = Modes.medal(n, Modes.HUSH_PAR, false)
+			head = "%d lamps home" % n
+			fresh = Records.beat("hush:points", b.points)
+			fresh = Records.beat(key, n) or fresh
+			lines = [["Points", str(b.points)], ["Most brought home", str(int(Records.best(key)))]]
+			if medal < 3:
+				lines.append([Records.MEDALS[medal + 1] + " needs", "%d lamps" % Modes.HUSH_PAR[medal]])
+			if medal >= 2 and Records.open_ship("goose"):
+				ship = "goose"
 		"hare":
 			var n := int(s.get("rings", 0))
 			key = "hare"

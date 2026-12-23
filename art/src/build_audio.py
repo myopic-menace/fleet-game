@@ -20,6 +20,10 @@ t=T(.28); n=len(t); save('laser',(sweep(1900*np.exp(-t*13)+240)+.45*sweep(3100*n
 t=T(.4); n=len(t); save('laser_far',lp((sweep(1200*np.exp(-t*9)+170)+.3*noise(.4)*np.exp(-t*40))*env(n,.004,.1),2600))
 def blast(s,low,d): t=T(s); n=len(t); return lp(noise(s),900)*env(n,.004,d)*3+lp(noise(s),160)*env(n,.02,d*1.8)*9+1.4*sweep(low*np.exp(-t*2.2)+26)*env(n,.004,d*1.3)+.5*hp(noise(s),2500)*env(n,.001,.06)
 save('explode',np.tanh(blast(1.9,120,.3)*1.3)); save('boom',np.tanh(blast(4.2,85,.8)*1.5))
+def honk(s,f0): # a goose: a buzzing reed through a long throat
+    t=T(s); f=f0*(1+.16*np.sin(np.pi*np.minimum(t/s*1.25,1))-.1*(t/s)**2); ph=np.cumsum(f)/SR; x=sum(np.sin(2*np.pi*h*ph)/h**.6 for h in range(1,26)); X=np.fft.rfft(x); q=np.fft.rfftfreq(len(x),1/SR)
+    return np.tanh(np.fft.irfft(X*sum(a*np.exp(-((q-c)/w)**2) for c,w,a in((620,190,1),(1250,240,.9),(2500,420,.4))),len(x))*.5)*np.minimum(t/.018,1)*np.minimum((s-t)/.06,1)
+h=np.concatenate([honk(.24,330),np.zeros(int(.07*SR)),honk(.42,300),np.zeros(int(.5*SR))]); save('honk',h+sum(np.concatenate([np.zeros(int(d*SR)),h[:len(h)-int(d*SR)]])*a for d,a in((.11,.3),(.19,.2),(.31,.12))))
 t=T(.05); save('tick',(np.sin(2*np.pi*2300*t)+.6*np.sin(2*np.pi*3450*t))*np.exp(-t*110))
 t=T(.09); save('click',np.sin(2*np.pi*900*t)*np.exp(-t*60)+.4*np.sin(2*np.pi*1800*t)*np.exp(-t*80))
 def beeps(fs,d,gap,soft=30): return np.concatenate([np.concatenate([np.sin(2*np.pi*f*T(d))*np.minimum(1,T(d)*200)*np.exp(-T(d)*soft*.3)+.25*np.sin(4*np.pi*f*T(d))*np.exp(-T(d)*soft),np.zeros(int(gap*SR))]) for f in fs])

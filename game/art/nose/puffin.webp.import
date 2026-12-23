@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccjde3tlvar44"
-path="res://.godot/imported/puffin.webp-386b8ee4095b2bc0455e7b4669b7395f.ctex"
+path.bptc="res://.godot/imported/puffin.webp-386b8ee4095b2bc0455e7b4669b7395f.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/nose/puffin.webp"
-dest_files=["res://.godot/imported/puffin.webp-386b8ee4095b2bc0455e7b4669b7395f.ctex"]
+dest_files=["res://.godot/imported/puffin.webp-386b8ee4095b2bc0455e7b4669b7395f.bptc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.9
 compress/uastc_level=0

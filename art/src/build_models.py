@@ -837,6 +837,33 @@ def comet():
         for k in range(7): p.box(X,(s*R.uniform(.03,.1),.35+k*.11,.165-.006*k),(.04,R.uniform(.05,.09),.035))
     p.cyl(D,(0,-1.2,-.12),.022,.03,.6,'Y',12); engine(p,0,1.42,0,.17); p.box(H,(0,.95,.26),(.022,.5,.32),taper=(1,.35)); p.box(A,(0,-1.75,.05),(.03,.05,.01))
     finish(p,4,'comet',.004,50)
+def goose():
+    """a long neck with the pilot at the end of it, a round body, and two cradles under broad wings"""
+    p=Part('y'); H,D,G,B,X,A,W_=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm),M(win); R=random.Random(61)
+    p.loft(H,[(-2.32,0,.33,.03,.025),(-2.2,0,.345,.085,.07),(-2.0,0,.36,.125,.105),(-1.78,0,.35,.13,.11),(-1.55,0,.29,.105,.1),(-1.25,0,.2,.1,.1),(-.95,0,.11,.125,.12),(-.65,0,.04,.21,.17),(-.3,0,0,.33,.24),(.1,0,-.01,.42,.29),(.5,0,0,.43,.3),(.9,0,.02,.35,.25),(1.25,0,.05,.22,.17),(1.45,0,.07,.12,.1)],40)
+    p.loft(G,[(-2.62,0,.3,.02,.01),(-2.5,0,.31,.055,.022),(-2.3,0,.325,.07,.045),(-2.2,0,.335,.06,.04)],20) # the beak
+    p.loft(M('canopy'),[(-2.16,0,.41,.02,.02),(-2.02,0,.445,.08,.05),(-1.84,0,.45,.09,.06),(-1.66,0,.42,.06,.045),(-1.55,0,.385,.02,.02)],24)
+    p.torus(D,(0,-1.42,.25),.107,.014,.98,ms=8,seg=48); p.torus(G,(0,-.02,-.005),.415,.016,.7,ms=8,seg=80); p.torus(B,(0,.72,.01),.41,.022,.71,w=2,ms=8,seg=80)
+    hoop(p,1.02,1.12,.075,.62,3.2)
+    for s in(1,-1):
+        p.poly(H,[(s*.34,-.28,-.02),(s*1.3,.12,.02),(s*1.42,.5,.04),(s*1.05,.72,.03),(s*.36,.78,0)],.06); p.poly(G,[(s*.5,-.12,.045),(s*1.25,.2,.062),(s*1.27,.27,.062),(s*.5,-.03,.045)],.012)
+        p.poly(H,[(s*1.36,.18,.03),(s*1.6,.45,.34),(s*1.62,.68,.36),(s*1.4,.56,.05)],.035)
+        p.sweep(B,[(s*.42,.74,.035),(s*.75,.735,.05),(s*1.05,.69,.055)],.014,.016)
+        p.cyl(D,(s*.86,.2,-.1),.03,.03,.18,'Z',12); p.arc(H,(s*.86,.2,-.27),.17,.03,1,20,160,w=3,seg=20); p.torus(A,(s*.86,.02,-.24),.05,.01,seg=20,ms=6) # a nest for a gosling
+        p.loft(H,[(.55,s*.33,-.06,.03,.03),(.85,s*.33,-.06,.12,.11),(1.35,s*.33,-.05,.12,.11),(1.5,s*.33,-.05,.09,.09)],20); engine(p,s*.33,1.54,-.05,.115)
+        p.cyl(D,(s*.3,-.62,-.05),.02,.027,.7,'Y',12); p.box(W_,(s*.4,.1,.05),(.03,.5,.05)); p.box(A,(s*.1,-1.1,.18),(.012,.09,.012))
+        for k in range(8): p.box(X,(s*R.uniform(.04,.2),.25+k*.1,.29-.014*k),(R.choice([.04,.07]),R.uniform(.05,.09),R.uniform(.03,.05)))
+    p.box(H,(0,1.2,.3),(.03,.42,.34),taper=(1,.4)); p.box(B,(0,1.0,.33),(.034,.012,.2))
+    finish(p,4,'goose',.005,50)
+def gosling():
+    """a small round helper with a beak, a ring and one engine"""
+    p=Part('z'); H,D,G,B=M(hull),M(dark),M(gold),M(blue)
+    p.loft(H,[(-.42,0,0,.14,.13),(-.1,0,0,.3,.26),(.25,0,0,.32,.27),(.6,0,.02,.16,.13)],28); p.sph(H,(0,-.52,.17),.22,seg=24)
+    p.loft(G,[(-.93,0,.13,.015,.01),(-.82,0,.135,.06,.025),(-.68,0,.15,.075,.05)],16)
+    for s in(1,-1):
+        p.sph(D,(s*.13,-.67,.24),.045,seg=12); p.poly(H,[(s*.24,-.12,0),(s*.6,.2,.08),(s*.56,.42,.08),(s*.24,.35,0)],.05); p.cyl(D,(s*.2,-.35,-.14),.022,.028,.42,'Y',10)
+    p.torus(G,(0,.3,0),.56,.03,.9,w=1.8,ms=8,seg=48); p.torus(B,(0,.3,0),.52,.012,.9,w=4,ms=6,seg=48); p.cyl(D,(0,.66,.02),.1,.13,.14,'Y',18); p.cyl(B,(0,.73,.02),.1,.1,.02,'Y',18)
+    finish(p,2.4,'gosling',.004,50)
 def wasp():
     """a small drone that comes in swarms: an eye between two claws"""
     p=Part('w'); H,D,G,B=M('raider'),M(dark),M('copper'),M(red)
@@ -950,6 +977,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,crane=crane,mill=mill,doorstop=doorstop,hammer=hammer,icehome=icehome,saw=saw,harvester=harvester,perch=perch,balloon=balloon,mast=mast,pod=pod,crate=crate,village=village,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,crane=crane,mill=mill,doorstop=doorstop,hammer=hammer,icehome=icehome,saw=saw,harvester=harvester,perch=perch,balloon=balloon,mast=mast,pod=pod,crate=crate,village=village,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,goose=goose,gosling=gosling,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

@@ -31,6 +31,8 @@ const SHIPS := {
 		name = "Heron", what = "Keeps everyone else flying", speed = 0.94, turn = 0.95, guns = 0.95, shield = 1.5, hull = 1.1, darts = 6, quiet = 1.0},
 	"comet": {model = "comet", special = "arc", guns_at = [Vector3(1.9, 0, -3.4), Vector3(-1.9, 0, -3.4), Vector3(0, -0.5, -5.2)], engines = [[Vector3(0, 0, 6.4), 0.7], [Vector3(1.5, 0, 5.2), 0.3], [Vector3(-1.5, 0, 5.2), 0.3]], tips = [Vector3(4.6, 0, 1.2), Vector3(-4.6, 0, 1.2)],
 		name = "Comet", what = "Sharp, bright, and not at all shy", speed = 1.14, turn = 1.15, guns = 1.2, shield = 0.9, hull = 0.9, darts = 8, quiet = 1.5},
+	"goose": {model = "goose", special = "honk", guns_at = [Vector3(1.2, -0.2, -4.0), Vector3(-1.2, -0.2, -4.0)], engines = [[Vector3(1.32, -0.2, 6.5), 0.46], [Vector3(-1.32, -0.2, 6.5), 0.46]], tips = [Vector3(6.4, 1.4, 2.3), Vector3(-6.4, 1.4, 2.3)],
+		name = "Goose", what = "Two goslings fly beside her, and shoot what she shoots", speed = 0.96, turn = 0.92, guns = 0.8, shield = 1.1, hull = 1.2, darts = 6, quiet = 1.4},
 }
 ## Each ship can do one thing the others can not. It fills up again with time, and faster with every kill.
 const SPECIALS := {
@@ -39,6 +41,7 @@ const SPECIALS := {
 	"salvo": {name = "Broadside", what = "Five seconds of firing twice as fast"},
 	"veil": {name = "Vanish", what = "For seven seconds nobody can find you"},
 	"mend": {name = "Mend", what = "Repairs everyone around you, and a little of yourself"},
+	"honk": {name = "Honk", what = "The whole nest comes out for ten seconds, and each gosling picks somebody"},
 	"arc": {name = "Lightning", what = "Strikes up to five of them at once"},
 }
 ## Those who may fly with you: a ship and colours of their own, and one thing that only they do.
@@ -51,7 +54,7 @@ const WHO := {
 	"Linnet": {ship = "comet", paint = "white", light = Color(0.75, 1.0, 0.35), trick = "Gives", what = "hands you two darts and fills up your boost"},
 }
 const STEPS := [3, 8, 16] # flights together for each level of trust
-const COMET_STARS := 30 # so many stars bring the Comet
+const STAR_SHIPS := {"comet": 30, "goose": 75} # so many stars bring a new ship
 
 static var _story := {}
 
@@ -164,8 +167,9 @@ func star(id: String, got: Array) -> int:
 			fresh_ones += 1
 	state.stars[id] = had
 	state.parts += fresh_ones * STAR_PARTS
-	if star_count() >= COMET_STARS and not "comet" in state.ships:
-		state.ships.append("comet")
+	for ship: String in STAR_SHIPS:
+		if star_count() >= STAR_SHIPS[ship] and not ship in state.ships:
+			state.ships.append(ship)
 	return fresh_ones
 
 ## Wingmates you have done a favour fly better for it.
