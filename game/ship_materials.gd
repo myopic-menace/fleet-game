@@ -28,6 +28,17 @@ static func get_material(part: String, big: float, small: float, windows := 0.0)
 		_made[key] = _make(part, big, small, windows)
 	return _made[key]
 
+## Gives the plain white plating another colour.
+static func paint(root: Node, c: Color, big: float, small: float) -> void:
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var src: Material = m.mesh.surface_get_material(i)
+			if src and src.resource_name == "hull":
+				var key := "paint %s %s %s" % [c, big, small]
+				if not _made.has(key):
+					_made[key] = hull(c, 0.05, 0.32, big, small, 0.5, 0.2, 0.22, 0.0, 0.5)
+				m.set_surface_override_material(i, _made[key])
+
 static func _make(part: String, big: float, small: float, windows: float) -> Material:
 	match part:
 		"glow_blue": return glow(BLUE, 5.0)

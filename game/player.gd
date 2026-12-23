@@ -42,6 +42,10 @@ func fit_out(f: Dictionary) -> void:
 	kind.boost *= f.speed
 	kind.turn *= f.turn
 	kind.damage *= f.guns
+	kind.model = f.model
+	for part in [["guns_at", "guns"], ["engines", "engines"], ["tips", "tips"]]:
+		if f.has(part[0]):
+			kind[part[1]] = f[part[0]]
 	hull_max = kind.hull * f.hull
 	hull = hull_max
 	shield_max = kind.shield * f.shield
@@ -52,6 +56,8 @@ func fit_out(f: Dictionary) -> void:
 
 func _ready() -> void:
 	super()
+	if fit.has("color"):
+		ShipMaterials.paint(body, fit.color, kind.panels[0], kind.panels[1])
 	regen_wait = 3.5
 	regen = 16.0 * shield_max / 100.0
 	camera = Camera3D.new()

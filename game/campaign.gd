@@ -16,13 +16,17 @@ const UPGRADES := {
 	"hull": {name = "Hull", what = "Survives more once the shield is gone", adds = 0.18},
 	"darts": {name = "Dart rack", what = "Two more darts", adds = 2},
 }
+const PAINTS := {"white": Color(0.83, 0.86, 0.89), "sky": Color(0.3, 0.55, 0.82), "sea": Color(0.16, 0.5, 0.46), "sand": Color(0.86, 0.66, 0.36), "coral": Color(0.8, 0.3, 0.22), "night": Color(0.1, 0.13, 0.2)}
 const PRICES := [20, 45, 80] # parts for levels one, two and three
 ## Every ship is a shape of the same numbers, so upgrades work on all of them.
 const SHIPS := {
-	"lark": {name = "Lark", what = "Good at everything", speed = 1.0, turn = 1.0, guns = 1.0, shield = 1.0, hull = 1.0, darts = 8, quiet = 1.0},
-	"swift": {name = "Swift", what = "Very fast, easily hurt", speed = 1.24, turn = 1.12, guns = 0.85, shield = 0.75, hull = 0.7, darts = 4, quiet = 1.0},
-	"anvil": {name = "Anvil", what = "Slow, tough, and heavily armed", speed = 0.86, turn = 0.8, guns = 1.4, shield = 1.4, hull = 1.6, darts = 12, quiet = 1.3},
-	"hush": {name = "Hush", what = "Hard to notice", speed = 1.05, turn = 1.05, guns = 0.95, shield = 0.85, hull = 0.85, darts = 6, quiet = 0.6},
+	"lark": {model = "fighter", name = "Lark", what = "Good at everything", speed = 1.0, turn = 1.0, guns = 1.0, shield = 1.0, hull = 1.0, darts = 8, quiet = 1.0},
+	"swift": {model = "swift", guns_at = [Vector3(1.2, -0.2, -3.0), Vector3(-1.2, -0.2, -3.0)], engines = [[Vector3(2.48, 0, 6.6), 0.34], [Vector3(-2.48, 0, 6.6), 0.34]], tips = [Vector3(2.8, 0, 5.4), Vector3(-2.8, 0, 5.4)],
+		name = "Swift", what = "Very fast, easily hurt", speed = 1.24, turn = 1.12, guns = 0.85, shield = 0.75, hull = 0.7, darts = 4, quiet = 1.0},
+	"anvil": {model = "anvil", guns_at = [Vector3(2.96, -0.12, -5.0), Vector3(-2.96, -0.68, -5.0), Vector3(2.96, -0.68, -5.0), Vector3(-2.96, -0.12, -5.0)], engines = [[Vector3(1.08, 0, 7.5), 0.78], [Vector3(-1.08, 0, 7.5), 0.78]], tips = [Vector3(4.4, 0, 3.0), Vector3(-4.4, 0, 3.0)],
+		name = "Anvil", what = "Slow, tough, and heavily armed", speed = 0.86, turn = 0.8, guns = 1.4, shield = 1.4, hull = 1.6, darts = 12, quiet = 1.3},
+	"hush": {model = "hush", guns_at = [Vector3(2.0, -0.12, -1.9), Vector3(-2.0, -0.12, -1.9)], engines = [[Vector3(0.68, 0, 4.8), 0.36], [Vector3(-0.68, 0, 4.8), 0.36]], tips = [Vector3(4.0, 0, 2.6), Vector3(-4.0, 0, 2.6)],
+		name = "Hush", what = "Hard to notice", speed = 1.05, turn = 1.05, guns = 0.95, shield = 0.85, hull = 0.85, darts = 6, quiet = 0.6},
 }
 
 static var _story := {}
@@ -36,7 +40,7 @@ static func story() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
-		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0}
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = []}
 
 static func mission(id: String) -> Dictionary:
 	return story().missions[id]
@@ -138,6 +142,14 @@ func _give(from: Dictionary) -> void:
 			if not one in state[kind[1]]:
 				state[kind[1]].append(one)
 
+## Something the crew would like to say in the hangar, or nothing.
+func talk() -> Dictionary:
+	for id: String in story().get("talks", {}):
+		var t: Dictionary = story().talks[id]
+		if not id in state.heard and allows(t.get("needs", [])) and (t.who in healthy() or not t.who in state.people and not t.who in story().wingmates):
+			return t.merged({id = id})
+	return {}
+
 # ------------------------------------------------------------------ the hangar
 
 func level(part: String) -> int:
@@ -170,6 +182,7 @@ func fit() -> Dictionary:
 	f.shield *= 1.0 + UPGRADES.shield.adds * level("shield")
 	f.hull *= 1.0 + UPGRADES.hull.adds * level("hull")
 	f.darts += UPGRADES.darts.adds * level("darts")
+	f.color = PAINTS[state.paint]
 	return f
 
 # ------------------------------------------------------------------ keeping it
@@ -207,5 +220,7 @@ func _tidy() -> void:
 	state.ships = state.ships.filter(func(s: String) -> bool: return SHIPS.has(s))
 	if not state.ship in state.ships:
 		state.ship = "lark"
+	if not PAINTS.has(state.paint):
+		state.paint = "white"
 	if state.asked != "" and not story().missions.get(state.asked, {}).has("ask"):
 		state.asked = ""

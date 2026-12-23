@@ -42,6 +42,7 @@ func axis(a: JoyAxis, v: float) -> void:
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
+	_forget()
 	m = load("res://main.tscn").instantiate()
 	add_child(m)
 	await frames(10)
@@ -52,6 +53,7 @@ func _ready() -> void:
 		return
 	check(m.menu != null and m.battle == null, "title is showing")
 	await press(JOY_BUTTON_DPAD_DOWN)
+	await press(JOY_BUTTON_DPAD_DOWN)
 	await press(JOY_BUTTON_A)
 	await frames(5)
 	var was: String = Settings.data.look
@@ -61,6 +63,7 @@ func _ready() -> void:
 	check(Settings.data.look == was, "and change back")
 	await press(JOY_BUTTON_B)
 	await frames(5)
+	await press(JOY_BUTTON_DPAD_DOWN)
 	await press(JOY_BUTTON_A)
 	await frames(5)
 	check(Controls.pad and Controls.names().fire == "RT", "briefing shows pad names")
@@ -169,6 +172,7 @@ func _ready() -> void:
 	m.title()
 	m._kept.erase("sortie")
 	await frames(30)
+	await rooms()
 	print("HANDS ", "PASSED" if bad == 0 else "FAILED %d" % bad)
 	get_tree().quit(bad)
 
@@ -186,3 +190,88 @@ func mouse() -> void:
 	var nose := before.inverse() * -p.basis.z
 	check(nose.x > 0.1, "mouse right turns right")
 	check(nose.y > 0.05, "mouse up goes up")
+
+## A new game: map, briefing, a won mission, its question, the hangar, and picking up again later.
+func rooms() -> void:
+	m._begin()
+	await frames(12)
+	check(m.room is FleetMap and get_viewport().gui_get_focus_owner().text == "The morning patrol", "a new game opens the map on its first place")
+	await press(JOY_BUTTON_A)
+	await frames(6)
+	check(m.menu != null and m.battle == null, "a briefing comes before the launch")
+	await press(JOY_BUTTON_A)
+	await frames(30)
+	check(m.battle != null and m.room == null and m.flying == "morning", "and then the launch")
+	m.pause()
+	m.leave()
+	await frames(12)
+	check(m.room is FleetMap and m.campaign.open() == ["morning"], "leaving returns to the map, nothing gained")
+	for id in ["morning", "battery", "haulers"]:
+		m.campaign.finish(id, ["Tobin"] if id == "haulers" else [])
+	m.map()
+	m.launch("pods")
+	await frames(30)
+	check(m.battle.wings.size() == 1 and m.battle.sortie != null, "a hurt wingmate stays home")
+	m.battle.over = true
+	m.battle.finished.emit(true)
+	await frames(12)
+	check("pods" in m.campaign.state.done and Campaign.read().state.done.size() == 4, "a won mission is saved")
+	await press(JOY_BUTTON_A)
+	await frames(12)
+	check(m.campaign.state.asked == "pods" and m._call != null, "its question is asked")
+	await press(JOY_BUTTON_A)
+	await frames(12)
+	check(m.campaign.state.asked == "" and "Wick" in m.campaign.state.people and m.room is FleetMap, "and answered")
+	m.campaign.state.parts = 50
+	m.hangar()
+	await frames(12)
+	var ship: String = m.campaign.state.ship
+	await press(JOY_BUTTON_DPAD_RIGHT)
+	await frames(6)
+	check(m.campaign.state.ship != ship and m.campaign.state.ship in m.campaign.state.ships, "the D-pad changes ships")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	await press(JOY_BUTTON_A)
+	await frames(6)
+	check(m.campaign.level("engine") == 1 and m.campaign.state.parts == 30, "A buys an upgrade")
+	while not m.campaign.talk().is_empty():
+		var t: Dictionary = m.campaign.talk()
+		var row: Array = m.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text.begins_with("Talk"))
+		row[0].grab_focus()
+		await press(JOY_BUTTON_A)
+		for i in t.lines.size():
+			await press(JOY_BUTTON_A)
+		await frames(6)
+		check(t.id in m.campaign.state.heard and m.menu.visible, "heard " + t.id)
+	await press(JOY_BUTTON_B)
+	await frames(12)
+	check(m.room is FleetMap, "B leaves the hangar for the map")
+	await press(JOY_BUTTON_B)
+	await frames(12)
+	check(m.room == null and m.menu != null and get_viewport().gui_get_focus_owner().text == "Continue", "and the map for the title, which offers to continue")
+	for id: String in Campaign.story().missions: # every ship with every upgrade can fly
+		m.campaign.finish(id)
+		if m.campaign.state.asked != "":
+			m.campaign.answer(0)
+	m.map()
+	await frames(12)
+	check(m.room is FleetMap and get_viewport().gui_get_focus_owner() != null, "the map still works when everything is flown")
+	for u in Campaign.UPGRADES:
+		m.campaign.state.levels[u] = 3
+	for id: String in Campaign.SHIPS:
+		m.campaign.state.ships.append(id)
+		m.campaign.pick_ship(id)
+		m.launch("ring")
+		await frames(20)
+		check(m.battle.player.kind.model == Campaign.SHIPS[id].model and m.battle.player.darts == m.campaign.fit().darts, id + " flies")
+	m.title()
+	await frames(12)
+	_forget()
+
+func _forget() -> void:
+	if OS.get_environment("XDG_DATA_HOME") == "" and OS.get_environment("CI") == "": # never touch a real saved game
+		push_error("Set XDG_DATA_HOME to an empty folder first")
+		get_tree().quit(1)
+		return
+	for f in [Campaign.PATH, Campaign.PATH + ".old"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(f)

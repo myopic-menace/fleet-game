@@ -184,6 +184,76 @@ def cockpit():
         p.sweep(D,[(s*.58,-.56,-.62),(s*.58,-.56,-.46)],.04,.04,up=(0,1,0)); p.sph(D,(s*.58,-.56,-.44),.032,sc=(1,1,1.5),seg=16)
     p.cyl(D,(0,-1.12,-.3),.035,.05,.06,'Z',20); p.cyl(B,(0,-1.12,-.268),.02,.02,.004,'Z',20)
     finish(p,1,'cockpit',.004,50)
+def hoop(p,y,R,r,rz,w,back=True):
+    """the Explorer ring: white, a dark channel inside, a blue line and gold rims"""
+    H,D,G,B=M(hull),M(dark),M(gold),M(blue)
+    p.torus(H,(0,y,0),R,r,rz,w=w,ms=20,seg=96); k=r*w
+    p.torus(D,(0,y,0),R-r*.86,.012,rz*.995,w=k*52,ms=8,seg=96)
+    p.torus(B,(0,y,0),R-r*1.1,.008,rz*.99,w=k*30,ms=8,seg=96)
+    for q in (-1,1): p.torus(G,(0,y+q*k*.94,0),R,r*.38,rz,ms=8,seg=96)
+def engine(p,x,y,z,r):
+    G,D,B=M(gold),M(dark),M(blue)
+    p.cyl(G,(x,y,z),r*.8,r,.12,'Y',32); p.cyl(D,(x,y+.05,z),r*.75,r*.9,.06,'Y',32,False); p.cyl(B,(x,y+.04,z),r*.74,r*.74,.02,'Y',32)
+def swift():
+    """long and thin, two rings in line, two slim engines"""
+    p=Part('s'); H,D,G,B,X,A=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm); R=random.Random(12)
+    p.loft(H,[(-2.5+4.0*t,0,0,.25*(t**.6)*(1-t**6)**.5+.004,.15*(t**.65)*(1-t**5)**.5+.004,2.1) for t in [i/40 for i in range(41)]],36)
+    p.loft(M('canopy'),[(-1.2,0,.07,.02,.02),(-.95,0,.105,.075,.055),(-.6,0,.13,.1,.075),(-.1,0,.14,.09,.06),(.35,0,.13,.02,.02)],28)
+    p.sweep(G,[(.06,-1.12,.09),(.1,-.75,.125),(.1,-.1,.14),(.03,.32,.145)],.014,.016,mirror=True)
+    hoop(p,.95,.62,.04,.62,3.6); hoop(p,.2,.42,.024,.66,3.0)
+    for s in(1,-1):
+        p.poly(H,[(s*.2,-.1,0),(s*.62,.7,0),(s*.62,1.15,0),(s*.2,1.0,0)],.03); p.box(B,(s*.42,.52,0),(.012,.5,.036),rot=(0,0,-s*.5))
+        p.loft(H,[(.3,s*.62,0,.02,.02),(.6,s*.62,0,.075,.075),(1.35,s*.62,0,.08,.08),(1.6,s*.62,0,.06,.06)],18); engine(p,s*.62,1.64,0,.085)
+        p.cyl(D,(s*.3,-.35,-.05),.016,.02,.8,'Y',12); p.box(A,(s*.16,-1.1,.02),(.01,.09,.01))
+        for k in range(6): p.box(X,(s*R.uniform(.04,.13),.55+k*.12,.13-.012*k),(.03,.07,.025))
+    p.box(H,(0,1.2,.22),(.025,.4,.3),taper=(1,.5))
+    finish(p,4,'swift',.004,50)
+def anvil():
+    """broad shoulders, a thick ring, four guns and two big engines"""
+    p=Part('a'); H,D,G,B,X,A,W_=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm),M(win); R=random.Random(21)
+    p.loft(H,[(-1.9,0,0,.05,.04),(-1.6,0,0,.3,.16),(-.8,0,0,.52,.27),(.3,0,0,.62,.33),(1.3,0,0,.55,.3),(1.75,0,0,.4,.22)],40,2.7)
+    p.loft(H,[(-1.0,0,.2,.05,.03),(-.4,0,.26,.3,.12),(1.0,0,.28,.32,.13),(1.5,0,.22,.1,.04)],32,2.6)
+    p.loft(M('canopy'),[(-1.35,0,.13,.03,.02),(-1.1,0,.2,.13,.08),(-.75,0,.27,.16,.1),(-.35,0,.33,.12,.07),(-.15,0,.35,.03,.02)],28)
+    p.sweep(G,[(.1,-1.25,.17),(.165,-.85,.245),(.14,-.4,.335),(.05,-.18,.36)],.018,.02,mirror=True)
+    hoop(p,.7,1.05,.09,.66,2.9)
+    for s in(1,-1):
+        p.box(H,(s*.8,.7,0),(.45,.6,.09)); p.box(D,(s*.8,.7,0),(.3,.3,.1)); p.box(B,(s*.8,.39,0),(.36,.014,.016))
+        p.loft(H,[(-.7,s*.72,-.1,.04,.04),(-.45,s*.74,-.1,.14,.13),(.3,s*.74,-.1,.15,.14),(.5,s*.72,-.1,.08,.08)],20)
+        for z in(-.17,-.03): p.cyl(G,(s*.74,-.85,z),.026,.034,.6,'Y',14); p.cyl(D,(s*.74,-1.17,z),.036,.036,.14,'Y',14)
+        engine(p,s*.27,1.82,0,.2); p.box(W_,(s*.585,.2,.02),(.05,.9,.08)); p.sweep(G,[(s*.44,-1.05,.12),(s*.56,-.2,.16),(s*.57,.9,.16)],.014,.02)
+        for k in range(14): p.box(X,(s*R.uniform(.05,.27),R.uniform(-.1,1.2),.41),(R.choice([.04,.08]),R.uniform(.05,.16),R.uniform(.03,.07)))
+        p.box(A,(s*.2,-1.55,.09),(.05,.03,.012))
+    finish(p,4,'anvil',.006,50)
+def hush():
+    """low and wide, a ring in two open halves, hidden engines, little that shines"""
+    p=Part('h'); H,D,G,B,X=M(hull),M(dark),M(gold),M(blue),M(greeb); C=M('canopy')
+    p.loft(D,[(-1.7,0,0,.01,.01),(-1.2,0,0,.16,.07),(-.4,0,0,.34,.12),(.5,0,0,.4,.13),(1.2,0,0,.28,.09)],36,2.3)
+    p.loft(H,[(-1.5,0,.03,.03,.015),(-1.0,0,.06,.14,.05),(-.2,0,.09,.24,.07),(.7,0,.09,.25,.06),(1.15,0,.06,.1,.03)],32,2.3)
+    p.loft(C,[(-1.05,0,.09,.02,.01),(-.8,0,.125,.09,.045),(-.4,0,.155,.11,.05),(0,0,.16,.03,.02)],24); p.sweep(G,[(.05,-.98,.11),(.105,-.6,.145),(.08,-.1,.165)],.012,.014,mirror=True)
+    for a0,a1 in((-58,58),(122,238)):
+        p.arc(D,(0,.55,0),1.0,.05,.5,a0,a1,w=3.6); p.arc(H,(0,.4,0),1.0,.03,.5,a0+4,a1-4,w=2); p.arc(B,(0,.55,0),.955,.006,.5,a0+12,a1-12,w=6)
+    for s in(1,-1):
+        p.poly(H,[(s*.25,-.35,0),(s*.96,.35,0),(s*.96,.8,0),(s*.3,.85,0)],.035); p.poly(D,[(s*.34,.1,.0),(s*.85,.45,0),(s*.85,.7,0),(s*.34,.7,0)],.05)
+        p.cyl(D,(s*.5,-.15,-.03),.018,.022,.6,'Y',12); p.box(B,(s*.17,1.19,0),(.18,.02,.03)); p.box(G,(s*.17,1.18,.03),(.22,.02,.012)); p.box(G,(s*.17,1.18,-.03),(.22,.02,.012))
+        for k in range(5): p.box(X,(s*(.08+.03*(k%2)),.2+k*.15,.155),(.03,.08,.02))
+    finish(p,4,'hush',.004,50)
+def hauler():
+    """a cab, a long spine with boxes of cargo, a ring and three engines"""
+    p=Part('l'); H,D,G,B,X,A,W_=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm),M(win); R=random.Random(33)
+    p.loft(H,[(-2.6,0,.05,.1,.08),(-2.35,0,.06,.36,.26),(-1.8,0,.08,.44,.36),(-1.35,0,.08,.38,.32)],28,3)
+    p.loft(M('canopy'),[(-2.5,0,.14,.05,.03),(-2.3,0,.25,.24,.1),(-2.05,0,.34,.24,.1),(-1.9,0,.42,.05,.02)],24)
+    p.box(D,(0,.2,.05),(.2,3.2,.2)); p.box(G,(0,.2,.16),(.05,3.2,.02))
+    for i in range(3):
+        y=-.85+i*.72
+        for s in(1,-1):
+            for z in(-.26,.32):
+                p.box(R.choice([H,W_,X]),(s*.36,y,z),(.46,.62,.46)); p.box(D,(s*.36,y-.3,z),(.48,.03,.48)); p.box(G,(s*.36,y+.3,z),(.48,.02,.48)); p.box(A,(s*.605,y,z+.12),(.01,.2,.03))
+    p.loft(H,[(1.3,0,.05,.3,.3),(1.6,0,.05,.5,.36),(2.3,0,.05,.5,.34),(2.5,0,.05,.36,.26)],28,2.8)
+    hoop(p,1.85,1.15,.075,.7,2.6)
+    for s in(1,-1):
+        p.box(H,(s*.8,1.85,0),(.6,.36,.07)); p.box(B,(s*.8,1.66,0),(.5,.014,.014)); engine(p,s*.27,2.54,.05,.16); p.box(A,(s*.4,-1.85,.2),(.04,.3,.03))
+        for k in range(10): p.box(X,(s*R.uniform(.05,.35),R.uniform(1.6,2.3),.39),(.07,R.uniform(.06,.2),.07))
+    finish(p,6,'hauler',.006,50)
 def rocks():
     from mathutils import noise as nz
     for k in range(5):
@@ -196,6 +266,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,swift=swift,anvil=anvil,hush=hush,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

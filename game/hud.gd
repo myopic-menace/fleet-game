@@ -275,6 +275,11 @@ func _radio(s: Vector2) -> void:
 		wide = maxf(wide, font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x)
 	var head := 27.0 if r.who != "" else 0.0
 	draw_style_box(_pill(0.5 * a), Rect2(s.x * 0.5 - wide * 0.5 - 24, y - 26, wide + 48, 18 + head + rows.size() * 27))
+	if Faces.known(r.who) and not battle.player.cockpit: # from outside, a small card beside the words
+		var box := Rect2(s.x * 0.5 - wide * 0.5 - 24 - 104, y - 26, 94, 94)
+		draw_rect(box.grow(2), Color(FOE if r.who == "Raider leader" else BLUE, 0.7 * a))
+		if a > 0.6:
+			Faces.draw(self, box, r.who, _t, Faces.voice())
 	if r.who != "":
 		text(Vector2(s.x * 0.5, y), r.who, 18, Color(FOE if r.who == "Raider leader" else BLUE, a), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	for k in rows.size():
