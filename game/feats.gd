@@ -49,6 +49,51 @@ const ALL := {
 	"photo": {name = "Hold still", what = "Take a picture"},
 }
 
+## The medal that hangs beside each badge.
+const MEDALS := {"home": "sun", "busy": "flare", "busier": "flare", "busiest": "flare", "sharp": "star", "untouched": "prism", "thread": "torch", "darts": "star", "tricks": "orbit", "big": "anchor", "wing": "wings", "trust": "wings", "stars20": "star", "stars60": "laurels", "side": "torch", "fleet": "anchor", "told": "laurels", "again": "sun", "wave12": "shield", "chair": "anchor", "pods": "torch", "hare": "orbit", "line": "shield", "racer": "orbit", "golds": "laurels", "days": "sun", "blue": "compass", "tins": "compass", "alltins": "compass", "friend": "wings", "ladder": "summit", "dark": "star", "peace": "shield", "allpeace": "laurels", "photo": "prism"}
+## Cloth patches: one for coming home from most places, and a few for the squadron.
+const PATCHES := {
+	"lark": {name = "Lark Squadron", what = "Come home from a flight"},
+	"ascent": {name = "Moving up", what = "Finish the first chapter"},
+	"formation": {name = "Three abreast", what = "Win 10 flights without losing a wingmate"},
+	"north": {place = "home"}, "ember": {place = "reef"}, "glacier": {place = "ice"}, "eclipse": {place = "dusk"}, "signal": {place = "quiet"},
+	"tempest": {place = "storm"}, "rings": {place = "rings"}, "canyon": {place = "canyon"}, "haven": {place = "clouds"}, "tidal": {place = "well"},
+}
+
+static func patch_name(id: String) -> String:
+	return PATCHES[id].name if PATCHES[id].has("name") else World.PLACES[PATCHES[id].place].name
+
+static func patch_what(id: String) -> String:
+	return PATCHES[id].what if PATCHES[id].has("what") else "Win a flight there"
+
+## The patch of a place, or nothing.
+static func patch_of(place: String) -> String:
+	for id: String in PATCHES:
+		if PATCHES[id].get("place", "") == place:
+			return id
+	return ""
+
+static func wears(id: String) -> bool:
+	return id in Records.data.patches
+
+## Sews on whatever has been earned by now. Returns what is new, as news for the screen.
+static func sew(c: Campaign, flown := "") -> Array:
+	var got := []
+	var been: Array = [flown] if flown != "" else []
+	if c:
+		for m: String in c.state.done:
+			been.append(Campaign.mission(m).get("place", "home"))
+		if c.chapter() >= 2: got.append("ascent")
+	if not been.is_empty(): got.append("lark")
+	if int(Records.data.totals.get("safe", 0)) >= 10: got.append("formation")
+	for p: String in been:
+		if patch_of(p) != "" and not patch_of(p) in got: got.append(patch_of(p))
+	got = got.filter(func(id: String) -> bool: return not wears(id))
+	Records.data.patches.append_array(got)
+	if not got.is_empty():
+		Records.save()
+	return got.map(func(id: String) -> String: return "patch:" + id)
+
 static func has(id: String) -> bool:
 	return id in Records.data.feats
 

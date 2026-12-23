@@ -18,6 +18,8 @@ func _ready() -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--flags="):
 				c.state.flags.append_array(a.get_slice("=", 1).split(","))
+			elif a.begins_with("--nose="): # the picture on the ship
+				Records.data.nose = a.get_slice("=", 1)
 		var words := spec[k].split("-") # fly-reef-12c-race:reef: a mode, after so many seconds, c for cockpit
 		if words[0] in ["fly", "mission"]: # mission-40-battery-3: the same for the story, from step 3
 			m._robot = true
@@ -172,8 +174,22 @@ func _ready() -> void:
 			"badges":
 				Records.data.feats = ["home", "busy", "busier", "tricks", "told", "blue"]
 				Records.data.totals = {kills = 731, big = 6, safe = 12, tricks = 61}
+				Records.data.patches = ["lark", "north", "glacier"]
 				m.badges()
-				m.cheer(["busier"])
+				m.cheer(["busier"] if words.size() < 2 else ["patch:glacier"])
+				if words.size() > 1: # badges-patch_rings
+					await get_tree().process_frame
+					m.list("Badges", "", [], m.title) if words[1] == "none" else (m.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == words[1].replace("_", " "))[0] as Button).grab_focus()
+			"nose": # nose-koi-swift
+				Records.data.nose = words[1]
+				c.state.ships.append(words[2])
+				c.state.ship = words[2]
+				c.finish("haulers")
+				m.hangar("nose")
+			"speak": # speak-0-1, a call with one line for each look
+				m.hangar()
+				m.menu.visible = false
+				Call.open(m.ui, [[["Captain Adeyemi", "Ines", "Tobin"][int(words[1])], ["We should talk about supper plans.", "Hold your fire and stay close to me.", "Well done, everybody is home."][int(words[2])]]])
 			"lit": # a ship in other colours
 				Records.data.feats = Feats.ALL.keys()
 				Records.data.light = words[1]

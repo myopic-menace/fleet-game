@@ -17,6 +17,7 @@ var _hints_shown := {}
 var _t := 0.0
 var card := ""
 var card_note := ""
+var card_patch: Texture2D
 var _told := 0.0 # seconds left of the word about the checkpoint
 var _goal := ""
 var _shown_points := 0.0
@@ -168,6 +169,8 @@ func _card(s: Vector2) -> void:
 	draw_rect(Rect2(at + Vector2(0, 16), Vector2(wide * (1.0 - pow(1.0 - clampf(t / 1.3, 0.0, 1.0), 3.0)), 2.0)), Color(BLUE, a))
 	text(at + Vector2((1.0 - clampf(t / 0.7, 0.0, 1.0)) * -14.0, 0), card, 52, Color(INK, a), HORIZONTAL_ALIGNMENT_LEFT, bold)
 	text(at + Vector2(1, 46), card_note, 22, Color(GOLD, a))
+	if card_patch:
+		draw_texture_rect(card_patch, Rect2(at + Vector2(0, -186), Vector2(124, 124)), false, Color(1, 1, 1, a))
 
 func _wheel(pl: Player, mid: Vector2) -> void:
 	draw_circle(mid, 74, Color(0.015, 0.05, 0.1, 0.72), true, -1.0, true)
@@ -449,7 +452,7 @@ func _radio(s: Vector2) -> void:
 		var box := Rect2(s.x * 0.5 - wide * 0.5 - 24 - 104, y - 26, 94, 94)
 		draw_rect(box.grow(2), Color(FOE if r.who == "Raider leader" else BLUE, 0.7 * a))
 		if a > 0.6:
-			Faces.draw(self, box, r.who, _t, Faces.voice())
+			Faces.draw(self, box, r.who, _t, Faces.voice(), Faces.mood(r.line, not battle.theirs().is_empty()))
 	if r.who != "":
 		text(Vector2(s.x * 0.5, y), r.who, 18, Color(FOE if r.who == "Raider leader" else BLUE, a), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	for k in rows.size():

@@ -20,7 +20,7 @@ class Panel_ extends Control:
 			1:
 				var r: Dictionary = battle.radio[0] if not battle.radio.is_empty() else {}
 				if not r.is_empty() and Faces.known(r.who):
-					Faces.call_screen(self, Rect2(Vector2.ZERO, size), r.who, _t, Faces.voice(), bold, 24)
+					Faces.call_screen(self, Rect2(Vector2.ZERO, size), r.who, _t, Faces.voice(), bold, 24, Faces.mood(r.line, not battle.theirs().is_empty()))
 					Gauges.radar(self, battle, Vector2(52, 52), 42.0, true) # still there, small
 				else:
 					Gauges.radar(self, battle, size * 0.5, size.y * 0.45, false)
