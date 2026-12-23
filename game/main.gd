@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.4.0"
+const VERSION := "0.5.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -51,6 +51,8 @@ func _ready() -> void:
 			_kept.stage = int(a.get_slice("=", 1))
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
+		elif a.begins_with("--flags="): # pretend these story choices were made
+			_kept.flags = a.get_slice("=", 1).split(",")
 		elif a.begins_with("--mode="): # such as siege, race:reef, daily:2026-12-25, run:fight:5
 			_kept.mode = a.get_slice("=", 1)
 	Records.open()
@@ -183,6 +185,9 @@ func map() -> void:
 	if campaign.state.asked != "":
 		_ask()
 		return
+	if campaign.ended() and not "end_seen" in campaign.state.flags:
+		_ending()
+		return
 	var m := FleetMap.new()
 	m.campaign = campaign
 	_enter(m)
@@ -208,7 +213,7 @@ func map() -> void:
 	menu.add_child(m.pills)
 	m.pills.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_back = title
-	_corner(Vector2(40, 26), "The Blue Reach", 34)
+	_corner(Vector2(40, 26), "Chapter " + ["one", "two", "three"][campaign.chapter() - 1], 34)
 	_corner(Vector2(40, 68), "%d parts" % campaign.state.parts, 20, Hud.GOLD)
 	var about := _corner(Vector2(40, 0), "", 21)
 	about.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -236,7 +241,7 @@ func map() -> void:
 		row.add_child(_button(it[0], it[1]))
 	var first: Button = m.first()
 	if first == null:
-		about.text = "That is the story so far. The next chapter comes with an update."
+		about.text = "The story is told. The simulator is always open, and a new game can go another way." if campaign.ended() else "That is the story so far. The next chapter comes with an update."
 		first = row.get_child(0)
 	first.grab_focus.call_deferred()
 
@@ -292,6 +297,21 @@ func _ask() -> void:
 	box.add_theme_constant_override("separation", 12)
 	box.offset_top = 240
 	_call = Call.open(menu, [q.say], true)
+
+## The last words, over the lights of the Reach, and then the names of everybody who flew.
+func _ending() -> void:
+	battle_off()
+	world.go("home")
+	show_title_view()
+	_close()
+	Sound.music("deep")
+	_call = Call.open(ui, campaign.ending())
+	_call.done.connect(func() -> void:
+		campaign.state.flags.append("end_seen")
+		campaign.save()
+		Sound.sting("win")
+		var lines := [["Missions flown", str(campaign.state.flown)], ["Ships in the hangar", str(campaign.state.ships.size())], ["Crew", ", ".join(campaign.state.people)]]
+		_menu("The end", "Thank you for flying.", [["The simulator", sim.open], ["Back to the map", map], ["Main menu", title]], title, lines))
 
 func _answer(i: int) -> void:
 	campaign.answer(i)
@@ -455,6 +475,8 @@ func start(from: int, keep := {}) -> void:
 	battle.stage = from as Battle.Stage
 	var id: String = _kept.get("sortie", flying)
 	var c := Campaign.new() if _kept.has("sortie") else campaign
+	if _kept.has("sortie"):
+		c.state.flags.append_array(Array(_kept.get("flags", [])))
 	if not mode.is_empty():
 		world.go(mode.place, mode.get("carrier", true))
 		battle.mode = mode
@@ -480,7 +502,7 @@ func start(from: int, keep := {}) -> void:
 		battle.sortie.campaign = c
 		battle.sortie.begin_at(keep.get("step", 0))
 		battle.add_child(battle.sortie)
-		battle.crew = c.crew()
+		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
 		battle.fit = c.fit()
 	if not keep.is_empty():
 		battle.stats = keep.stats

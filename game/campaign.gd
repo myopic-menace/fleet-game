@@ -69,6 +69,21 @@ func open() -> Array[String]:
 			found.append(id)
 	return found
 
+## Which chapter the map shows: the newest one reached.
+func chapter() -> int:
+	var c := 1
+	for id: String in state.done + open():
+		c = maxi(c, int(mission(id).get("chapter", 1)))
+	return c
+
+## What is said at the very end, put together from what you decided on the way.
+func ending() -> Array:
+	var lines := []
+	for part: Dictionary in story().get("endings", []):
+		if allows(part.get("if", [])):
+			lines.append_array(part.lines)
+	return lines
+
 func ended() -> bool:
 	return state.asked == "" and allows(story().ends)
 

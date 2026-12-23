@@ -257,6 +257,13 @@ func rooms() -> void:
 			m.campaign.answer(0)
 	m.map()
 	await frames(12)
+	check(m.room == null and is_instance_valid(m._call), "the story ends with a few last words")
+	for i in m.campaign.ending().size():
+		await press(JOY_BUTTON_A)
+	await frames(12)
+	check(m.menu != null and get_viewport().gui_get_focus_owner().text == "The simulator", "then the names")
+	m.map()
+	await frames(12)
 	check(m.room is FleetMap and get_viewport().gui_get_focus_owner() != null, "the map still works when everything is flown")
 	for u in Campaign.UPGRADES:
 		m.campaign.state.levels[u] = 3

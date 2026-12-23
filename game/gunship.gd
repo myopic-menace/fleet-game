@@ -22,6 +22,7 @@ class Core extends Target:
 	func take_hit(damage: float, at: Vector3, _from: Target) -> void:
 		ship.hurt(damage, at)
 
+var shape := {} # another model, with its own posts, guns and strength
 var battle: Battle
 var vel := Vector3.ZERO
 var hull := 1100.0
@@ -33,9 +34,16 @@ var open := false
 var dying := -1.0
 var _angle := 0.0
 var _boom := 0.0
+var _size := 1.0
+var _glows: Array[Node3D] = []
+var _lights := 0
 
 func _ready() -> void:
-	var m: Node3D = preload("res://models/gunship.glb").instantiate()
+	hull = shape.get("hull", hull)
+	hull_max = hull
+	var m: Node3D = load("res://models/%s.glb" % shape.get("model", "gunship")).instantiate()
+	_size = shape.get("size", 1.0)
+	m.scale = Vector3.ONE * _size
 	ShipMaterials.dress(m, 70.0, 15.0, 1.6)
 	add_child(m)
 	var body := AnimatableBody3D.new()
@@ -45,13 +53,19 @@ func _ready() -> void:
 	add_child(body)
 	for n: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
 		if String(n.name).begins_with("glow"):
+			_glows.append(n)
 			continue
 		var cs := CollisionShape3D.new()
 		var sh := n.mesh.create_trimesh_shape()
+		if _size != 1.0:
+			var faces := sh.get_faces()
+			for i in faces.size():
+				faces[i] *= _size
+			sh.set_faces(faces)
 		sh.backface_collision = true
 		cs.shape = sh
 		body.add_child(cs)
-	for at in NODES:
+	for at: Vector3 in _spots("posts", NODES):
 		var p := _part("Shield post", at, 9.0, 150.0)
 		p.post = true
 		p.ball = preload("res://models/shield_node.glb").instantiate()
@@ -61,7 +75,7 @@ func _ready() -> void:
 		var up: Vector3 = Vector3(at.x, at.y if absf(at.x) < 1.0 else 0.0, 0).normalized()
 		p.ball.basis = Basis(Quaternion(Vector3.UP, up)).scaled(Vector3.ONE * 0.9)
 		posts.append(p)
-	for at in TURRETS:
+	for at: Vector3 in _spots("guns", TURRETS):
 		var t := _part("Turret", at, 5.0, 60.0)
 		t.on_map = false
 		turrets.append(t)
@@ -69,10 +83,18 @@ func _ready() -> void:
 	(core as Core).ship = self
 	core.battle = battle
 	core.team = 1
-	core.label = "Gunship"
-	core.radius = 26.0
+	core.label = shape.get("name", "Gunship")
+	core.radius = shape.get("core", 26.0)
 	core.hittable = false
 	add_child(core)
+
+## Where on its circle beside the carrier it should be. Bigger ships keep further away.
+func _beside(a: float) -> Vector3:
+	var far := 1.0 + (_size - 1.0) * 0.7
+	return Vector3(-620.0 * cos(a) * far, 90.0 + 40.0 * sin(a * 1.7), -260.0 - 420.0 * sin(a)) + Vector3(0, 60, -200) * (_size - 1.0)
+
+func _spots(key: String, other: Array) -> Array:
+	return shape[key].map(func(a: Array) -> Vector3: return Sortie.v(a) * _size) if shape.has(key) else other
 
 func _part(title: String, at: Vector3, r: float, hp: float) -> Part:
 	var p := Part.new()
@@ -99,7 +121,12 @@ func part_lost(p: Part) -> void:
 		battle.targets.append(core)
 		battle.gunship_open()
 	elif p.post:
-		battle.say("Ines", ["That's one post down.", "Halfway through its shield.", "One post left."][clampi(3 - posts_left(), 0, 2)])
+		if posts_left() == 1:
+			battle.say("Ines", "One post left.")
+		elif posts_left() == posts.size() / 2:
+			battle.say("Ines", "Halfway through its shield.")
+		elif posts_left() == posts.size() - 1:
+			battle.say("Ines", "That's one post down.")
 
 func body_hit(damage: float, at: Vector3, _by: Target, mine: bool) -> void:
 	if dying >= 0.0:
@@ -124,10 +151,22 @@ func hurt(damage: float, at: Vector3) -> void:
 			t.alive = false
 		battle.gunship_dying()
 
+## No fire for this one. Its lamps go out one after another, and it drifts.
+func _fall_asleep() -> void:
+	_boom -= get_physics_process_delta_time()
+	if _boom <= 0.0 and _lights < _glows.size():
+		_boom = 0.45
+		_glows[_lights].visible = false
+		_lights += 1
+		Sound.at("beacon", global_position, 2.0, maxf(1.1 - _lights * 0.05, 0.4))
+	if dying > 7.0 and _lights >= _glows.size():
+		set_physics_process(false)
+		battle.gunship_gone()
+
 func _physics_process(dt: float) -> void:
 	# a slow circle beside the carrier
 	_angle += dt * 0.022
-	var want := Vector3(-620.0 * cos(_angle), 90.0 + 40.0 * sin(_angle * 1.7), -260.0 - 420.0 * sin(_angle))
+	var want := _beside(_angle)
 	vel = vel.lerp((want - position).limit_length(28.0), 1.0 - exp(-0.8 * dt))
 	if dying < 0.0:
 		position += vel * dt
@@ -135,6 +174,9 @@ func _physics_process(dt: float) -> void:
 		position += vel * dt * 0.4
 		rotate_object_local(Vector3(0.3, 0.1, 1).normalized(), dt * 0.05 * dying)
 		dying += dt
+		if shape.get("sleeps", false):
+			_fall_asleep()
+			return
 		_boom -= dt
 		if _boom <= 0.0:
 			_boom = randf_range(0.16, 0.42)
@@ -170,7 +212,7 @@ func _physics_process(dt: float) -> void:
 			aim = near.pick_random() if not near.is_empty() else null
 		var from := t.global_position
 		if aim and aim.alive and from.distance_to(aim.global_position) < 850.0:
-			var out := (global_basis * (Vector3(0, signf(t.position.y), 0)))
+			var out := (global_basis * (Vector3(0, signf(t.position.y), 0) if absf(t.position.y) > 5.0 else Vector3(signf(t.position.x), 0, 0)))
 			var to := aim.global_position + aim.vel * (from.distance_to(aim.global_position) / Bolts.SPEED) * 0.85 + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 13.0
 			var dir := (to - from).normalized()
 			if out.dot(dir) > -0.1:

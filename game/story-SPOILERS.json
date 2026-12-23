@@ -6,7 +6,7 @@
   "Sefa"
  ],
  "ends": [
-  "ring"
+  "lamps|watch|fall"
  ],
  "missions": {
   "morning": {
@@ -15,7 +15,8 @@
    "first": true,
    "parts": 20,
    "at": [-3.1, 1.6, 0.7],
-   "about": "Fly escort for the carrier, and bring everyone home."
+   "about": "Fly escort for the carrier, and bring everyone home.",
+   "chapter": 1
   },
   "battery": {
    "name": "Lights out",
@@ -76,7 +77,8 @@
      "home": true
     }
    ],
-   "at": [-2.0, -1.1, 1.1]
+   "at": [-2.0, -1.1, 1.1],
+   "chapter": 1
   },
   "haulers": {
    "name": "Three slow ships",
@@ -145,7 +147,8 @@
      "home": true
     }
    ],
-   "at": [0.1, 1.2, 0.6]
+   "at": [0.1, 1.2, 0.6],
+   "chapter": 1
   },
   "pods": {
    "name": "Every last pod",
@@ -213,7 +216,8 @@
      }
     ]
    },
-   "at": [2.0, 2.0, 0.8]
+   "at": [2.0, 2.0, 0.8],
+   "chapter": 1
   },
   "boneyard": {
    "name": "The quiet place",
@@ -256,7 +260,8 @@
      "home": true
     }
    ],
-   "at": [0.6, -2.6, 1.5]
+   "at": [0.6, -2.6, 1.5],
+   "chapter": 1
   },
   "lantern": {
    "name": "Where they go",
@@ -328,7 +333,8 @@
      }
     ]
    },
-   "at": [2.7, -0.4, 0.9]
+   "at": [2.7, -0.4, 0.9],
+   "chapter": 1
   },
   "ring": {
    "name": "Hold the ring",
@@ -394,7 +400,1312 @@
      "home": true
     }
    ],
-   "at": [3.4, -2.7, 1.5]
+   "at": [3.4, -2.7, 1.5],
+   "chapter": 1
+  },
+  "clouds": {
+   "name": "Below the rim",
+   "kind": "skim",
+   "chapter": 2,
+   "place": "canyon",
+   "needs": [
+    "ring"
+   ],
+   "parts": 25,
+   "at": [-2.9, -1.6, 0.7],
+   "about": "An old signal is coming from the canyons of the red planet.",
+   "start": "canyon:8:70",
+   "face": "canyon:16:50",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "There is a signal down there, older than our maps. Stay below the rim. Something up here is switching things off."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Tobin", "Low and fast. My two best qualities."],
+     "goal": "Follow the canyon, below the rim",
+     "skim": [
+      "canyon:20:40",
+      "canyon:32:40",
+      "canyon:44:40",
+      "canyon:56:40",
+      "canyon:68:40",
+      "canyon:80:40",
+      "canyon:92:40",
+      "canyon:104:40",
+      "canyon:116:40",
+      "canyon:128:40",
+      "canyon:140:40",
+      "canyon:152:40",
+      "canyon:164:40",
+      "canyon:176:40"
+     ],
+     "alarm": {
+      "kind": "wasp",
+      "count": 8,
+      "at": [300, 500, 600],
+      "sharp": 0.45,
+      "label": "Tidier"
+     }
+    },
+    {
+     "say": ["Ines", "There. A relay mast, and still warm. It has been talking to itself for a very long time."],
+     "wait": 6.5,
+     "check": true,
+     "music": "deep"
+    },
+    {
+     "goal": "Read the old relay",
+     "scan": {
+      "points": [
+       "canyon:192:75",
+       "canyon:206:60",
+       "canyon:221:80"
+      ],
+      "lines": [
+       ["The Lamplighter", "Good morning. Lane closed. Tidying."],
+       ["The Lamplighter", "Good morning. No answer. Tidying."],
+       ["Ines", "It goes on like that. Every single day, for a hundred and fifty years."]
+      ]
+     }
+    },
+    {
+     "say": ["Ines", "It says good morning every time. And then it waits exactly one minute for an answer."],
+     "wait": 7
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "We have company! Small ones! They are trying to unscrew me!"],
+     "goal": "Shake off the machines",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": [900, 400, 900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": [-900, 500, 900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [0, 600, -1400],
+       "sharp": 0.45,
+       "label": "Tidier"
+      }
+     ]
+    },
+    {
+     "music": "calm",
+     "say": ["Captain Adeyemi", "Tidying. It is not angry with us, Lark One. It thinks we are litter."],
+     "wait": 7
+    }
+   ]
+  },
+  "rivals": {
+   "name": "The price of a heart",
+   "kind": "giant",
+   "chapter": 2,
+   "place": "dusk",
+   "needs": [
+    "clouds"
+   ],
+   "parts": 35,
+   "ship": "anvil",
+   "at": [-1.2, 0.9, 1.2],
+   "about": "Not every raider flies like their leader. Some of them want the station for themselves.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [760, 60, -620],
+     "turn": 35,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "A gunship is on its way to Hollow Station. It wants the core, and it will not be leaving anybody in pods."],
+     "wait": 7
+    },
+    {
+     "say": ["Rook", "That is my old second in command. We disagreed about pods. My name is Rook, by the way. You have earned that much."],
+     "wait": 8
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "Here they come. Between them and those windows, please."],
+     "goal": "Defend the station",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [-1500, 200, -700],
+       "sharp": 0.45
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-1400, 400, 900],
+       "sharp": 0.45
+      },
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [200, 500, 1500],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "check": true,
+     "say": ["Rook", "The big one is next. Its shield posts are welded on badly. I should know. I welded them."],
+     "wait": 6
+    },
+    {
+     "giant": true
+    },
+    {
+     "if": [
+      "core_given"
+     ],
+     "say": ["Rook", "Twice now, Lark One. Somebody has painted your ship on a school wall. The wings are wrong."],
+     "wait": 7
+    },
+    {
+     "if": [
+      "core_kept"
+     ],
+     "say": ["Rook", "You owed us nothing, and you came anyway. I will remember both of those things."],
+     "wait": 7
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "wait": 1.5
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  "letters": {
+   "name": "Two hundred bags of post",
+   "kind": "escort",
+   "chapter": 2,
+   "place": "ice",
+   "needs": ["clouds", "core_given"],
+   "parts": 25,
+   "at": [-0.6, -1.7, 0.8],
+   "about": "Four haulers of flour, medicine and letters, for a place that was not supposed to exist.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Four haulers for Hollow Station. Flour, medicine, and two hundred bags of post. Some of it is twenty years late."],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "say": ["Tobin", "One of those bags is mine. I wrote to my cousin. So nobody dents bag number nine."],
+     "goal": "Protect the haulers",
+     "escort": {
+      "count": 4,
+      "keep": 2,
+      "path": [
+       [-1400, 420, -900],
+       [-300, 470, -1300],
+       [900, 440, -1100],
+       [1800, 480, 100]
+      ],
+      "waves": [
+       {
+        "when": 6,
+        "kind": "wasp",
+        "count": 7,
+        "at": [600, 700, -2300],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "when": 22,
+        "kind": "raider",
+        "count": 3,
+        "at": [1900, 500, -1500],
+        "sharp": 0.45
+       },
+       {
+        "when": 38,
+        "kind": "wasp",
+        "count": 8,
+        "at": [1300, 100, 900],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "when": 52,
+        "kind": "lancer",
+        "count": 2,
+        "at": [2000, 700, -300],
+        "sharp": 0.45
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Tobin", "Delivered! She says my handwriting has not improved. She is alive. Did I say that first? She is alive!"],
+     "wait": 8
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  "medicine": {
+   "name": "Before it warms up",
+   "kind": "race",
+   "chapter": 2,
+   "place": "ice",
+   "needs": ["clouds", "core_kept"],
+   "parts": 25,
+   "at": [-0.6, -1.7, 0.8],
+   "about": "A box of medicine that spoils in minutes, and a station that needs it.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "The core I would not send. This I will. Medicine for Hollow Station, and it has to stay cold. Go."],
+     "wait": 6
+    },
+    {
+     "say": ["Tobin", "My cousin might be on that station. No pressure. Actually, some pressure."],
+     "goal": "Carry the medicine across the ice",
+     "beacons": [
+      [300, 120, -900],
+      [800, 220, -1250],
+      [1300, 120, -900],
+      [1500, 260, -300],
+      [1100, 160, 300],
+      [700, 60, 800],
+      [100, 200, 1150],
+      [-500, 120, 900],
+      [-1000, 220, 450],
+      [-1300, 320, -200],
+      [-900, 420, -800],
+      [-300, 320, -1150]
+     ],
+     "seconds": 34,
+     "back": 5.2
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Ines", "Little machines, dead ahead. They want the box. They are not getting the box."],
+     "goal": "Protect the medicine",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [-1200, 300, -1300],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [600, 500, -1700],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "lancer",
+       "count": 1,
+       "at": [-1700, 300, 0],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Tobin", "They read me the list of patients. My cousin is on it. She is going to be fine. Give me a second."],
+     "wait": 8
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  "sefa": {
+   "name": "One ship in the dark",
+   "kind": "rescue",
+   "chapter": 2,
+   "place": "storm",
+   "needs": [
+    "letters|medicine"
+   ],
+   "parts": 25,
+   "people": "Sefa",
+   "at": [1.0, -0.5, 1.4],
+   "about": "A hauler has stopped answering at the edge of the storm.",
+   "steps": [
+    {
+     "say": ["Sefa", "This is the hauler Long Patience. Our lights went out. Then our engine. It folded the cables first, very politely."],
+     "wait": 7
+    },
+    {
+     "say": ["Captain Adeyemi", "Her crew is in the pods, and the storm is moving them. Quickly now."],
+     "wait": 4.5
+    },
+    {
+     "goal": "Pick up the pods",
+     "rescue": {
+      "seconds": 78,
+      "keep": 4,
+      "pods": [
+       [500, 100, -900],
+       [1100, 300, -600],
+       [1300, 100, 300],
+       [600, 250, 1000],
+       [-400, 150, 1100],
+       [-1100, 250, 300]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Sefa", "I am the last one. And I brought my own guns, if somebody has a ship to put around them."],
+     "goal": "Cover the pods",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [-1500, 200, -600],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "warden",
+       "count": 1,
+       "at": [-1500, 320, -700],
+       "sharp": 0.4,
+       "label": "Overseer"
+      },
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [1400, 300, -900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [300, 500, 1600],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "music": "calm",
+     "say": ["Captain Adeyemi", "We have a ship, Captain Sefa. Welcome aboard."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  "words": {
+   "name": "Pieces of a word",
+   "kind": "explore",
+   "chapter": 2,
+   "place": "quiet",
+   "needs": [
+    "sefa"
+   ],
+   "parts": 25,
+   "at": [2.2, 1.3, 1.0],
+   "about": "The old wrecks may still know what it is waiting to hear.",
+   "steps": [
+    {
+     "say": ["Ines", "It says good morning, and it waits for an answer. So somebody once knew the answer. These ships are old enough."],
+     "wait": 7.5
+    },
+    {
+     "goal": "Search the old ships",
+     "scan": {
+      "points": [
+       [-700, 80, -900],
+       [-1300, 200, -500],
+       [-900, -120, 700],
+       [400, 260, 1300],
+       [1500, 150, 400]
+      ],
+      "lines": [
+       ["Ines", "A pilot's card. It says: good morning. That much we had."],
+       ["Ines", "Here is a bit more. Keeper of the lane."],
+       ["Sefa", "My grandmother used to say that one. The road is open."],
+       ["Ines", "And the last line. And we are glad of your light."],
+       ["Ines", "That is all of it. Somebody taught it to say good morning, and then nobody said it back."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 4
+    },
+    {
+     "music": "battle",
+     "say": ["Tobin", "It noticed us reading! Lots of little ones, and something bigger!"],
+     "goal": "Get the words home",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [900, 300, -1500],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "warden",
+       "count": 1,
+       "at": [950, 360, -1550],
+       "sharp": 0.4,
+       "label": "Overseer"
+      },
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [-1500, 200, 900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [1600, 300, 900],
+       "sharp": 0.5,
+       "label": "Cutter"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "Learn it by heart, Ines. You may only get to say it once."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  "hello": {
+   "name": "Good morning",
+   "kind": "sneak",
+   "chapter": 2,
+   "place": "dusk",
+   "needs": [
+    "words"
+   ],
+   "parts": 30,
+   "at": [3.0, -1.9, 1.5],
+   "about": "It has stopped moving. We know where it is, and we know what to say.",
+   "scene": [
+    {
+     "model": "colossus",
+     "at": [300, 160, -1750],
+     "turn": 200,
+     "size": 2.2,
+     "balls": [
+      [0, 0, -90, 70],
+      [0, 0, 60, 70],
+      [0, 0, 180, 55],
+      [0, 0, 290, 35]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "There it is. Nobody fires. Nobody even hums. Fly in slowly, and let Ines do the talking."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Go closer without waking it",
+     "sneak": {
+      "path": [
+       [200, 100, -700],
+       [-250, 220, -950],
+       [-500, 320, -1300],
+       [-350, 260, -1700]
+      ],
+      "eyes": [
+       [60, 330, -900],
+       [-560, 130, -1080],
+       [-200, 470, -1400]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "Hold it in view",
+     "scan": {
+      "points": [
+       [-60, 190, -1650]
+      ],
+      "lines": [
+       ["Ines", "Good morning, keeper of the lane. The road is open, and we are glad of your light."]
+      ]
+     }
+    },
+    {
+     "wait": 11,
+     "goal": ""
+    },
+    {
+     "say": ["The Lamplighter", "Good morning."],
+     "wait": 5
+    },
+    {
+     "say": ["The Lamplighter", "You are late."],
+     "wait": 5
+    },
+    {
+     "say": ["Ines", "It answered. Captain, it answered me."],
+     "wait": 5
+    },
+    {
+     "say": ["The Lamplighter", "Lane has company. Good. This station does not answer. This station is litter. Tidying tomorrow."],
+     "wait": 8
+    },
+    {
+     "say": ["Ines", "No. No, that is not litter. There are people in there!"],
+     "wait": 5
+    },
+    {
+     "say": ["Captain Adeyemi", "Come home, Lark One. We have one day."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Ines", "It is one old machine, doing as it was told. If we tell the whole Reach, they will come to help. They will also bring guns. Who do we tell?"],
+    "options": [
+     {
+      "name": "Tell everyone",
+      "flags": "told_all"
+     },
+     {
+      "name": "Tell only the captain",
+      "flags": "told_few",
+      "parts": 30
+     }
+    ]
+   }
+  },
+  "away": {
+   "name": "Everybody out",
+   "kind": "escort",
+   "chapter": 3,
+   "place": "dusk",
+   "needs": [
+    "hello"
+   ],
+   "parts": 25,
+   "at": [-2.6, 1.0, 0.8],
+   "about": "Four thousand people need to be somewhere else by tomorrow.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [760, 60, -620],
+     "turn": 35,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "The children go first. Four haulers, and every seat is taken. This is the one that counts."],
+     "wait": 6
+    },
+    {
+     "if": [
+      "told_all"
+     ],
+     "say": ["Sefa", "Half the haulers in the Reach heard you, Lark One. They came. I have never seen so many kettles in one place."],
+     "wait": 7,
+     "friends": {
+      "count": 2,
+      "at": [900, 200, -1300],
+      "label": "Hauler guard"
+     }
+    },
+    {
+     "if": [
+      "told_few"
+     ],
+     "say": ["Rook", "It is only us, then. My pilots know these children by name. They will fly well."],
+     "wait": 7,
+     "friends": {
+      "count": 2,
+      "at": [900, 200, -1300],
+      "label": "Rook's pilot"
+     }
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "It has seen us. Machines on both sides!"],
+     "goal": "Protect the haulers",
+     "escort": {
+      "count": 4,
+      "keep": 3,
+      "path": [
+       [-1300, 430, -1500],
+       [-200, 470, -1200],
+       [1100, 450, -1300],
+       [2000, 480, -300]
+      ],
+      "waves": [
+       {
+        "when": 5,
+        "kind": "wasp",
+        "count": 7,
+        "at": [400, 800, -2300],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "when": 20,
+        "kind": "warden",
+        "count": 1,
+        "at": [1900, 500, -1700],
+        "sharp": 0.4,
+        "label": "Overseer"
+       },
+       {
+        "when": 21,
+        "kind": "wasp",
+        "count": 7,
+        "at": [1900, 400, -1600],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "when": 38,
+        "kind": "lancer",
+        "count": 2,
+        "at": [1700, 300, 900],
+        "sharp": 0.5,
+        "label": "Cutter"
+       },
+       {
+        "when": 50,
+        "kind": "wasp",
+        "count": 8,
+        "at": [2200, 600, -1200],
+        "sharp": 0.45,
+        "label": "Tidier"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Rook", "All four are through. The rest of us are staying. Somebody has to keep the kettle on."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  "night": {
+   "name": "The long night",
+   "kind": "hold",
+   "chapter": 3,
+   "place": "dusk",
+   "needs": [
+    "away"
+   ],
+   "parts": 40,
+   "at": [-0.4, -1.0, 1.2],
+   "about": "It is coming to tidy up. Everyone we have ever helped is standing in the way.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [760, 60, -620],
+     "turn": 35,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "All ships, this is the carrier. Behind us is Hollow Station. In front of us is a machine that does not know better. Nobody passes."],
+     "wait": 8.5
+    },
+    {
+     "friends": {
+      "count": 3,
+      "at": [-900, 200, -1200],
+      "label": "Rook's pilot"
+     },
+     "say": ["Rook", "Rook, with everyone who can still hold a stick. Good evening, Captain."],
+     "wait": 5.5
+    },
+    {
+     "if": [
+      "wick_stayed"
+     ],
+     "say": ["Wick", "I used to be on the other side of this. I like the view better from here."],
+     "wait": 5.5
+    },
+    {
+     "if": [
+      "wick_home"
+     ],
+     "say": ["Wick", "Lark One, it is Wick. You sent me home, remember? I brought eleven friends."],
+     "wait": 6,
+     "friends": {
+      "count": 2,
+      "at": [-700, 300, 1300],
+      "label": "Wick's friend"
+     }
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "First wave. There are a lot of them."],
+     "goal": "Hold the line",
+     "hold": {
+      "seconds": 70,
+      "every": 13,
+      "most": 11,
+      "waves": [
+       {
+        "kind": "wasp",
+        "count": 7,
+        "at": [1500, 200, -900],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "kind": "wasp",
+        "count": 7,
+        "at": [-1600, 100, 200],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "kind": "bomber",
+        "count": 2,
+        "at": [-1500, 250, -900],
+        "sharp": 0.4,
+        "label": "Cutter"
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [300, 600, 1500],
+        "sharp": 0.5
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "grand",
+     "come": {
+      "model": "colossus",
+      "at": [-1500, 330, -1500],
+      "turn": 40,
+      "size": 2.4,
+      "balls": [
+       [0, 0, -90, 70],
+       [0, 0, 60, 70],
+       [0, 0, 180, 55],
+       [0, 0, 290, 35]
+      ]
+     }
+    },
+    {
+     "say": ["The Lamplighter", "Good evening. Please stand clear. Tidying."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Captain Adeyemi", "We are standing exactly where we mean to stand."],
+     "goal": "Hold the line",
+     "hold": {
+      "seconds": 95,
+      "every": 11,
+      "most": 13,
+      "waves": [
+       {
+        "kind": "wasp",
+        "count": 8,
+        "at": [-1500, 300, -1000],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "kind": "warden",
+        "count": 1,
+        "at": [-1450, 360, -1000],
+        "sharp": 0.4,
+        "label": "Overseer"
+       },
+       {
+        "kind": "bomber",
+        "count": 2,
+        "at": [-1600, 250, -700],
+        "sharp": 0.45,
+        "label": "Cutter"
+       },
+       {
+        "kind": "wasp",
+        "count": 8,
+        "at": [1500, 200, 900],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [-1300, 600, -1400],
+        "sharp": 0.55
+       },
+       {
+        "kind": "bomber",
+        "count": 3,
+        "at": [1600, 100, -300],
+        "sharp": 0.45,
+        "label": "Cutter"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "say": ["Ines", "They stopped. All of them, at once. And its front is open. I think it is asking somebody in."],
+     "wait": 8
+    },
+    {
+     "if": [
+      "told_all"
+     ],
+     "say": ["Sefa", "The whole Reach is holding its breath, Lark One."],
+     "wait": 4.5
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  "inside": {
+   "name": "In at the front door",
+   "kind": "sneak",
+   "chapter": 3,
+   "place": "shaft",
+   "alone": true,
+   "needs": [
+    "night"
+   ],
+   "parts": 20,
+   "at": [1.2, 0.7, 1.6],
+   "about": "Somebody has to go in and say it in person. The door is just wide enough for one.",
+   "start": "shaft:1",
+   "face": "shaft:4",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "One ship. No escort. If I could go for you, I would. Good luck, Lark One."],
+     "wait": 6.5,
+     "music": "deep"
+    },
+    {
+     "goal": "Fly to the heart of it",
+     "through": [
+      "shaft:10",
+      "shaft:16",
+      "shaft:22",
+      "shaft:28",
+      "shaft:34",
+      "shaft:40",
+      "shaft:46",
+      "shaft:52"
+     ]
+    },
+    {
+     "say": ["The Lamplighter", "You came inside. Nobody comes inside."],
+     "wait": 4
+    },
+    {
+     "check": true,
+     "through": [
+      "shaft:58",
+      "shaft:64",
+      "shaft:70",
+      "shaft:76",
+      "shaft:82",
+      "shaft:88",
+      "shaft:94"
+     ]
+    },
+    {
+     "say": ["The Lamplighter", "There were others, once. They said they would be back in the morning. I kept the lamps on for them."],
+     "wait": 4
+    },
+    {
+     "through": [
+      "shaft:100",
+      "shaft:106",
+      "shaft:112",
+      "shaft:118",
+      "shaft:124",
+      "shaft:130",
+      "shaft:136",
+      "shaft:142",
+      "shaft:148"
+     ]
+    },
+    {
+     "goal": "",
+     "say": ["The Lamplighter", "I have counted the mornings. There were fifty-four thousand, seven hundred and eighty-six."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Ines", "It never stopped working. Nobody ever told it that it could."],
+     "wait": 6
+    }
+   ],
+   "ask": {
+    "say": ["The Lamplighter", "I was told to keep the lane clear until I was relieved. I am very tired. Good morning, Lark One. Am I relieved?"],
+    "options": [
+     {
+      "name": "You can rest now",
+      "flags": "rest"
+     },
+     {
+      "name": "The lane is open. Will you keep it?",
+      "flags": "keep"
+     },
+     {
+      "name": "You have to stop",
+      "flags": "stop"
+     }
+    ]
+   }
+  },
+  "lamps": {
+   "name": "Nine lamps",
+   "kind": "race",
+   "chapter": 3,
+   "place": "home",
+   "needs": ["inside", "rest"],
+   "parts": 0,
+   "at": [3.0, -1.1, 1.4],
+   "about": "It wants to see the lights come back on before it sleeps.",
+   "scene": [
+    {
+     "model": "colossus",
+     "at": [-1150, 420, -1650],
+     "turn": 35,
+     "size": 2.2,
+     "balls": [
+      [0, 0, -90, 70],
+      [0, 0, 60, 70],
+      [0, 0, 180, 55],
+      [0, 0, 290, 35]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["The Lamplighter", "I put them out, one by one. I would like to see them lit. Then I will close my eyes."],
+     "wait": 7
+    },
+    {
+     "music": "grand",
+     "say": ["Captain Adeyemi", "You heard the keeper. Nine beacons, Lark One. Light them all."],
+     "goal": "Light the nine beacons",
+     "lamps": [
+      [500, 60, -900],
+      [1000, 160, -1100],
+      [1350, 60, -500],
+      [1100, 120, 200],
+      [700, 60, 800],
+      [0, 160, 1100],
+      [-700, 80, 900],
+      [-1200, 160, 200],
+      [-700, 120, -900]
+     ],
+     "lines": [
+      ["The Lamplighter", "One."],
+      ["The Lamplighter", "Two. That one was always crooked."],
+      ["Tobin", "Three!"],
+      ["The Lamplighter", "Four."],
+      ["Sefa", "Five. Look at that. You can see the whole road."],
+      ["The Lamplighter", "Six. I remember this."],
+      ["Ines", "Seven."],
+      ["The Lamplighter", "Eight."],
+      ["The Lamplighter", "Nine. Oh. It is beautiful, with people in it."]
+     ]
+    },
+    {
+     "check": true,
+     "wait": 6,
+     "goal": ""
+    },
+    {
+     "music": "deep",
+     "say": ["The Lamplighter", "The lane is open. The keeper is relieved. Good night, Lark One."],
+     "wait": 8
+    },
+    {
+     "say": ["Ines", "Good night, keeper. We are glad of your light."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  "watch": {
+   "name": "The night watch",
+   "kind": "hold",
+   "chapter": 3,
+   "place": "dusk",
+   "needs": ["inside", "keep"],
+   "parts": 0,
+   "at": [3.0, -1.1, 1.4],
+   "about": "It said yes. Now others have heard what is inside it, and they want to sell the parts.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [760, 60, -620],
+     "turn": 35,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    },
+    {
+     "model": "colossus",
+     "at": [-1000, 360, -1400],
+     "turn": 40,
+     "size": 2.2,
+     "balls": [
+      [0, 0, -90, 70],
+      [0, 0, 60, 70],
+      [0, 0, 180, 55],
+      [0, 0, 290, 35]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["The Lamplighter", "I will keep the lane. I would like to be told when it is morning. Somebody should tell me every day."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Rook", "My old second has sold the news to every scrap crew in the Reach. They are here for the keeper. All of them."],
+     "wait": 7
+    },
+    {
+     "friends": {
+      "kind": "wasp",
+      "count": 6,
+      "at": [-700, 300, -900],
+      "label": "Tidier"
+     },
+     "say": ["The Lamplighter", "These are mine. They will help. They have been told you are not litter."],
+     "wait": 6
+    },
+    {
+     "music": "grand",
+     "say": ["Tobin", "We are defending the giant lamp. I love this job."],
+     "goal": "Protect the keeper",
+     "hold": {
+      "seconds": 100,
+      "every": 11,
+      "most": 12,
+      "waves": [
+       {
+        "kind": "raider",
+        "count": 4,
+        "at": [1500, 200, -900],
+        "sharp": 0.5
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [1400, 500, 900],
+        "sharp": 0.5
+       },
+       {
+        "kind": "bomber",
+        "count": 2,
+        "at": [-1600, 200, 300],
+        "sharp": 0.45
+       },
+       {
+        "kind": "ace",
+        "count": 1,
+        "at": [300, 600, 1500],
+        "sharp": 0.75
+       },
+       {
+        "kind": "raider",
+        "count": 4,
+        "at": [-1300, 400, 1300],
+        "sharp": 0.5
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "say": ["Ines", "That is their gunship. One more time, everybody."],
+     "wait": 3.5
+    },
+    {
+     "giant": true
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["The Lamplighter", "Lane is clear. Lane is open. Is it morning?"],
+     "wait": 5.5
+    },
+    {
+     "say": ["Ines", "It is. Good morning, keeper."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  "fall": {
+   "name": "Good night",
+   "kind": "giant",
+   "chapter": 3,
+   "place": "dusk",
+   "needs": ["inside", "stop"],
+   "parts": 0,
+   "at": [3.0, -1.1, 1.4],
+   "about": "It will not stop by itself. It has asked us, politely, to help.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [760, 60, -620],
+     "turn": 35,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["The Lamplighter", "I can not stop. I was built very well. You will have to do it. I am sorry for the trouble."],
+     "wait": 8
+    },
+    {
+     "say": ["Captain Adeyemi", "Then we do it quickly, and we do it kindly. All ships, with me."],
+     "wait": 5.5
+    },
+    {
+     "friends": {
+      "count": 3,
+      "at": [-900, 200, -1200],
+      "label": "Rook's pilot"
+     },
+     "wait": 1
+    },
+    {
+     "giant": {
+      "model": "colossus",
+      "name": "The Lamplighter",
+      "hull": 1500,
+      "size": 1.7,
+      "sleeps": true,
+      "core": 80,
+      "wide": 400,
+      "posts": [
+       [113, 37, -76],
+       [-113, 37, -76],
+       [113, -37, -76],
+       [-113, -37, -76],
+       [0, 44, 143],
+       [0, -44, 143]
+      ],
+      "guns": [
+       [85, 3, 40],
+       [-85, 3, 40],
+       [60, 3, 150],
+       [-60, 3, 150],
+       [0, 46, 60],
+       [0, -46, 60],
+       [0, 36, 230],
+       [0, -36, 230]
+      ],
+      "helpers": "wasp",
+      "label": "Tidier"
+     }
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "say": ["The Lamplighter", "Thank you. Lane is clear. Good night."],
+     "wait": 7
+    },
+    {
+     "say": ["Tobin", "It said thank you. Why did it have to say thank you?"],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ]
   }
  },
  "talks": {
@@ -459,6 +1770,181 @@
     ["Captain Adeyemi", "Something stood in front of the stars today. I have asked every ship we know. Nobody has a name for it."],
     ["Captain Adeyemi", "So we will go and ask it ourselves. Soon. Well flown, Lark One."]
    ]
+  },
+  "wick1": {
+   "who": "Wick",
+   "needs": ["wick_stayed", "!lantern"],
+   "lines": [
+    ["Wick", "You kept me. I thought there would be a cell. There is a bunk, and somebody left biscuits on it."],
+    ["Wick", "We take cores, Captain of Larks. We do not take people. Ask me where the cores go, some day."]
+   ]
+  },
+  "relay": {
+   "who": "Ines",
+   "needs": ["clouds", "!rivals"],
+   "lines": [
+    ["Ines", "I played that recording all night. It is not cold, you know. The voice. It sounds hopeful, every time."],
+    ["Ines", "A hundred and fifty years of good mornings."]
+   ]
+  },
+  "rook1": {
+   "who": "Rook",
+   "needs": [
+    "rivals"
+   ],
+   "lines": [
+    ["Rook", "I was a school teacher, before. Physics. Then the heating went."],
+    ["Rook", "You learn what you are good at, when it is cold enough. I turned out to be good at this. I would like to stop."]
+   ]
+  },
+  "cousin2": {
+   "who": "Tobin",
+   "needs": [
+    "letters|medicine"
+   ],
+   "lines": [
+    ["Tobin", "She calls me Toby. Nobody is allowed to call me Toby. She is allowed."],
+    ["Tobin", "She says the whole station hums a tune before bed. Nobody remembers where it came from. It goes: good morning, keeper."]
+   ]
+  },
+  "sefa1": {
+   "who": "Sefa",
+   "needs": [
+    "sefa"
+   ],
+   "lines": [
+    ["Sefa", "Thirty years hauling, and never one shot fired. Then a machine folds my ship up like a napkin."],
+    ["Sefa", "I am not angry at it. You should see how neat the cables were."]
+   ]
+  },
+  "list": {
+   "who": "Captain Adeyemi",
+   "needs": ["words", "!hello"],
+   "lines": [
+    ["Captain Adeyemi", "I owe you something, Lark One. Hollow Station was on a supply list, once. It was struck off to save fuel."],
+    ["Captain Adeyemi", "I signed that paper. I was told the place was empty. I never asked twice. I do now."]
+   ]
+  },
+  "wick2": {
+   "who": "Wick",
+   "needs": ["wick_stayed", "hello"],
+   "lines": [
+    ["Wick", "Rook taught me to read, on that station. Under a lamp we took from a beacon."],
+    ["Wick", "So maybe we started it. Maybe it only wanted its lamps back."]
+   ]
+  },
+  "eve": {
+   "who": "Ines",
+   "needs": ["away", "!night"],
+   "lines": [
+    ["Ines", "Whatever comes tomorrow, I am glad it was your wing I was on."]
+   ]
+  },
+  "tobinnight": {
+   "who": "Tobin",
+   "needs": ["away", "!night"],
+   "lines": [
+    ["Tobin", "I made tea again. For everyone. Four hundred cups. It is still terrible. They drank all of it."]
+   ]
+  },
+  "quiet3": {
+   "who": "Sefa",
+   "needs": ["night", "!inside"],
+   "lines": [
+    ["Sefa", "I had a word with it, on the way back. I said good night. It said it back, straight away. Like it had been waiting."]
+   ]
+  },
+  "last": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "inside"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "You were in there for eleven minutes. I counted every one. Go and finish it, whatever finishing means."]
+   ]
   }
- }
+ },
+ "endings": [
+  {
+   "if": [
+    "lamps"
+   ],
+   "lines": [
+    ["Ines", "It went dark an hour before sunrise. Every beacon on the lane was burning. It would have seen them all."],
+    ["Captain Adeyemi", "We built a tenth lamp, where it sleeps. Ships dip their lights when they pass. Nobody was told to."]
+   ]
+  },
+  {
+   "if": [
+    "watch"
+   ],
+   "lines": [
+    ["Ines", "Every morning, one ship flies out and says the words. There is a list. The list is full for two years."],
+    ["The Lamplighter", "Good morning. Lane is open. Forty-one ships today. I counted them twice, because I liked it."]
+   ]
+  },
+  {
+   "if": [
+    "fall"
+   ],
+   "lines": [
+    ["Ines", "We kept its lamp. It is on the bridge now. It still comes on by itself, a little before dawn."],
+    ["Captain Adeyemi", "I say good morning to it. I do not mind who hears me."]
+   ]
+  },
+  {
+   "if": [
+    "core_given"
+   ],
+   "lines": [
+    ["Rook", "The core you gave us is still running. The school has heating. I have thirty-one students, and none of them can spell."]
+   ]
+  },
+  {
+   "if": [
+    "core_kept"
+   ],
+   "lines": [
+    ["Rook", "Your captain brought the new core in person, and stood in the cold with us until it caught. That was well done."]
+   ]
+  },
+  {
+   "if": [
+    "told_all"
+   ],
+   "lines": [
+    ["Sefa", "The whole Reach came, and nobody quite went home again. There is a market now, where the wrecks used to be."]
+   ]
+  },
+  {
+   "if": [
+    "told_few"
+   ],
+   "lines": [
+    ["Sefa", "Most people will never know how close it was. I tell them anyway. They think I am making it up."]
+   ]
+  },
+  {
+   "if": [
+    "wick_stayed"
+   ],
+   "lines": [
+    ["Wick", "They gave me a call sign. Lark Four. I pretended to have something in my eye."]
+   ]
+  },
+  {
+   "if": [
+    "wick_home"
+   ],
+   "lines": [
+    ["Wick", "I fly the post now. Hollow Station to the carrier, twice a week. I always bring biscuits."]
+   ]
+  },
+  {
+   "lines": [
+    ["Tobin", "Tea? It is better now. I found out you are supposed to take the leaves out."],
+    ["Captain Adeyemi", "Good morning, Lark One. The bay is clear. Take her out gently."]
+   ]
+  }
+ ]
 }

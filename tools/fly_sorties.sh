@@ -5,10 +5,11 @@ set -uo pipefail
 ulimit -f 60000 # a broken script repeats its error every frame; stop before that fills the disk
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
+FLAGS=${FLAGS:-$(grep -o '"flags": "[a-z_]*"' game/story-SPOILERS.json | cut -d'"' -f4 | paste -sd,)} # as if every choice had been made, so that every line is tried
 IDS=("$@"); [ $# -gt 0 ] || mapfile -t IDS < <(python3 -c 'import json;[print(k) for k,m in json.load(open("game/story-SPOILERS.json"))["missions"].items() if "steps" in m]')
 for s in "${IDS[@]}"; do
   mkdir -p "$OUT/h$s"
-  XDG_DATA_HOME="$OUT/h$s" timeout 240 godot --headless --path game --fixed-fps 60 -- --robot "--sortie=$s" > "$OUT/$s.log" 2>&1 &
+  XDG_DATA_HOME="$OUT/h$s" timeout 240 godot --headless --path game --fixed-fps 60 -- --robot "--sortie=$s" "--flags=$FLAGS" > "$OUT/$s.log" 2>&1 &
 done
 wait
 BAD=0

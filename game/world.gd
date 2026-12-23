@@ -11,6 +11,8 @@ const RING := Vector2(184.0, 147.0)
 var env: Environment
 var sun: DirectionalLight3D
 var carrier: Node3D
+var shaft: Shaft # only inside
+var ground: Ground # only where there is a planet right below
 var rocks: Array[Dictionary] = [] # {at, r}
 var _rubble: MultiMesh
 
@@ -99,6 +101,8 @@ const PLACES := {
 		drifts = [[Vector3(-800, 0, -700), Vector3(800, 300, 800)], [Vector3(500, 100, 1000), Vector3(900, 300, 600)]]},
 	"storm": {name = "The Storm Front", sun = Vector3(-0.55, 0.5, 0.6), turn = Vector2(0.42, 0.95), planet = Vector3(-15000, -3000, 9000), radius = 5200.0, spin = Vector3(0.2, 3.1, 0.9), look = "teal", seed = 63, rocks = 150, storm = true, bright = 1.5,
 		drifts = [[Vector3(0, 200, -1200), Vector3(1200, 400, 600)], [Vector3(1100, -100, 500), Vector3(600, 400, 900)]]},
+	"canyon": {name = "Canyon World", sun = Vector3(0.75, 0.42, -0.5), turn = Vector2(0.66, -0.1), warm = 0.45, ground = true, haze = Color(0.3, 0.42, 0.62)},
+	"shaft": {name = "Inside", sun = Vector3(0.2, 0.9, 0.3), turn = Vector2(0, 0), shaft = true, hidden = true}, # only used by the story
 }
 const LOOKS := { # sea, sea, land, land, cloud, air, cover
 	"blue": [Color(0.006, 0.035, 0.09), Color(0.01, 0.08, 0.15), Color(0.05, 0.06, 0.04), Color(0.16, 0.13, 0.09), Color(0.78, 0.82, 0.88), Color(0.18, 0.46, 1.0), 1.0],
@@ -116,8 +120,17 @@ var _sky_mat: ShaderMaterial
 var _bolt := 0.0
 var _bolt_light: OmniLight3D
 
+## Places that have room for the carrier.
+static func open_places() -> Array:
+	return PLACES.keys().filter(func(p: String) -> bool: return not PLACES[p].has("ground") and not PLACES[p].has("hidden"))
+
+## Every place the simulator may use.
+static func all_places() -> Array:
+	return PLACES.keys().filter(func(p: String) -> bool: return not PLACES[p].has("hidden"))
+
 ## Moves everything to another place. Cheap when already there.
 func go(id: String, carrier_there := true) -> void:
+	carrier_there = carrier_there and not PLACES[id].has("ground") and not PLACES[id].has("shaft")
 	if carrier_there != with_carrier:
 		with_carrier = carrier_there
 		carrier.visible = carrier_there
@@ -143,6 +156,27 @@ func _settle() -> void:
 	sun.look_at_from_position(sun_dir, Vector3.ZERO, Vector3.UP)
 	sun.light_color = Color(1.0, 0.94, 0.86).lerp(Color(1.0, 0.66, 0.4), p.get("warm", 0.0))
 	sun.light_energy = 2.6 * (0.8 if p.has("dim") else 1.0)
+	_sky_mat.set_shader_parameter("haze_much", 0.96 if p.has("ground") else 0.0)
+	ground = null
+	shaft = null
+	sun.visible = not p.has("shaft")
+	env.ambient_light_energy = 0.75 if not p.has("shaft") else 0.3
+	_rubble = null
+	env.fog_enabled = p.has("ground")
+	if p.has("ground"):
+		_sky_mat.set_shader_parameter("haze", p.haze)
+		env.fog_light_color = p.haze
+		env.fog_density = 0.00021
+		env.fog_sky_affect = 0.0
+		env.fog_aerial_perspective = 0.35
+		env.fog_sun_scatter = 0.25
+		ground = Ground.new()
+		_here.add_child(ground)
+		return
+	if p.has("shaft"):
+		shaft = Shaft.new()
+		_here.add_child(shaft)
+		return
 	_planet(p)
 	_rocks(p)
 	if p.get("wrecks", false):
@@ -229,12 +263,7 @@ func _rocks(p: Dictionary) -> void:
 	mat.set_shader_parameter("rock_n", preload("res://textures/rock_normal.png"))
 	if p.has("tint"):
 		mat.set_shader_parameter("tint", p.tint)
-	var meshes := _rock_meshes
-	if meshes.is_empty():
-		for i in 5:
-			var s: Node = load("res://models/rock%d.glb" % i).instantiate()
-			meshes.append((s.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
-			s.free()
+	var meshes := rock_meshes()
 	var drifts: Array = p.drifts
 	for i in int(p.rocks):
 		var d: Array = drifts[i % drifts.size()]
@@ -278,6 +307,14 @@ func _rocks(p: Dictionary) -> void:
 	_here.add_child(far)
 	_rubble = mm
 
+static func rock_meshes() -> Array[Mesh]:
+	if _rock_meshes.is_empty():
+		for i in 5:
+			var s: Node = load("res://models/rock%d.glb" % i).instantiate()
+			_rock_meshes.append((s.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
+			s.free()
+	return _rock_meshes
+
 static var _hulls := {}
 static func _rock_shape(which: int, r: float) -> ConvexPolygonShape3D:
 	if not _hulls.has(which):
@@ -294,7 +331,8 @@ func _quality() -> void:
 	env.ssao_enabled = q.ssao
 	env.ssao_radius = 3.0
 	env.ssao_intensity = 1.6
-	_rubble.visible_instance_count = int(500 * q.rocks)
+	if _rubble:
+		_rubble.visible_instance_count = int(500 * q.rocks)
 	sun.directional_shadow_max_distance = q.shadow_far
 
 ## Rough distance from a point to the carrier's hull or ring. Negative means inside.
@@ -329,4 +367,14 @@ func avoid(p: Vector3, ahead: Vector3, margin: float) -> Vector3:
 			var gap: float = off.length() - r.r
 			if gap < margin * 0.6:
 				push += off.normalized() * (1.0 - maxf(gap, 0.0) / (margin * 0.6))
+		if ground:
+			var up := q.y - ground.height(q)
+			if up < margin * 0.55:
+				push += (ground.slope(q) + Vector3.UP * 0.5).normalized() * (1.0 - maxf(up, 0.0) / (margin * 0.55))
+		if shaft:
+			var room := shaft.room(q)
+			if room.gap < margin * 0.45:
+				push += (room.way as Vector3) * (1.0 - maxf(room.gap, 0.0) / (margin * 0.45))
+	if shaft:
+		push += shaft.bars(p + ahead * 0.5, 60.0)
 	return push.limit_length(1.0)
