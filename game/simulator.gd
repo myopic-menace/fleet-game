@@ -96,6 +96,7 @@ func _best(id: String) -> String:
 
 ## A page of choices for one mode. Left and right change a row.
 func setup(id: String, at := "go") -> void:
+	main.picture(null)
 	var k: Dictionary = Modes.KINDS[id]
 	var rows := []
 	var again := func(row: String) -> void: setup(id, row)
