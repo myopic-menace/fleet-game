@@ -36,6 +36,7 @@ var _was := {}
 var _middle := Vector3.ZERO
 var _note_left := 0.0
 var _busy := false
+var _pad := 0 # which controller
 var _shown: Array[Node3D] = []
 
 func _ready() -> void:
@@ -155,21 +156,22 @@ func _keys(a: Key, b: Key) -> float:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
-	var quick := 26.0 * (3.0 if Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_STICK) else 1.0)
+	_pad = maxi(Controls.mine(), 0)
+	var quick := 26.0 * (3.0 if Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(_pad, JOY_BUTTON_LEFT_STICK) else 1.0)
 	var slow := _cam.fov / 60.0
-	var turn := Vector2(_dead(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)), _dead(Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))) * dt * 1.5 * slow + _mouse * 0.0022 * slow * float(Settings.data.mouse)
+	var turn := Vector2(_dead(Input.get_joy_axis(_pad, JOY_AXIS_RIGHT_X)), _dead(Input.get_joy_axis(_pad, JOY_AXIS_RIGHT_Y))) * dt * 1.5 * slow + _mouse * 0.0022 * slow * float(Settings.data.mouse)
 	_mouse = Vector2.ZERO
 	_yaw -= turn.x
 	_tilt = clampf(_tilt - turn.y, -1.5, 1.5)
-	_roll += (_keys(KEY_Z, KEY_X) + float(Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER))) * -dt * 0.7
+	_roll += (_keys(KEY_Z, KEY_X) + float(Input.is_joy_button_pressed(_pad, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_joy_button_pressed(_pad, JOY_BUTTON_LEFT_SHOULDER))) * -dt * 0.7
 	var look := Basis.from_euler(Vector3(_tilt, _yaw, 0))
-	var go := Vector3(_keys(KEY_A, KEY_D) + _dead(Input.get_joy_axis(0, JOY_AXIS_LEFT_X)), 0, _keys(KEY_W, KEY_S) + _dead(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))).limit_length(1.0)
-	var lift := _keys(KEY_Q, KEY_E) + _dead(Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)) - _dead(Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT))
+	var go := Vector3(_keys(KEY_A, KEY_D) + _dead(Input.get_joy_axis(_pad, JOY_AXIS_LEFT_X)), 0, _keys(KEY_W, KEY_S) + _dead(Input.get_joy_axis(_pad, JOY_AXIS_LEFT_Y))).limit_length(1.0)
+	var lift := _keys(KEY_Q, KEY_E) + _dead(Input.get_joy_axis(_pad, JOY_AXIS_TRIGGER_RIGHT)) - _dead(Input.get_joy_axis(_pad, JOY_AXIS_TRIGGER_LEFT))
 	var to := _cam.global_position + (look * go + Vector3.UP * lift) * quick * dt
 	if to.distance_to(_middle) < FAR and _free(_cam.global_position, to):
 		_cam.global_position = to
 	_cam.global_basis = look * Basis(Vector3.BACK, _roll)
-	zoom((float(Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN)) - float(Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_UP))) * dt * 30.0)
+	zoom((float(Input.is_joy_button_pressed(_pad, JOY_BUTTON_DPAD_DOWN)) - float(Input.is_joy_button_pressed(_pad, JOY_BUTTON_DPAD_UP))) * dt * 30.0)
 	var a: CameraAttributesPractical = _cam.attributes
 	a.dof_blur_far_enabled = _blur
 	a.dof_blur_far_distance = _cam.global_position.distance_to(_middle) + 14.0

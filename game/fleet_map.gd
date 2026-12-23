@@ -122,6 +122,8 @@ func _places() -> void:
 			b.focus_entered.connect(func() -> void: looked.emit(id))
 			b.mouse_entered.connect(b.grab_focus)
 			b.set_meta("id", id)
+			b.add_theme_color_override("font_outline_color", Color(0.0, 0.01, 0.025, 0.85))
+			b.add_theme_constant_override("outline_size", 8)
 			pills.add_child(b)
 			_names.append({node = b, at = at})
 		else:
@@ -129,6 +131,8 @@ func _places() -> void:
 			l.text = Campaign.mission(id).name + star_text(campaign.stars(id))
 			l.add_theme_font_size_override("font_size", 18)
 			l.add_theme_color_override("font_color", Color(0.62, 0.8, 0.94, 0.8))
+			l.add_theme_color_override("font_outline_color", Color(0.0, 0.01, 0.025, 0.85)) # the lines of the map run behind it
+			l.add_theme_constant_override("outline_size", 8)
 			pills.add_child(l)
 			_names.append({node = l, at = at})
 	for id: String in campaign.state.done:

@@ -143,6 +143,11 @@ var place := "home"
 var sun_dir := SUN
 var _here: Node3D # everything that changes from place to place
 var _sky_mat: ShaderMaterial
+var visit := 0 # goes up with every flight, so that whoever changed the light puts back only their own
+var _glow := 1.0 # what the sky's reflections were made with
+var _want_glow := 1.0
+var _glow_at := 0
+var _calm := 0.75
 var _bolt := 0.0
 var _bolt_light: OmniLight3D
 
@@ -164,7 +169,9 @@ func go(id: String, carrier_there := true) -> void:
 			b.collision_layer = 1 if carrier_there else 0
 	if ask.is_valid():
 		changed = ask.call()
-	if id == place and _here and _as == changed:
+	visit += 1
+	if id == place and _here and _as == changed and rain == null:
+		_light()
 		return
 	place = id
 	_as = changed
@@ -203,6 +210,7 @@ func let_it_rain(much: float) -> void:
 		_here.add_child(rain)
 	var was: float = rain.mat.get_shader_parameter("much")
 	var haze: Color = PLACES[place].get("haze", Color(0.3, 0.42, 0.62))
+	var shown := [-1.0]
 	var t := create_tween()
 	t.tween_method(func(k: float) -> void:
 		if rain == null:
@@ -214,9 +222,31 @@ func let_it_rain(much: float) -> void:
 			ground.mat.set_shader_parameter("green", k * 0.55)
 		env.fog_density = 0.00021 * (1.0 + k * 2.6)
 		env.fog_light_color = haze.lerp(Color(0.34, 0.4, 0.47), k)
+		if absf(k - shown[0]) < 0.02 and k != much: # each change makes the sky's reflections anew, so not at every frame
+			return
+		shown[0] = k
 		_sky_mat.set_shader_parameter("haze", haze.lerp(Color(0.34, 0.4, 0.47), k))
 		_sky_mat.set_shader_parameter("haze_steep", lerpf(6.5, 0.12, sqrt(k)))
 		_sky_mat.set_shader_parameter("haze_much", lerpf(0.96, 1.0, k)), was, much, 7.0)
+
+## The light of this place, as it was before any mission changed it.
+func _light() -> void:
+	var p: Dictionary = PLACES[place]
+	_glow = p.get("dim", p.get("bright", 1.0))
+	_want_glow = _glow
+	_sky_mat.set_shader_parameter("glow", _glow)
+	RenderingServer.global_shader_parameter_set("sky_flash", 1.0)
+	sun.light_energy = 2.6 * (0.8 if p.has("dim") else 1.0)
+	env.ambient_light_energy = 0.75 if not p.has("shaft") else 0.3
+	_calm = env.ambient_light_energy
+
+func glow() -> float:
+	return _want_glow
+
+## Makes the sky brighter or darker. The view follows at once; the reflections, which are slow to make, a few times a second.
+func set_glow(k: float) -> void:
+	_want_glow = k
+	RenderingServer.global_shader_parameter_set("sky_flash", k / maxf(_glow, 0.01))
 
 func _settle() -> void:
 	var p: Dictionary = PLACES[place]
@@ -229,10 +259,8 @@ func _settle() -> void:
 	_sky_mat.set_shader_parameter("sun_dir", sun_dir)
 	_sky_mat.set_shader_parameter("turn", p.turn)
 	_sky_mat.set_shader_parameter("mix_violet", p.get("violet", 0.0))
-	_sky_mat.set_shader_parameter("glow", p.get("dim", p.get("bright", 1.0)))
 	sun.look_at_from_position(sun_dir, Vector3.ZERO, Vector3.UP)
 	sun.light_color = Color(1.0, 0.94, 0.86).lerp(Color(1.0, 0.66, 0.4), p.get("warm", 0.0))
-	sun.light_energy = 2.6 * (0.8 if p.has("dim") else 1.0)
 	_sky_mat.set_shader_parameter("haze_much", 0.96 if p.has("ground") else 0.85 if p.has("sea") else 0.0)
 	ground = null
 	sea = null
@@ -245,7 +273,7 @@ func _settle() -> void:
 	_sky_mat.set_shader_parameter("haze_steep", 6.5)
 	shaft = null
 	sun.visible = not p.has("shaft")
-	env.ambient_light_energy = 0.75 if not p.has("shaft") else 0.3
+	_light()
 	_rubble = null
 	env.fog_enabled = p.has("ground") or p.has("grove")
 	if p.has("ground"):
@@ -308,17 +336,29 @@ func _settle() -> void:
 		_quality()
 
 func _process(dt: float) -> void:
+	if _want_glow != _glow and Time.get_ticks_msec() - _glow_at > 250:
+		_glow_at = Time.get_ticks_msec()
+		_glow = _want_glow
+		_sky_mat.set_shader_parameter("glow", _glow)
+		RenderingServer.global_shader_parameter_set("sky_flash", 1.0)
 	if place == "storm" and is_instance_valid(_bolt_light): # lightning deep in the cloud
 		_bolt -= dt
 		if _bolt <= 0.0:
 			_bolt = randf_range(2.5, 8.0)
 			_bolt_light.position = Vector3(randf_range(-1, 1), randf_range(-0.3, 0.8), randf_range(-1, 1)).normalized() * 3000.0
+			if _bolt_light.light_energy <= 0.0:
+				_calm = env.ambient_light_energy
 			_bolt_light.light_energy = 40.0
-			_sky_mat.set_shader_parameter("glow", 2.6)
+			_flash(1.73)
 			Sound.at("boom", _bolt_light.position * 0.3, -14.0, 0.5)
 		elif _bolt_light.light_energy > 0.0:
 			_bolt_light.light_energy = maxf(_bolt_light.light_energy - dt * 90.0, 0.0) if randf() < 0.7 else _bolt_light.light_energy
-			_sky_mat.set_shader_parameter("glow", 1.5 + _bolt_light.light_energy * 0.027)
+			_flash(1.0 + _bolt_light.light_energy * 0.018)
+
+## Brightens the sky, and the light that comes from all of it.
+func _flash(much: float) -> void:
+	RenderingServer.global_shader_parameter_set("sky_flash", much * _want_glow / _glow)
+	env.ambient_light_energy = _calm * much
 
 func _planet(p: Dictionary) -> void:
 	var ball := SphereMesh.new()
@@ -426,7 +466,7 @@ func _rocks(p: Dictionary) -> void:
 	# far-off rubble
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = meshes[2]
+	mm.mesh = _far_rock() # one with few faces: a cloud of them never gets simpler by itself, since the camera is always inside it
 	mm.instance_count = 750
 	for i in 750:
 		var a := rng.randf() * TAU
@@ -438,7 +478,6 @@ func _rocks(p: Dictionary) -> void:
 	var far := MultiMeshInstance3D.new()
 	far.multimesh = mm
 	far.material_override = mat
-	far.lod_bias = 0.25
 	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_here.add_child(far)
 	_rubble = mm
@@ -450,6 +489,12 @@ static func rock_meshes() -> Array[Mesh]:
 			_rock_meshes.append((s.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
 			s.free()
 	return _rock_meshes
+
+static func _far_rock() -> Mesh:
+	var s: Node = preload("res://models/rock_far.glb").instantiate()
+	var m := (s.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	s.free()
+	return m
 
 static var _hulls := {}
 static func _rock_shape(which: int, r: float) -> ConvexPolygonShape3D:

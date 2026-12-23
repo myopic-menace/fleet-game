@@ -13,16 +13,19 @@ var _state := 0 # 0 calm, 1 warning, 2 burning
 var _tick := 0.0
 var _energy := 0.0
 var _expose := 0.0
+var _visit := 0
 var shaded := false
 var _told := false
 
 func _ready() -> void:
+	_visit = battle.world.visit
 	_energy = battle.world.sun.light_energy
 	_expose = battle.world.env.tonemap_exposure
 	battle.flares = self
 
 func _exit_tree() -> void:
-	battle.world.sun.light_energy = _energy
+	if battle.world.visit == _visit: # not when the next place has its own sun already
+		battle.world.sun.light_energy = _energy
 	battle.world.env.tonemap_exposure = _expose
 	battle.world.env.glow_intensity = 0.55
 	battle.shade_point = null
