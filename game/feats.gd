@@ -4,7 +4,7 @@ class_name Feats
 
 const PAINTS := {
 	"ember": Color(0.62, 0.16, 0.05), "moss": Color(0.26, 0.36, 0.17), "rose": Color(0.85, 0.5, 0.56), "plum": Color(0.29, 0.13, 0.32),
-	"lemon": Color(0.9, 0.78, 0.2), "steel": Color(0.36, 0.42, 0.48), "ice": Color(0.62, 0.83, 0.9), "midnight": Color(0.03, 0.045, 0.1), "copper": Color(0.55, 0.27, 0.13), "ribbon": Color(0.12, 0.45, 0.5),
+	"lemon": Color(0.9, 0.78, 0.2), "steel": Color(0.36, 0.42, 0.48), "ice": Color(0.62, 0.83, 0.9), "midnight": Color(0.03, 0.045, 0.1), "copper": Color(0.55, 0.27, 0.13), "ribbon": Color(0.12, 0.45, 0.5), "deep": Color(0.02, 0.16, 0.19),
 }
 const LIGHTS := {
 	"blue": Color(0.16, 0.55, 1.0), "gold": Color(1.0, 0.62, 0.16), "green": Color(0.2, 1.0, 0.45), "violet": Color(0.62, 0.3, 1.0),
@@ -33,9 +33,10 @@ const ALL := {
 	"days": {name = "Early riser", what = "Fly the patrol of the day on five different days"},
 	"blue": {name = "Blue again", what = "Win back the Reach", paint = "ice"},
 	"tins": {name = "Somebody was here", what = "Find ten old tins", tins = 10, light = "amber"},
-	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 40, paint = "ribbon"},
+	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 45, paint = "ribbon"},
 	"friend": {name = "Good company", what = "Make a friend while just flying", light = "sea"},
 	"ladder": {name = "Top of the wall", what = "Beat everybody on the ladder", light = "chalk"},
+	"dark": {name = "Lights out", what = "Be there on the night when everybody puts out their lamps", paint = "deep"},
 	"photo": {name = "Hold still", what = "Take a picture"},
 }
 
@@ -102,6 +103,7 @@ static func look(c: Campaign) -> Array:
 			got.append(id)
 	if c:
 		if c.ended(): got.append("told")
+		if "goodnight" in c.state.done: got.append("dark")
 		if c.state.done.filter(func(m: String) -> bool: return Campaign.mission(m).get("side", false)).size() >= 10: got.append("side")
 	if Modes.COURSES.keys().all(func(p: String) -> bool: return Records.medal("race:" + p) > 0): got.append("racer")
 	if range(Rival.all().size()).all(func(i: int) -> bool: return Records.medal("rung:%d" % i) > 0): got.append("ladder")

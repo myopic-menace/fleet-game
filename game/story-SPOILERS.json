@@ -5308,6 +5308,1870 @@
     }
    ],
    "par": 230
+  },
+  "weather": {
+   "chapter": 5,
+   "parts": 35,
+   "name": "Above the weather",
+   "kind": "explore",
+   "place": "clouds",
+   "needs": [
+    "across"
+   ],
+   "at": [-2.8, 1.5, 0.8],
+   "about": "Eleven thousand people live on top of a storm. They have asked for us by name.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    },
+    {
+     "model": "harvester",
+     "at": [-900, -60, -950],
+     "turn": 60,
+     "size": 1.4,
+     "ghost": true
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Past the rings there is a planet that is nothing but weather. There is a town on top of it. They have asked for us by name."],
+     "wait": 7,
+     "look": "perch"
+    },
+    {
+     "say": ["Halla", "Are you the ones with the lamps? Welcome to Perch! I am Halla. Mind the washing!"],
+     "wait": 5
+    },
+    {
+     "goal": "Look round the town",
+     "music": "sea",
+     "scan": {
+      "points": [
+       [470, 90, -760],
+       [880, -60, -560],
+       [1330, 140, -820]
+      ],
+      "lines": [
+       ["Halla", "That is the school. And that is the other school. We do not talk about why there are two."],
+       ["Tobin", "They have a swimming pool! In the sky! There is a cloud in it!"],
+       ["Halla", "And that is an empty hook. The Long Ladle hung there. She went down nine days ago."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 4.5
+    },
+    {
+     "say": ["Halla", "Something comes up out of the cloud, takes hold, and pulls. That is four boats since the spring. But we have never lost a crew. Go and look at the shed roof. It gives me the shivers."],
+     "wait": 10.5
+    },
+    {
+     "goal": "Look at the shed roof",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [-820, 40, -880]
+      ],
+      "lines": [
+       ["Ines", "Six pods. All in a row, right way up. With the doors facing the sun."]
+      ]
+     }
+    },
+    {
+     "wait": 5.5
+    },
+    {
+     "say": ["Tobin", "Somebody put them there. Somebody tucked them in."],
+     "wait": 4.5
+    },
+    {
+     "say": ["Ines", "Captain, nobody lives down there. So who was it?"],
+     "wait": 4.5
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Halla", "Skates! They are after the washing again! Do not hurt them, they only need a fright. One good bang on the nose, and they go home!"],
+     "goal": "Frighten the skates away",
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 5,
+       "at": [-300, 300, -1700],
+       "sharp": 0.45
+      },
+      {
+       "kind": "skate",
+       "count": 5,
+       "at": [900, 350, 200],
+       "sharp": 0.45
+      },
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [-1300, 200, -300],
+       "sharp": 0.5
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "So there is something that pulls down ships, and then tucks the people in. I should very much like to meet it."],
+     "wait": 7.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 210
+  },
+  "helping": {
+   "chapter": 5,
+   "parts": 35,
+   "name": "The Second Helping",
+   "kind": "escort",
+   "place": "clouds",
+   "needs": [
+    "weather"
+   ],
+   "at": [-0.6, -1.6, 1.3],
+   "about": "Halla has to go out for gas, whatever is down there. She would like some company.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Halla", "This is the Second Helping, and that is the Third. We suck up lamp gas. Every lamp from here to your side burns it. Since that door opened, everybody wants twice as much."],
+     "wait": 9.5
+    },
+    {
+     "goal": "Protect the harvesters",
+     "music": "sea",
+     "escort": {
+      "kind": "harvester",
+      "label": "Harvester",
+      "count": 2,
+      "keep": 1,
+      "path": [
+       [700, 60, -500],
+       [100, -40, -500],
+       [-500, -60, -200],
+       [-500, -60, 500],
+       [250, -40, 850]
+      ],
+      "waves": [
+       {
+        "when": 10,
+        "kind": "skate",
+        "count": 5,
+        "at": [-900, 300, -1100],
+        "sharp": 0.45
+       },
+       {
+        "when": 26,
+        "kind": "skate",
+        "count": 5,
+        "at": [200, 400, 700],
+        "sharp": 0.5
+       },
+       {
+        "when": 44,
+        "kind": "skate",
+        "count": 6,
+        "at": [-1300, 200, 500],
+        "sharp": 0.5
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "say": ["Ines", "That hum is the pumps. All the boats make it. It is a sort of low, long note."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Ines", "Halla, are your pumps still on?"],
+     "wait": 3.5
+    },
+    {
+     "say": ["Halla", "No. I turned them off a minute ago."],
+     "wait": 3.5
+    },
+    {
+     "goal": "Hold still",
+     "beast": {
+      "name": "she",
+      "at": [700, -620, 900],
+      "size": 4.4,
+      "round": 240,
+      "model": "elder"
+     },
+     "dark": 5,
+     "look": "she",
+     "wait": 7
+    },
+    {
+     "come_up": {
+      "name": "she",
+      "to": [700, -90, 900],
+      "seconds": 11
+     },
+     "look": "she",
+     "say": ["Tobin", "It is under us. I can see it. I can see it for about half a mile."],
+     "wait": 9
+    },
+    {
+     "say": ["Halla", "She is looking at us. She is looking straight at us."],
+     "wait": 6,
+     "look": "she"
+    },
+    {
+     "come_up": {
+      "name": "she",
+      "to": [700, -900, 900],
+      "seconds": 14
+     },
+     "wait": 6
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Ines", "It was not hunting, Captain. It was answering the pumps. It sang the same note back, and then it waited."],
+     "wait": 8
+    },
+    {
+     "say": ["Captain Adeyemi", "And nobody down there said anything. I know somebody else who waited like that."],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 190
+  },
+  "button": {
+   "chapter": 5,
+   "parts": 35,
+   "name": "An old friend",
+   "kind": "explore",
+   "place": "clouds",
+   "needs": [
+    "helping"
+   ],
+   "at": [1.6, 1.9, 0.9],
+   "about": "Somebody on the radio has a cat, a notebook, and a very good idea what this is.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "if": [
+      "!tea"
+     ],
+     "say": ["Juniper Vale", "Hello? Is this on? My name is Juniper Vale. I make maps. Somebody said very large, and sings. Do not do anything until I get there. I am bringing the cat."],
+     "wait": 10
+    },
+    {
+     "if": [
+      "tea"
+     ],
+     "say": ["Juniper Vale", "Lark One! It is Juniper. Somebody said very large, and sings. Do not do anything until we get there. Bo is bringing sandwiches. I am bringing the cat."],
+     "wait": 10
+    },
+    {
+     "beast": {
+      "name": "button",
+      "at": [-250, 120, -500],
+      "size": 1.25,
+      "round": 170
+     },
+     "look": "button",
+     "say": ["Juniper Vale", "There she is. That is Button. I drew her once, a long time ago. Every spring she went away, and I never knew where. Stay beside her. She will show you."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Follow Button",
+     "music": "sea",
+     "follow": {
+      "name": "button",
+      "pace": 66,
+      "path": [
+       [-250, 120, -1050],
+       [-700, 60, -1500],
+       [-1350, -20, -1250],
+       [-1550, 60, -550],
+       [-1300, 0, 300],
+       [-800, -80, 750],
+       [-250, -60, 1000]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "jellies": [
+      [-250, -60, 1000],
+      [-650, -40, 850]
+     ],
+     "beast": [
+      {
+       "name": "s1",
+       "at": [-300, -90, 1080],
+       "size": 0.3,
+       "round": 120
+      },
+      {
+       "name": "s2",
+       "at": [-420, -60, 950],
+       "size": 0.26,
+       "round": 90
+      },
+      {
+       "name": "s3",
+       "at": [-150, -40, 900],
+       "size": 0.34,
+       "round": 150
+      },
+      {
+       "name": "s4",
+       "at": [-250, 0, 1000],
+       "size": 0.24,
+       "round": 60
+      }
+     ],
+     "say": ["Juniper Vale", "Oh, look. Oh, look at them all. This is where they go. This is where they have their young."],
+     "wait": 8
+    },
+    {
+     "goal": "Count the little ones",
+     "scan": {
+      "points": [
+       [-300, -20, 1000],
+       [-560, -10, 860],
+       [-60, 0, 1130]
+      ],
+      "lines": [
+       ["Tobin", "One, two, no, I have done that one. They will not hold still!"],
+       ["Ines", "Eleven. I get eleven."],
+       ["Juniper Vale", "There were fifty big ones singing, last night. There should be fifty little ones. Where are the rest?"]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 6
+    },
+    {
+     "say": ["Ines", "How do they find their mothers? The little ones?"],
+     "wait": 4
+    },
+    {
+     "say": ["Juniper Vale", "By the lights on their wings. And by the humming. Why? Oh. Oh no."],
+     "wait": 6
+    },
+    {
+     "say": ["Captain Adeyemi", "The lamps. The lamps along the rings. We lit those."],
+     "wait": 5.5
+    },
+    {
+     "music": "battle",
+     "say": ["Juniper Vale", "Skates! They come for the small ones. Please, Lark One!"],
+     "goal": "Guard the little ones",
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [-900, 300, 1500],
+       "sharp": 0.5
+      },
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [500, 300, 1600],
+       "sharp": 0.5
+      },
+      {
+       "kind": "skate",
+       "count": 7,
+       "at": [-1100, 350, 300],
+       "sharp": 0.55
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Juniper Vale", "They think that the lamps are their mothers. They went up to the light, and it did not answer. So the mothers came looking, and all they could hear was pumps."],
+     "wait": 11
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 300
+  },
+  "small": {
+   "chapter": 5,
+   "parts": 35,
+   "name": "Very large, for a small one",
+   "kind": "rescue",
+   "place": "rings",
+   "needs": [
+    "button"
+   ],
+   "at": [3.1, 0.3, 1.0],
+   "about": "One of the little ones has been sitting beside a lamp for a month. Pell has been bringing it soup.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [-1500, 200, 1500],
+     "turn": -45,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ],
+     "open": true
+    }
+   ],
+   "steps": [
+    {
+     "beast": {
+      "name": "calf",
+      "at": [500, 110, -760],
+      "size": 0.42,
+      "round": 70
+     },
+     "music": "sea",
+     "say": ["Pell", "It has been sitting beside my lamp for weeks! I thought that it liked me! I have been bringing it soup!"],
+     "wait": 7
+    },
+    {
+     "say": ["Juniper Vale", "It cannot eat soup, dear. It is waiting for the lamp to say something. Go in slowly, Lark One, with your engine low. That is about the right note."],
+     "wait": 9
+    },
+    {
+     "goal": "Lead the little one home",
+     "lead": {
+      "name": "calf",
+      "path": [
+       [150, 120, -350],
+       [-450, 180, 100],
+       [-900, 200, 750],
+       [-1420, 200, 1420]
+      ],
+      "waves": [
+       {
+        "when": 14,
+        "kind": "skate",
+        "count": 4,
+        "at": [700, 300, -1100],
+        "sharp": 0.4
+       },
+       {
+        "when": 40,
+        "kind": "skate",
+        "count": 5,
+        "at": [-1500, 350, -300],
+        "sharp": 0.45
+       }
+      ]
+     }
+    },
+    {
+     "clear": 0,
+     "goal": "Frighten the last of them away"
+    },
+    {
+     "go": {
+      "place": "clouds",
+      "start": [-1500, 240, -1300],
+      "face": [-700, 40, -900],
+      "scene": [
+       {
+        "model": "perch",
+        "at": [850, 90, -1000],
+        "turn": 20,
+        "size": 1.0,
+        "balls": [
+         [0, 0, 0, 215],
+         [0, 190, 0, 215],
+         [0, -90, 0, 120]
+        ]
+       }
+      ]
+     },
+     "check": true,
+     "beast": [
+      {
+       "name": "calf",
+       "at": [-1440, 215, -1240],
+       "size": 0.42,
+       "round": 40
+      },
+      {
+       "name": "mum",
+       "at": [-150, -40, 350],
+       "size": 1.3,
+       "round": 130
+      }
+     ],
+     "say": ["Juniper Vale", "There. It knows this place. Look at its tail go."],
+     "wait": 5
+    },
+    {
+     "goal": "Lead the little one home",
+     "lead": {
+      "name": "calf",
+      "path": [
+       [-1050, 120, -850],
+       [-650, 60, -300],
+       [-150, 0, 300]
+      ],
+      "waves": [
+       {
+        "when": 9,
+        "kind": "skate",
+        "count": 5,
+        "at": [-200, 350, -1100],
+        "sharp": 0.5
+       },
+       {
+        "when": 30,
+        "kind": "skate",
+        "count": 6,
+        "at": [600, 300, 500],
+        "sharp": 0.5
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "clear": 0
+    },
+    {
+     "say": ["Juniper Vale", "Shh. Everybody, shh. Listen. That is a name. She is saying its name."],
+     "wait": 8
+    },
+    {
+     "say": ["Pell", "I am going to miss it so much."],
+     "wait": 4.5
+    },
+    {
+     "if": [
+      "tea"
+     ],
+     "say": ["Bo", "I waited forty-two years for an answer. I am glad that one only had to wait a month."],
+     "wait": 7
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "That is one. There are thirty-eight more, and we know what to do. Come home, Lark One."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 340
+  },
+  "crates": {
+   "chapter": 5,
+   "parts": 35,
+   "name": "No lights on the barge",
+   "kind": "sneak",
+   "place": "clouds",
+   "needs": [
+    "small"
+   ],
+   "at": [-1.7, -0.4, 1.6],
+   "about": "There is a barge behind the town with no lights on. Halla is not supposed to know about it.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    },
+    {
+     "model": "hauler",
+     "at": [-1000, 60, -1150],
+     "turn": 110,
+     "size": 2.2,
+     "balls": [
+      [0, 0, 0, 50]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Halla", "I did not say this. There is a barge behind the town with no lights on. It came in at night, and everybody was very polite about it. I do not like polite."],
+     "wait": 9
+    },
+    {
+     "say": ["Ines", "They have watch boats out. But they cannot see into cloud. Stay down in it, and do not shoot."],
+     "wait": 6
+    },
+    {
+     "goal": "Get to the barge. Use the clouds",
+     "music": "deep",
+     "sneak": {
+      "path": [
+       [250, -150, -450],
+       [-350, -170, -250],
+       [-800, -140, -550],
+       [-1050, -60, -900]
+      ],
+      "eyes": [
+       [100, -20, -650],
+       [-330, -10, -480],
+       [-560, 0, -120],
+       [-900, 40, -700]
+      ],
+      "alarm": {
+       "kind": "pike",
+       "count": 4,
+       "at": [-300, 500, -1500],
+       "sharp": 0.45,
+       "label": "Watch boat"
+      }
+     }
+    },
+    {
+     "check": true,
+     "goal": "Look inside the crates",
+     "scan": {
+      "points": [
+       [-900, 130, -1070],
+       [-1090, 20, -1060],
+       [-960, 60, -1290]
+      ],
+      "lines": [
+       ["Ines", "It says thunders. Two hundred thunders. You drop them, and they sink, and then they go off."],
+       ["Tobin", "All the way down there? But that is where. Oh. Oh, no, no, no."],
+       ["Ines", "There is a note, in the mayor's own writing. It says: forgive me. I have a town to hold up."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 5
+    },
+    {
+     "say": ["Mayor Strand", "So, you have found it. Good evening. I am Strand. I am the mayor."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Mayor Strand", "Five bags of gas hold up eleven thousand people. If the boats stop, the bags go flat, and then Perch goes down. I can be sorry, or I can be the last mayor. I have not slept since the spring."],
+     "wait": 13
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "I do not think that is a wicked person. I think that is a tired one. Those are harder."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Juniper Vale", "Strand has never seen one. Nobody up there has. They only know that something pulls. We could show the whole town tonight, on every wall. Or we could take one tired mayor down in a small boat, and let them look each other in the eye."],
+    "options": [
+     {
+      "name": "Show the whole town",
+      "flags": "shown_all"
+     },
+     {
+      "name": "Take the mayor down",
+      "flags": "shown_mayor"
+     }
+    ]
+   },
+   "par": 150
+  },
+  "thunder": {
+   "chapter": 5,
+   "parts": 45,
+   "name": "Thunder, by the crate",
+   "kind": "giant",
+   "place": "clouds",
+   "needs": [
+    "crates"
+   ],
+   "at": [0.9, 0.6, 1.4],
+   "about": "The order has been called back. Not everybody has heard. Not everybody wants to.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "if": [
+      "shown_all"
+     ],
+     "say": ["Mayor Strand", "I have eleven thousand people outside my door, and all of them are holding up drawings. The order is cancelled. I am cancelling it as loudly as I can."],
+     "wait": 9
+    },
+    {
+     "if": [
+      "shown_mayor"
+     ],
+     "say": ["Mayor Strand", "She put her eye against the window. It was as big as the boat. She looked at me as if I was the one who was lost. The order is cancelled. All of it."],
+     "wait": 10
+    },
+    {
+     "say": ["Halla", "It is no good! They are a demolition crew. They are paid by the bang, and they have already left!"],
+     "wait": 6.5
+    },
+    {
+     "if": [
+      "shown_all"
+     ],
+     "friends": {
+      "kind": "pike",
+      "count": 3,
+      "at": [600, 300, -600],
+      "label": "Watch boat"
+     },
+     "say": ["Halla", "Every watch boat in Perch is coming with you. They are extremely cross."],
+     "wait": 5.5
+    },
+    {
+     "music": "battle",
+     "goal": "Stop the demolition crew",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [-1500, 300, -900],
+       "sharp": 0.5,
+       "label": "Blaster"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-1300, 500, 500],
+       "sharp": 0.5,
+       "label": "Blaster"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [300, 400, 1500],
+       "sharp": 0.55,
+       "label": "Blaster"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "ships": [
+      {
+       "kind": "cruiser",
+       "at": [-900, 200, -1700],
+       "label": "Thunder barge"
+      }
+     ],
+     "music": "grand",
+     "say": ["Tobin", "There is the barge. It is enormous, and it is full of thunder. Please aim for the engines. Please, please, aim for the engines."],
+     "goal": "Stop the thunder barge",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1200, 400, -1500],
+       "sharp": 0.55,
+       "label": "Blaster"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [-900, 500, -1800],
+       "sharp": 0.6,
+       "label": "Head blaster"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [1400, 500, -300],
+       "sharp": 0.55,
+       "label": "Blaster"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "race",
+     "mines": [
+      {
+       "at": [-500, 30, -700],
+       "spread": [520, 90, 420],
+       "count": 22
+      }
+     ],
+     "say": ["Ines", "They cut the crates loose! They are floating, and they are going to sink. Break them up here, before they get into the deep!"],
+     "goal": "Break up the loose crates",
+     "beacons": [
+      [-120, 40, -560],
+      [-420, 60, -900],
+      [-820, 30, -820],
+      [-900, 50, -420],
+      [-500, 20, -260]
+     ],
+     "waves": [
+      {
+       "when": 6,
+       "kind": "raider",
+       "count": 3,
+       "at": [300, 200, -900],
+       "sharp": 0.55,
+       "label": "Blaster"
+      }
+     ]
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "wait": 3
+    },
+    {
+     "boom": [-600, -520, -600],
+     "say": ["Ines", "One got past us. It went off, a long way down."],
+     "wait": 7
+    },
+    {
+     "say": ["Juniper Vale", "The singing has stopped."],
+     "wait": 5
+    },
+    {
+     "dark": 3,
+     "wait": 5
+    },
+    {
+     "say": ["Halla", "Captain, the big bag has split. The shock went right up the pipes. Perch is, we are, oh, we are going down."],
+     "wait": 8
+    },
+    {
+     "say": ["Captain Adeyemi", "All ships. All ships, to Perch."],
+     "wait": 4
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 290
+  },
+  "hand": {
+   "chapter": 5,
+   "parts": 50,
+   "name": "Like a hand",
+   "kind": "hold",
+   "place": "clouds",
+   "needs": [
+    "thunder"
+   ],
+   "at": [2.7, -1.8, 1.5],
+   "about": "A town is sinking into a storm, and there are not enough boats in the world.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "move": {
+      "model": "perch",
+      "by": [0, -90, 0],
+      "seconds": 60
+     },
+     "storm": 1,
+     "music": "battle",
+     "say": ["Mayor Strand", "This is Perch, to anybody. We have eleven thousand people and four hundred seats. Children first. Please come."],
+     "wait": 7.5
+    },
+    {
+     "friends": {
+      "count": 2,
+      "at": [500, 300, -300],
+      "label": "Rook's pilot"
+     },
+     "say": ["Rook", "We have done this one before. Move along inside, please. Rook here, with everything that floats."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Pick up the boats that fell",
+     "rescue": {
+      "seconds": 74,
+      "keep": 5,
+      "pods": [
+       [400, -120, -500],
+       [-100, -150, -900],
+       [-500, -120, -400],
+       [-250, -140, 200],
+       [350, -150, 450],
+       [900, -130, 100],
+       [1250, -140, -350]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "say": ["Halla", "Skates, hundreds of them. They can smell the gas. They will have the last bags to bits!"],
+     "music": "grand",
+     "goal": "Guard the bags",
+     "friends": {
+      "kind": "pike",
+      "count": 2,
+      "at": [900, 400, -300],
+      "label": "Watch boat"
+     },
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 7,
+       "at": [1500, 400, -1600],
+       "sharp": 0.5
+      },
+      {
+       "kind": "skate",
+       "count": 7,
+       "at": [100, 400, -1600],
+       "sharp": 0.55
+      },
+      {
+       "kind": "skate",
+       "count": 8,
+       "at": [1500, 300, -200],
+       "sharp": 0.55
+      }
+     ]
+    },
+    {
+     "check": true,
+     "move": {
+      "model": "perch",
+      "by": [0, -90, 0],
+      "seconds": 30
+     },
+     "music": "deep",
+     "say": ["Mayor Strand", "Two bags left. We have moved nine hundred people. Captain, I know how to do sums. Thank you for coming. All of you."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Juniper Vale", "No. No, wait. The pumps. The pumps sound like a little one, calling. Bring the boats round. Start all the pumps at once, and call them."],
+     "wait": 9
+    },
+    {
+     "goal": "Start the pumps",
+     "music": "race",
+     "lamps": [
+      [430, -150, -520],
+      [180, -140, -900],
+      [340, -130, -1330],
+      [850, -150, -1500],
+      [1330, -140, -1300],
+      [1450, -130, -850],
+      [1150, -150, -480]
+     ],
+     "lines": [
+      ["Halla", "The Second Helping is humming!"],
+      ["Tobin", "That is two! Come on, you beautiful noisy buckets!"],
+      ["Sefa", "I have not got a pump. I have a very low voice. Here goes."],
+      ["Rook", "The whole school is humming. It is in several keys."],
+      ["Pell", "I am humming on every channel! I am so sorry, everybody!"],
+      ["Ines", "Six. Please. Please hear it."],
+      ["Captain Adeyemi", "All of you, now. As low as you can."]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "deep",
+     "wait": 5
+    },
+    {
+     "say": ["Mayor Strand", "Last bag. Everybody hold on to somebody."],
+     "wait": 5
+    },
+    {
+     "move": {
+      "model": "perch",
+      "by": [0, -45, 0],
+      "seconds": 8
+     },
+     "dark": 6,
+     "wait": 8
+    },
+    {
+     "beast": [
+      {
+       "name": "e1",
+       "at": [850, -620, -1000],
+       "size": 4.6,
+       "round": 70,
+       "model": "elder"
+      },
+      {
+       "name": "e2",
+       "at": [380, -740, -760],
+       "size": 3.4,
+       "round": 150,
+       "model": "elder"
+      },
+      {
+       "name": "e3",
+       "at": [1330, -740, -1250],
+       "size": 3.2,
+       "round": 150,
+       "model": "elder"
+      }
+     ],
+     "wait": 1
+    },
+    {
+     "look": "e1",
+     "come_up": [
+      {
+       "name": "e1",
+       "to": [850, -420, -1000],
+       "seconds": 9
+      },
+      {
+       "name": "e2",
+       "to": [400, -340, -770],
+       "seconds": 12
+      },
+      {
+       "name": "e3",
+       "to": [1300, -330, -1230],
+       "seconds": 13
+      }
+     ],
+     "say": ["Tobin", "Um. Captain. The cloud is getting brighter."],
+     "wait": 8
+    },
+    {
+     "look": "perch",
+     "music": "rise",
+     "move": {
+      "model": "perch",
+      "by": [0, 225, 0],
+      "seconds": 26
+     },
+     "come_up": [
+      {
+       "name": "e1",
+       "to": [850, -195, -1000],
+       "seconds": 26
+      },
+      {
+       "name": "e2",
+       "to": [430, -60, -790],
+       "seconds": 26
+      },
+      {
+       "name": "e3",
+       "to": [1270, -50, -1210],
+       "seconds": 26
+      }
+     ],
+     "say": ["Halla", "We have stopped falling. We have stopped. Something has put its back under us!"],
+     "wait": 8
+    },
+    {
+     "beast": [
+      {
+       "name": "b1",
+       "at": [850, 60, -1000],
+       "size": 1.3,
+       "round": 480
+      },
+      {
+       "name": "b2",
+       "at": [850, 20, -1000],
+       "size": 0.9,
+       "round": 420
+      },
+      {
+       "name": "b3",
+       "at": [850, 150, -1000],
+       "size": 1.1,
+       "round": 560
+      },
+      {
+       "name": "b4",
+       "at": [850, 190, -1000],
+       "size": 0.45,
+       "round": 390
+      }
+     ],
+     "say": ["Juniper Vale", "Like a hand. She did that for me once. She put her wing under us, like a hand."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Mayor Strand", "We were going to drop thunder on them. An hour ago. And they came."],
+     "wait": 7
+    },
+    {
+     "wait": 3
+    },
+    {
+     "say": ["Ines", "They heard something small calling in the dark. That was all they needed to know."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Captain Adeyemi", "Fly round once, Lark One. Slowly. Let everybody see it from the windows."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Fly round the town",
+     "beacons": [
+      [300, 120, -700],
+      [330, 150, -1300],
+      [850, 170, -1560],
+      [1400, 150, -1250],
+      [1400, 130, -650]
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Mayor Strand", "They held us for nine hours, until the bags were mended. We cannot go on as we were. We could tune every pump to a lower note, and take half the gas, all year, and everybody's lamps would be a little dimmer. Or we could give them one season to themselves. No boats, and no lamps, from here to the ring, until the little ones have grown. You brought them back to us. You say."],
+    "options": [
+     {
+      "name": "A lower note, all year",
+      "flags": "low"
+     },
+     {
+      "name": "One dark season",
+      "flags": "season"
+     }
+    ]
+   },
+   "par": 300
+  },
+  "goodnight": {
+   "chapter": 5,
+   "parts": 0,
+   "name": "Good night",
+   "kind": "explore",
+   "place": "rings",
+   "needs": [
+    "hand"
+   ],
+   "at": [-3.2, -1.4, 1.7],
+   "about": "Tonight, for the first time, everybody is going to turn the lights off on purpose.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [-1500, 200, 1500],
+     "turn": -45,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ],
+     "open": true
+    }
+   ],
+   "steps": [
+    {
+     "if": [
+      "low"
+     ],
+     "say": ["Captain Adeyemi", "The little ones go home tonight. They only need to see their mothers. So, for one hour, every lamp in the lane goes out. We asked nicely, and everybody said yes."],
+     "wait": 10
+    },
+    {
+     "if": [
+      "season"
+     ],
+     "say": ["Captain Adeyemi", "This is the first night of the dark season. Every lamp from Perch to the ring goes out, until the little ones have grown. We asked nicely, and everybody said yes."],
+     "wait": 10
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "I was told to put out the lamps once, for a bad reason. I would like to help you do it for a good one. I am very good at it."],
+     "wait": 9
+    },
+    {
+     "if": [
+      "!watch"
+     ],
+     "say": ["Ines", "There was somebody who used to put out lamps, in the dark, all alone. I wish it could have seen the night when everybody helped."],
+     "wait": 9
+    },
+    {
+     "goal": "Put out the lamps",
+     "music": "deep",
+     "out": true,
+     "lamps": [
+      [500, 40, -900],
+      [1050, 120, -1000],
+      [1450, 20, -450],
+      [1300, 80, 300],
+      [800, 0, 900],
+      [100, 90, 1150],
+      [-650, 30, 950]
+     ],
+     "lines": [
+      ["Pell", "One. Good night."],
+      ["Sefa", "Two. The kitchen is off as well. Even the one with the frill."],
+      ["Rook", "Three. The school is dark. Nobody is asleep, of course. They are all at the windows."],
+      ["Halla", "Four. Perch is dark! I have never seen the stars from here. There are loads!"],
+      ["Wick", "Five. Good night, Lark One. I am glad I got to stay up for this."],
+      ["Mayor Strand", "Six. I put that one out myself. I slept last night, by the way. All of it."],
+      ["Captain Adeyemi", "Seven. And ours. All stop."]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 6
+    },
+    {
+     "beast": [
+      {
+       "name": "g1",
+       "at": [-1000, -620, -800],
+       "size": 4.2,
+       "round": 380,
+       "model": "elder"
+      },
+      {
+       "name": "g2",
+       "at": [950, -720, 750],
+       "size": 3.2,
+       "round": 420,
+       "model": "elder"
+      },
+      {
+       "name": "c1",
+       "at": [-200, -200, -200],
+       "size": 0.42,
+       "round": 300
+      },
+      {
+       "name": "c2",
+       "at": [100, -240, 0],
+       "size": 0.36,
+       "round": 340
+      },
+      {
+       "name": "c3",
+       "at": [-400, -160, 100],
+       "size": 0.4,
+       "round": 260
+      },
+      {
+       "name": "c4",
+       "at": [0, -300, -300],
+       "size": 0.3,
+       "round": 420
+      },
+      {
+       "name": "m1",
+       "at": [-100, -260, -100],
+       "size": 1.3,
+       "round": 520
+      },
+      {
+       "name": "m2",
+       "at": [200, -200, 100],
+       "size": 1.0,
+       "round": 460
+      }
+     ],
+     "wait": 1
+    },
+    {
+     "look": "g1",
+     "music": "rise",
+     "come_up": [
+      {
+       "name": "g1",
+       "to": [-1000, 150, -800],
+       "seconds": 16
+      },
+      {
+       "name": "g2",
+       "to": [950, 240, 750],
+       "seconds": 20
+      },
+      {
+       "name": "c1",
+       "to": [-200, 130, -200],
+       "seconds": 12
+      },
+      {
+       "name": "c2",
+       "to": [100, 60, 0],
+       "seconds": 13
+      },
+      {
+       "name": "c3",
+       "to": [-400, 200, 100],
+       "seconds": 11
+      },
+      {
+       "name": "c4",
+       "to": [0, 20, -300],
+       "seconds": 14
+      },
+      {
+       "name": "m1",
+       "to": [-100, 160, -100],
+       "seconds": 13
+      },
+      {
+       "name": "m2",
+       "to": [200, 100, 100],
+       "seconds": 15
+      }
+     ],
+     "jellies": [
+      [-200, 60, -500],
+      [300, 120, 300],
+      [-500, 150, 300]
+     ],
+     "say": ["Tobin", "Look down. Everybody, look down."],
+     "wait": 9
+    },
+    {
+     "say": ["Pell", "Oh! They are lamps! They are all lamps!"],
+     "wait": 5
+    },
+    {
+     "goal": "Fly with them",
+     "beast": {
+      "name": "old",
+      "at": [-260, 60, -700],
+      "size": 1.3,
+      "round": 90
+     },
+     "wait": 2
+    },
+    {
+     "goal": "Fly with them",
+     "follow": {
+      "name": "old",
+      "pace": 70,
+      "path": [
+       [300, 120, -600],
+       [800, 200, -200],
+       [600, 280, 500],
+       [-100, 300, 900],
+       [-800, 240, 1100],
+       [-1350, 210, 1380]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "say": ["Juniper Vale", "I spent my whole life drawing the lights on the map. I never thought to draw the dark. It is the best bit."],
+     "wait": 8.5
+    },
+    {
+     "if": [
+      "tea"
+     ],
+     "say": ["Bo", "I have mended lamps for forty-two years, and I have just switched off my first one. I think I will do it again next year. I have put it in the book."],
+     "wait": 9
+    },
+    {
+     "say": ["Ines", "Listen. They are all saying their names."],
+     "wait": 6
+    },
+    {
+     "wait": 4
+    },
+    {
+     "say": ["Captain Adeyemi", "Good night, everybody. Sleep well. Somebody is up."],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 220
+  },
+  "trousers": {
+   "side": true,
+   "parts": 30,
+   "name": "The mayor's good trousers",
+   "kind": "race",
+   "chapter": 5,
+   "place": "clouds",
+   "needs": [
+    "weather"
+   ],
+   "at": [-3.5, -0.9, 0.8],
+   "about": "A skate has stolen something from a washing line. There is a ceremony in ten minutes.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Halla", "This is an emergency. A skate has taken the mayor's good trousers off the line. There is a ceremony in ten minutes. There is only one pair."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Chase the trousers",
+     "chase": true,
+     "music": "race",
+     "beacons": [
+      [420, 130, -500],
+      [-50, 60, -250],
+      [-600, -40, -500],
+      [-1000, 90, -250],
+      [-1450, 160, 250],
+      [-1050, 40, 750],
+      [-500, -60, 950],
+      [50, 30, 650],
+      [600, 100, 900],
+      [1050, 160, 400],
+      [1000, 60, -200]
+     ],
+     "seconds": 26,
+     "back": 4.4
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "It has friends! It has shown them the trousers! They all want trousers!"],
+     "goal": "Frighten the skates away",
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [300, 300, 600],
+       "sharp": 0.5
+      },
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [1500, 300, 300],
+       "sharp": 0.55
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Mayor Strand", "Thank you, Lark One. There is a hole in the left knee. I have decided that it is tradition."],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 160
+  },
+  "regatta": {
+   "side": true,
+   "parts": 35,
+   "name": "The Perch regatta",
+   "kind": "race",
+   "chapter": 5,
+   "place": "clouds",
+   "needs": [
+    "helping"
+   ],
+   "at": [0.5, 2.3, 1.2],
+   "about": "Once a year, everybody in Perch races round the towers for a pie.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Halla", "It is the regatta! Twice round the towers, and through the gaps! First prize is a pie. Second prize is watching me eat the pie."],
+     "wait": 8
+    },
+    {
+     "goal": "Win the pie",
+     "music": "race",
+     "beacons": [
+      [450, 40, -300],
+      [950, -80, 150],
+      [1500, 60, -100],
+      [1420, 200, -900],
+      [1500, 120, -1500],
+      [700, -60, -1750],
+      [0, 120, -1350],
+      [-250, 430, -1650],
+      [-750, 60, -1550],
+      [-1300, -60, -1000],
+      [-1500, 150, -300],
+      [-1000, -80, 150],
+      [-1150, 140, 600],
+      [-500, -40, 1100],
+      [150, 0, 700],
+      [250, 60, 0]
+     ],
+     "seconds": 25,
+     "back": 4.3
+    },
+    {
+     "check": true,
+     "say": ["Halla", "You won. You actually won. Nobody has beaten me since I was twelve. Fine. Here. It is plum."],
+     "wait": 7
+    },
+    {
+     "say": ["Tobin", "I have always said that Lark One is my best friend. Is there a spoon?"],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 130
+  },
+  "compass": {
+   "side": true,
+   "parts": 30,
+   "name": "Compass goes up",
+   "kind": "explore",
+   "chapter": 5,
+   "place": "clouds",
+   "needs": [
+    "button"
+   ],
+   "flags": "cat_back",
+   "at": [3.4, 2.0, 0.7],
+   "about": "Juniper was measuring the wind with balloons. The cat was measuring one of the baskets.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    },
+    {
+     "model": "balloon",
+     "at": [-300, 330, -900],
+     "turn": 30,
+     "ghost": true
+    },
+    {
+     "model": "balloon",
+     "at": [-1100, 420, 200],
+     "turn": 30,
+     "ghost": true
+    },
+    {
+     "model": "balloon",
+     "at": [300, 480, 1100],
+     "turn": 30,
+     "ghost": true
+    },
+    {
+     "model": "balloon",
+     "at": [1250, 380, -250],
+     "turn": 30,
+     "ghost": true
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Juniper Vale", "Lark One? Do not panic. I sent up four weather balloons this morning, with a little basket on each. And I cannot find Compass."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Look in the baskets",
+     "music": "sea",
+     "scan": {
+      "points": [
+       [-300, 350, -900],
+       [-1100, 440, 200],
+       [300, 500, 1100],
+       [1250, 400, -250]
+      ],
+      "lines": [
+       ["Ines", "This one has a thermometer in it. It is very cold. It is not a cat."],
+       ["Tobin", "Sandwiches! No, wait. Half a sandwich. We are on the right track."],
+       ["Ines", "This one is empty. But there are hairs."],
+       ["Tobin", "I have him! He is asleep! He is asleep on the barometer!"]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 4
+    },
+    {
+     "music": "battle",
+     "say": ["Juniper Vale", "Skates! He is about the size of a skate's breakfast! Please hurry!"],
+     "goal": "Protect the basket",
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 5,
+       "at": [1500, 500, -900],
+       "sharp": 0.5
+      },
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [600, 500, 600],
+       "sharp": 0.55
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Juniper Vale", "He is home. He is pretending that nothing happened. It is written on the map now. Here be a cat."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 150
+  },
+  "shelf": {
+   "side": true,
+   "parts": 40,
+   "name": "A shelf at the bottom",
+   "kind": "sneak",
+   "chapter": 5,
+   "place": "clouds",
+   "needs": [
+    "hand"
+   ],
+   "at": [-1.0, 1.9, 1.0],
+   "about": "The four lost boats are still down there. Halla would like to know what they wanted with them.",
+   "scene": [
+    {
+     "model": "perch",
+     "at": [850, 90, -1000],
+     "turn": 20,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 215],
+      [0, 190, 0, 215],
+      [0, -90, 0, 120]
+     ]
+    },
+    {
+     "model": "harvester",
+     "at": [-560, -250, 560],
+     "turn": 20,
+     "size": 1.5,
+     "balls": [
+      [0, 0, 0, 34]
+     ]
+    },
+    {
+     "model": "harvester",
+     "at": [-300, -260, 760],
+     "turn": 100,
+     "size": 1.5,
+     "balls": [
+      [0, 0, 0, 34]
+     ]
+    },
+    {
+     "model": "harvester",
+     "at": [-520, -240, 960],
+     "turn": 190,
+     "size": 1.5,
+     "balls": [
+      [0, 0, 0, 34]
+     ]
+    },
+    {
+     "model": "harvester",
+     "at": [-800, -250, 780],
+     "turn": 275,
+     "size": 1.5,
+     "balls": [
+      [0, 0, 0, 34]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Halla", "I want to see the Ladle again. I know she is only a boat. My gran built her. Will you go down and look for me?"],
+     "wait": 7
+    },
+    {
+     "goal": "Go down into the cloud",
+     "music": "deep",
+     "beacons": [
+      [250, 40, 150],
+      [-50, -90, 450],
+      [-280, -170, 560]
+     ]
+    },
+    {
+     "goal": "Look at the lost boats",
+     "scan": {
+      "points": [
+       [-480, -190, 620],
+       [-370, -190, 840],
+       [-650, -180, 900],
+       [-700, -190, 680]
+      ],
+      "lines": [
+       ["Ines", "They are all here. In a ring, side by side. Nothing is broken."],
+       ["Tobin", "They have been cleaned! There is not a barnacle on them!"],
+       ["Ines", "There are other things here. An old lamp. A buoy. A very small tin, with a bit of ribbon round it."],
+       ["Juniper Vale", "It is a shelf. They have made a shelf. These are all the things that ever sang to them."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 6
+    },
+    {
+     "say": ["Halla", "She thought the Ladle was somebody's baby. She brought her home, and washed her face. Leave her there. She is all right where she is."],
+     "wait": 9.5
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "beast": {
+      "name": "keeper",
+      "at": [-550, -120, 760],
+      "size": 1.6,
+      "round": 330
+     },
+     "say": ["Captain Adeyemi", "Go quietly, Lark One. This is somebody's house."],
+     "wait": 8
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 100
   }
  },
  "talks": {
@@ -5682,6 +7546,71 @@
    "lines": [
     ["Sefa", "My kitchen lamp is still burning out there. I can see it from the bunk, if I lean. It is the one with the frill."]
    ]
+  },
+  "washing": {
+   "who": "Tobin",
+   "needs": [
+    "weather"
+   ],
+   "lines": [
+    ["Tobin", "They have two schools because one of them is on the sunny side. That is it. That is the whole argument. It has been going on for sixty years. I love it here."]
+   ]
+  },
+  "note": {
+   "who": "Ines",
+   "needs": [
+    "helping"
+   ],
+   "lines": [
+    ["Ines", "I have been thinking about that note. I hummed it in the shower, and all the pipes hummed it back. I got out quite quickly."]
+   ]
+  },
+  "lit": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "button"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "We lit those lamps so that nobody would be lost out there. I was so proud of them. It did not cross my mind to ask who else could see them."],
+    ["Captain Adeyemi", "I am not sorry that we lit them. I am sorry that we did not ask. It is a different sort of sorry."]
+   ]
+  },
+  "soup": {
+   "who": "Tobin",
+   "needs": [
+    "small"
+   ],
+   "lines": [
+    ["Tobin", "Pell has not touched the soup since. The pot is still by the window. I sat with Pell for a bit. I did not make any jokes. Well. One."]
+   ]
+  },
+  "rooklist": {
+   "who": "Rook",
+   "needs": [
+    "crates"
+   ],
+   "lines": [
+    ["Rook", "A mayor with a list on one side, and a drop on the other. I had that job. You start to think that everything is a sum."],
+    ["Rook", "It took somebody with the wings on wrong to stop me. Go and be that again."]
+   ]
+  },
+  "sleep": {
+   "who": "Halla",
+   "needs": [
+    "hand"
+   ],
+   "lines": [
+    ["Halla", "I slept on the outside deck last night, on my back. She was still there, underneath us. You can feel it in the planks when she breathes."]
+   ]
+  },
+  "dream": {
+   "who": "Sefa",
+   "needs": [
+    "hand"
+   ],
+   "lines": [
+    ["Sefa", "I hummed so low that my teeth hurt. Forty years I have been told I cannot sing. Well. Somebody came."]
+   ]
   }
  },
  "endings": [
@@ -5834,6 +7763,77 @@
      "lines": [
       ["Tobin", "They put jam in the biscuits over there. In the middle. I would like it written down that I was the one who made peace."],
       ["Captain Adeyemi", "Good morning, Lark One. Both doors are open. Go and see what is out there."]
+     ]
+    }
+   ]
+  },
+  {
+   "ends": [
+    "goodnight"
+   ],
+   "seen": "deep_seen",
+   "lines": [
+    {
+     "if": [
+      "low"
+     ],
+     "lines": [
+      ["Halla", "The pumps are a whole tone lower now. It took me a week to get used to it. The lamps are a bit dimmer. Everybody says it is nicer for supper."]
+     ]
+    },
+    {
+     "if": [
+      "season"
+     ],
+     "lines": [
+      ["Mayor Strand", "We call it the dark season. The schools shut. Both of them. People sit outside with blankets, and wait for the lights to come up from below."]
+     ]
+    },
+    {
+     "if": [
+      "shown_all"
+     ],
+     "lines": [
+      ["Mayor Strand", "There is a wall in Perch with eleven thousand drawings on it. Mine is the one that looks like a sock. I did it from memory."]
+     ]
+    },
+    {
+     "if": [
+      "shown_mayor"
+     ],
+     "lines": [
+      ["Mayor Strand", "I go down in the small boat on Sundays. I turn the engine off. She comes and looks in. I tell her about the budget."]
+     ]
+    },
+    {
+     "if": [
+      "shelf"
+     ],
+     "lines": [
+      ["Halla", "I hung a new sign on the empty hook. It says: the Long Ladle, on loan."]
+     ]
+    },
+    {
+     "if": [
+      "cat_back"
+     ],
+     "lines": [
+      ["Juniper Vale", "Compass will not go near a balloon. He has, however, been asleep on the finished map for three days. So that is where the map is."]
+     ]
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "lines": [
+      ["The Lamplighter", "I put out nine lamps, and nobody was sad. Then I lit them again in the morning. That is a much better job. Thank you."]
+     ]
+    },
+    {
+     "lines": [
+      ["Pell", "The little one came back! It came past my window! It did not stay, it had places to be. But it looked in. It remembered the soup."],
+      ["Ines", "Captain, there is a new song on every channel this morning. It has no words. Everybody already knows it."],
+      ["Captain Adeyemi", "Good morning, Lark One. Mind the little ones on your way out."]
      ]
     }
    ]

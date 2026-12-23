@@ -78,6 +78,8 @@ static func _make(part: String, big: float, small: float, windows: float) -> Mat
 		"dark": return plain(Color(0.03, 0.042, 0.062), 0.4, 0.28, 0.6)
 		"canopy": return plain(Color(0.012, 0.02, 0.035), 0.3, 0.06, 1.0)
 		"gold": return plain(Color(0.86, 0.55, 0.24), 1.0, 0.27)
+		"sail": return plain(Color(0.72, 0.2, 0.12), 0.0, 0.55)
+		"barnacle": return plain(Color(0.34, 0.36, 0.36), 0.0, 0.9)
 		"copper": return plain(Color(0.6, 0.26, 0.13), 1.0, 0.35)
 		"cabin": return plain(Color(0.5, 0.53, 0.57), 0.1, 0.45, 0.2)
 		"cabin_soft": return plain(Color(0.085, 0.095, 0.115), 0.0, 0.8)

@@ -14,6 +14,8 @@ const PEOPLE := {
 	"Commodore Aune": {skin = Color(0.88, 0.76, 0.68), hair = Color(0.86, 0.87, 0.9), cut = "tied", suit = Color(0.8, 0.8, 0.78), trim = Color(0.95, 0.35, 0.3), wall = Color(0.13, 0.1, 0.12)},
 	"Juniper Vale": {skin = Color(0.8, 0.6, 0.48), hair = Color(0.62, 0.6, 0.6), cut = "curls", suit = Color(0.42, 0.5, 0.4), trim = Color(1, 0.7, 0.4), wall = Color(0.13, 0.13, 0.09), wears = ["freckles", "scarf"]},
 	"Bo": {skin = Color(0.42, 0.28, 0.2), hair = Color(0.85, 0.85, 0.86), cut = "bald", suit = Color(0.5, 0.42, 0.32), trim = Color(0.4, 0.8, 0.85), wall = Color(0.07, 0.13, 0.15), wears = ["moustache", "scarf"]},
+	"Halla": {skin = Color(0.72, 0.48, 0.36), hair = Color(0.9, 0.5, 0.16), cut = "curls", suit = Color(0.75, 0.24, 0.14), trim = Color(1, 0.8, 0.45), wall = Color(0.16, 0.08, 0.1), wears = ["goggles", "freckles"]},
+	"Mayor Strand": {skin = Color(0.62, 0.45, 0.36), hair = Color(0.5, 0.5, 0.53), cut = "bob", suit = Color(0.2, 0.2, 0.3), trim = Color(0.95, 0.75, 0.4), wall = Color(0.13, 0.09, 0.14), wears = ["glasses", "scarf"]},
 	"Marlow": {skin = Color(0.6, 0.42, 0.32), hair = Color(0.1, 0.07, 0.08), cut = "bob", suit = Color(0.12, 0.11, 0.12), trim = Color(1, 0.78, 0.35), wall = Color(0.17, 0.11, 0.05), wears = ["earrings"]},
 	"Crumb": {skin = Color(0.93, 0.76, 0.66), hair = Color(0.55, 0.38, 0.2), cut = "messy", suit = Color(0.95, 0.8, 0.3), trim = Color(0.3, 0.6, 1), wall = Color(0.18, 0.16, 0.06), wears = ["freckles", "goggles"]},
 	"Gran Tulip": {skin = Color(0.9, 0.76, 0.68), hair = Color(0.93, 0.93, 0.95), cut = "curls", suit = Color(0.6, 0.42, 0.68), trim = Color(1, 0.6, 0.2), wall = Color(0.14, 0.09, 0.16), wears = ["glasses", "scarf"]},

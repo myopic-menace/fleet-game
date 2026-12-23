@@ -57,3 +57,30 @@ proud, thirty years at the door). Oda (the ring's last human keeper, long dead, 
     CHOICE: open all the way, or give the ring a keeper and a bell.
 21. across: through the ring to The Rings; break the Bolt; light the visitors' lamps.
 Side jobs: coat (Oda's letter to the Lamplighter), firstpost (150 years of post), friendly (the Commodore flies), slalom.
+
+## Added later in chapters one to four
+Main: vigil (ch 1, the stars go out for a minute), bait (ch 2, twenty-five drones on a string), market (ch 2, a market in the
+reef; Rook's second in command comes for it), supper (ch 2, the captain apologises in person, with a cake), kindling (ch 3, light
+lamps so that the Lamplighter has to stop at each).
+Side: cold (ch 2), garden (ch 1), shy and sunburn (ch 2), parasol (ch 4), tea (ch 4, opens when every old tin is found: Bo meets
+Juniper Vale, who drew the first map and named the drifter Button).
+The tins: Juniper's cards, then Bo's, tell that story place by place (game/cards-SPOILERS.json). The ladder: ten rivals
+(game/rivals-SPOILERS.json).
+
+## Act five: what sings under the clouds (after the far end)
+**The truth.** Perch is a town that floats on the Cloud Sea and sells lamp gas. Below live the elders and drifters, who come
+here to have their young. The little ones find their mothers by light and by a low note. Since the lane opened, our own lamps
+drew the little ones away, and the pumps of the gas boats sound like a little one calling. So the mothers take the boats home,
+wash them, and put the people back on the roof. Nobody is wicked: we lit the lamps, and we did not ask who else could see them.
+
+**New people.** Halla (gas skipper, loud, generous). Mayor Strand (tired, has a town to hold up). Juniper Vale returns, with Bo
+if the tins are done.
+
+22. weather (explore), 23. helping (escort; the elder comes up to look), 24. button (follow Button to the nursery), 25. small (lead
+    a little one home from Pell's lamp), 26. crates (sneak in cloud; two hundred thunders).
+    CHOICE: show the whole town, or take the mayor down in a small boat.
+27. thunder (stop the demolition crew; one charge gets past and splits Perch's gas bags), 28. hand (Perch sinks; every pump calls
+    at once; the elders put their backs under the town). CHOICE: a lower note all year, or one dark season.
+29. goodnight: every lamp is put out on purpose, and the herd rises.
+Side jobs: trousers, regatta, compass (the cat), shelf (the elders keep the lost boats in a ring, cleaned).
+Skates are hungry animals, not enemies: they flee, they never die.

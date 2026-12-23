@@ -4,6 +4,8 @@ render_mode cull_disabled;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float wide = 96.0;
 uniform bool ribbon = false;
+uniform vec3 tone_a : source_color = vec3(0.247, 0.766, 1.0);
+uniform vec3 tone_b : source_color = vec3(0.485, 1.0, 0.906);
 instance uniform float phase = 0.0;
 instance uniform float joy = 0.0;
 instance uniform float pace = 1.0;
@@ -53,7 +55,7 @@ void fragment() {
 	float line = smoothstep(0.022, 0.0, abs(fract(bend * 4.5 + n * 0.12) - 0.5) * 0.22) * smoothstep(1.0, 0.55, a) * smoothstep(0.02, 0.12, a);
 	float run = 0.5 + 0.5 * sin(a * 10.0 - bend * 7.0 - phase * 12.566);
 	float edge = smoothstep(0.72, 1.0, a);
-	vec3 cool = mix(vec3(0.05, 0.55, 1.0), vec3(0.2, 1.0, 0.8), n);
+	vec3 cool = mix(tone_a, tone_b, n);
 	vec3 glad = mix(cool, vec3(1.0, 0.72, 0.36), clamp(joy, 0.0, 1.0) * run);
 	float shine = spot * (0.8 + 1.4 * id) + line * 0.7 * (0.35 + 0.65 * run) + edge * 0.25;
 	if (ribbon) shine = 0.35 + 0.5 * run;

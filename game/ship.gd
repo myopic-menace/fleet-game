@@ -21,6 +21,11 @@ const KINDS := {
 	# has no guns, but others near it take far less harm
 	"warden": {model = "warden", panels = [30.0, 7.0], radius = 11.0, hull = 150.0, shield = 90.0, speed = 74.0, boost = 130.0, turn = Vector3(0.7, 0.6, 1.2), grip = 1.7, guard = 520.0,
 		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.02, 0, 11.0), 0.7], [Vector3(-1.02, 0, 11.0), 0.7]], tips = []},
+	# not a ship at all: a small hunter that dives past and stings, and flees when it has had enough
+	"skate": {model = "skate", panels = [22.0, 5.0], radius = 8.0, hull = 26.0, shield = 0.0, speed = 118.0, boost = 240.0, turn = Vector3(1.6, 1.5, 3.0), grip = 3.0, sting = 9.0,
+		guns = [], rate = 1.0, damage = 0.0, engines = [], tips = [Vector3(10.6, 1.2, 2.0), Vector3(-10.6, 1.2, 2.0)]},
+	"harvester": {model = "harvester", panels = [30.0, 7.0], radius = 15.0, hull = 260.0, shield = 120.0, speed = 46.0, boost = 60.0, turn = Vector3(0.4, 0.4, 0.8), grip = 1.4,
+		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.95, 0, 15.6), 0.8], [Vector3(-1.95, 0, 15.6), 0.8]], tips = []},
 	"hauler": {model = "hauler", panels = [30.0, 7.0], radius = 14.0, hull = 220.0, shield = 120.0, speed = 48.0, boost = 60.0, turn = Vector3(0.4, 0.4, 0.8), grip = 1.4,
 		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.62, 0.3, 15.4), 0.9], [Vector3(-1.62, 0.3, 15.4), 0.9]], tips = []},
 	"bomber": {model = "bomber", panels = [30.0, 7.0], radius = 12.0, hull = 130.0, shield = 50.0, speed = 72.0, boost = 110.0, turn = Vector3(0.6, 0.55, 1.2), grip = 1.6,
@@ -57,6 +62,8 @@ var guarded := false # a warden is near
 var charge := 0.0 # a lancer about to fire, 0 to 1
 var _line: MeshInstance3D
 var _smoke: GPUParticles3D
+var _skins: Array[MeshInstance3D] = [] # of a living one
+var _beat := randf()
 static var _plume_mesh: CylinderMesh
 static var _mats := {}
 
@@ -89,6 +96,13 @@ func _ready() -> void:
 	body = load("res://models/%s.glb" % kind.model).instantiate()
 	ShipMaterials.dress(body, kind.panels[0], kind.panels[1])
 	add_child(body)
+	if kind.has("sting"):
+		for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+			var part := String(m.mesh.surface_get_material(0).resource_name)
+			if part in ["skin", "ribbon"]:
+				m.material_override = Drifter.coat(part == "ribbon", true)
+				m.custom_aabb = m.mesh.get_aabb().grow(6.0)
+				_skins.append(m)
 	var tint := _light()
 	if _plume_mesh == null:
 		_plume_mesh = CylinderMesh.new()
@@ -187,7 +201,11 @@ func _process(dt: float) -> void:
 		now = lerpf(now, push, 1.0 - exp(-8.0 * dt))
 		p.set_meta("p", now)
 		p.set_instance_shader_parameter("power", now)
-	var hurt := alive and hull < hull_max * 0.5
+	if not _skins.is_empty():
+		_beat += dt * (0.7 + speed * 0.006)
+		for m in _skins:
+			m.set_instance_shader_parameter("phase", _beat)
+	var hurt := alive and hull < hull_max * 0.5 and _skins.is_empty()
 	if hurt and _smoke == null and not self is Player:
 		_smoke = battle.fx.smoke(self)
 	if _smoke and _smoke.emitting != hurt:
@@ -240,6 +258,9 @@ func _shield_flash(at: Vector3) -> void:
 		_shell.set_instance_shader_parameter("hit", (global_basis.inverse() * (at - global_position)).normalized())
 
 func _die(_from: Target) -> void:
+	if kind.has("sting"):
+		_flee()
+		return
 	if team == 1 and not kind.has("drone") and randf() < 0.4:
 		battle.fx.tumble(body, radius * 1.5, vel * 0.8)
 	else:
@@ -247,4 +268,21 @@ func _die(_from: Target) -> void:
 		Sound.at("explode", global_position, -2.0, randf_range(0.9, 1.15))
 	if team == 1 and not kind.has("drone"):
 		battle.fx.pod(global_position, vel * 0.3 + Vector3(randf_range(-9, 9), randf_range(4, 12), randf_range(-9, 9)))
+	queue_free()
+
+## A hunter that has had enough does not blow up. It folds its wings and dives away.
+func _flee() -> void:
+	Sound.at("song", global_position, -2.0, 2.6)
+	battle.fx.shock(global_position, 26.0)
+	var at := body.global_transform
+	remove_child(body)
+	battle.add_child(body)
+	body.global_transform = at
+	body.reset_physics_interpolation()
+	var down := (vel.normalized() + Vector3(randf_range(-0.5, 0.5), -1.6, randf_range(-0.5, 0.5))).normalized()
+	var t := body.create_tween().set_parallel()
+	t.tween_property(body, "global_position", at.origin + down * 900.0, 3.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(body, "global_basis", Basis.looking_at(down, Vector3.RIGHT), 0.7)
+	t.tween_property(body, "scale", Vector3.ONE * 0.05, 0.9).set_delay(2.5)
+	t.chain().tween_callback(body.queue_free)
 	queue_free()

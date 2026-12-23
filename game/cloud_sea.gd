@@ -11,6 +11,7 @@ var mat: ShaderMaterial
 var _drift := 0.0
 var _bolt := 0.0
 var _next := 3.0
+var wild := false # a real storm
 
 static func _load() -> void:
 	if _box:
@@ -55,16 +56,19 @@ func _process(dt: float) -> void:
 		mat.set_shader_parameter("frame", Engine.get_frames_drawn() % 32)
 	_next -= dt
 	if _next <= 0.0:
-		_next = randf_range(3.0, 10.0)
-		_bolt = randf_range(5.0, 12.0)
+		_next = randf_range(3.0, 10.0) * (0.3 if wild else 1.0)
 		var at := Vector3(randf_range(-3000, 3000), randf_range(-420, -120), randf_range(-3000, 3000))
-		mat.set_shader_parameter("bolt", Vector4(at.x, at.y, at.z, _bolt))
+		flash(at, randf_range(5.0, 12.0))
 		Sound.at("boom", at * 0.35, -12.0, 0.45)
 	elif _bolt > 0.0:
 		_bolt = maxf(_bolt - dt * 26.0, 0.0) if randf() < 0.75 else _bolt
 		var b: Vector4 = mat.get_shader_parameter("bolt")
 		b.w = _bolt
 		mat.set_shader_parameter("bolt", b)
+
+func flash(at: Vector3, bright: float) -> void:
+	_bolt = bright
+	mat.set_shader_parameter("bolt", Vector4(at.x, at.y, at.z, bright))
 
 static func _soft(img: Image, u: float, v: float, c: int) -> float:
 	var x := fposmod(u, 1.0) * N - 0.5

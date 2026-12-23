@@ -104,8 +104,8 @@ const PLACES := {
 		drifts = [[Vector3(0, 200, -1200), Vector3(1200, 400, 600)], [Vector3(1100, -100, 500), Vector3(600, 400, 900)]]},
 	"rings": {name = "The Rings", sun = Vector3(0.45, 0.34, -0.82), turn = Vector2(0.9, 0.5), planet = Vector3(-7600, 1500, -14500), radius = 4300.0, spin = Vector3(0.2, 1.4, 0.42), tilt = Vector3(0.36, 0.0, -0.3), look = "gold", seed = 71, rocks = 260, warm = 0.3, tint = Color(0.82, 0.78, 0.72),
 		drifts = [[Vector3(600, -60, -1000), Vector3(1100, 130, 700)], [Vector3(-900, 40, 500), Vector3(900, 130, 1000)], [Vector3(1000, 20, 900), Vector3(900, 130, 700)]]},
-	"clouds": {name = "The Cloud Sea", sun = Vector3(-0.62, 0.3, -0.72), turn = Vector2(0.72, 0.15), planet = Vector3(15000, 5200, -11500), radius = 2600.0, spin = Vector3(0.4, 1.0, 0.2), look = "slate", seed = 83, rocks = 90, warm = 0.55, sea = true, haze = Color(0.62, 0.42, 0.5), high = 260.0, tint = Color(0.7, 0.62, 0.62),
-		drifts = [[Vector3(900, 260, -1000), Vector3(800, 160, 700)], [Vector3(-1000, 300, 600), Vector3(900, 160, 800)]]},
+	"clouds": {name = "The Cloud Sea", sun = Vector3(-0.62, 0.3, -0.72), turn = Vector2(0.72, 0.15), planet = Vector3(15000, 5200, -11500), radius = 2600.0, spin = Vector3(0.4, 1.0, 0.2), look = "slate", seed = 83, rocks = 80, warm = 0.55, sea = true, haze = Color(0.62, 0.42, 0.5), high = 260.0, tint = Color(0.7, 0.62, 0.62),
+		drifts = [[Vector3(1650, 420, 700), Vector3(480, 150, 700)], [Vector3(-300, 400, 1750), Vector3(800, 150, 380)]]},
 	"canyon": {name = "Canyon World", sun = Vector3(0.75, 0.42, -0.5), turn = Vector2(0.66, -0.1), warm = 0.45, ground = true, haze = Color(0.3, 0.42, 0.62)},
 	"shaft": {name = "Inside", sun = Vector3(0.2, 0.9, 0.3), turn = Vector2(0, 0), shaft = true, hidden = true}, # only used by the story
 }
