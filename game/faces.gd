@@ -52,19 +52,57 @@ const PEOPLE := {
 static func known(who: String) -> bool:
 	return PEOPLE.has(who)
 
-static func _picture(who: String) -> Texture2D:
-	var path := "res://faces/%s.webp" % who.to_lower().replace(" ", "-")
-	return load(path) if ResourceLoader.exists(path) else null
+static var _seen := {} # portraits looked up so far
+
+static func _picture(who: String, look := "") -> Texture2D:
+	var file := who.to_lower().replace(" ", "-") + ("-" + look if look != "" else "")
+	if not _seen.has(file):
+		var path := "res://faces/%s.webp" % file
+		_seen[file] = load(path) if ResourceLoader.exists(path) else null
+	if _seen[file] == null and look != "":
+		return _picture(who)
+	return _seen[file]
+
+const ALARM := "\\b(help|coming|guns|look out|watch out|behind you|torpedo(es)?|break( off| away)?|brace|mayday|losing|burning|falling|sink(ing)?|hit|hurt|down|crash|trap|shooting|coming in|pull up|get out|run|careful|stop|ambush|too (close|fast|many|late))\\b"
+const GLAD := "\\b(home|well done|thank(s| you)?|nice|lovely|beautiful|safe|good (work|shot|shooting|flying|morning|night|man|company|job)|proud|laugh(ed|ing)?|wonderful|we did it|did it|made it|welcome|glad|happy|cake|supper|jam|tea|biscuits?|song|singing|kettle|dance|perfect|hello|friends?|liked?|love[ds]?)\\b"
+const VERY_GLAD := "\\b(home|thank|well done|safe|good|laugh|beautiful|did it|made it|proud)"
+const SERIOUS := "\\b(gone|lost|alone|sorry|dead|died|never|cold|dark|guns?|raiders?|empty|broken?|enemy|careful(ly)?|quiet(ly)?|wrong|not|nobody|cannot|target|cover|slow(ly)?|steady|hold|keep|now|incoming|cut|torpedo(es)?|ships?|contacts?|minutes?|fire|attack|beacon|follow|close|stay|low|left|before|afraid|frightened|angry|war|fight|trouble|worse|wait|lamps? (is|are) out)\\b"
+static var _words := {}
+static var _line := ""
+static var _look := ""
+
+static func _finds(what: String, t: String) -> bool:
+	if not _words.has(what):
+		_words[what] = RegEx.create_from_string(what)
+	return _words[what].search(t) != null
+
+## The look that goes with a line: alarmed, focused, relieved, or nothing for the everyday face.
+## tense: somebody is shooting. A look stays the same until the next line.
+static func mood(line: String, tense := false) -> String:
+	if line != _line:
+		_line = line
+		var t := line.to_lower()
+		var glad := _finds(GLAD, t)
+		var serious := _finds(SERIOUS, t)
+		if "!" in line and _finds(ALARM, t) and not glad:
+			_look = "alarmed"
+		elif glad and not (tense and serious):
+			_look = "relieved" if "!" in line or _finds(VERY_GLAD, t) else ""
+		else:
+			_look = "focused" if tense or serious else ""
+	return _look
 
 ## open: how far the mouth is open, 0 to 1. t: seconds, for blinking and breathing.
-static func draw(c: CanvasItem, box: Rect2, who: String, t: float, open := 0.0) -> void:
+static func draw(c: CanvasItem, box: Rect2, who: String, t: float, open := 0.0, look := "") -> void:
 	var p: Dictionary = PEOPLE[who]
 	c.draw_rect(box, p.wall)
 	var side := maxf(box.size.x, box.size.y)
-	var pic := _picture(who)
-	if pic:
-		var crop := Vector2(pic.get_size()) * box.size / side
-		c.draw_texture_rect_region(pic, box, Rect2((Vector2(pic.get_size()) - crop) * Vector2(0.5, 0.25), crop))
+	var pic := _picture(who, look)
+	if pic: # leans and nods a little while talking
+		var all := Vector2(pic.get_size())
+		var crop := all * box.size / side * (0.95 - open * 0.012)
+		var at := (all - crop) * Vector2(0.5, 0.25) + all * Vector2(sin(t * 0.7) * 0.006, sin(t * 1.3) * 0.005 - open * 0.008)
+		c.draw_texture_rect_region(pic, box, Rect2(at.clamp(Vector2.ZERO, all - crop), crop))
 		return
 	var k := minf(box.size.x, box.size.y) / 100.0
 	var sway := Vector2(sin(t * 0.7) * 0.6, sin(t * 1.3) * 0.5 - open * 0.8)
@@ -257,8 +295,8 @@ static func voice() -> float:
 	return clampf((db + 34.0 - linear_to_db(maxf(Settings.data.voices, 0.01))) / 26.0, 0.0, 1.0)
 
 ## The screen of a video call: the face, faint lines, and the name along the bottom.
-static func call_screen(c: CanvasItem, box: Rect2, who: String, t: float, open: float, f: Font, size_: int) -> void:
-	draw(c, box, who, t, open)
+static func call_screen(c: CanvasItem, box: Rect2, who: String, t: float, open: float, f: Font, size_: int, look := "") -> void:
+	draw(c, box, who, t, open, look)
 	var y := box.position.y + fmod(t * 14.0, 4.0)
 	while y < box.end.y:
 		c.draw_rect(Rect2(box.position.x, y, box.size.x, 1.2), Color(0, 0.02, 0.05, 0.2))

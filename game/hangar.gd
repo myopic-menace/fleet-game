@@ -8,7 +8,7 @@ const AIM := Vector3(-4.0, -61.4, -80.6)
 const FLOOR := -68.8
 const SHELF := Vector3(-25.6, -65.2, -60.0) # its near end, on the long wall
 const GAP := 1.7
-const LOOK := {"ship": 0.0, "engine": 2.5, "guns": -0.35, "shield": 0.9, "hull": 1.7, "darts": -0.8, "paint": 0.45}
+const LOOK := {"ship": 0.0, "engine": 2.5, "guns": -0.35, "shield": 0.9, "hull": 1.7, "darts": -0.8, "paint": 0.45, "nose": 0.1}
 
 var campaign: Campaign
 var camera: Camera3D
@@ -22,6 +22,8 @@ var _shelf: Node3D
 var _spots := {} # keepsake -> where it stands
 var _pose := 0.0 # 0 beside the ship, 1 in front of the shelf
 var _at_shelf := false
+var _close_up := false # a closer look at the picture on the side
+var _near := 0.0
 var _look := Vector3.ZERO
 var _things := {}
 
@@ -51,10 +53,12 @@ func show_ship() -> void:
 		_shown = f.model
 	ShipMaterials.paint(ship, f.color, 22.0, 5.0)
 	ShipMaterials.light_up(ship, Feats.light())
+	Art.nose(ship, f.model, Records.data.nose)
 
 ## Turns the ship so that the part being changed is in view.
 func face(part: String) -> void:
 	_at_shelf = part == "keeps"
+	_close_up = part == "nose"
 	_want = LOOK.get(part, 0.0)
 	_turn = 0.0
 
@@ -74,6 +78,11 @@ func _process(dt: float) -> void:
 		var spot := _look + Vector3(4.4, 0.75, 0.55)
 		camera.look_at_from_position(EYE.lerp(spot, k), AIM.lerp(_look + Vector3(0, 0.42, -1.05), k))
 		camera.fov = lerpf(48.0, 40.0, k)
+	_near = move_toward(_near, 1.0 if _close_up else 0.0, dt * 1.4)
+	if _pose <= 0.0 and (_near > 0.0 or camera.fov < 48.0):
+		var k := smoothstep(0.0, 1.0, _near)
+		var at := ship.global_transform * Vector3(0, 0, Art.SPOTS.get(_shown, [-1.0])[0])
+		camera.look_at_from_position(EYE.lerp(at + Vector3(5.2, 2.4, 1.6), k), AIM.lerp(at + Vector3(0, -0.1, -1.6), k))
 	for id: String in _things:
 		var n: Node3D = _things[id]
 		var mine: bool = _at_shelf and _spots[id].is_equal_approx(_look)

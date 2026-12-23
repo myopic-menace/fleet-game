@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.25.0"
+const VERSION := "0.26.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -132,6 +132,8 @@ func _process(dt: float) -> void:
 		_worry(Disk.trouble)
 	if _slept():
 		_hold_still()
+	if _art:
+		_drift(dt)
 	if title_cam.current:
 		var a := 2.45 + sin(_t * 0.035) * 0.5
 		var at := Vector3(cos(a) * 560.0, 120.0 + 40.0 * sin(_t * 0.06), -sin(a) * 760.0 - 60.0)
@@ -166,7 +168,75 @@ func battle_off() -> void:
 	mode = {}
 	flying = ""
 
+var _art: TextureRect
+var _art_time := 0.0
+
+## Puts a painting behind the menus, or takes it away. The world behind it is not drawn meanwhile.
+func picture(t: Texture2D) -> void:
+	if t == null:
+		if _art:
+			_art.queue_free()
+			_art = null
+		get_viewport().disable_3d = false
+		return
+	if _art == null:
+		_art = TextureRect.new()
+		_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui.add_child(_art)
+		ui.move_child(_art, 0)
+		_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_art_time = 0.0
+	_art.texture = t
+
+## The painting of the place stands there while the flight gets ready, and then the real place shows through.
+func _arrive(t: Texture2D) -> void:
+	picture(t)
+	if _art == null:
+		return
+	var p := _art
+	_art = null
+	get_viewport().disable_3d = false
+	ui.move_child(p, shade.get_index() + 1)
+	var going := create_tween()
+	going.tween_interval(0.5)
+	going.tween_property(p, "modulate:a", 0.0, 0.9)
+	going.tween_callback(p.queue_free)
+
+## Barely moving, so that a painting does not feel like a wall. After a moment nothing is drawn behind it.
+func _drift(dt: float) -> void:
+	_art_time += dt
+	_art.pivot_offset = _art.size * Vector2(0.62, 0.45)
+	_art.scale = Vector2.ONE * (1.03 + 0.02 * sin(_art_time * 0.12))
+	if _art_time > 2.0:
+		get_viewport().disable_3d = true
+
+## Something to look at in the empty part of a menu: a patch or a medal.
+func pin(t: Texture2D, size := 250.0, lit := true) -> void:
+	if menu.has_meta("pin"):
+		(menu.get_meta("pin") as Node).queue_free()
+		menu.remove_meta("pin")
+	if t == null:
+		return
+	var r := TextureRect.new()
+	r.texture = t
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.modulate = Color.WHITE if lit else Color(0.02, 0.05, 0.09, 0.8)
+	menu.add_child(r)
+	menu.set_meta("pin", r)
+	r.anchor_left = 1.0
+	r.anchor_right = 1.0
+	r.offset_left = -size - 64
+	r.offset_right = -64
+	r.offset_top = 56
+	r.offset_bottom = 56 + size
+
 func show_title_view() -> void:
+	picture(null)
 	title_cam.current = true
 	if shade.color.a > 0.0:
 		_fade(0.0, 0.8)
@@ -184,17 +254,24 @@ func title() -> void:
 	campaign = saved
 	items.append(["Start the story again" if saved else "Start the story", _new_game])
 	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Quit", get_tree().quit]])
+	picture(Art.get_picture("title"))
 	_menu("Fleet", _so_far(), items, Callable())
 	_note("Version " + VERSION)
 
 ## Everything there is to earn, what it brings, and how far along it is.
 func badges() -> void:
+	Feats.sew(campaign)
 	var rows := []
+	var tick := func() -> void: Sound.play("tick", -8.0)
 	for id: String in Feats.ALL:
 		var f: Dictionary = Feats.ALL[id]
 		var gift := Feats.reward(id)
-		rows.append({id = id, name = f.name, value = "●" if Feats.has(id) else Feats.progress(id) if Feats.progress(id) != "" else "○", about = f.what + (". Brings: " + gift if gift != "" else ""), act = func() -> void: Sound.play("tick", -8.0)})
-	list("Badges", "%d of %d earned. Paints and engine colours wait in the hangar." % [Records.data.feats.size(), Feats.ALL.size()], rows, title)
+		rows.append({id = id, name = f.name, value = "●" if Feats.has(id) else Feats.progress(id) if Feats.progress(id) != "" else "○", about = f.what + (". Brings: " + gift if gift != "" else ""), act = tick,
+			seen = func() -> void: pin(Art.get_picture("medals/" + Feats.MEDALS[id]), 320.0, Feats.has(id))})
+	for id: String in Feats.PATCHES:
+		rows.append({id = "patch_" + id, name = "Patch: " + Feats.patch_name(id), value = "●" if Feats.wears(id) else "○", about = Feats.patch_what(id), act = tick,
+			seen = func() -> void: pin(Art.get_picture("patches/" + id), 320.0, Feats.wears(id))})
+	list("Badges", "%d of %d badges and %d of %d patches earned. Paints and engine colours wait in the hangar." % [Records.data.feats.size(), Feats.ALL.size(), Records.data.patches.size(), Feats.PATCHES.size()], rows, title)
 
 var _news := [] # badges still to be shown
 var _news_box: Label
@@ -229,17 +306,18 @@ func _next_news() -> void:
 	if _news.is_empty():
 		return
 	var id: String = _news.pop_front()
-	var gift := Feats.reward(id)
+	var cloth := id.trim_prefix("patch:") if id.begins_with("patch:") else ""
+	var gift := Feats.reward(id) if cloth == "" else ""
 	var l := Label.new()
 	l.theme = _theme()
-	l.text = "Badge: %s" % Feats.ALL[id].name + ("    New: %s" % gift.to_lower() if gift != "" else "")
+	l.text = "Badge: %s" % Feats.ALL[id].name + ("    New: %s" % gift.to_lower() if gift != "" else "") if cloth == "" else "New patch: %s" % Feats.patch_name(cloth)
 	l.add_theme_font_size_override("font_size", 22)
 	l.add_theme_color_override("font_color", Hud.GOLD)
 	var glass := StyleBoxFlat.new()
 	glass.bg_color = Color(0.012, 0.04, 0.08, 0.9)
 	glass.set_corner_radius_all(12)
 	glass.set_content_margin_all(12)
-	glass.content_margin_left = 22
+	glass.content_margin_left = 84
 	glass.content_margin_right = 22
 	l.add_theme_stylebox_override("normal", glass)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -247,6 +325,15 @@ func _next_news() -> void:
 	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
 	l.position.y = 22
 	l.modulate.a = 0.0
+	var icon := TextureRect.new()
+	icon.texture = Art.get_picture("patches/" + cloth if cloth != "" else "medals/" + Feats.MEDALS[id])
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	icon.position = Vector2(12, -4)
+	icon.size = Vector2(60, 60)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_child(icon)
 	_news_box = l
 	Sound.play("beacon", -6.0, 1.3)
 	var t := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
@@ -296,6 +383,7 @@ func opening() -> void:
 	_call.done.connect(map)
 
 func _film(which: String, lines: Array) -> void:
+	picture(null)
 	shade.color.a = 1.0
 	_fade(0.0, 1.2)
 	_call = Film.open(self, which, lines).call_
@@ -303,6 +391,7 @@ func _film(which: String, lines: Array) -> void:
 # ------------------------------------------------------------------ between missions
 
 func _enter(r: Node3D) -> void:
+	picture(null)
 	_close()
 	_end_battle()
 	_leave_room()
@@ -484,7 +573,10 @@ func brief_mission(id: String) -> void:
 		lines.push_front(["Checkpoint", _part(id, p.step)])
 		ways[0][0] = "Start from the beginning"
 		ways.push_front(["Carry on from the checkpoint", carry_on.bind(id)])
+	picture(Art.place(x.get("place", "home")))
 	_menu(x.name, x.about, ways, map, lines)
+	if Feats.patch_of(x.get("place", "home")) != "":
+		pin(Art.get_picture("patches/" + Feats.patch_of(x.get("place", "home"))), 170.0)
 	if x.has("first"):
 		_name_buttons()
 
@@ -646,6 +738,13 @@ func _bay(h: Hangar, at: String) -> void:
 			h.show_ship()
 			again.call("light")
 		add.call("light", "Engines", "‹ %s ›" % String(Records.data.light).capitalize(), "The colour of your engines, and of every lit edge", lamp.bind(1), lamp)
+	var noses: Array = [""] + Art.NOSES.keys()
+	var nose := func(by: int) -> void:
+		Records.data.nose = noses[wrapi(noses.find(Records.data.nose) + by, 0, noses.size())]
+		Records.save()
+		h.show_ship()
+		again.call("nose")
+	add.call("nose", "Nose art", "‹ %s ›" % Art.NOSES.get(Records.data.nose, "None"), "A picture on both sides of your ship", nose.bind(1), nose)
 	if not campaign.crew().is_empty() and campaign.state.flown > 0:
 		var well := campaign.healthy()
 		var pairs := []
@@ -763,6 +862,7 @@ func start(from: int, keep := {}) -> void:
 	_end_battle()
 	_leave_room()
 	shade.color.a = 1.0
+	_arrive(Art.place(mode.place if not mode.is_empty() else Campaign.mission(flying).get("place", "home") if flying != "" else "home") if keep.is_empty() else null)
 	battle = Battle.new()
 	battle.process_mode = Node.PROCESS_MODE_PAUSABLE
 	battle.world = world
@@ -834,6 +934,8 @@ func start(from: int, keep := {}) -> void:
 		hud.card = battle.sortie.plan.name
 		var there: String = mode.place if not mode.is_empty() else Campaign.mission(id).get("place", "home")
 		hud.card_note = World.PLACES[there].name if there != "shaft" else ""
+		if Feats.patch_of(there) != "":
+			hud.card_patch = Art.get_picture("patches/" + Feats.patch_of(there))
 	hud.set_process(DisplayServer.get_name() != "headless") # nothing to draw on in the test runs
 	hud.draws = hud.is_processing()
 	ui.add_child(hud)
@@ -1046,8 +1148,10 @@ func _won(_ok: bool) -> void:
 			_robot_mode(true)
 		else:
 			cheer(Feats.flight(battle, true))
+			var there := world.place
 			sim.over(true, "")
 			cheer(Feats.look(campaign))
+			cheer(Feats.sew(null, there))
 		return
 	if _robot:
 		print("ROBOT WON ", s, " carrier ", battle.carrier_hull)
@@ -1082,6 +1186,7 @@ func _won(_ok: bool) -> void:
 		Yard.after(campaign, battle.sunk)
 		campaign.save()
 		cheer(Feats.look(campaign))
+		cheer(Feats.sew(campaign, world.place))
 		var gunner := int(s.get("gunner", 0))
 		lines = Battle.gains(s)
 		if int(s.kills) > 0:
@@ -1105,6 +1210,8 @@ func _won(_ok: bool) -> void:
 		for id: String in battle.sunk:
 			lines.append([Yard.SHIPS[id].name, Yard.rest(campaign, id)])
 		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
+		if Feats.patch_of(world.place) != "":
+			pin(Art.get_picture("patches/" + Feats.patch_of(world.place)), 200.0)
 		return
 	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["The simulator", sim.open.bind("patrol")], ["Main menu", title]], Callable(), lines)
 
