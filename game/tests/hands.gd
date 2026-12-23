@@ -303,6 +303,22 @@ func rooms() -> void:
 	m._call.done.emit()
 	await frames(12)
 	check(m.room is FleetMap and m.menu != null, "and comes back to the log")
+	# the yard
+	m.campaign.state.parts = 1000
+	m.hangar("fleet")
+	await frames(12)
+	check(get_viewport().gui_get_focus_owner().get_child(0).text == "%d of 4" % m.campaign.state.fleet.size(), "the hangar knows about the fleet")
+	await press(JOY_BUTTON_A)
+	await frames(12)
+	var had: int = m.campaign.state.fleet.size()
+	check(m.room is YardView and m.room.camera.current, "the yard can be visited")
+	_row("Kettle On")
+	await press(JOY_BUTTON_A)
+	await frames(12)
+	check(m.campaign.state.fleet.size() == had + 1 and m.room._shown.kettle == "well" and get_viewport().gui_get_focus_owner().text == "Kettle On", "a frigate wakes up when she is paid for")
+	await press(JOY_BUTTON_B)
+	await frames(12)
+	check(m.room is Hangar and get_viewport().gui_get_focus_owner().text == "Your fleet", "and B goes back to the hangar")
 	for u in Campaign.UPGRADES:
 		m.campaign.state.levels[u] = 3
 	for id: String in Campaign.SHIPS:
@@ -454,6 +470,27 @@ func friend() -> void:
 		Input.parse_input_event(e)
 		await frames(4)
 	check(m.battle.fleet_order == Battle.Order.PROTECT and m.battle.order == Battle.Order.FREE, "they guard the carrier, and the Larks still fly free")
+	# and the player's own, from the yard
+	var story: Campaign = m.campaign
+	m.campaign = Campaign.new()
+	m.campaign.state.fleet = {"kettle": 0, "night": 2}
+	check(m.sim.lines_of() == [[], ["kettle", "night"]], "two of your own can hold the line")
+	m.campaign.state.fleet = {"kettle": 0, "night": 2, "plain": 0, "sorry": 0}
+	check(m.sim.lines_of().size() == 5 and m.sim.lines_of().slice(1).all(func(f: Array) -> bool: return f.size() == 3), "with four, one stays at home")
+	m.campaign.state.fleet = {"kettle": 0, "night": 2}
+	m.sim.put("line", "fleet", "kettle+night")
+	m.sim.setup("line", "fleet")
+	await frames(4)
+	m.sim._go("line")
+	await frames(60)
+	var owns: Array = m.battle.frigates().map(func(c: Capital) -> String: return c.own)
+	check(owns == ["kettle", "night", ""] and m.battle.frigates()[0].mends > 0.0, "and they come, with one of the usual three beside them")
+	m.campaign.state.fleet = {}
+	m.sim._go("line")
+	await frames(60)
+	check(m.battle.frigates().size() == 3 and m.battle.frigates().all(func(c: Capital) -> bool: return c.own == ""), "in a new story, without them, the usual three fly")
+	m.sim.put("line", "fleet", "")
+	m.campaign = story
 
 func pad(which: int, a: JoyAxis, v: float) -> void:
 	var e := InputEventJoypadMotion.new()
@@ -464,6 +501,7 @@ func pad(which: int, a: JoyAxis, v: float) -> void:
 	await frames(2)
 
 func simulator() -> void:
+	check(m.sim.clock(59.94) == "59.9 s" and m.sim.clock(59.98) == "1:00.0" and m.sim.clock(119.98) == "2:00.0" and m.sim.clock(75.25).begins_with("1:15."), "clocks never show sixty seconds")
 	Records.open()
 	m.title()
 	await frames(6)

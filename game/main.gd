@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.24.0"
+const VERSION := "0.25.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -543,11 +543,11 @@ func _answer(i: int) -> void:
 	Sound.hush()
 	map()
 
-func hangar() -> void:
+func hangar(at := "ship") -> void:
 	var h := Hangar.new()
 	h.campaign = campaign
 	_enter(h)
-	_bay(h, "ship")
+	_bay(h, at)
 
 ## The list beside the ship. Rows change with left and right, or buy with a press.
 func _bay(h: Hangar, at: String) -> void:
@@ -705,6 +705,12 @@ func _bay(h: Hangar, at: String) -> void:
 
 ## The frigates, and what the carrier can be fitted with.
 func fleet_page(at := "plain") -> void:
+	var view := room as YardView
+	if view == null:
+		view = YardView.new()
+		view.campaign = campaign
+		_enter(view)
+	view.show_ships()
 	var rows := []
 	for id: String in Yard.SHIPS.keys() + Yard.CARRIER.keys():
 		var ship := Yard.SHIPS.has(id)
@@ -716,7 +722,7 @@ func fleet_page(at := "plain") -> void:
 			value = "●".repeat(n) + "○".repeat(Yard.PRICES.size() - n) + "   " + value
 		elif cost < 0:
 			value = Yard.rest(campaign, id) if Yard.rest(campaign, id) != "" else "Comes along" if id in campaign.state.along else "Stays home"
-		rows.append({id = id, name = x.name, value = value, about = x.what + ".", act = func() -> void:
+		rows.append({id = id, name = x.name, value = value, about = x.what + ".", seen = view.face.bind(id), act = func() -> void:
 			if ship and cost < 0:
 				Yard.ask_along(campaign, id)
 				Sound.play("click", -8.0)
@@ -730,11 +736,7 @@ func fleet_page(at := "plain") -> void:
 				return
 			campaign.save()
 			fleet_page(id)})
-	var page := list("Your fleet", "%d parts. Two frigates can come along to the larger battles. Against a giant, everybody comes." % campaign.state.parts, rows, func() -> void:
-		if room is Hangar:
-			_bay(room, "fleet")
-		else:
-			hangar(), at)
+	var page := list("Your fleet", "%d parts. Two frigates can come along to the larger battles. Against a giant, everybody comes." % campaign.state.parts, rows, hangar.bind("fleet"), at)
 	page.get_meta("note").name = "note"
 
 ## Fills in the list of controls on the screen again, for a pad or for a keyboard.
@@ -955,6 +957,8 @@ func _test_mode(words: String) -> void:
 		m.place = w[1]
 		if w[0] == "hunt" and w.size() > 2:
 			m.giant = w[2]
+		if w[0] == "line" and w.size() > 2: # line:home:kettle+sorry
+			m.fleet = Array(w[2].split("+"))
 	m.crew = _kept.get("crew", m.crew)
 	match w[0]:
 		"ladder":
@@ -1247,7 +1251,10 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		v.add_theme_color_override("font_color", Hud.GOLD)
 		b.add_child(v)
 		if not big:
-			b.focus_entered.connect(func() -> void: note.text = r.about)
+			b.focus_entered.connect(func() -> void:
+				note.text = r.about
+				if r.has("seen"):
+					r.seen.call())
 		if r.has("turn"):
 			b.gui_input.connect(func(e: InputEvent) -> void:
 				for way in [["ui_left", -1], ["ui_right", 1]]:

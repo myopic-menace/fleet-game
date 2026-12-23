@@ -586,19 +586,24 @@ func join(ids: Array) -> void:
 			if world.rocks.all(func(r: Dictionary) -> bool: return spot.distance_to(r.at) > float(r.r) + 120.0):
 				break
 			spot.y += 45.0
-		var c: Capital = muster("frigate", 1, spot, y.name)[0]
-		c.own = ids[i]
-		c.rate = y.guns
-		c.mends = y.mends
-		c.hull_max *= y.tough
-		c.hull = c.hull_max
-		c.shield_max *= y.tough
-		c.shield = c.shield_max
-		c.died.connect(func(_who: Target) -> void:
-			sunk.append(c.own)
-			call_out("fleet_down", 0.0))
+		make_own(muster("frigate", 1, spot, y.name)[0], ids[i])
 		if i == 0:
 			call_out("fleet_" + String(ids[0]), 0.0)
+
+## Turns a plain frigate into one of the player's own.
+func make_own(c: Capital, id: String) -> void:
+	var y: Dictionary = Yard.SHIPS[id]
+	c.own = id
+	Yard.dress_up(c.model, id)
+	c.rate = y.guns
+	c.mends = y.mends
+	c.hull_max *= y.tough
+	c.hull = c.hull_max
+	c.shield_max *= y.tough
+	c.shield = c.shield_max
+	c.died.connect(func(_who: Target) -> void:
+		sunk.append(id)
+		call_out("fleet_down", 0.0))
 
 ## Up, right, down, left on the wheel, or -1 for letting go in the middle.
 func give_order(which: int) -> void:

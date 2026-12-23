@@ -22,7 +22,8 @@ func put(id: String, key: String, value: Variant) -> void:
 	Records.save()
 
 static func clock(s: float) -> String:
-	return "%d:%04.1f" % [int(s) / 60, fmod(s, 60.0)] if s >= 60.0 else "%.1f s" % s
+	var tenths := roundi(s * 10.0) # rounded first, or 119.98 would read 1:60.0
+	return "%d:%04.1f" % [tenths / 600, (tenths % 600) * 0.1] if tenths >= 600 else "%.1f s" % (tenths * 0.1)
 
 func open(at := "siege") -> void:
 	main.battle_off()
@@ -177,6 +178,9 @@ func setup(id: String, at := "go") -> void:
 		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
 	if id in ["skirmish", "siege", "guns", "hunt", "line", "pods"]:
 		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], [" and ".join(pair()), pair()[0], "Nobody"] if id == "skirmish" else [" and ".join(pair()), "Nobody"], "Who flies with you")
+	if id == "line" and not frigates().is_empty():
+		var sets := lines_of()
+		turn.call("fleet", "Frigates", sets.map(func(f: Array) -> String: return "+".join(f)), sets.map(func(f: Array) -> String: return "The usual three" if f.is_empty() else ("Your own" if sets.size() == 2 else "Without " + _missing(f))), sets.map(func(f: Array) -> String: return ", ".join(range(Modes.LINE_NAMES.size()).map(func(i: int) -> String: return Yard.SHIPS[f[i]].name if i < f.size() else Modes.LINE_NAMES[i]))))
 	if id == "wander" and Wander.count() > 0:
 		rows.append({id = "cards", name = "Read the postcards", value = "%d of %d" % [Wander.count(), Wander.total()], about = "Everything you have found so far", act = postcards})
 	if id in ["siege", "guns"]:
@@ -216,6 +220,9 @@ func _go(id: String) -> void:
 		m.merge(Modes.daily(Modes.today()), true)
 	elif id == "week":
 		m.merge(Modes.weekly(Modes.this_week()), true)
+	elif id == "line":
+		var chosen: Array = Array(String(pick(id, "fleet", "")).split("+", false))
+		m.fleet = chosen if chosen in lines_of() else []
 	elif id == "hunt":
 		m.giant = pick(id, "giant", "gunship")
 	elif id == "skirmish":
@@ -228,6 +235,24 @@ func _go(id: String) -> void:
 	if not m.ship in Campaign.SHIPS:
 		m.ship = "lark"
 	fly(m)
+
+## The player's own frigates, bought in the story. Here they are always in one piece.
+func frigates() -> Array:
+	return Yard.SHIPS.keys().filter(func(f: String) -> bool: return main.campaign != null and main.campaign.state.fleet.has(f))
+
+## Which frigates can hold the line: the usual three, or your own. With four, one of them stays at home.
+func lines_of() -> Array:
+	var mine := frigates()
+	var sets := [[]]
+	if mine.size() > Modes.LINE_NAMES.size():
+		for i in range(mine.size() - 1, -1, -1):
+			sets.append(mine.filter(func(f: String) -> bool: return f != mine[i]))
+	elif not mine.is_empty():
+		sets.append(mine)
+	return sets
+
+func _missing(f: Array) -> String:
+	return Yard.SHIPS[frigates().filter(func(x: String) -> bool: return not x in f)[0]].name
 
 ## Whether the race here goes through rings of your own.
 func own(place: String) -> bool:
