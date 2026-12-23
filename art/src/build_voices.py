@@ -25,6 +25,7 @@ CAST = {
     'Pell': ({'af_heart': 0.45, 'am_puck': 0.55}, 1.12),
     'Commodore Aune': ({'bf_emma': 0.8, 'af_sarah': 0.2}, 0.9),
     'Juniper Vale': ({'bf_isabella': 0.65, 'af_bella': 0.35}, 1.04),
+    'Wim Oster': ({'bm_lewis': 0.6, 'am_puck': 0.4}, 0.98),
     'Bo': ({'am_michael': 0.7, 'bm_lewis': 0.3}, 0.98),
     'Halla': ({'af_kore': 0.35, 'af_aoede': 0.65}, 1.08),
     'Mayor Strand': ({'bm_daniel': 0.45, 'bf_emma': 0.55}, 0.92),

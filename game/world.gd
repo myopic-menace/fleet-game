@@ -221,7 +221,7 @@ func let_it_rain(much: float) -> void:
 		sun.light_energy = 2.6 * (1.0 - k * 0.62)
 		if ground and not changed.get("green", false):
 			ground.mat.set_shader_parameter("green", k * 0.55)
-		env.fog_density = 0.00021 * (1.0 + k * 2.6)
+		env.fog_density = (0.00013 if ground is Ocean else 0.00021) * (1.0 + k * 2.6)
 		env.fog_light_color = haze.lerp(Color(0.34, 0.4, 0.47), k)
 		if absf(k - shown[0]) < 0.02 and k != much: # each change makes the sky's reflections anew, so not at every frame
 			return
@@ -289,6 +289,7 @@ func _settle() -> void:
 		if p.has("ocean"):
 			(ground as Ocean).sun_dir = sun_dir
 			env.fog_density = 0.00013
+			env.fog_aerial_perspective = 0.0 # with it, single points here come out white
 		else:
 			ground.mat.set_shader_parameter("green", 1.0 if changed.get("green", false) else 0.0)
 		_here.add_child(ground)

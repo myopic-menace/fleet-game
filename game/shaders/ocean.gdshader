@@ -49,7 +49,7 @@ void fragment() {
 	waves(rest_, calm, lean, pinch);
 	float dim = 1.0 - smoothstep(700.0, 5000.0, far) * 0.8; // far waves melt together
 	vec2 q = rest_;
-	vec2 rip = (texture(noise, q / 61.0 + TIME * vec2(0.012, 0.007)).rg - 0.5) * 0.34 + (texture(noise, q / 23.0 - TIME * vec2(0.018, -0.011)).gr - 0.5) * 0.3 + (texture(noise, q / 7.3 + TIME * vec2(-0.03, 0.04)).rg - 0.5) * 0.26 * (1.0 - smoothstep(90.0, 600.0, far)) + (texture(noise, q / 2.9 + TIME * vec2(0.07, -0.05)).gr - 0.5) * 0.22 * (1.0 - smoothstep(20.0, 160.0, far));
+	vec2 rip = (texture(noise, mat2(vec2(0.94, -0.34), vec2(0.34, 0.94)) * q / 67.0 + TIME * vec2(0.012, 0.007)).rg - 0.5) * 0.34 + (texture(noise, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q / 23.0 - TIME * vec2(0.018, -0.011)).gr - 0.5) * 0.3 + (texture(noise, mat2(vec2(0.47, -0.88), vec2(0.88, 0.47)) * q / 7.3 + TIME * vec2(-0.03, 0.04)).rg - 0.5) * 0.26 * (1.0 - smoothstep(90.0, 600.0, far)) + (texture(noise, q / 2.9 + TIME * vec2(0.07, -0.05)).gr - 0.5) * 0.22 * (1.0 - smoothstep(20.0, 160.0, far));
 	vec3 n = normalize(vec3(-lean.x - rip.x * 0.8, 1.0, -lean.y - rip.y * 0.8) * vec3(dim, 1.0, dim));
 	vec3 view = normalize(CAMERA_POSITION_WORLD - p);
 	if (dot(n, view) < 0.02) { n = normalize(n + view * (0.02 - dot(n, view))); }
