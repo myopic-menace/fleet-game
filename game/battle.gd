@@ -56,6 +56,8 @@ var _slow_left := 0.0
 var goal := "" # what to do now
 var goal_note := "" # progress, such as 2 of 4
 var goal_point: Variant = null
+var shade_point: Variant = null # where to hide from the sun
+var flares: Flares
 var radio: Array[Dictionary] = []
 var torpedo_damage := 8.0
 var over := false
@@ -170,7 +172,7 @@ func _twist() -> void:
 		player.kind.damage *= 2.0
 
 func scored() -> bool:
-	return not mode.is_empty() and mode.id != "race"
+	return not mode.is_empty() and not mode.id in ["race", "wander", "ladder"]
 
 ## Points for a ship brought down. Your own, one soon after another, are worth more and more.
 func _score(worth: int, mine: bool) -> void:
@@ -428,7 +430,7 @@ func gunship_gone() -> void:
 	stats.kills += 1
 	stats.big = int(stats.get("big", 0)) + 1
 	_score(1500, true)
-	targets = _living(0) + _living(1, true)
+	targets = _living(0) + _living(1).filter(func(t: Target) -> bool: return not (t is Gunship.Part or t is Gunship.Core))
 	slow(1.1)
 
 func _ace() -> void:
@@ -691,7 +693,16 @@ func _living(side: int, ships_only := false) -> Array[Target]:
 	return found
 
 func theirs() -> Array[Target]:
-	return _living(1)
+	var found := _living(1)
+	return found.filter(func(t: Target) -> bool: return not t.litter)
+
+## Every ship in the air, whoever it belongs to.
+func ships() -> Array[Ship]:
+	var found: Array[Ship] = []
+	for t: Variant in targets:
+		if is_instance_valid(t) and t is Ship and t.alive:
+			found.append(t)
+	return found
 
 func fighters() -> Array[Target]:
 	return _living(1, true)

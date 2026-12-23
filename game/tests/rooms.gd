@@ -31,7 +31,21 @@ func _ready() -> void:
 					m.battle.player.swap_view()
 				RenderingServer.render_loop_enabled = m.battle.clock > words[1].to_float() - 0.6
 			m._robot = false
-			if words.size() > 4 and m.battle: # mission-10-night-5-900: stand 900 m from the big thing and look at it
+			if words[0] == "fly" and words.size() > 3: # fly-3-wander:ice-260: the same for the first animal there, or -j260 for small ones
+				var small := words[3].begins_with("j")
+				for a: Node3D in m.battle.find_children("*", "Node3D", true, false):
+					if a is Jellies if small else a is Drifter:
+						var me: Ship = m.battle.player
+						me.position = a.position + (Vector3(0.7, 0.45, 0.6) if small else a.basis * Vector3(0.75, 0.42, -0.55)).normalized() * float(words[3].trim_prefix("j"))
+						me.look_at(a.position)
+						me.vel = Vector3.ZERO
+						if a is Drifter:
+							a.joy = 0.6
+						me.reset_physics_interpolation()
+						break
+				for i in 5:
+					await get_tree().process_frame
+			if words[0] == "mission" and words.size() > 4 and m.battle: # mission-10-night-5-900: stand 900 m from the big thing and look at it
 				var big: Node3D = m.battle.gunship if m.battle.gunship else m.battle.sortie._pieces.back()
 				var me: Ship = m.battle.player
 				me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4])
@@ -46,6 +60,23 @@ func _ready() -> void:
 				Records.data.medal = {"siege": 2, "hunt": 2, "race:reef": 3, "race:home": 1}
 				m.sim.open()
 			"setup": m.sim.setup(words[1], words[2] if words.size() > 2 else "go")
+			"faces":
+				m._close()
+				var wall := Control.new()
+				wall.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				wall.draw.connect(func() -> void:
+					var i := 0
+					for w: String in Faces.PEOPLE:
+						Faces.call_screen(wall, Rect2(20 + (i % 6) * 208, 20 + (i / 6) * 192, 200, 184), w, 1.0 + i * 0.3, 0.5 * (i % 2), m.get_theme_default_font() if m is Control else ThemeDB.fallback_font, 14)
+						i += 1)
+				m.ui.add_child(wall)
+			"tins":
+				Records.data.tins = {"home": [0, 1, 2, 3, 4], "reef": [2, 0], "ice": [1]}
+				m.sim.postcards()
+			"ladder":
+				for i in int(words[1]):
+					Records.data.medal["rung:%d" % i] = 1 + i % 3
+				m.sim.setup("ladder")
 			"fork":
 				Records.data.run = {seed = 5, leg = 3, boons = ["guns", "twin", "guns"], hull = 0.62, carrier = 100.0, points = 4100, ship = "lark", time = 300.0}
 				m.sim.fork()

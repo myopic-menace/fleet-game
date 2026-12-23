@@ -246,6 +246,53 @@ def gate():
     for k in range(3): # a keeper's house, built on later
         p.box([H,D,H][k],(RR*math.cos(1.2)*1.09,-.4+k*.45,RR*math.sin(1.2)*1.09),(1.0,.4,.8+.2*k),rot=(0,-1.2,0))
     finish(p,30,'gate',.012)
+def mine():
+    """an old sleeping thing: a ball in a cage of spikes, with one tired light band"""
+    p=Part('m'); H,D,G,B,X=M('raider'),M(dark),M('copper'),M(red),M(greeb); R=random.Random(6)
+    p.sph(H,(0,0,0),.8,seg=36); p.torus(B,(0,0,0),.81,.03,seg=64,ms=8); p.torus(G,(0,.16,0),.79,.05,seg=64,ms=8); p.torus(G,(0,-.16,0),.79,.05,seg=64,ms=8)
+    for k in range(14):
+        z=1-2*(k+.5)/14; a=k*2.39996; r=(1-z*z)**.5; d=(r*math.cos(a),z,r*math.sin(a))
+        if abs(z)<.2: continue
+        p.sweep(D,[tuple(c*.74 for c in d),tuple(c*1.12 for c in d)],.09,.09); p.sweep(G,[tuple(c*1.1 for c in d),tuple(c*1.36 for c in d)],.035,.035)
+    for k in range(30):
+        a=R.random()*TAU_; z=R.uniform(-.7,.7); r=(.64-z*z)**.5 if z*z<.64 else 0; p.box(X,(r*math.cos(a),z,r*math.sin(a)),(.12,.1,.12))
+    finish(p,4.6,'mine',.01)
+def drifter():
+    """something that lives out here: wide slow wings, a long tail, ribbons behind. The shader moves it."""
+    p=Part('w'); b=p.bm(M('skin')); W,NS,NC=6.4,72,26
+    def at(s,c,up):
+        a=abs(s); lead=-3.2+4.6*a**1.35-.55*math.exp(-(a*7)**2); cord=5.2*(1-a**1.25)**.8+.12
+        fat=1.05*math.exp(-(a*3.1)**2)+.34*(1-a)**1.1+.012
+        prof=(c**.52)*(1-c)**.95*2.05
+        z=fat*prof*(1.0 if up else -.62)+.55*a**2.2
+        return (s*W,lead+cord*c,z)
+    grid={}
+    for up in(True,False):
+        for i in range(NS+1):
+            for j in range(NC+1):
+                edge=j in(0,NC) or i in(0,NS); k=(i,j,up or edge)
+                if k not in grid: grid[k]=b.verts.new(at(-1+2*i/NS,(j/NC)**1.4,True if edge else up))
+    for up in(True,False):
+        for i in range(NS):
+            for j in range(NC):
+                q=[grid[(x,y,up or y in(0,NC) or x in(0,NS))] for x,y in((i,j),(i+1,j),(i+1,j+1),(i,j+1))]
+                try: b.faces.new(q if up else q[::-1])
+                except ValueError: pass
+    p.loft(M('skin'),[(1.2+k*.42,0,.02,.34*(1-k/26)**1.3+.012,.2*(1-k/26)**1.2+.01) for k in range(26)],12)
+    for s in(1,-1): # two soft horns, eyes, and ribbons
+        p.sweep(M('skin'),[(s*.75,-2.5,.05),(s*.95,-3.3,-.1),(s*.8,-4.0,-.3),(s*.55,-4.3,-.45)],.16,.09); p.sph(M(warm),(s*.98,-2.45,.16),.075,seg=16)
+        for k in range(4):
+            x=s*(1.1+k*.95); y=1.35+k*.1
+            p.sweep(M('ribbon'),[(x,y+j*.55,-.08-.05*j+.12*k) for j in range(11)],.075,.012)
+    finish(p,15,'drifter',0,80)
+def jelly():
+    """a small lamp that swims: a bell and long threads"""
+    p=Part('j'); m=M('bell')
+    p.loft(m,[(-1.0+1.25*k/18,0,0,(1-(1-k/18)**2.4)**.5*1.0+.004,(1-(1-k/18)**2.4)**.5*1.0+.004) for k in range(19)],28)
+    p.sph(M('heart'),(0,-.35,0),.3,seg=16)
+    for k in range(9):
+        a=TAU_*k/9; r=.86 if k%3 else .4; p.sweep(M('ribbon'),[(r*math.cos(a)*(1-j*.03),.1+j*.42,r*math.sin(a)*(1-j*.03)) for j in range(10)],.05,.02)
+    finish(p,6,'jelly',0,80)
 def node():
     p=Part('n'); H,B=M('copper'),M(blue); p.cyl(M(dark),(0,0,-.3),.7,.5,.5,'Z',20); p.torus(H,(0,0,.0),.6,.08,axis='Z',seg=32,ms=8); p.sph(M('glow_shield'),(0,0,.1),.45,seg=24)
     finish(p,8,'shield_node',.02)
@@ -477,6 +524,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

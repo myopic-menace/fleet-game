@@ -49,6 +49,11 @@ func _best(id: String) -> String:
 				return "Under way"
 			var n := int(Records.best("war"))
 			return "Best: %d flights" % n if n > 0 else ""
+		"ladder":
+			var n: int = Records.data.medal.keys().filter(func(k: String) -> bool: return k.begins_with("rung:")).size()
+			return "%d of %d beaten" % [n, Rival.all().size()] if n > 0 else ""
+		"wander":
+			return "%d of %d tins" % [Wander.count(), Wander.total()] if Wander.count() > 0 else ""
 		"race":
 			var n := Modes.COURSES.keys().filter(func(c: String) -> bool: return Records.medal("race:" + c) > 0).size()
 			return "%d of %d medals" % [n, Modes.COURSES.size()] if n > 0 else ""
@@ -79,6 +84,8 @@ func setup(id: String, at := "go") -> void:
 	if not locked.is_empty():
 		ship_notes = ship_notes.map(func(s: String) -> String: return s + ". For another ship: " + Modes.SHIP_KEYS[locked[0]].to_lower())
 	var places: Array = World.all_places() if id in ["race", "skirmish"] else World.open_places()
+	if id == "wander":
+		places = Wander.places(main.campaign)
 	var place: String = pick(id, "place", "home")
 	if not place in places:
 		place = "home"
@@ -92,6 +99,9 @@ func setup(id: String, at := "go") -> void:
 			Records.save()
 			setup(id)}]
 		main.list(k.name, sub, rows, open.bind(id), at)
+		return
+	if id == "ladder":
+		_ladder(at, turn, ships, ship_names, ship_notes, rows)
 		return
 	if id == "war" and not Records.data.war.is_empty():
 		var w := War.read(Records.data.war)
@@ -124,13 +134,19 @@ func setup(id: String, at := "go") -> void:
 		go.about = notes[places.find(place)]
 	elif k.place:
 		main.world.go(place)
-		turn.call("place", "Place", places, places.map(func(p: String) -> String: return World.PLACES[p].name), "Where to fly")
+		var about: Variant = "Where to fly"
+		if id == "wander":
+			about = places.map(func(p: String) -> String: return "%d of %d tins found here" % [Wander.found(p).size(), Wander.EACH])
+			go.about = about[places.find(place)]
+		turn.call("place", "Place", places, places.map(func(p: String) -> String: return World.PLACES[p].name), about)
 	if id == "skirmish":
 		var foes := Modes.FOES.keys().filter(func(f: String) -> bool: return not World.PLACES[place].has("ground") or not f in ["bomber", "giant", "fleet"]) # nothing for them to attack there
 		turn.call("foes", "Against", foes, foes.map(func(f: String) -> String: return Modes.FOES[f]), "Who comes")
 		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
 	if id in ["skirmish", "siege", "guns", "hunt"]:
 		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], ["Ines and Tobin", "Ines", "Nobody"] if id == "skirmish" else ["Ines and Tobin", "Nobody"], "Who flies with you")
+	if id == "wander" and Wander.count() > 0:
+		rows.append({id = "cards", name = "Read the postcards", value = "%d of %d" % [Wander.count(), Wander.total()], about = "Everything you have found so far", act = postcards})
 	if id in ["siege", "guns"]:
 		go.about = "Bronze for wave %d, silver for %d, gold for %d" % (Modes.SIEGE_PAR if id == "siege" else Modes.GUNS_PAR)
 	elif id == "war":
@@ -151,7 +167,7 @@ func _go(id: String) -> void:
 		war_map()
 		return
 	var m := {id = id, ship = pick(id, "ship", "lark") if id != "guns" else "lark", place = pick(id, "place", "home"), crew = ["Ines", "Tobin"].slice(0, int(pick(id, "wing", 2)))}
-	if id == "race":
+	if id in ["race", "wander"]:
 		m.crew = []
 	elif id == "daily":
 		m.merge(Modes.daily(Modes.today()), true)
@@ -175,6 +191,34 @@ func fly(m: Dictionary) -> void:
 ## Flown once more, with everything drawn again.
 func again() -> void:
 	fly(_last)
+
+## The names on the wall, from the bottom up. Beating one opens the next.
+func _ladder(at: String, turn: Callable, ships: Array, names: Array, notes: Array, rows: Array) -> void:
+	var open_ := 0
+	while open_ < Rival.all().size() and Records.medal("rung:%d" % open_) > 0:
+		open_ += 1
+	turn.call("ship", "Ship", ships, names, notes)
+	for i in mini(open_ + 1, Rival.all().size()):
+		var w: Dictionary = Rival.all()[i]
+		var got := Records.medal("rung:%d" % i)
+		rows.append({id = "go" if i == open_ else str(i), name = "%d. %s" % [i + 1, w.name], value = Records.MEDALS[got], about = "%s. %s" % [w.about, "Silver for losing less than %d shield and hull, gold for less than %d" % [Modes.LADDER_PAR[1], Modes.LADDER_PAR[2]]], act = func() -> void:
+			fly({id = "ladder", rung = i, place = w.place, carrier = false, ship = pick("ladder", "ship", "lark"), crew = []})})
+	main.list(Modes.KINDS.ladder.name, Modes.KINDS.ladder.what if open_ < Rival.all().size() else "Your name is at the top. Anybody may ask for a rematch.", rows, open.bind("ladder"), at)
+
+## Every postcard found so far, to read and hear again.
+func postcards(at := "") -> void:
+	var rows := []
+	for p: String in Wander.cards():
+		var c: Dictionary = Wander.cards()[p]
+		for i in Wander.found(p).size():
+			var words: String = c.cards[i]
+			rows.append({id = p + str(i), name = World.PLACES[p].name, value = "%d of %d" % [i + 1, Wander.EACH], about = words, act = func() -> void: Sound.speak(c.who, words)})
+	main.list("Postcards", "Choose one to hear it.", rows, func() -> void:
+		Sound.hush()
+		setup("wander", "cards"), at)
+
+func _next_rung(i: int, ship: String) -> void:
+	fly({id = "ladder", rung = i, place = Rival.all()[i].place, carrier = false, ship = ship, crew = []})
 
 # ------------------------------------------------------------------ the run
 
@@ -403,6 +447,23 @@ func over(won: bool, why: String) -> void:
 					lines.append([Records.MEDALS[medal + 1] + " needs", clock(Modes.HUNT_PAR[medal])])
 				elif Records.open_ship("comet"):
 					ship = "comet"
+		"ladder":
+			var w: Dictionary = Rival.all()[int(m.rung)]
+			var last: Array = (w.lose if won else w.win)[-1]
+			lines = [["Time", clock(s.time)], ["Hurt", str(roundi(s.hurt))]]
+			if won:
+				key = "rung:%d" % int(m.rung)
+				medal = maxi(Modes.medal(s.hurt, Modes.LADDER_PAR, true), 1)
+				was = Records.medal(key)
+				Records.award(key, medal)
+				lines.push_front(["Medal", Records.MEDALS[medal]])
+			Records.save()
+			Sound.sting("win" if won else "lose")
+			var items := [["Fly again", again], ["The ladder", setup.bind("ladder")]]
+			if won and int(m.rung) + 1 < Rival.all().size():
+				items.push_front(["Next name", func() -> void: _next_rung(int(m.rung) + 1, m.ship)])
+			main.result("%s beaten" % w.name if won else "%s wins" % w.name, "\"%s\"" % last[1], items, lines)
+			return
 		"daily":
 			if won:
 				b.points += maxi(int(600.0 - s.time) * 5, 0) + int(b.carrier_hull) * 5

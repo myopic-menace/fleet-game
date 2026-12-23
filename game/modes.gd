@@ -8,6 +8,8 @@ const KINDS := {
 	"run": {name = "The long way home", what = "Eight flights in a row on one ship. Choose your route, keep your upgrades, and don't get shot down. Damage stays.", place = false},
 	"war": {name = "Win back the Reach", what = "Twelve places, two fleets, one map. Take one at a time, share out your frigates, and hold what you have.", place = false},
 	"guns": {name = "The gunner's chair", what = "Leave the ship at home and man the carrier's own guns. Four of them, and waves that never end.", place = true},
+	"wander": {name = "Just fly", what = "No enemies and no clock. Somebody hid old tins all over the Reach, a long time ago. See what you find.", place = true},
+	"ladder": {name = "The ladder", what = "Ten pilots, ten names on a wall, and yours at the bottom. One at a time, two darts each.", place = false},
 	"race": {name = "Ring races", what = "Seven courses against the clock, and against the ghost of your best run.", place = true},
 	"daily": {name = "Patrol of the day", what = "A new mission with a twist every day. Fly it as often as you like; your best score counts.", place = false},
 	"hunt": {name = "Giant hunt", what = "One gunship, one stopwatch.", place = true},
@@ -22,6 +24,7 @@ const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak
 const HUNT_PAR := [300.0, 210.0, 150.0] # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
 const GUNS_PAR := [5.0, 9.0, 14.0]
+const LADDER_PAR := [1.0e9, 110.0, 45.0] # how much you may be hurt
 const RACE_PAR := [1.6, 1.35, 1.15] # times the pace of a tidy lap
 const SHIP_KEYS := {"swift": "Win any medal in a ring race", "anvil": "Reach wave 8 in the last stand", "hush": "Finish the patrol of the day", "heron": "Win any medal on the long way home", "comet": "Win a gold medal in the giant hunt"}
 
@@ -94,6 +97,17 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 		"guns":
 			p.gunner = true
 			p.steps = [{music = "battle", wait = 1.5, say = ["Captain Adeyemi", "Take the gunner's chair, Lark One. They are coming to us today."]}, {siege = {seed = rng.randi()}}]
+		"ladder":
+			var who: Dictionary = Rival.all()[int(m.rung)]
+			p.name = who.name
+			p.start = [0, 60, 500]
+			p.face = [0, 60, 0]
+			if who.has("mines"):
+				p.steps.append({mines = {at = [0, 60, -400], spread = [700, 220, 500], count = who.mines}})
+			p.steps.append({duel = int(m.rung)})
+		"wander":
+			p.name = "Just fly"
+			p.steps = [{wander = true}]
 		"race":
 			var pts := course(m.place, world)
 			p.name = COURSES[m.place]

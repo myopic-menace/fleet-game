@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.9.0"
+const VERSION := "0.10.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -236,6 +236,8 @@ func _leave_room() -> void:
 
 func map() -> void:
 	flying = ""
+	if Wander.count() >= Wander.total() and not "all_cards" in campaign.state.flags:
+		campaign.state.flags.append("all_cards")
 	if campaign.state.asked != "":
 		_ask()
 		return
@@ -656,6 +658,10 @@ func photo() -> void:
 
 func leave() -> void:
 	if not mode.is_empty():
+		if mode.id == "wander":
+			if battle and battle.stats.get("friend", false):
+				cheer(Feats.one("friend"))
+			cheer(Feats.look(campaign))
 		sim.open(mode.id)
 	elif flying != "":
 		map()
@@ -687,7 +693,10 @@ func _test_mode(words: String) -> void:
 	var w := words.split(":")
 	var m := {id = w[0], ship = "lark", place = "home", crew = ["Ines", "Tobin"]}
 	match w[0]:
-		"race":
+		"ladder":
+			var i := int(w[1])
+			m.merge({rung = i, place = Rival.all()[i].place, carrier = false, crew = []}, true)
+		"race", "wander":
 			m.place = w[1]
 			m.crew = []
 		"daily":

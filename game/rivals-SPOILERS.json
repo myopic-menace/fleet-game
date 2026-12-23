@@ -1,0 +1,533 @@
+[
+ {
+  "name": "Crumb",
+  "ship": "lark",
+  "about": "Has never won one of these",
+  "place": "home",
+  "skill": 0.3,
+  "hull": 117,
+  "shield": 91,
+  "damage": 4.5,
+  "tricks": [],
+  "paint": [
+   0.92,
+   0.76,
+   0.2
+  ],
+  "light": [
+   1,
+   0.7,
+   0.2
+  ],
+  "call": [
+   "Marlow",
+   "Welcome to the ladder, Lark One. Ten names on the wall, and yours at the bottom. First up is Crumb. Be nice. Or do not."
+  ],
+  "intro": [
+   [
+    "Crumb",
+    "Hello! I am Crumb. I have never won one of these. I am only telling you so that you feel bad."
+   ]
+  ],
+  "half": [
+   [
+    "Crumb",
+    "Oh no. Oh no, oh no, oh no."
+   ]
+  ],
+  "lose": [
+   [
+    "Crumb",
+    "That was really good! Could I have your autograph? After you have landed? If that is not a bother?"
+   ]
+  ],
+  "win": [
+   [
+    "Crumb",
+    "I won? I won! Mum! Mum, I won!"
+   ]
+  ]
+ },
+ {
+  "name": "Gran Tulip",
+  "ship": "heron",
+  "about": "Knits while she flies",
+  "place": "rings",
+  "skill": 0.42,
+  "hull": 221,
+  "shield": 187,
+  "damage": 5,
+  "tricks": [
+   "mend"
+  ],
+  "paint": [
+   0.62,
+   0.4,
+   0.7
+  ],
+  "light": [
+   0.8,
+   0.4,
+   1
+  ],
+  "call": [
+   "Marlow",
+   "Next is Gran Tulip. She is eighty-three. Do not let her get her breath back, because she will use it."
+  ],
+  "intro": [
+   [
+    "Gran Tulip",
+    "Sit up straight, dear. I can see you slouching from here."
+   ]
+  ],
+  "half": [
+   [
+    "Gran Tulip",
+    "Give me a moment. I have dropped a stitch."
+   ]
+  ],
+  "lose": [
+   [
+    "Gran Tulip",
+    "Very well flown. Your scarf will be ready on Thursday. It is orange. You will like it."
+   ]
+  ],
+  "win": [
+   [
+    "Gran Tulip",
+    "You will do much better after a proper breakfast, dear."
+   ]
+  ]
+ },
+ {
+  "name": "The Weather",
+  "ship": "swift",
+  "about": "Reads the forecast. Is the forecast",
+  "place": "storm",
+  "skill": 0.52,
+  "hull": 150,
+  "shield": 165,
+  "damage": 5.5,
+  "tricks": [
+   "dash"
+  ],
+  "paint": [
+   0.75,
+   0.85,
+   0.92
+  ],
+  "light": [
+   0.3,
+   0.9,
+   1
+  ],
+  "call": [
+   "Marlow",
+   "He used to read the weather on the radio. Then he decided to become it. I give you, The Weather."
+  ],
+  "intro": [
+   [
+    "The Weather",
+    "Good evening. Tonight, mostly me, with a strong chance of more of me later on."
+   ]
+  ],
+  "half": [
+   [
+    "The Weather",
+    "Some cloud, arriving from the engine."
+   ]
+  ],
+  "lose": [
+   [
+    "The Weather",
+    "And that is the end of the weather. Back to you."
+   ]
+  ],
+  "win": [
+   [
+    "The Weather",
+    "Scattered pieces of you, clearing up by morning."
+   ]
+  ]
+ },
+ {
+  "name": "Left and Right",
+  "ship": "lark",
+  "about": "There are two of them. It is allowed",
+  "place": "dusk",
+  "skill": 0.5,
+  "hull": 106,
+  "shield": 94,
+  "damage": 4.5,
+  "tricks": [
+   "twin"
+  ],
+  "paint": [
+   0.2,
+   0.5,
+   0.42
+  ],
+  "light": [
+   0.3,
+   1,
+   0.6
+  ],
+  "call": [
+   "Marlow",
+   "Somebody will tell you that two against one is not fair. They are quite right. Here come the twins."
+  ],
+  "intro": [
+   [
+    "Left",
+    "I am Left."
+   ],
+   [
+    "Right",
+    "And I am also Left. We never did sort that out."
+   ]
+  ],
+  "half": [
+   [
+    "Right",
+    "That was the other one! No, wait. That was me!"
+   ]
+  ],
+  "lose": [
+   [
+    "Left",
+    "We lost."
+   ],
+   [
+    "Right",
+    "You lost. I was over here."
+   ]
+  ],
+  "win": [
+   [
+    "Left",
+    "We won!"
+   ],
+   [
+    "Right",
+    "I won. You were in the way."
+   ]
+  ],
+  "speakers": [
+   "Left",
+   "Right"
+  ]
+ },
+ {
+  "name": "Old Barnaby",
+  "ship": "anvil",
+  "about": "A keen gardener",
+  "place": "reef",
+  "skill": 0.55,
+  "hull": 552,
+  "shield": 299,
+  "damage": 6,
+  "tricks": [
+   "mines",
+   "salvo"
+  ],
+  "paint": [
+   0.3,
+   0.4,
+   0.18
+  ],
+  "light": [
+   1,
+   0.5,
+   0.15
+  ],
+  "call": [
+   "Marlow",
+   "Halfway house. Old Barnaby likes gardening. Do watch where you put your feet."
+  ],
+  "intro": [
+   [
+    "Old Barnaby",
+    "I planted every one of these myself. Go on. Have a sniff."
+   ]
+  ],
+  "half": [
+   [
+    "Old Barnaby",
+    "Mind the borders! You are trampling the borders!"
+   ]
+  ],
+  "lose": [
+   [
+    "Old Barnaby",
+    "Hm. You have got green fingers, you have. Come round for some beans."
+   ]
+  ],
+  "win": [
+   [
+    "Old Barnaby",
+    "And that is why we keep off the grass."
+   ]
+  ],
+  "mines": 18
+ },
+ {
+  "name": "Professor Quill",
+  "ship": "hush",
+  "about": "Teaches one lesson",
+  "place": "quiet",
+  "skill": 0.64,
+  "hull": 240,
+  "shield": 240,
+  "damage": 6.5,
+  "tricks": [
+   "veil"
+  ],
+  "paint": [
+   0.07,
+   0.08,
+   0.12
+  ],
+  "light": [
+   0.5,
+   0.5,
+   0.9
+  ],
+  "call": [
+   "Marlow",
+   "I would introduce the Professor, but I have rather lost sight of the Professor."
+  ],
+  "intro": [
+   [
+    "Professor Quill",
+    "You will find that the most dangerous ship is the one you are not looking at. That was a hint."
+   ]
+  ],
+  "half": [
+   [
+    "Professor Quill",
+    "Correct. Regrettably, that is correct."
+   ]
+  ],
+  "lose": [
+   [
+    "Professor Quill",
+    "Full marks. I have never given full marks before. I did not enjoy it."
+   ]
+  ],
+  "win": [
+   [
+    "Professor Quill",
+    "See me after class."
+   ]
+  ]
+ },
+ {
+  "name": "Miss Ottoline",
+  "ship": "lancer",
+  "about": "Twelve paces, turn, fire",
+  "place": "ice",
+  "skill": 0.78,
+  "hull": 360,
+  "shield": 312,
+  "damage": 9,
+  "tricks": [
+   "lance",
+   "dash"
+  ],
+  "paint": [
+   0.93,
+   0.9,
+   0.84
+  ],
+  "light": [
+   1,
+   0.25,
+   0.4
+  ],
+  "call": [
+   "Marlow",
+   "Miss Ottoline has fought eighty duels, and she wrote a thank you note after every one. Mind the red line."
+  ],
+  "intro": [
+   [
+    "Miss Ottoline",
+    "Twelve paces, turn, and fire. I cannot bear people who skip the paces."
+   ]
+  ],
+  "half": [
+   [
+    "Miss Ottoline",
+    "You have scratched the paint. How very forward of you."
+   ]
+  ],
+  "lose": [
+   [
+    "Miss Ottoline",
+    "Beautifully done. I shall write to you. I have lovely paper."
+   ]
+  ],
+  "win": [
+   [
+    "Miss Ottoline",
+    "Do not get up. It was a pleasure."
+   ]
+  ]
+ },
+ {
+  "name": "Nobody",
+  "ship": "raider",
+  "about": "Two of them are lying",
+  "place": "dusk",
+  "skill": 0.72,
+  "hull": 280,
+  "shield": 260,
+  "damage": 6.5,
+  "tricks": [
+   "decoys"
+  ],
+  "paint": [
+   0.4,
+   0.42,
+   0.46
+  ],
+  "light": [
+   1,
+   1,
+   1
+  ],
+  "call": [
+   "Marlow",
+   "The next name on the wall is Nobody. I have asked. Nobody will not tell me anything else."
+  ],
+  "intro": [
+   [
+    "Nobody",
+    "There are three of me. Two of them are lying."
+   ]
+  ],
+  "half": [
+   [
+    "Nobody",
+    "That one was almost me."
+   ]
+  ],
+  "lose": [
+   [
+    "Nobody",
+    "Now you can tell people that nobody beat you. No. Wait. The other way round."
+   ]
+  ],
+  "win": [
+   [
+    "Nobody",
+    "Nobody won."
+   ]
+  ]
+ },
+ {
+  "name": "Magnus the Enormous",
+  "ship": "wasp",
+  "about": "Please do not mention the ship",
+  "place": "reef",
+  "skill": 0.88,
+  "hull": 218,
+  "shield": 276,
+  "damage": 6.5,
+  "tricks": [
+   "dash",
+   "burst"
+  ],
+  "paint": [
+   0.75,
+   0.12,
+   0.08
+  ],
+  "light": [
+   1,
+   0.2,
+   0.1
+  ],
+  "call": [
+   "Marlow",
+   "One more after this. This is Magnus the Enormous. Whatever you do, do not say anything about the size of the ship."
+  ],
+  "intro": [
+   [
+    "Magnus the Enormous",
+    "Tremble! I am Magnus the Enormous! And I heard somebody laugh!"
+   ]
+  ],
+  "half": [
+   [
+    "Magnus the Enormous",
+    "This is a perfectly normal size for a ship!"
+   ]
+  ],
+  "lose": [
+   [
+    "Magnus the Enormous",
+    "You have defeated Magnus. Magnus is going to go and sit down in his very large house."
+   ]
+  ],
+  "win": [
+   [
+    "Magnus the Enormous",
+    "Ha! Who is little now? It is not me! It was never me!"
+   ]
+  ]
+ },
+ {
+  "name": "Marlow",
+  "ship": "comet",
+  "about": "Pours the drinks. Kept the ladder",
+  "place": "home",
+  "skill": 0.92,
+  "hull": 210,
+  "shield": 190,
+  "damage": 7.5,
+  "tricks": [
+   "dash",
+   "salvo",
+   "mend",
+   "decoys"
+  ],
+  "paint": [
+   0.05,
+   0.05,
+   0.06
+  ],
+  "light": [
+   1,
+   0.75,
+   0.3
+  ],
+  "call": [
+   "Marlow",
+   "That is everybody. So who is left at the top? Well. I have poured the drinks here for nineteen years, and nobody ever asks who wrote the first name on that wall."
+  ],
+  "intro": [
+   [
+    "Marlow",
+    "It was me, Lark One. Give me one minute to take my apron off."
+   ]
+  ],
+  "half": [
+   [
+    "Marlow",
+    "Oh, there you are. I have been waiting nineteen years for somebody like you."
+   ]
+  ],
+  "lose": [
+   [
+    "Marlow",
+    "Go on, then. Take the chalk. Put your name up there, and write it big. The drinks are on me."
+   ]
+  ],
+  "win": [
+   [
+    "Marlow",
+    "Not tonight. But the door is always open, and I would like to see that again."
+   ]
+  ]
+ }
+]

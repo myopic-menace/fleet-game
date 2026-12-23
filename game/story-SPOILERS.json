@@ -4101,6 +4101,581 @@
     }
    ],
    "par": 240
+  },
+  "garden": {
+   "side": true,
+   "parts": 20,
+   "name": "Somebody else's garden",
+   "kind": "explore",
+   "chapter": 1,
+   "place": "reef",
+   "needs": [
+    "haulers"
+   ],
+   "at": [-1.9, 1.7, 0.9],
+   "about": "Old mines have drifted into the middle of the Reef. The haulers would like them gone.",
+   "start": [0, 60, -300],
+   "face": [200, 60, -700],
+   "scene": [],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "These are older than I am. Nobody remembers who put them there. They wake up when a ship comes close, so please do not hug them."],
+     "wait": 7.5
+    },
+    {
+     "mines": [
+      {
+       "at": [250, 60, -900],
+       "spread": [300, 130, 260],
+       "count": 26
+      },
+      {
+       "at": [-650, 120, -750],
+       "spread": [280, 130, 260],
+       "count": 24
+      }
+     ],
+     "say": ["Tobin", "So we poke them from here, with bullets. This is the best day of my life."],
+     "wait": 4
+    },
+    {
+     "goal": "Clear a lane through the mines",
+     "lamps": [
+      [250, 60, -620],
+      [300, 70, -900],
+      [120, 100, -1180],
+      [-330, 120, -1050],
+      [-650, 120, -750],
+      [-850, 120, -420]
+     ],
+     "lines": [
+      ["Ines", "Shoot one and the neighbours go too. Stand well back."],
+      ["Tobin", "Ha! Six at once!"],
+      ["Ines", "Lane marker is lit. Keep going."],
+      ["Tobin", "I would like to apologise to that rock."]
+     ]
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Ines", "Raiders, coming in fast. Somebody should tell them about the mines. Not us, though."],
+     "goal": "Let them come to you",
+     "mines": {
+      "at": [-500, 140, -900],
+      "spread": [420, 120, 300],
+      "count": 26
+     },
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [-700, 200, -2100],
+       "sharp": 0.45
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1900, 150, -600],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "The Reef is open again. I shall tell the haulers. They will send a cake. They always send a cake."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 190
+  },
+  "shy": {
+   "side": true,
+   "parts": 25,
+   "name": "Something large and shy",
+   "kind": "explore",
+   "chapter": 2,
+   "place": "ice",
+   "needs": [
+    "clouds"
+   ],
+   "at": [-1.6, 2.2, 0.8],
+   "about": "There is a sound above the ice at night, and it is not a machine.",
+   "start": [-300, 300, -300],
+   "face": [-700, 330, -700],
+   "steps": [
+    {
+     "say": ["Ines", "It is not a signal. It is more like, well. Singing. There is an old chart that says drifters here, in pencil. Nobody ever knew what it meant."],
+     "wait": 9,
+     "music": "drift"
+    },
+    {
+     "beast": {
+      "name": "calf",
+      "at": [-950, 330, -900],
+      "size": 0.36,
+      "round": 90
+     },
+     "goal": "Find out who is singing",
+     "scan": {
+      "points": [
+       [-900, 340, -850]
+      ],
+      "lines": [
+       ["Tobin", "Oh. Oh, look at it. It has got little lights on."]
+      ]
+     }
+    },
+    {
+     "wait": 4,
+     "goal": ""
+    },
+    {
+     "say": ["Ines", "It is only a baby. The others must be on the far side, past the rocks. It is lost, and it is following your engine."],
+     "wait": 7
+    },
+    {
+     "check": true,
+     "goal": "Lead it home, gently",
+     "lead": {
+      "name": "calf",
+      "path": [
+       [-500, 380, -1200],
+       [150, 420, -1350],
+       [800, 420, -1150]
+      ],
+      "waves": []
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Captain Adeyemi", "The tidying machines have seen it. They think it is litter. Kindly correct them."],
+     "goal": "Keep them away from it",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": [1700, 500, -1300],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [600, 700, -2300],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "wasp",
+       "count": 6,
+       "at": [-900, 500, -1900],
+       "sharp": 0.45,
+       "label": "Tidier"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "drift",
+     "say": ["Tobin", "It hid behind me the whole time! Me! I am calling it Biscuit, and nobody can stop me."],
+     "wait": 5
+    },
+    {
+     "goal": "Lead it home, gently",
+     "lead": {
+      "name": "calf",
+      "path": [
+       [1200, 420, -700],
+       [1300, 430, -50],
+       [1050, 430, 600]
+      ]
+     }
+    },
+    {
+     "goal": "",
+     "beast": [
+      {
+       "name": "mother",
+       "at": [1300, 470, 1100],
+       "size": 1.7,
+       "round": 330
+      },
+      {
+       "name": "aunt",
+       "at": [1700, 560, 1200],
+       "size": 1.15,
+       "round": 420
+      },
+      {
+       "name": "aunt2",
+       "at": [800, 620, 1500],
+       "size": 1.0,
+       "round": 380
+      }
+     ],
+     "say": ["Ines", "Do not move. Do not say anything. Just look."],
+     "wait": 6
+    },
+    {
+     "goal": "Go with them for a while",
+     "follow": {
+      "name": "mother",
+      "path": [
+       [1000, 470, 1150],
+       [300, 430, 1300],
+       [-400, 420, 1050]
+      ],
+      "pace": 58
+     }
+    },
+    {
+     "check": true,
+     "say": ["Captain Adeyemi", "I have been out here for thirty years. I thought I had seen everything there was to see. Thank you, Lark One."],
+     "wait": 8
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 330
+  },
+  "sunburn": {
+   "side": true,
+   "parts": 30,
+   "name": "A restless sun",
+   "kind": "rescue",
+   "chapter": 2,
+   "place": "dusk",
+   "needs": [
+    "rivals"
+   ],
+   "at": [-2.9, -0.6, 0.9],
+   "about": "The sun at the Long Dusk has started to flare, and a survey crew is out there in pods.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [760, 60, -620],
+     "turn": 35,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "The sun out there has a temper today. When it flares, be behind something large. A rock will do. We will do. Just do not be in the light."],
+     "wait": 8,
+     "music": "deep"
+    },
+    {
+     "flares": {
+      "every": 24,
+      "burn": 4.5
+     },
+     "goal": "Pick up the survey crew",
+     "rescue": {
+      "seconds": 105,
+      "keep": 4,
+      "pods": [
+       [700, 120, -700],
+       [1200, 260, -1000],
+       [1000, -60, -300],
+       [-500, 60, 900],
+       [-1000, -120, 500],
+       [-1200, 60, 1000]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Rook", "My old friends again. They do not read weather reports. You could use that, Lark One."],
+     "goal": "Defend the station",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1500, 200, -1200],
+       "sharp": 0.45
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-1500, 300, 600],
+       "sharp": 0.45
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [300, 500, -1900],
+       "sharp": 0.5
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-1600, 200, -700],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "check": true,
+     "flares": {
+      "every": 0
+     },
+     "music": "calm",
+     "say": ["Tobin", "I have a tan on exactly one side of my face. Do not look at me."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 240
+  },
+  "parasol": {
+   "side": true,
+   "parts": 35,
+   "name": "The parasol",
+   "kind": "escort",
+   "chapter": 4,
+   "place": "rings",
+   "needs": [
+    "across"
+   ],
+   "at": [2.6, -1.9, 0.8],
+   "about": "Four haulers of ice for the gardens, a bad-tempered sun, and somebody who does not want anybody to have gardens.",
+   "steps": [
+    {
+     "say": ["Pell", "It is ice! Two thousand tons! It is for the gardens! And the sun is being absolutely horrible today, so please do hurry!"],
+     "wait": 7
+    },
+    {
+     "flares": {
+      "every": 22,
+      "burn": 5
+     },
+     "music": "battle",
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [300, 200, -600],
+       "label": "Good Company"
+      }
+     ],
+     "goal": "Protect the ice",
+     "escort": {
+      "count": 4,
+      "keep": 3,
+      "path": [
+       [-1500, 260, -1000],
+       [-500, 280, -1250],
+       [600, 260, -1100],
+       [1400, 260, -300],
+       [1200, 260, 700]
+      ],
+      "waves": [
+       {
+        "when": 6,
+        "kind": "pike",
+        "count": 4,
+        "at": [200, 500, -2300],
+        "sharp": 0.5
+       },
+       {
+        "when": 22,
+        "kind": "lancer",
+        "count": 2,
+        "at": [1800, 500, -1400],
+        "sharp": 0.5
+       },
+       {
+        "when": 36,
+        "kind": "pike",
+        "count": 4,
+        "at": [2100, 300, 200],
+        "sharp": 0.55
+       },
+       {
+        "when": 52,
+        "kind": "raider",
+        "count": 5,
+        "at": [900, 600, -2100],
+        "sharp": 0.55
+       },
+       {
+        "when": 68,
+        "kind": "ace",
+        "count": 1,
+        "at": [2000, 500, 900],
+        "sharp": 0.65
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "flares": {
+      "every": 0
+     },
+     "music": "calm",
+     "say": ["Pell", "It is raining in the gardens! They have never had rain! Everybody is standing outside in their good clothes!"],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 200
+  },
+  "tea": {
+   "side": true,
+   "parts": 60,
+   "name": "Come for tea",
+   "kind": "explore",
+   "chapter": 4,
+   "place": "rings",
+   "needs": ["across", "all_cards"],
+   "alone": true,
+   "start": [-200, 200, 300],
+   "face": [-600, 240, -300],
+   "at": [-2.6, -2.3, 1.0],
+   "about": "You found every one of the old tins. There are two people who should know about it.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [-300, 320, -1900],
+     "turn": 0,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ],
+     "open": true
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Ines", "All forty of them. You read them all. Lark One, I looked him up. He still mends lamps. He is sixty-eight. He is packed."],
+     "wait": 8.5,
+     "music": "drift"
+    },
+    {
+     "friends": {
+      "kind": "hauler",
+      "count": 1,
+      "at": [-350, 230, -150],
+      "label": "Bo"
+     },
+     "say": ["Bo", "Good morning. I have a clean shirt on. I have never been through the ring. I have been looking at it for forty-two years."],
+     "wait": 8.5
+    },
+    {
+     "beast": {
+      "name": "button",
+      "at": [-650, 300, -500],
+      "size": 1.5,
+      "round": 240
+     },
+     "say": ["Bo", "Oh. Oh, there it is. That is the very large animal."],
+     "wait": 4.5
+    },
+    {
+     "goal": "Follow Button to the ring",
+     "follow": {
+      "name": "button",
+      "path": [
+       [-900, 320, -900],
+       [-700, 330, -1400],
+       [-300, 320, -1750]
+      ],
+      "pace": 60
+     }
+    },
+    {
+     "say": ["Bo", "It has a notch in the left one. She wrote about that. I have read that card so many times that I can see it with my eyes shut."],
+     "wait": 9
+    },
+    {
+     "check": true,
+     "go": {
+      "place": "canyon",
+      "start": "canyon:40:170",
+      "face": "canyon:52:60",
+      "scene": []
+     },
+     "goal": ""
+    },
+    {
+     "say": ["Bo", "It is so red. She said it was red. I did not think it would be this red."],
+     "wait": 5.5
+    },
+    {
+     "goal": "Light the way down to the river",
+     "lamps": [
+      "canyon:56:60",
+      "canyon:72:46",
+      "canyon:88:40",
+      "canyon:104:36",
+      "canyon:120:32",
+      "canyon:136:30"
+     ],
+     "lines": [
+      ["Bo", "One. That is a good lamp. I would have used a longer wick."],
+      ["Ines", "Two. There is a house down there, by the water. It has a very big window."],
+      ["Bo", "I have brought the ribbon. The other half of it. What if she does not remember the ribbon?"],
+      ["Ines", "Bo. She will remember the ribbon."],
+      ["Juniper Vale", "Hello? Is somebody up there? Hold on. Hold on, I have flour on my hands."]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 5
+    },
+    {
+     "say": ["Bo", "Hello. My name is Bo. I am sorry I am late. I got your card."],
+     "wait": 7
+    },
+    {
+     "wait": 2.5
+    },
+    {
+     "say": ["Juniper Vale", "You had better come down. I have forty-four blues to show you, and the kettle is on."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Ines", "Captain, I am going to need a minute. I have something in my eye. Both of them."],
+     "wait": 6.5
+    }
+   ],
+   "par": 210
   }
  },
  "talks": {
@@ -4403,6 +4978,34 @@
    "lines": [
     ["Captain Adeyemi", "The gunners sent you a card. It has all of their names on it, and it has been sneezed on."],
     ["Captain Adeyemi", "I would keep it in a bag."]
+   ]
+  },
+  "biscuit": {
+   "who": "Tobin",
+   "needs": [
+    "shy"
+   ],
+   "lines": [
+    ["Tobin", "I went back to look for Biscuit. It has grown. It remembered my engine. I may have cried. You cannot prove anything."],
+    ["Tobin", "They are called drifters. Somebody wrote it on a chart once, in pencil. I wonder who."]
+   ]
+  },
+  "tins": {
+   "who": "Ines",
+   "needs": [
+    "shy"
+   ],
+   "lines": [
+    ["Ines", "You know the old tins that turn up in the rocks? There is a postcard in every one. If you ever have an afternoon free, just go and fly about for a bit."]
+   ]
+  },
+  "teatalk": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "tea"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "I had a card this morning. It has a cat's foot on it. She says there is a spare chair, any Sunday, for anybody who looks at things properly."]
    ]
   }
  },

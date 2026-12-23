@@ -13,6 +13,10 @@ extends Node
 ##   friends {kind, count, at, label}: others who fly on our side       come {scene piece}: something arrives
 ##   skim [points], alarm: stay below the canyon rim, or be seen
 ##   go {place, start, face, scene}: a flash, and we are somewhere else
+##   mines {at, spread, count}: old mines, asleep until somebody comes close
+##   flares {every, burn}: a sun that burns whatever it can see, now and then ("every": 0 calms it)
+##   beast {name, at, size, round}: a large animal    follow {name, path}: fly beside it to the end of its way
+##   lead {name, path, waves}: it follows you from place to place, if you are gentle
 ##   siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
@@ -30,6 +34,7 @@ var campaign: Campaign
 var at := 0 # the step being flown
 var _things: Array[Node3D] = []
 var _pieces: Array[Node3D] = []
+var _beasts := {}
 var _solid: Array[Dictionary] = []
 
 func begin_at(step: int) -> void:
@@ -58,6 +63,11 @@ func fly() -> void:
 	for i in at: # starting again part way: whoever had come is still here
 		var before: Dictionary = plan.steps[i]
 		if campaign == null or campaign.allows(before.get("if", [])):
+			_weather(before)
+			for k: String in ["follow", "lead"]: # and where it had got to
+				if before.has(k):
+					_beasts[before[k].name].home = v(before[k].path[-1])
+					_beasts[before[k].name].position = v(before[k].path[-1])
 			if before.has("friends"):
 				_friends(before.friends)
 			for big: Dictionary in before.get("ships", []):
@@ -188,6 +198,7 @@ func _arrive_at(g: Dictionary) -> void:
 	_pieces.clear()
 	_solid.clear() # the old place's rocks go with it
 	battle.world.go(g.place, true)
+	_places(plan) # points along a canyon can be worked out now
 	for piece: Dictionary in g.get("scene", []):
 		_piece(piece)
 	var p := battle.player
@@ -221,6 +232,7 @@ func _step(s: Dictionary) -> void:
 		battle.muster(big.kind, int(big.get("count", 1)), v(big.at), big.get("label", ""), float(big.get("strength", 1.0)))
 	if s.has("come"):
 		await _come(s.come)
+	_weather(s)
 	if s.has("wave"):
 		_wave(s.wave)
 	if s.has("wait"):
@@ -240,6 +252,10 @@ func _step(s: Dictionary) -> void:
 	elif s.has("gather"): await _gather(s.gather)
 	elif s.has("siege"): await _siege(s.siege)
 	elif s.has("course"): await _course(s.course)
+	elif s.has("duel"): await _duel(Rival.all()[int(s.duel)])
+	elif s.has("wander"): await _wander()
+	elif s.has("follow"): await _follow(s.follow)
+	elif s.has("lead"): await _lead(s.lead)
 	elif s.has("home"):
 		battle.stage = Battle.Stage.HOME
 		await battle._home()
@@ -591,6 +607,137 @@ func _siege(s: Dictionary) -> void:
 			await battle.offer(Modes.offers(rng, battle.boons, true, battle.wings.is_empty(), battle.player.seat != null))
 			await battle.wait(1.2)
 		n += 1
+
+## What a step brings into the place itself, and who lives there.
+func _weather(s: Dictionary) -> void:
+	if s.has("mines"):
+		for f: Dictionary in (s.mines if s.mines is Array else [s.mines]):
+			Mine.field(battle, f)
+	if s.has("flares"):
+		if battle.flares:
+			battle.flares.queue_free()
+			battle.flares = null
+		if float(s.flares.every) > 0.0:
+			var f := Flares.new()
+			f.battle = battle
+			f.every = s.flares.every
+			f.burn = s.flares.get("burn", 4.5)
+			battle.add_child(f)
+	for b: Dictionary in (s.beast if s.get("beast") is Array else [s.beast] if s.has("beast") else []):
+		var d := Drifter.make(battle, v(b.at), b.get("size", 1.0))
+		d.round = b.get("round", 400.0)
+		battle.add_child(d)
+		_beasts[b.name] = d
+	if s.has("jellies"):
+		for j: Array in s.jellies:
+			battle.add_child(Jellies.make(battle, v(j)))
+
+## Beside a large animal that knows the way. It waits when you fall behind.
+func _follow(f: Dictionary) -> void:
+	var d: Drifter = _beasts[f.name]
+	d.path.assign(f.path.map(func(p: Array) -> Vector3: return v(p)))
+	d.pace = f.get("pace", 62.0)
+	var all := d.path.size()
+	while not d.done and not battle.over:
+		await _tick()
+		battle.goal_point = d.position
+		var gap := battle.player.position.distance_to(d.position)
+		battle.goal_note = "%d%%" % int(100.0 * (all - d.path.size()) / all) + ("    It is waiting for you" if gap > 420.0 else "")
+	d.done = false
+	battle.goal_point = null
+
+## A shy one comes along behind you, from place to place. Shots nearby frighten it for a moment.
+func _lead(l: Dictionary) -> void:
+	var d: Drifter = _beasts[l.name]
+	var waves: Array = l.get("waves", []).duplicate(true)
+	var t := 0.0
+	d.lead = true
+	for i in l.path.size():
+		var p := v(l.path[i])
+		battle._set_beacon(p, v(l.path[mini(i + 1, l.path.size() - 1)]) + Vector3(0, 0, 0.1))
+		while not battle.over and (d.position.distance_to(p) > 230.0 or not _near(p, 260.0)):
+			var dt: float = await _tick()
+			t += dt
+			while not waves.is_empty() and t >= float(waves[0].when):
+				_wave(waves.pop_front())
+			battle.goal_point = p if d.near else d.position
+			battle.goal_note = "%d of %d    " % [i + 1, l.path.size()] + ("It is frightened. Hold your fire" if d.shy > 0.35 else "It is following you" if d.near else "Go back for it")
+		if battle.over:
+			return
+		Sound.play("beacon", -8.0, 0.9)
+	d.lead = false
+	d.home = v(l.path[-1])
+	battle._set_beacon(null)
+
+## One against one, or nearly.
+func _duel(w: Dictionary) -> void:
+	Sound.music("calm")
+	battle.goal = w.name
+	battle.player.darts_max = 2 # house rules
+	battle.player.darts = 2
+	battle.tell(w.call[0], w.call[1])
+	await battle.wait(3.0)
+	var names: Array = w.get("speakers", [w.name])
+	var foes: Array[Ship] = []
+	for i in names.size():
+		var s := Rival.craft(battle, w, names[i])
+		s.position = Vector3(-60.0 + i * 120.0, 90, -900) if battle.world.rocks.is_empty() else _clear_of_rocks(Vector3(-60.0 + i * 120.0, 90, -900))
+		s.look_at(battle.player.position)
+		s.speed = s.kind.boost
+		s.vel = s.ahead() * s.speed
+		s.reset_physics_interpolation()
+		var r := Rival.new()
+		r.ship = s
+		r.who = w
+		s.add_child(r)
+		s.died.connect(battle._foe_down)
+		battle.targets.append(s)
+		foes.append(s)
+		battle.fx.shock(s.position, 160.0)
+	Sound.at("jump", Vector3(0, 90, -900), 4.0, 1.2)
+	Sound.music("grand" if int(battle.mode.rung) == Rival.all().size() - 1 else "battle")
+	for l: Array in w.intro:
+		battle.tell(l[0], l[1])
+	var most := 0.0
+	for f in foes:
+		most += f.hull_max + f.shield_max
+	var halfway := false
+	while not battle.over:
+		await _tick()
+		var left := 0.0
+		for f: Variant in foes:
+			if is_instance_valid(f) and f.alive:
+				left += f.hull + f.shield
+		battle.goal_note = "%d%%" % ceili(100.0 * left / most)
+		if left < most * 0.5 and not halfway:
+			halfway = true
+			for l: Array in w.half:
+				battle.tell(l[0], l[1])
+		if left <= 0.0:
+			break
+	battle.goal_note = ""
+	var last: Array = w.lose if not battle.over else w.win
+	if not battle.over:
+		Sound.music("calm")
+		battle.slow(0.9)
+	battle.radio.clear()
+	for l: Array in last:
+		battle.tell(l[0], l[1])
+	if not battle.over:
+		await battle.wait(2.0)
+		while not battle.radio.is_empty() and not battle.over:
+			await _tick()
+
+## Nothing to do but look round. It ends when the player leaves.
+func _wander() -> void:
+	Sound.music("drift")
+	var w := Wander.new()
+	w.battle = battle
+	battle.add_child(w)
+	while not battle.over:
+		await _tick()
+		if battle.robot and w._tins.is_empty():
+			return
 
 ## A race over a fixed course. The clock starts at the first ring; the best run flies along as a ghost.
 func _course(points: Array) -> void:

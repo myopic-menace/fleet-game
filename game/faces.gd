@@ -12,6 +12,19 @@ const PEOPLE := {
 	"The Lamplighter": {lamp = true, suit = Color(0.1, 0.09, 0.09), trim = Color(1.0, 0.66, 0.3), wall = Color(0.03, 0.025, 0.03)},
 	"Pell": {skin = Color(0.86, 0.66, 0.5), hair = Color(0.86, 0.72, 0.42), cut = "messy", suit = Color(0.3, 0.42, 0.4), trim = Color(0.95, 0.85, 0.5), wall = Color(0.1, 0.14, 0.12)},
 	"Commodore Aune": {skin = Color(0.88, 0.76, 0.68), hair = Color(0.86, 0.87, 0.9), cut = "tied", suit = Color(0.8, 0.8, 0.78), trim = Color(0.95, 0.35, 0.3), wall = Color(0.13, 0.1, 0.12)},
+	"Juniper Vale": {skin = Color(0.8, 0.6, 0.48), hair = Color(0.62, 0.6, 0.6), cut = "curls", suit = Color(0.42, 0.5, 0.4), trim = Color(1, 0.7, 0.4), wall = Color(0.13, 0.13, 0.09), wears = ["freckles", "scarf"]},
+	"Bo": {skin = Color(0.42, 0.28, 0.2), hair = Color(0.85, 0.85, 0.86), cut = "bald", suit = Color(0.5, 0.42, 0.32), trim = Color(0.4, 0.8, 0.85), wall = Color(0.07, 0.13, 0.15), wears = ["moustache", "scarf"]},
+	"Marlow": {skin = Color(0.6, 0.42, 0.32), hair = Color(0.1, 0.07, 0.08), cut = "bob", suit = Color(0.12, 0.11, 0.12), trim = Color(1, 0.78, 0.35), wall = Color(0.17, 0.11, 0.05), wears = ["earrings"]},
+	"Crumb": {skin = Color(0.93, 0.76, 0.66), hair = Color(0.55, 0.38, 0.2), cut = "messy", suit = Color(0.95, 0.8, 0.3), trim = Color(0.3, 0.6, 1), wall = Color(0.18, 0.16, 0.06), wears = ["freckles", "goggles"]},
+	"Gran Tulip": {skin = Color(0.9, 0.76, 0.68), hair = Color(0.93, 0.93, 0.95), cut = "curls", suit = Color(0.6, 0.42, 0.68), trim = Color(1, 0.6, 0.2), wall = Color(0.14, 0.09, 0.16), wears = ["glasses", "scarf"]},
+	"The Weather": {skin = Color(0.86, 0.7, 0.58), hair = Color(0.2, 0.18, 0.17), cut = "short", suit = Color(0.2, 0.3, 0.45), trim = Color(0.5, 0.9, 1), wall = Color(0.06, 0.14, 0.2), wears = ["moustache"]},
+	"Left": {skin = Color(0.35, 0.22, 0.16), hair = Color(0.08, 0.06, 0.06), cut = "bob", suit = Color(0.2, 0.5, 0.42), trim = Color(0.4, 1, 0.7), wall = Color(0.05, 0.15, 0.12), wears = ["earrings"]},
+	"Right": {skin = Color(0.35, 0.22, 0.16), hair = Color(0.08, 0.06, 0.06), cut = "bob", suit = Color(0.2, 0.5, 0.42), trim = Color(1, 0.6, 0.8), wall = Color(0.15, 0.06, 0.12), wears = ["earrings"]},
+	"Old Barnaby": {skin = Color(0.82, 0.62, 0.52), hair = Color(0.82, 0.8, 0.76), cut = "bald", suit = Color(0.32, 0.4, 0.2), trim = Color(1, 0.55, 0.2), wall = Color(0.09, 0.13, 0.06), beard = true, wears = ["hat"]},
+	"Professor Quill": {skin = Color(0.74, 0.58, 0.46), hair = Color(0.24, 0.22, 0.25), cut = "short", suit = Color(0.1, 0.1, 0.16), trim = Color(0.6, 0.6, 1), wall = Color(0.07, 0.07, 0.14), wears = ["glasses", "moustache"]},
+	"Miss Ottoline": {skin = Color(0.94, 0.82, 0.76), hair = Color(0.72, 0.2, 0.14), cut = "tied", suit = Color(0.92, 0.9, 0.86), trim = Color(1, 0.3, 0.45), wall = Color(0.16, 0.07, 0.09), wears = ["earrings"]},
+	"Nobody": {suit = Color(0.3, 0.3, 0.33), trim = Color(0.95, 0.95, 1), wall = Color(0.07, 0.07, 0.08), mask = true},
+	"Magnus the Enormous": {skin = Color(0.86, 0.6, 0.5), hair = Color(0.85, 0.35, 0.12), cut = "messy", suit = Color(0.7, 0.12, 0.08), trim = Color(1, 0.75, 0.2), wall = Color(0.18, 0.05, 0.04), beard = true, wears = ["moustache"]},
 	"Raider leader": {mask = true, suit = Color(0.17, 0.15, 0.17), trim = Color(1.0, 0.3, 0.14), wall = Color(0.14, 0.05, 0.05)},
 }
 
@@ -115,6 +128,18 @@ static func _head(c: CanvasItem, p: Dictionary, sway: Vector2, t: float, open: f
 	# hair on top
 	var top := PackedVector2Array()
 	match p.cut:
+		"bald":
+			for x in [-1, 1]:
+				_oval(c, at + Vector2(x * 17.2, -2), Vector2(3.4, 8), hair)
+		"curls":
+			for i in 11:
+				var a := PI * 0.93 + PI * 1.14 * i / 10.0
+				_oval(c, at + Vector2(cos(a) * 19.0, -5.0 + sin(a) * 18.0), Vector2(6.4, 6.4), hair.darkened(0.12 if i % 2 else 0.0))
+		"bob":
+			for i in 21:
+				var a := PI + PI * i / 20.0
+				top.append(at + Vector2(cos(a) * 22.0, -2.0 + sin(a) * 24.5))
+			top.append_array([at + Vector2(22.5, 14), at + Vector2(16.5, 16), at + Vector2(16.0, -7), at + Vector2(-16.0, -10), at + Vector2(-16.5, 16), at + Vector2(-22.5, 14)])
 		"short":
 			for i in 21:
 				var a := PI + PI * i / 20.0
@@ -136,10 +161,48 @@ static func _head(c: CanvasItem, p: Dictionary, sway: Vector2, t: float, open: f
 				var a := PI + PI * i / 20.0
 				top.append(at + Vector2(cos(a) * 21.5, -1.0 + sin(a) * 25.5))
 			top.append_array([at + Vector2(20, 20), at + Vector2(16.5, 2), at + Vector2(10, -13), at + Vector2(-13, -11), at + Vector2(-17, 4), at + Vector2(-20.5, 20)])
-	c.draw_colored_polygon(top, hair)
+	if top.size() > 2:
+		c.draw_colored_polygon(top, hair)
+	for w: String in p.get("wears", []):
+		_wear(c, p, w, at, open)
 	# the little microphone every pilot wears
 	c.draw_polyline([at + Vector2(-19, 3), at + Vector2(-17.5, 13), at + Vector2(-9, 17.5)], Color(0.1, 0.13, 0.17), 1.5, true)
 	c.draw_circle(at + Vector2(-9, 17.5), 1.8, p.trim, true, -1.0, true)
+
+## Small things that tell people apart.
+static func _wear(c: CanvasItem, p: Dictionary, what: String, at: Vector2, open: float) -> void:
+	var trim: Color = p.trim
+	match what:
+		"glasses":
+			for x in [-1, 1]:
+				c.draw_circle(at + Vector2(x * 7.8, -1.2), 6.0, Color(0.7, 0.9, 1.0, 0.16), true, -1.0, true)
+				c.draw_arc(at + Vector2(x * 7.8, -1.2), 6.0, 0, TAU, 32, Color(0.12, 0.1, 0.1), 1.4, true)
+			c.draw_line(at + Vector2(-1.8, -1.8), at + Vector2(1.8, -1.8), Color(0.12, 0.1, 0.1), 1.4, true)
+		"goggles":
+			c.draw_line(at + Vector2(-18.5, -13), at + Vector2(18.5, -13), Color(0.16, 0.12, 0.1), 4.0, true)
+			for x in [-1, 1]:
+				_oval(c, at + Vector2(x * 7.5, -14), Vector2(6.6, 5.0), Color(0.24, 0.2, 0.18))
+				_oval(c, at + Vector2(x * 7.5, -14), Vector2(5.0, 3.5), Color(trim, 0.9))
+				_oval(c, at + Vector2(x * 7.5 - 1.6, -15.2), Vector2(1.5, 0.9), Color(1, 1, 1, 0.8))
+		"moustache":
+			var hair: Color = p.hair
+			var y := 9.6 - open * 0.8
+			c.draw_colored_polygon([at + Vector2(0, y - 1.2), at + Vector2(6, y - 0.6), at + Vector2(10.5, y + 2.6), at + Vector2(5, y + 2.4), at + Vector2(0, y + 1.6), at + Vector2(-5, y + 2.4), at + Vector2(-10.5, y + 2.6), at + Vector2(-6, y - 0.6)], hair.darkened(0.06))
+		"scarf":
+			c.draw_colored_polygon([Vector2(30, 71), Vector2(50, 78), Vector2(70, 71), Vector2(74, 80), Vector2(50, 90), Vector2(26, 80)], trim)
+			c.draw_colored_polygon([Vector2(58, 82), Vector2(68, 79), Vector2(72, 100), Vector2(60, 100)], trim.darkened(0.2))
+			for i in 3:
+				c.draw_line(Vector2(34 + i * 13, 74.5 + (i % 2) * 2.0), Vector2(32 + i * 14, 83 + (i % 2) * 3.0), Color(trim.darkened(0.35), 0.7), 1.4, true)
+		"earrings":
+			for x in [-1, 1]:
+				c.draw_circle(at + Vector2(x * 19.5, 9.5), 2.1, trim, true, -1.0, true)
+		"freckles":
+			for i in 8:
+				c.draw_circle(at + Vector2((-1 if i % 2 else 1) * (6.0 + fmod(i * 2.7, 6.0)), 5.0 + fmod(i * 1.9, 3.6)), 0.6, (p.skin as Color).darkened(0.3), true, -1.0, true)
+		"hat":
+			_oval(c, at + Vector2(0, -15.5), Vector2(29, 4.2), Color(0.55, 0.42, 0.22))
+			c.draw_colored_polygon([at + Vector2(-17, -16), at + Vector2(-13.5, -30), at + Vector2(13.5, -30), at + Vector2(17, -16)], Color(0.62, 0.48, 0.26))
+			c.draw_line(at + Vector2(-16.4, -18), at + Vector2(16.4, -18), trim, 2.6, true)
 
 ## No face at all: a lamp that brightens as it speaks.
 static func _lamp(c: CanvasItem, p: Dictionary, t: float, open: float) -> void:

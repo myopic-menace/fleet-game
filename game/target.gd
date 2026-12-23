@@ -18,6 +18,7 @@ var last_hit := -100.0
 var last_from: Target = null # who hit it last
 var hittable := true
 var on_map := true
+var litter := false # may be shot, but nobody has to
 
 func take_hit(damage: float, at: Vector3, from: Target) -> void:
 	if not alive or not hittable:

@@ -1,9 +1,9 @@
 extends Node
 ## All sound: quick effects, sounds out in space, the engine, and music that crosses between calm and battle.
 
-const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "radio", "shield_hit", "thud", "tick", "warn", "whiz"]
+const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz"]
 ## Loudness of each piece of music. Calm and battle share their bars, so they run together and cross over in step.
-const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "grand": -7.0}
+const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "grand": -7.0}
 var _clips := {}
 var _flat: Array[AudioStreamPlayer] = []
 var _far: Array[AudioStreamPlayer3D] = []
