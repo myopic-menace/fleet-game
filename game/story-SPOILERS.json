@@ -4979,11 +4979,34 @@
     },
     {
      "music": "battle",
-     "goal": "Touch the Commodore three times",
+     "goal": "Touch each of them twice, before they touch you",
      "play": "touche",
-     "each": 3,
+     "each": 2,
      "may": 8,
-     "lose": "The Commodore wins, and is very pleased",
+     "gather": [
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [900, 300, -1500],
+       "sharp": 0.6,
+       "label": "Cordon pilot"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-1400, 200, -600],
+       "sharp": 0.6,
+       "label": "Cordon pilot"
+      },
+      {
+       "kind": "ace",
+       "count": 2,
+       "at": [1300, 500, 900],
+       "sharp": 0.6,
+       "label": "Commodore's guard"
+      }
+     ],
+     "lose": "The Cordon has the better of you today",
      "lines": [
       ["Commodore Aune", "That is one out. He will say that the sun was in his eyes."],
       ["Tobin", "You got one! She waved! They are really nice about it!"],
@@ -4991,17 +5014,8 @@
       ["Commodore Aune", "I did tell them. I told all of them."]
      ],
      "says": {
-      "touched": ["Commodore Aune", "Ha! Eleven years! It is just like riding a horse!"]
-     },
-     "gather": [
-      {
-       "kind": "pike",
-       "count": 3,
-       "at": [900, 300, -1500],
-       "sharp": 0.82,
-       "label": "Cordon pilot"
-      }
-     ]
+      "touched": ["Commodore Aune", "And that is one to us. Do look behind you, Lark One."]
+     }
     },
     {
      "check": true,
@@ -5009,23 +5023,23 @@
      "wait": 6
     },
     {
-     "goal": "Beat the Commodore",
+     "goal": "Touch the Commodore three times",
+     "play": "touche",
+     "each": 3,
+     "may": 8,
      "gather": [
       {
        "kind": "ace",
        "count": 1,
        "at": [200, 400, -1700],
-       "sharp": 0.95,
+       "sharp": 0.82,
        "label": "Commodore Aune"
-      },
-      {
-       "kind": "pike",
-       "count": 2,
-       "at": [600, 400, -1700],
-       "sharp": 0.7,
-       "label": "Cordon pilot"
       }
-     ]
+     ],
+     "lose": "The Commodore wins, and is very pleased",
+     "says": {
+      "touched": ["Commodore Aune", "Ha! Eleven years! It is just like riding a horse!"]
+     }
     },
     {
      "check": true,
@@ -5039,7 +5053,7 @@
    ],
    "log": ["Captain Adeyemi", "The Commodore flew herself today. She lost, and I have never heard anybody so happy about it. We have her biscuits."],
    "done": "You beat the Cordon's best, and nobody was hurt. There were biscuits.",
-   "par": 260
+   "par": 340
   },
   "slalom": {
    "side": true,

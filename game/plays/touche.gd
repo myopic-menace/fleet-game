@@ -7,8 +7,7 @@ func run() -> void:
 	Sound.music("battle")
 	for b in battle.wings.duplicate(): # they watch
 		borrow(b.label)
-	for w: Dictionary in s.gather:
-		sortie._wave(w)
+	var groups: Array = s.gather.duplicate() # one after the other
 	var foes: Array[Dictionary] = []
 	var out := 0
 	var taken := 0
@@ -24,6 +23,8 @@ func run() -> void:
 	while out < all and not battle.over:
 		var dt: float = await tick()
 		rest -= dt
+		if foes.is_empty() and not groups.is_empty() and battle.fighters().is_empty():
+			sortie._wave(groups.pop_front())
 		for t in battle.fighters(): # they arrive one after the other
 			if not foes.any(func(f: Dictionary) -> bool: return f.h == t):
 				t.hull = 1.0e6
@@ -61,7 +62,7 @@ func run() -> void:
 		hurt += maxf(float(full[0]) - p.hull, 0.0) + maxf(float(full[1]) - p.shield, 0.0)
 		p.hull = full[0]
 		p.shield = full[1]
-		if hurt >= TOUCH * (3.0 if soft else 1.0) and rest <= 0.0:
+		if hurt >= TOUCH * (3.0 if soft else 1.35) and rest <= 0.0:
 			hurt = 0.0
 			rest = 1.6
 			taken += 1
