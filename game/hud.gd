@@ -318,7 +318,10 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 		else:
 			var q: Vector2 = at
 			draw_polyline(PackedVector2Array([q + Vector2(0, -8), q + Vector2(8, 0), q + Vector2(0, 8), q + Vector2(-8, 0), q + Vector2(0, -8)]), c, 1.8, true)
-			text(q + Vector2(0, 30), e.words, 19, c, HORIZONTAL_ALIGNMENT_CENTER)
+			# the one that the gold marker is on already has its distance underneath
+			var marked: bool = battle.goal_point != null and (battle.goal_point as Vector3).distance_to(e.at) < 45.0
+			if not marked or not String(e.words).trim_suffix(" m").is_valid_int():
+				text(q + Vector2(0, -20 if marked else 30), e.words, 19, c, HORIZONTAL_ALIGNMENT_CENTER)
 	if battle.goal_point != null:
 		_pointer(battle.goal_point, GOLD, s, mid, "%d m" % int(pl.position.distance_to(battle.goal_point)))
 

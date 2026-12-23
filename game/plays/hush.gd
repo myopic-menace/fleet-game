@@ -23,6 +23,8 @@ func run() -> void:
 			if left <= 0.0:
 				state = (state + 1) % 3
 				left = rng.randf_range(calm[0], calm[1]) if state == 0 else 1.9 if state == 1 else float(s.get("stir", 3.6))
+				if state == 0 and s.has("noise"):
+					Sound.play(s.noise, -12.0, 0.4)
 				if state == 1:
 					Sound.play("song", -7.0, 0.42)
 					hear("stir")

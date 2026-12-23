@@ -27,6 +27,26 @@ const TIPS := {
 	"poles": "Pass each pole on the side of the arrow. The wrong side costs time",
 	"between": "Do not shoot. Fly close in front of each ship and face it, until it stops",
 	"ferry": "Your hold is small. Fill it, and bring them to the hospital boat before you fetch more",
+	"tag": "It jumps aside when you come up behind it, and then it gets tired. That is the moment",
+	"nudge": "It rolls away from a ship that is beside it. Fly on its far side, and it comes back into line",
+	"snowballs": "Keep moving, and change direction. Fire throws one back",
+	"candles": "Fly close past each candle. Take many in a row, and they count double",
+	"herd": "When one wanders off, fly close to it, and it follows you back. The rest will not wait",
+	"queue": "Stay inside the green ring, and match the speed of the line. It changes",
+	"bars": "The doors open and shut in a rhythm. Wait for one to open, and go",
+	"push": "Put your nose in a green ring and boost. When it gets too hot, use another ring",
+	"spill": "Turn gently, and do not boost, or the cup runs over",
+	"tune": "Every ring is a note. Go through the middle of each one",
+	"exact": "Fly into the ring, slow right down, and hold it there",
+	"odd": "Watch them for a moment before you go. Only one of them moves",
+	"listen": "There is no marker. The sound gets quicker when you are near, and louder when you face it",
+	"song": "Listen to the order first. Then fly to the lights in that order",
+	"chip": "Shoot the ice off, stop as soon as it breaks, and fly close to pick up what was inside",
+	"decoy": "Shoot a tin, and the nearest guard goes to look. Slip past while it is away",
+	"touche": "Nobody is hurt here. Hit each of them the agreed number of times, and do not get hit yourself",
+	"thieves": "Go for the ones that are carrying something. They let go when they are shot down",
+	"blow": "Boost past a leaf, close to the hull, and the wind takes it off",
+	"wrap": "Fly round it in a circle, close in. Either way round will do",
 }
 
 var battle: Battle
@@ -207,7 +227,7 @@ func craft(kind: String, at: Vector3, to: Vector3, name_: String, side := 0, shi
 	var h := Ship.make(kind, battle, side, name_)
 	h.position = at
 	h.kind = h.kind.duplicate()
-	if ship != "": # it looks like this one of ours
+	if ship != "" and Campaign.SHIPS[ship].has("guns_at"): # it looks like this one of ours
 		var other: Dictionary = Campaign.SHIPS[ship]
 		h.kind.merge({model = other.model, guns = other.guns_at, engines = other.engines, tips = other.tips}, true)
 	h.on_map = false
