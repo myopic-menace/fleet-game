@@ -1,0 +1,104 @@
+class_name Chatter
+extends RefCounted
+## What people say while they fly: short calls in a fight, and small talk when it is quiet.
+## Nothing is said again until most of the rest has been heard.
+
+const CALLS := {
+	"kill": [["Ines", "Got one."], ["Ines", "That is another."], ["Ines", "Down. Next."], ["Ines", "One less."], ["Ines", "Mine, thank you."],
+		["Tobin", "Woo! Got him!"], ["Tobin", "I hit it! I actually hit it!"], ["Tobin", "And stay down! Please!"], ["Tobin", "Somebody write that one down!"], ["Tobin", "That was on purpose!"],
+		["Wick", "That one is done."], ["Wick", "Sorry. Not very sorry."], ["Wick", "I used to teach that move."], ["Wick", "He never did look up."],
+		["Sefa", "And stay out."], ["Sefa", "Off my road."], ["Sefa", "Manners, I said."], ["Sefa", "Another one for the scrap yard."]],
+	"player_kill": [["Ines", "Nice shot."], ["Ines", "Clean. Very clean."], ["Ines", "I was about to get that one."], ["Ines", "Good. Do that again."],
+		["Tobin", "Did you see that?"], ["Tobin", "Oh, that was lovely."], ["Tobin", "Lark One does it again!"], ["Tobin", "I am telling everybody about that one."],
+		["Wick", "I am glad I am on this side now."], ["Wick", "They will talk about that."], ["Sefa", "That is how you do it."], ["Sefa", "Good eyes, that one."],
+		["Captain Adeyemi", "Nice flying, Lark One."], ["Captain Adeyemi", "The whole deck saw that."], ["Captain Adeyemi", "Very good. Next."]],
+	"streak": [["Ines", "Leave some for us."], ["Ines", "I have stopped counting. Tobin has not."], ["Tobin", "Are you even blinking?"], ["Tobin", "That is three! In a row! I am going to need more fingers!"],
+		["Wick", "I would run, if I were them."], ["Sefa", "Somebody had a good breakfast."], ["Captain Adeyemi", "Remind me never to argue with you, Lark One."]],
+	"tail": [["Ines", "Behind you!"], ["Ines", "Break left, break left!"], ["Ines", "One on your six. Turn hard."], ["Ines", "Do not fly straight. Whatever you do."],
+		["Tobin", "Uh, there's one behind you."], ["Tobin", "You have a friend! It is not a friend!"], ["Tobin", "Wiggle! Wiggle, wiggle!"],
+		["Wick", "Check your tail, Lark One."], ["Wick", "He is lining up. Move."], ["Sefa", "One on your back, friend."], ["Sefa", "You are being followed, dear."]],
+	"low": [["Ines", "Shields are gone. Cover me."], ["Ines", "That one hurt. I need a moment."], ["Ines", "I have red lights. A lot of red lights."],
+		["Tobin", "Help would be lovely right now."], ["Tobin", "Bits are coming off! Important bits!"], ["Tobin", "I would like to swap places with somebody."],
+		["Wick", "I am taking a lot of hits."], ["Wick", "They have not forgiven me, I think."], ["Sefa", "I could use some company here."], ["Sefa", "She is holding. Only just."]],
+	"again": [["Ines", "Back in the fight."], ["Ines", "Fixed it. Do not ask how."], ["Tobin", "Okay. Okay, I'm still here."], ["Tobin", "I taped it! It is fine! It is taped!"],
+		["Wick", "Patched up. Still with you."], ["Wick", "Where were we?"], ["Sefa", "Takes more than that."], ["Sefa", "Old ships mend quickly."]],
+	"carrier": [["Captain Adeyemi", "We are taking hits here."], ["Captain Adeyemi", "Shields are holding."], ["Captain Adeyemi", "There goes the good crockery. A little help, please."],
+		["Captain Adeyemi", "They are getting through to us, Larks."], ["Ines", "They are on the carrier. Turn back!"], ["Tobin", "Hey! We live there!"]],
+	"rocks": [["Ines", "Watch the rocks."], ["Ines", "Rocks. Big ones. In front of you."], ["Tobin", "The rocks are winning, Lark One!"], ["Sefa", "Mind the stones, now."], ["Wick", "Rocks do not move over. I have asked."]],
+	"clear": [["Ines", "Clear on this side."], ["Captain Adeyemi", "That is all of them. Well done."], ["Tobin", "Is that it? That is it! Ha!"], ["Ines", "Nothing on the screen. I like it like that."],
+		["Wick", "Gone. All of them."], ["Sefa", "Quiet again. Lovely."], ["Captain Adeyemi", "Clear skies. Check your ships, and breathe."]],
+	"order-1": [["Ines", "Fighting freely."], ["Ines", "Picking my own."], ["Tobin", "Off the lead!"], ["Tobin", "I get to choose? I get to choose!"], ["Wick", "My way, then."], ["Wick", "As I see fit. Good."], ["Sefa", "Suits me."], ["Sefa", "I never did like being told."]],
+	"order0": [["Ines", "I've got your target."], ["Ines", "That one. Understood."], ["Tobin", "Going in!"], ["Tobin", "The one you are pointing at? That one? Got it!"], ["Wick", "I see it."], ["Wick", "Consider it done."], ["Sefa", "On it."], ["Sefa", "Right behind you."]],
+	"order1": [["Ines", "Covering the carrier."], ["Ines", "Nothing gets near it."], ["Tobin", "On my way."], ["Tobin", "Guarding the kitchen! I mean, the carrier!"], ["Wick", "Going back to the carrier."], ["Wick", "I will watch the door."], ["Sefa", "Nobody touches that ship."], ["Sefa", "Going to stand in the way."]],
+	"order2": [["Ines", "On your wing."], ["Ines", "Close. Lead on."], ["Tobin", "Right beside you, Lark One."], ["Tobin", "I could knock on your window!"], ["Wick", "Close as paint."], ["Wick", "With you."], ["Sefa", "Right here."], ["Sefa", "Not going anywhere."]],
+	"order3": [["Ines", "Falling back."], ["Ines", "Giving ground."], ["Tobin", "Backing off, backing off."], ["Tobin", "Running away! In good order!"], ["Wick", "Pulling back."], ["Wick", "I am good at leaving."], ["Sefa", "I am out, for now."], ["Sefa", "Taking a breather."]],
+	"fleet-1": [["Captain Brandt", "Frigates, fight as you see fit."], ["Captain Brandt", "Free hand. My favourite order."]],
+	"fleet0": [["Captain Brandt", "All frigates, that one. Together now."], ["Captain Brandt", "Your target is our target, Lark One."]],
+	"fleet1": [["Captain Brandt", "Closing around the carrier. Nothing gets past us."], ["Captain Brandt", "Frigates, make a wall."]],
+	"fleet2": [["Captain Brandt", "Coming to you, Lark One. We are not quick, but we are coming."], ["Captain Brandt", "Frigates, form on the Lark."]],
+	"fleet3": [["Captain Brandt", "Pulling out of the line. Shields first, then plates."], ["Captain Brandt", "Falling back to mend. Keep them busy for us."]],
+	"frigate_low": [["Captain Brandt", "One of ours is burning. Pull us out, or hurry."], ["Captain Brandt", "We cannot take much more of this."]],
+	"big": [["Ines", "The big one is going. Give it room!"], ["Tobin", "Oh, that is a lot of ship. That was a lot of ship."], ["Wick", "I never thought I would see one of those break."], ["Sefa", "Down she goes."], ["Captain Adeyemi", "That is their heavy gone. Good work, everybody."]],
+}
+
+## Small talk. Everybody in it has to be there.
+const TALK := [
+	[["Tobin", "Ines? What is the first thing you will eat when we are back?"], ["Ines", "Soup."], ["Tobin", "You always say soup."], ["Ines", "It is always soup."]],
+	[["Tobin", "Do you think that rock looks like the captain?"], ["Ines", "No."], ["Captain Adeyemi", "Which rock?"], ["Tobin", "No rock, Captain."]],
+	[["Tobin", "I have named my ship."], ["Ines", "It has a number, Tobin."], ["Tobin", "It has a number and a name. She is called Margaret."]],
+	[["Ines", "Your left engine is rattling."], ["Tobin", "That is my lunch box."]],
+	[["Tobin", "How do you stay so calm out here, Ines?"], ["Ines", "I count things."], ["Tobin", "What sort of things?"], ["Ines", "At the moment, how often you talk."]],
+	[["Ines", "It is quiet. I always want to say something when it is this quiet."], ["Tobin", "Like what?"], ["Ines", "I never think of anything in time."]],
+	[["Tobin", "If you fly backwards, does the clock go backwards?"], ["Ines", "Please do not try it."], ["Tobin", "I have already tried it."]],
+	[["Captain Adeyemi", "Who has been at the biscuits on the bridge?"], ["Tobin", "What biscuits?"], ["Captain Adeyemi", "Thank you, Tobin. That was all I needed."]],
+	[["Tobin", "I had a dream that we were all fish."], ["Ines", "Was I a good fish?"], ["Tobin", "You were an excellent fish."]],
+	[["Ines", "My mother asked if I am eating properly."], ["Tobin", "What did you tell her?"], ["Ines", "I told her about the soup."]],
+	[["Tobin", "What is the biggest number you can think of?"], ["Ines", "Eleven."], ["Tobin", "That is not very big."], ["Ines", "It is when it is raiders."]],
+	[["Captain Adeyemi", "Larks, the cook wants to know who is in for supper."], ["Tobin", "Me!"], ["Ines", "Me."], ["Captain Adeyemi", "Lark One gets a double helping. Do not tell the others."]],
+	[["Tobin", "I can see my cabin window from here! I left the light on."], ["Captain Adeyemi", "I can see it as well, Tobin."]],
+	[["Ines", "Look at that colour, over there. There is not a word for that."], ["Tobin", "Blue?"], ["Ines", "You have no poetry in you at all."]],
+	[["Tobin", "Would you rather fight one raider as big as the carrier, or a hundred as big as a cat?"], ["Ines", "Are they angry cats?"], ["Tobin", "All cats are angry."]],
+	[["Tobin", "I bet I could get through that gap."], ["Ines", "I bet you could get stuck in that gap."]],
+	[["Ines", "When I was small, I thought the stars were holes."], ["Tobin", "In what?"], ["Ines", "I never got as far as that."]],
+	[["Tobin", "Knock knock."], ["Ines", "No."], ["Tobin", "You have to say, who is there."], ["Ines", "I know who is there. You have been there all day."]],
+	[["Captain Adeyemi", "Somebody has written a poem on the hangar wall."], ["Ines", "Is it any good?"], ["Captain Adeyemi", "It rhymes engine with engine."], ["Tobin", "It is a very good word."]],
+	[["Tobin", "My gran says that you should wave at every ship you pass."], ["Ines", "Even at raiders?"], ["Tobin", "She says it puts them off."]],
+	[["Ines", "Tobin, are you singing?"], ["Tobin", "No."], ["Ines", "Your radio is on."], ["Tobin", "Then yes."]],
+	[["Tobin", "I fixed the squeak in my seat."], ["Ines", "How?"], ["Tobin", "I sit very still."]],
+	[["Wick", "On the other side, nobody talked while they flew."], ["Tobin", "Not at all? What did you do all day?"], ["Wick", "We listened to you, mostly."]],
+	[["Wick", "Tobin, you told a joke in the spring. About a goat."], ["Tobin", "You heard that?"], ["Wick", "Eleven ships heard it. We never got the ending."]],
+	[["Wick", "Nobody has ever kept a chair for me before."], ["Tobin", "It is the wobbly one."], ["Wick", "I know. I like it."]],
+	[["Wick", "What is the tea like, over here?"], ["Captain Adeyemi", "Strong, and free of charge."], ["Wick", "Then I have made a good decision."]],
+	[["Sefa", "Thirty years on haulers, and nobody ever asked me to go faster."], ["Tobin", "And how is it?"], ["Sefa", "I have some regrets about the thirty years."]],
+	[["Sefa", "Who tied down that crate in the hangar?"], ["Tobin", "I did."], ["Sefa", "That was not a knot, love. That was a wish."]],
+	[["Sefa", "There is stew in the mess tonight. I made it."], ["Tobin", "What is in it?"], ["Sefa", "Eat it first. Then ask."]],
+	[["Sefa", "You all fly as if you are late for something."], ["Captain Adeyemi", "We usually are."]],
+]
+
+static var _heard: Array[String] = []
+static var _talked: Array[int] = []
+
+## One of the calls for a moment, from somebody who is there, and as long as possible since it was last heard.
+static func pick(kind: String, there: Callable) -> Array:
+	var found: Array = CALLS[kind].filter(func(c: Array) -> bool: return there.call(c[0]))
+	if found.is_empty():
+		return []
+	var fresh := found.filter(func(c: Array) -> bool: return not c[1] in _heard)
+	if fresh.is_empty(): # all of them heard: the older half may come round again
+		found.sort_custom(func(a: Array, b: Array) -> bool: return _heard.find(a[1]) < _heard.find(b[1]))
+		fresh = found.slice(0, maxi(found.size() / 2, 1))
+	var c: Array = fresh.pick_random()
+	_heard.erase(c[1])
+	_heard.append(c[1])
+	return c
+
+## A bit of conversation, or nothing.
+static func small_talk(there: Callable) -> Array:
+	var free := range(TALK.size()).filter(func(i: int) -> bool: return not i in _talked and TALK[i].all(func(c: Array) -> bool: return there.call(c[0])))
+	if free.is_empty():
+		return []
+	var i: int = free.pick_random()
+	_talked.append(i)
+	if _talked.size() > TALK.size() * 2 / 3:
+		_talked.pop_front()
+	return TALK[i]

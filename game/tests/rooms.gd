@@ -79,7 +79,10 @@ func _ready() -> void:
 				me.robot = null
 				me.fire = false
 				me.stick = Vector2.ZERO
-				me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4].trim_prefix("b"))
+				if words[4].begins_with("c"): # c190: from above the river there
+					me.position = m.world.ground.canyon[int(words[4].trim_prefix("c"))] + Vector3(0, 45, 0)
+				else:
+					me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4].trim_prefix("b"))
 				me.look_at(big.position)
 				me.vel = Vector3.ZERO
 				me.reset_physics_interpolation()

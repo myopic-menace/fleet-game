@@ -12,6 +12,7 @@ const KINDS := {
 	"line": {name = "The battle line", what = "Three frigates under your orders, and their whole line ahead. Four rounds. Bring as many home as you can.", place = true},
 	"guns": {name = "The gunner's chair", what = "Leave the ship at home and man the carrier's own guns. Four of them, and waves that never end.", place = true},
 	"wander": {name = "Just fly", what = "No enemies and no clock. Somebody hid old tins all over the Reach, a long time ago. See what you find.", place = true},
+	"pods": {name = "Out of air", what = "Lifeboats all round, and one ship to fetch them. A full hold is worth more, but nobody is safe until they are home.", place = true},
 	"ladder": {name = "The ladder", what = "Ten pilots, ten names on a wall, and yours at the bottom. One at a time, two darts each.", place = false},
 	"race": {name = "Ring races", what = "Ten courses against the clock, and against the ghost of your best run.", place = true},
 	"hunt": {name = "Giant hunt", what = "Three giants, one stopwatch.", place = true},
@@ -29,6 +30,7 @@ const GIANTS := {"gunship": "The gunship", "hive": "The hive", "needle": "The ne
 const GIANT_NOTES := {"gunship": "Four shield posts and a lot of guns", "hive": "Six bays, and drones out of every one of them", "needle": "One great beam. Find something to hide behind"}
 const HUNT_PAR := {"gunship": [300.0, 210.0, 150.0], "hive": [330.0, 230.0, 165.0], "needle": [330.0, 230.0, 165.0]} # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
+const PODS_PAR := [12.0, 24.0, 40.0]
 const GUNS_PAR := [5.0, 9.0, 14.0]
 const LADDER_PAR := [1.0e9, 110.0, 45.0] # how much you may be hurt
 const RACE_PAR := [1.6, 1.35, 1.15] # times the pace of a tidy lap
@@ -143,6 +145,8 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 		"guns":
 			p.gunner = true
 			p.steps = [{music = "battle", wait = 1.5, say = ["Captain Adeyemi", "Take the gunner's chair, Lark One. They are coming to us today."]}, {siege = {seed = rng.randi()}}]
+		"pods":
+			p.steps = [{wait = 1.0}, {pods_run = {seed = rng.randi()}}]
 		"ladder":
 			var who: Dictionary = Rival.all()[int(m.rung)]
 			p.name = who.name

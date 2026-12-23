@@ -39,6 +39,9 @@ func _best(id: String) -> String:
 		"siege", "guns":
 			var w := int(Records.best(id + ":wave"))
 			return "Best: wave %d" % w if w > 0 else ""
+		"pods":
+			var n := int(Records.best("pods"))
+			return "Best: %d saved" % n if n > 0 else ""
 		"line":
 			var n := int(Records.best("line"))
 			return "Best: %d home" % n if n > 0 else ""
@@ -151,12 +154,14 @@ func setup(id: String, at := "go") -> void:
 		var foes := Modes.FOES.keys().filter(func(f: String) -> bool: return not World.PLACES[place].has("ground") or not f in ["bomber", "giant", "fleet"]) # nothing for them to attack there
 		turn.call("foes", "Against", foes, foes.map(func(f: String) -> String: return Modes.FOES[f]), "Who comes")
 		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
-	if id in ["skirmish", "siege", "guns", "hunt", "line"]:
+	if id in ["skirmish", "siege", "guns", "hunt", "line", "pods"]:
 		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], ["Ines and Tobin", "Ines", "Nobody"] if id == "skirmish" else ["Ines and Tobin", "Nobody"], "Who flies with you")
 	if id == "wander" and Wander.count() > 0:
 		rows.append({id = "cards", name = "Read the postcards", value = "%d of %d" % [Wander.count(), Wander.total()], about = "Everything you have found so far", act = postcards})
 	if id in ["siege", "guns"]:
 		go.about = "Bronze for wave %d, silver for %d, gold for %d" % (Modes.SIEGE_PAR if id == "siege" else Modes.GUNS_PAR)
+	elif id == "pods":
+		go.about = "Bronze for %d people, silver for %d, gold for %d" % Modes.PODS_PAR
 	elif id == "line":
 		go.about = "Bronze for winning, silver with two frigates left, gold with all three"
 	elif id == "war":
@@ -199,7 +204,7 @@ func _go(id: String) -> void:
 	fly(m)
 
 func fly(m: Dictionary) -> void:
-	if not m.has("seed") or m.id in ["siege", "guns", "skirmish"]:
+	if not m.has("seed") or m.id in ["siege", "guns", "skirmish", "pods"]:
 		m.seed = randi()
 	_last = m
 	main.fly_mode(m)
@@ -436,6 +441,16 @@ func over(won: bool, why: String) -> void:
 			lines = [["Waves held", str(held)], ["Points", str(b.points)], ["Best points", str(int(Records.best(key + ":points")))]]
 			if key == "siege" and reached >= 8 and Records.open_ship("anvil"):
 				ship = "anvil"
+		"pods":
+			var n := int(s.get("saved", 0))
+			key = "pods"
+			medal = Modes.medal(n, Modes.PODS_PAR, false)
+			head = "%d people home" % n
+			fresh = Records.beat("pods:points", b.points)
+			fresh = Records.beat(key, n) or fresh
+			lines = [["Points", str(b.points)], ["Most brought home", str(int(Records.best(key)))]]
+			if medal < 3:
+				lines.append([Records.MEDALS[medal + 1] + " needs", "%d people" % Modes.PODS_PAR[medal]])
 		"line":
 			var left := b.frigates().size()
 			lines = [["Frigates home", "%d of %d" % [left, Modes.LINE_NAMES.size()]], ["Points", str(b.points)]]
