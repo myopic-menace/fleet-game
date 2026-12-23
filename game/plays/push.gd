@@ -49,7 +49,7 @@ func run() -> void:
 				on = k
 			if (3000.0 if rings[k].has_meta("hot") else 0.0) + pads[k].distance_to(p.position) < (3000.0 if rings[best].has_meta("hot") else 0.0) + pads[best].distance_to(p.position):
 				best = k
-			rings[k].set_instance_shader_parameter("power", 0.25 if hot else 1.0 + (1.5 if on == k else 0.0))
+			rings[k].set_instance_shader_parameter("power", (0.25 if hot else 1.0) * clampf(pads[k].distance_to(p.position) / 160.0, 0.12, 1.0))
 		for k in pads.size():
 			heat[k] = maxf(heat[k] - dt * 0.11, 0.0) if k != on or rings[k].has_meta("hot") or not p.want_boost and not bot else heat[k]
 		var push := 0.0

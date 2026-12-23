@@ -5,7 +5,7 @@ const FAR := 210.0
 
 func run() -> void:
 	Sound.music("grove")
-	var hues := [Color(0.85, 0.25, 0.25), Color(0.3, 0.6, 0.35), Color(0.95, 0.72, 0.25), Color(0.35, 0.45, 0.85)]
+	var hues := [Color(0.62, 0.07, 0.07), Color(0.08, 0.32, 0.12), Color(0.7, 0.4, 0.05), Color(0.08, 0.14, 0.5)]
 	var i := 0
 	for a in points("around"):
 		var mid := a
@@ -27,12 +27,10 @@ func run() -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		var box := BoxMesh.new()
-		box.size = Vector3(2.0, 16.0, 1.0)
+		box.size = Vector3(1.6, 11.0, 1.0)
 		var mat := StandardMaterial3D.new()
 		mat.vertex_color_use_as_albedo = true
 		mat.roughness = 0.95
-		mat.emission_enabled = true
-		mat.emission = hues[i % 4] * 0.25
 		box.material = mat
 		mm.mesh = box
 		mm.instance_count = 600
@@ -58,7 +56,7 @@ func run() -> void:
 					var was: Vector3 = mid + (bits[-1] - mid) * Vector3(0.42, 0.8, 0.42)
 					var k := mm.visible_instance_count
 					mm.set_instance_transform(k, Transform3D(facing(at - was).scaled_local(Vector3(1, 1, maxf(at.distance_to(was), 1.0) * 1.15)), (at + was) * 0.5))
-					mm.set_instance_color(k, hues[i % 4] if k / 5 % 2 else Color(0.95, 0.92, 0.85))
+					mm.set_instance_color(k, hues[i % 4] if k / 5 % 2 else Color(0.6, 0.54, 0.45))
 					mm.visible_instance_count = k + 1
 				bits.append(p.position)
 			var side := signf(turned) if much > 0.15 else 1.0 if flat.angle_to(Vector2(p.vel.x, p.vel.z)) >= 0.0 else -1.0

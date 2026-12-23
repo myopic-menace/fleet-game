@@ -11,7 +11,7 @@ func run() -> void:
 	var half := [0, 4, 7, 12, 9]
 	for i in buoys.size():
 		lamps.append(ball(buoys[i], Color.from_hsv(hues[i % 5], 0.6, 1.0), 13.0, 3.0))
-		lamps[i].set_instance_shader_parameter("power", 0.3)
+		lamps[i].set_instance_shader_parameter("power", 0.6)
 	var said := 0
 	for r in s.tune.size():
 		var tune: Array = s.tune[r]
@@ -72,12 +72,12 @@ func run() -> void:
 			said += 1
 		await battle.wait(4.0)
 		for l in lamps:
-			l.set_instance_shader_parameter("power", 0.3)
+			l.set_instance_shader_parameter("power", 0.6)
 
 func _sing(l: MeshInstance3D, half: int) -> void:
 	Sound.play("beacon", -1.0, 0.7 * pow(2.0, half / 12.0))
 	var t := battle.create_tween()
 	t.tween_method(func(x: float) -> void:
 		if is_instance_valid(l):
-			l.set_instance_shader_parameter("power", x), 3.5, 0.3, 1.1)
+			l.set_instance_shader_parameter("power", x), 3.5, 0.6, 1.1)
 	battle.fx.shock(l.position, 120.0)
