@@ -243,6 +243,16 @@ func _ready() -> void:
 				c.state.ship = words[1]
 				m.hangar()
 			"hangar": m.hangar()
+			"busy": # the map when only the story itself has been flown, and every side job still waits; busy-40 after 40 flights
+				for i in int(words[1]):
+					var main_ones := c.open().filter(func(id: String) -> bool: return not Campaign.mission(id).get("side", false))
+					if main_ones.is_empty():
+						break
+					c.finish(main_ones[0])
+					while c.state.asked != "":
+						c.answer(0)
+				c.state.flags.append_array(Campaign.ENDS)
+				m.map()
 			"film": # film-<which>-<line>
 				m._close()
 				m._film(words[1], Campaign.story().opening if words[1] == "start" else c.ending(int(words[1])))

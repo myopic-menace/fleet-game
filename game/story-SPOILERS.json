@@ -9838,7 +9838,7 @@
    "needs": [
     "evening"
    ],
-   "at": [-3.0, 1.5, 0.8],
+   "at": [-2.9, 1.1, 0.6],
    "about": "The lamps on the lane are fading. All of them, all at once, and nobody knows why.",
    "steps": [
     {
@@ -9974,7 +9974,7 @@
    "needs": [
     "dimmer"
    ],
-   "at": [-1.3, -1.4, 1.2],
+   "at": [-2.9, -0.7, 1.0],
    "about": "A road that is not on any map, and a leaf as big as a house. Go and see.",
    "steps": [
     {
@@ -10102,7 +10102,7 @@
    "needs": [
     "orchard"
    ],
-   "at": [0.9, 1.6, 0.9],
+   "at": [-1.6, -2.0, 0.7],
    "about": "Linnet will show us the oldest tree, if somebody helps her with a very small problem. It is the size of a hauler.",
    "steps": [
     {
@@ -10243,7 +10243,7 @@
    "needs": [
     "fledgling"
    ],
-   "at": [2.7, -0.8, 1.4],
+   "at": [0.2, -2.5, 1.3],
    "about": "One tree was here before all of the others. Linnet thinks that somebody left a message in it.",
    "start": [-300, 300, 1500],
    "face": [0, 300, 0],
@@ -10385,7 +10385,7 @@
    "needs": [
     "heart"
    ],
-   "at": [-2.4, 0.3, 1.6],
+   "at": [1.9, -1.9, 0.6],
    "about": "If a tree is ill, you give it water. That is all that anybody can think of.",
    "steps": [
     {
@@ -10519,7 +10519,7 @@
    "needs": [
     "water"
    ],
-   "at": [1.9, 2.0, 1.0],
+   "at": [3.0, -0.4, 1.0],
    "about": "The Magpies have a mill now, and cages. Somebody ought to have a quiet look at that.",
    "grove": {
     "awake": 0.08,
@@ -10682,7 +10682,7 @@
    "needs": [
     "sawmill"
    ],
-   "at": [-0.4, -2.5, 1.5],
+   "at": [2.6, 1.2, 0.6],
    "hushed": true,
    "about": "The lamps are nearly out, and so are the rings. Everybody has to choose which side of the door to be on.",
    "grove": {
@@ -10824,7 +10824,7 @@
    "needs": [
     "october"
    ],
-   "at": [0.3, 0.2, 1.9],
+   "at": [1.1, 0.1, 1.4],
    "about": "Hold the Orchard until the seeds let go. You will not be alone.",
    "grove": {
     "awake": 0.03,
@@ -11165,7 +11165,7 @@
    "needs": [
     "everybody"
    ],
-   "at": [-3.3, -1.8, 1.2],
+   "at": [-0.4, 0.6, 0.6],
    "hushed": true,
    "about": "One seed, and one good place for it.",
    "steps": [
@@ -11315,7 +11315,7 @@
    "needs": [
     "fledgling"
    ],
-   "at": [-2.9, -0.6, 0.8],
+   "at": [0.0, 2.4, 0.5],
    "about": "An egg has rolled out of a nest. It is round, it is heavy, and it is picking up speed.",
    "steps": [
     {
@@ -11402,7 +11402,7 @@
    "needs": [
     "orchard"
    ],
-   "at": [2.4, 1.5, 0.8],
+   "at": [-2.42, -0.2, 0.5],
    "about": "The captain cannot see out. There is a leaf on the carrier.",
    "steps": [
     {
@@ -11488,7 +11488,7 @@
    "alone": true,
    "start": [-300, 300, 1500],
    "face": [0, 300, 0],
-   "at": [-1.9, 2.3, 1.0],
+   "at": [1.76, 0.0, 0.5],
    "grove": {
     "awake": 0.5,
     "bare": 0.97
@@ -11579,7 +11579,7 @@
    "chapter": 2,
    "place": "reef",
    "needs": ["letters|medicine", "wick_stayed"],
-   "at": [2.4, 1.9, -1.5],
+   "at": [0.66, -0.6, 0.5],
    "about": "Four raiders want to talk to Wick. They will not say why, and Wick is pretending not to be worried.",
    "steps": [
     {
@@ -11706,7 +11706,7 @@
    "chapter": 2,
    "place": "dusk",
    "needs": ["letters|medicine", "wick_home"],
-   "at": [-2.6, 2.2, -1.2],
+   "at": [0.66, -0.6, 0.5],
    "about": "You sent Wick home with a message. Something has just come back, and it is going round and round the carrier.",
    "steps": [
     {
@@ -11824,7 +11824,7 @@
    "chapter": 2,
    "place": "dusk",
    "needs": ["letters|medicine", "core_given"],
-   "at": [-3.7, -0.4, -0.6],
+   "at": [0.0, 2.4, 0.5],
    "about": "They are fitting the core that you gave them. For one hour, Hollow Station will be dark, and everybody knows it.",
    "scene": [
     {
@@ -11934,7 +11934,7 @@
    "chapter": 2,
    "place": "dusk",
    "needs": ["letters|medicine", "core_kept"],
-   "at": [-3.7, -0.4, -0.6],
+   "at": [0.0, 2.4, 0.5],
    "about": "You kept the core, and reported it, and waited. The answer has come. It is a no. The captain has read it, and has lost it.",
    "scene": [
     {
@@ -12060,7 +12060,7 @@
    "chapter": 3,
    "place": "storm",
    "needs": ["away", "told_all"],
-   "at": [2.6, -0.9, 1.4],
+   "at": [-1.54, 2.2, 0.5],
    "about": "You told the whole Reach about the old machine. They have all come to help. Most of them have never flown in a storm.",
    "steps": [
     {
@@ -12175,7 +12175,7 @@
    "chapter": 3,
    "place": "quiet",
    "needs": ["away", "told_few"],
-   "at": [2.6, -0.9, 1.4],
+   "at": [-1.54, 2.2, 0.5],
    "about": "Only the captain knows what the old machine is. Now somebody has worked it out by themselves, and is flying straight at it.",
    "steps": [
     {
@@ -12289,7 +12289,7 @@
    "chapter": 4,
    "place": "rings",
    "needs": ["across", "told_aune"],
-   "at": [-1.6, 2.5, 0.5],
+   "at": [0.66, -0.8, 0.7],
    "about": "You let the Commodore do the right thing in her own way. She would like to do one more right thing, and she needs somebody small.",
    "steps": [
     {
@@ -12400,7 +12400,7 @@
    "chapter": 4,
    "place": "rings",
    "needs": ["across", "told_cordon"],
-   "at": [-1.6, 2.5, 0.5],
+   "at": [0.66, -0.8, 0.7],
    "about": "You sent the letter to every ship in the Cordon. Some of them have simply stopped, and climbed out.",
    "steps": [
     {
@@ -12519,7 +12519,7 @@
    "chapter": 5,
    "place": "clouds",
    "needs": ["goodnight", "shown_all"],
-   "at": [2.1, 1.4, 1.8],
+   "at": [-1.54, -0.2, 0.5],
    "about": "The whole of Perch has seen the great animals on the walls. Now they all want to see them out of a window, and to bring sandwiches.",
    "steps": [
     {
@@ -12636,7 +12636,7 @@
    "chapter": 5,
    "place": "clouds",
    "needs": ["goodnight", "shown_mayor"],
-   "at": [2.1, 1.4, 1.8],
+   "at": [-1.54, -0.2, 0.5],
    "about": "Mayor Strand went down once to look one of them in the eye. This morning the desk was empty, and so was the smallest boat shed.",
    "steps": [
     {
@@ -12749,7 +12749,7 @@
    "chapter": 6,
    "place": "well",
    "needs": ["evening", "pods_up"],
-   "at": [-2.2, -2.3, 0.9],
+   "at": [-0.44, 0.6, 1.1],
    "about": "You brought the people up, and left the ship. Now one very old lady would like to know if anybody saw her piano.",
    "scene": [
     {
@@ -12885,7 +12885,7 @@
    "chapter": 6,
    "place": "home",
    "needs": ["evening", "ship_up"],
-   "at": [-2.2, -2.3, 0.9],
+   "at": [-0.44, 0.6, 1.1],
    "about": "You brought up the whole ship. Now somebody has to park it, and it has no brakes. It has never had any brakes.",
    "scene": [
     {
@@ -13036,7 +13036,7 @@
    "chapter": 7,
    "place": "orchard",
    "needs": ["october", "told_lane"],
-   "at": [-2.9, -0.6, -1.6],
+   "at": [-0.88, -0.4, 0.9],
    "about": "You told the whole lane that the winter is coming. They have been knitting. Somebody has to deliver it.",
    "steps": [
     {
@@ -13143,7 +13143,7 @@
    "chapter": 7,
    "place": "home",
    "needs": ["october", "kept_lane"],
-   "at": [-2.9, -0.6, -1.6],
+   "at": [-0.88, -0.4, 0.9],
    "about": "You decided to wait before you told the lane. Tobin has told one person. It was the wrong person.",
    "steps": [
     {
@@ -13271,7 +13271,7 @@
     "knock"
    ],
    "people": "Rook",
-   "at": [2.7, 1.1, -1.2],
+   "at": [-0.88, 2.4, 0.5],
    "about": "Rook has not had a day off for twenty years, and does not know what people do with one.",
    "steps": [
     {
@@ -13395,7 +13395,7 @@
    "sapling": true,
    "start": "canyon:8:70",
    "face": "canyon:16:50",
-   "at": [0.6, 2.6, -0.4],
+   "at": [0.88, 2.0, 0.9],
    "about": "Linnet has never been anywhere without a tree in it, and has asked to see some water. A lot of water, all in one place.",
    "steps": [
     {

@@ -19,6 +19,7 @@ func _init() -> void:
 			for w in r.split("|"):
 				check(known(w.trim_prefix("!"), story), id + " needs something that exists: " + w)
 		check(m.get("place", "home") != "canyon" or not m.steps.any(func(s: Dictionary) -> bool: return s.has("home")), id + " has no hangar to land in down there")
+		check(m.at[2] > 0.1, id + " is above the table on the map")
 		if m.has("ship"):
 			check(Campaign.SHIPS.has(m.ship), id + " gives a real ship")
 	var seen := {}
