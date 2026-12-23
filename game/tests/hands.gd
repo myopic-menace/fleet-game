@@ -385,6 +385,78 @@ func halfway() -> void:
 	m.leave()
 	await frames(12)
 
+## Nothing runs off the screen, however much there is to show, and no two names on the map lie over each other.
+func pages() -> void:
+	var fits := func(what: String) -> void:
+		await frames(4)
+		var out := []
+		for c: Control in m.menu.find_children("*", "Button", true, false) + m.menu.find_children("*", "Label", true, false):
+			var r := c.get_global_rect()
+			var up: Node = c.get_parent()
+			while up != m.menu and not up is ScrollContainer:
+				up = up.get_parent()
+			if up == m.menu and c.is_visible_in_tree() and (r.position.y < 4.0 or r.end.y > m.menu.size.y - 4.0 or r.end.x > m.menu.size.x):
+				out.append("%s %s" % [c.text, r])
+		check(out.is_empty(), "%s fits the screen %s" % [what, out])
+	m.settings(m.title)
+	await fits.call("settings")
+	m.badges()
+	await fits.call("the list of badges")
+	m.sim.open()
+	await fits.call("the simulator")
+	for id: String in Modes.KINDS:
+		m.sim.setup(id)
+		await fits.call("the page of " + id)
+	Records.data.tins = {}
+	for p: String in Wander.cards():
+		Records.data.tins[p] = range(Wander.EACH)
+	m.sim.postcards()
+	await fits.call("a full page of postcards")
+	Records.data.sights = []
+	for p: String in Sight.all():
+		for s: Dictionary in Sight.all()[p]:
+			Records.data.sights.append(s.id)
+	m.sim.sights()
+	await fits.call("a full page of sights")
+	Records.data.feats = Feats.ALL.keys()
+	var c := Campaign.new()
+	m.campaign = c
+	for i in 200:
+		while c.state.asked != "":
+			c.answer(0)
+		if c.open().is_empty():
+			break
+		if i % 6 == 5:
+			c.state.flags.append_array(Campaign.ENDS)
+			m.map()
+			await frames(4)
+			var taken := []
+			for n: Dictionary in (m.room as FleetMap)._names:
+				var a: Rect2 = n.node.get_rect()
+				if n.node.visible and taken.any(func(o: Rect2) -> bool: return o.intersects(a)):
+					check(false, "the name %s has a place of its own on the map after %d flights" % [n.node.text, i])
+				if n.node.visible:
+					taken.append(a)
+		c.finish(c.open()[0])
+	await fits.call("the map near the end")
+	m.captains_log()
+	await fits.call("a full log")
+	c.state.people = Campaign.WHO.keys()
+	c.state.wing = [c.state.people[0], c.state.people[1]]
+	c.state.healing = {c.state.people[3]: 1, c.state.people[4]: 2}
+	c.state.ships = Campaign.SHIPS.keys()
+	c.state.heard = []
+	m.hangar()
+	await fits.call("a hangar with everything in it")
+	var panel: Control = m.menu.find_children("*", "Panel", true, false)[0]
+	check(m.menu.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return panel.get_global_rect().grow(-10).encloses(b.get_global_rect())), "and its rows stay on the panel")
+	var top: float = m.menu.find_children("*", "Button", true, false)[0].global_position.y
+	for b: Button in m.menu.find_children("*", "Button", true, false):
+		b.grab_focus()
+		await frames(2)
+		if not is_equal_approx(m.menu.find_children("*", "Button", true, false)[0].global_position.y, top):
+			check(false, "the rows stand still at " + b.text)
+
 func _forget() -> void:
 	if OS.get_environment("XDG_DATA_HOME") == "" and OS.get_environment("CI") == "": # never touch a real saved game
 		push_error("Set XDG_DATA_HOME to an empty folder first")
@@ -839,6 +911,7 @@ func simulator() -> void:
 		if two.size() != 2 or two[0] == two[1] or big.legs.size() != 5 or not World.PLACES.has(big.place):
 			check(false, "week %d" % i)
 	await deck()
+	await pages()
 	m.title()
 	await frames(12)
 	check(World.with_carrier and m.world.place == "home", "and everything is put back")

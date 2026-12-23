@@ -308,6 +308,22 @@ func _ready() -> void:
 				c.state.ship = words[1]
 				m.hangar()
 			"hangar": m.hangar()
+			"crowded": # crowded, crowded-map, crowded-log, crowded-fleet: near the end, with everything there can be
+				while not c.open().is_empty() and c.state.done.size() < 60:
+					c.finish(c.open()[0])
+					while c.state.asked != "":
+						c.answer(0)
+				c.state.flags.append_array(Campaign.ENDS)
+				c.state.people = Campaign.WHO.keys()
+				c.state.ships = Campaign.SHIPS.keys()
+				c.state.healing = {c.state.people[3]: 1, c.state.people[4]: 2}
+				c.state.heard = []
+				Records.data.feats = Feats.ALL.keys()
+				match words[1] if words.size() > 1 else "":
+					"map": m.map()
+					"log": m.captains_log()
+					"again": m.again()
+					_: m.hangar()
 			"yard": # yard: the page, yard-bay: the row in the hangar
 				c.state.parts = 412
 				for id: String in ["clouds", "rivals", "letters"]:
