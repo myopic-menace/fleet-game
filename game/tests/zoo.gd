@@ -24,6 +24,9 @@ func _ready() -> void:
 		n.position = Vector3(300, 420, 300)
 		n.scale = Vector3.ONE * (float(p[1]) if p.size() > 1 else 1.0)
 		n.rotation_degrees.y = float(p[2]) if p.size() > 2 else 0.0
+		if p[0] == "doorstop":
+			n.add_child(preload("res://models/hammer.glb").instantiate())
+			ShipMaterials.dress(n, 60.0, 12.0)
 		if p[0] == "mill":
 			Gunship.saws(n)
 		var box := AABB()

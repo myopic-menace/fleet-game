@@ -13506,6 +13506,1439 @@
    ],
    "log": ["Captain Adeyemi", "Linnet has seen a river, and would not come in for supper until she had seen where it went. We were quite late for supper."],
    "par": 180
+  },
+  "moved": {
+   "chapter": 8,
+   "parts": 50,
+   "name": "The one that moved",
+   "kind": "explore",
+   "place": "home",
+   "needs": [
+    "planting"
+   ],
+   "at": [-3.0, 1.2, 0.6],
+   "about": "Tobin is counting the new lamps. There are two hundred of them. Or two hundred and one.",
+   "steps": [
+    {
+     "say": ["Tobin", "A hundred and ninety-eight. A hundred and ninety-nine. Two hundred. Two hundred and one. Oh, for goodness' sake."],
+     "wait": 7
+    },
+    {
+     "say": ["Ines", "There are two hundred, Tobin. We counted them when they went up."],
+     "wait": 4
+    },
+    {
+     "say": ["Tobin", "I know! I have counted four times! Every time, there is one more, and it is never in the same place!"],
+     "wait": 5.5
+    },
+    {
+     "goal": "Look at the new lamps",
+     "music": "grove",
+     "scan": {
+      "points": [
+       [700, 160, -800],
+       [1300, 60, -100],
+       [400, 260, 1100]
+      ],
+      "lines": [
+       ["Tobin", "This one is a real one. Hello. I have called it Gerald."],
+       ["Ines", "This one is real too. It has a small leaf on it. Tobin, please do not call it Gerald as well."],
+       ["Tobin", "Wait. Look past it. Low down, on the left. That one has got a tail."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "deep",
+     "wait": 5
+    },
+    {
+     "say": ["Captain Adeyemi", "That is not a lamp. That is a comet, and a very large one. I have never seen it before, and I have seen all of them."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Ines", "It is not on any chart. Captain, I have been looking at how it moves. It is slowing down. Comets do not slow down."],
+     "wait": 7.5
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "Contacts! They are coming straight through, and they are not even looking at us. Tobin, get out of the way!"],
+     "goal": "Stop the machines",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [-1500, 300, 900],
+       "sharp": 0.5,
+       "label": "Chisel"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-1300, 600, 700],
+       "sharp": 0.5,
+       "label": "Wedge"
+      },
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [1200, 400, 1500],
+       "sharp": 0.5,
+       "label": "Chisel"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Tobin", "They did not want us at all. They were going to the comet. In a line. Like ants, when you have dropped some jam."],
+     "wait": 7
+    },
+    {
+     "goal": "Read what is left of one",
+     "scan": {
+      "points": [
+       [-700, 180, 700]
+      ],
+      "lines": [
+       ["Ines", "There is a stamp on it. It is very old, and I know that stamp. It is a door, with a line under it. Captain, these come from the far end."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 7.5
+    },
+    {
+     "say": ["Captain Adeyemi", "Get me the Commodore. And put the kettle on. She is going to want to sit down."],
+     "wait": 5.5
+    },
+    {
+     "music": "deep",
+     "wait": 3
+    },
+    {
+     "say": ["Ember", "Hello? Hello. Is this the lane? We are looking for the first lamp. It should be just here. We have looked, and looked, and it is not here."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Ines", "Who is that? Where are you calling from?"],
+     "wait": 3
+    },
+    {
+     "say": ["Ember", "We are in the ice. We are nearly home. Please, could somebody tell us where you have put the stars?"],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Tobin counted the new lamps, and there was one too many. It was as long as a town, and it asked us where we had put the stars."],
+   "par": 166
+  },
+  "icehome": {
+   "chapter": 8,
+   "parts": 50,
+   "name": "A light in the ice",
+   "kind": "explore",
+   "place": "comet",
+   "needs": [
+    "moved"
+   ],
+   "at": [-3.0, -0.8, 1.0],
+   "about": "Somebody is calling from inside a comet.",
+   "steps": [
+    {
+     "music": "rise",
+     "wait": 6
+    },
+    {
+     "say": ["Tobin", "Um. Captain? It has got windows."],
+     "wait": 4
+    },
+    {
+     "goal": "Fly along the ice",
+     "music": "tail",
+     "beacons": [
+      [350, 60, -700],
+      [330, 150, -1300],
+      [-50, 420, -1700],
+      [-700, 380, -1500],
+      [-900, 120, -1000]
+     ]
+    },
+    {
+     "check": true,
+     "say": ["Ember", "You are real! There is a ship outside! Hesper, there is a ship, and it is waving at us! What do I say? What do I say?"],
+     "wait": 8
+    },
+    {
+     "say": ["Hesper", "You say what we have always said, child. Good morning, keeper. The road is long, and we are glad of your light."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Ines", "That is the old greeting. All of it. Every word in the right place. I had to dig that out of a scrap heap in nine pieces."],
+     "wait": 8
+    },
+    {
+     "say": ["Hesper", "It is only how one says hello, dear. How do you people say it?"],
+     "wait": 5
+    },
+    {
+     "say": ["Tobin", "We say, um. Hello."],
+     "wait": 3
+    },
+    {
+     "goal": "Look in at the windows",
+     "scan": {
+      "points": [
+       [-573, 77, -769],
+       [200, 140, -1000],
+       [-250, 380, -1300]
+      ],
+      "lines": [
+       ["Ines", "A street, with washing hung across it. Somebody has just come out with a chair, to look at us."],
+       ["Tobin", "That is a school. They have drawn us already. They have given me a hat."],
+       ["Ines", "There is a tank in there. It is as big as a cathedral, and it is full to the top. Captain, it is all water. The whole mountain is water."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 6.5,
+     "goal": ""
+    },
+    {
+     "say": ["Captain Adeyemi", "My name is Adeyemi. I look after this end of the lane. May I ask how long you have been out there?"],
+     "wait": 6.5
+    },
+    {
+     "say": ["Hesper", "Nine hundred and four years. There were three hundred and twelve of us when we left, and there are three hundred and twelve of us now. We are very careful."],
+     "wait": 10
+    },
+    {
+     "say": ["Captain Adeyemi", "And what were you doing, for nine hundred and four years?"],
+     "wait": 4
+    },
+    {
+     "say": ["Hesper", "Why, what you asked us to. You said that the wells were dry. So we went to fetch the water."],
+     "wait": 7.5
+    },
+    {
+     "wait": 3
+    },
+    {
+     "say": ["Ines", "Captain. Nobody here remembers that. Nobody has ever heard of them."],
+     "wait": 5
+    },
+    {
+     "say": ["Captain Adeyemi", "Then nobody tells them so. Not today."],
+     "wait": 3.5
+    },
+    {
+     "music": "battle",
+     "say": ["Ember", "The little metal ones are back! They are chipping at the school!"],
+     "goal": "Keep them off the ice",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [900, 500, -1900],
+       "sharp": 0.5,
+       "label": "Chisel"
+      },
+      {
+       "kind": "lancer",
+       "count": 3,
+       "at": [-1500, 500, -300],
+       "sharp": 0.5,
+       "label": "Wedge"
+      },
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [600, 300, -400],
+       "sharp": 0.55,
+       "label": "Chisel"
+      },
+      {
+       "kind": "warden",
+       "count": 1,
+       "at": [-1100, 500, -900],
+       "sharp": 0.45,
+       "label": "Foreman"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Ember", "Thank you! They have been at it since the spring. We thought that perhaps they were yours, and that we had done something wrong."],
+     "wait": 8.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "We sent three hundred and twelve people out for water, nine hundred years ago, and then we forgot. They did not. I do not know what one says. I have asked the cook to make a cake."],
+   "par": 255
+  },
+  "thaw": {
+   "chapter": 8,
+   "parts": 50,
+   "name": "Mind the drip",
+   "kind": "rescue",
+   "place": "comet",
+   "needs": [
+    "icehome"
+   ],
+   "at": [-1.7, -2.0, 0.7],
+   "about": "The closer it gets to the sun, the faster it melts. People are falling off their own home.",
+   "steps": [
+    {
+     "say": ["Hesper", "I do not wish to be a nuisance. But it is getting warm, and Lantern Street has just come off."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Tobin", "What do you mean, come off?"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Hesper", "It was on the front, dear, and now it is not."],
+     "wait": 4
+    },
+    {
+     "music": "race",
+     "goal": "Catch the people of Lantern Street",
+     "rescue": {
+      "seconds": 75,
+      "keep": 6,
+      "pods": [
+       [-200, 320, -700],
+       [500, 240, -950],
+       [850, 300, -1500],
+       [250, 260, -2050],
+       [-700, 420, -2000],
+       [-1250, 200, -1500],
+       [-1150, 120, -800],
+       [-600, -40, -450]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Tobin", "That is all of Lantern Street! One of them has brought me a scarf. She says that I look cold. I have been inside the whole time."],
+     "wait": 8
+    },
+    {
+     "say": ["Doctor Sayer", "I have had a look at them. They are pale, and they are short, and they are the healthiest people that I have ever met. They walk everywhere."],
+     "wait": 8.5
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "They can smell the crack! Every one of those machines is coming to that side!"],
+     "goal": "Hold the crack while they mend it",
+     "hold": {
+      "seconds": 60,
+      "every": 13,
+      "most": 11,
+      "waves": [
+       {
+        "kind": "wasp",
+        "count": 8,
+        "at": [500, 300, -300],
+        "sharp": 0.5,
+        "label": "Chisel"
+       },
+       {
+        "kind": "lancer",
+        "count": 3,
+        "at": [1300, 500, -1500],
+        "sharp": 0.5,
+        "label": "Wedge"
+       },
+       {
+        "kind": "wasp",
+        "count": 8,
+        "at": [-1300, 400, -500],
+        "sharp": 0.55,
+        "label": "Chisel"
+       },
+       {
+        "kind": "bomber",
+        "count": 2,
+        "at": [-900, 600, 200],
+        "sharp": 0.45,
+        "label": "Wrecking ball"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "say": ["Ember", "Mended. Hesper says that it will hold for eleven days. I have done the sums, and it is nine days to the lane. So that is all right. Is it not?"],
+     "wait": 9
+    },
+    {
+     "say": ["Commodore Aune", "It is not all right. This is Aune. Listen to me, all of you. I know what those machines are. They are only the crumbs. There is a loaf."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Commodore Aune", "It is called the Doorstop. Anything large that comes towards the ring, it stops. That is all that it was ever for. I signed for it in my first week. I did not read the paper."],
+     "wait": 12
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "A street fell off, and Lark One caught it. Everybody is well. Tobin has a scarf."],
+   "par": 178
+  },
+  "shed": {
+   "chapter": 8,
+   "parts": 50,
+   "name": "What I signed for",
+   "kind": "sneak",
+   "place": "quiet",
+   "needs": [
+    "thaw"
+   ],
+   "at": [0.1, -2.5, 1.1],
+   "about": "The Commodore would like to show somebody where it is kept.",
+   "scene": [
+    {
+     "model": "gate",
+     "at": [0, 0, -1500],
+     "turn": 0,
+     "balls": [
+      [300, 0, 0, 62],
+      [277, 115, 0, 62],
+      [212, 212, 0, 62],
+      [115, 277, 0, 62],
+      [0, 300, 0, 62],
+      [-115, 277, 0, 62],
+      [-212, 212, 0, 62],
+      [-277, 115, 0, 62],
+      [-300, 0, 0, 62],
+      [-277, -115, 0, 62],
+      [-212, -212, 0, 62],
+      [-115, -277, 0, 62],
+      [0, -300, 0, 62],
+      [115, -277, 0, 62],
+      [212, -212, 0, 62],
+      [277, -115, 0, 62]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Commodore Aune", "It sleeps behind the ring, on our side of the door. It has guards. They were mine. They will not know my voice. I sound older."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Get past the guards without being seen",
+     "sneak": {
+      "path": [
+       [450, 40, -700],
+       [900, 160, -1000],
+       [1250, 40, -1500],
+       [800, -120, -2000],
+       [200, 40, -2150]
+      ],
+      "eyes": [
+       [620, 240, -820],
+       [1150, 220, -1150],
+       [1050, -160, -1700],
+       [520, 160, -2080]
+      ],
+      "alarm": {
+       "kind": "lancer",
+       "count": 3,
+       "at": [300, 500, -1500],
+       "sharp": 0.5,
+       "label": "Wedge"
+      }
+     }
+    },
+    {
+     "check": true,
+     "goal": "Look in the shed",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [-250, 60, -2050],
+       [-650, 140, -1800]
+      ],
+      "lines": [
+       ["Ines", "There is a plate on the wall. It says: anything large is to be struck until it is small. That is all. That is the whole of its orders."],
+       ["Wick", "The straps are off. The dust is still coming down. Captain, it is not in here. It has already gone to work."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 7,
+     "goal": ""
+    },
+    {
+     "say": ["Commodore Aune", "I was twenty-six. There was a pile of papers, and I wanted my lunch. I would like to say that it was more complicated than that."],
+     "wait": 9
+    },
+    {
+     "say": ["Rook", "It never is, Commodore. Come and stand over here with me. I will introduce you to the rest of the club."],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "say": ["Wick", "The guards have found the open door. They think that we took it! Oh, that is very funny. For once, I did not!"],
+     "goal": "Fight your way out",
+     "gather": [
+      {
+       "kind": "lancer",
+       "count": 3,
+       "at": [900, 500, -1200],
+       "sharp": 0.52,
+       "label": "Wedge"
+      },
+      {
+       "kind": "pike",
+       "count": 4,
+       "at": [-1300, 500, -900],
+       "sharp": 0.52,
+       "label": "Old guard"
+      },
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [300, 600, -2600],
+       "sharp": 0.55,
+       "label": "Chisel"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [-300, 700, 600],
+       "sharp": 0.62,
+       "label": "Sergeant"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "wait": 3
+    },
+    {
+     "say": ["Ines", "Here is the trouble. They steer by our lamps. They have a map of where every one of them hangs. It is a beautiful map, and it is nine hundred years old."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Tobin", "And we moved them. We planted two hundred new ones. We put them all in the wrong places."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Ines", "They were the right places. But, yes. As it is, they are going to come in on top of the ring. And that thing is going to be standing there."],
+     "wait": 8
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Captain Adeyemi", "So we have to bring them round by another road, and they can only steer by what they know. We could put the old stars back for one night. Every ship that we have, each with a light, each one standing where a lamp used to be. Or we could teach them the new sky, all two hundred, in a week. What do you think, Lark One?"],
+    "options": [
+     {
+      "name": "Put the old stars back",
+      "flags": "old_stars"
+     },
+     {
+      "name": "Teach them the new ones",
+      "flags": "new_stars"
+     }
+    ]
+   },
+   "log": ["Captain Adeyemi", "The Commodore showed us a thing that she signed for when she was twenty-six. I have been back through my own papers since. It took all night."],
+   "par": 259
+  },
+  "stand": {
+   "chapter": 8,
+   "parts": 50,
+   "name": "Stand where the lamp was",
+   "kind": "race",
+   "place": "dusk",
+   "needs": ["shed", "old_stars"],
+   "at": [1.8, -1.9, 0.6],
+   "about": "Every ship in the Reach, each with one light, each in the right place. Show them where.",
+   "steps": [
+    {
+     "say": ["Ines", "I have the old map open. I will read out the places, and you put somebody in each of them. They have to be exact. She is steering a mountain by them."],
+     "wait": 9
+    },
+    {
+     "music": "tail",
+     "goal": "Show each ship where to stand",
+     "lamps": [
+      [400, 120, -700],
+      [950, 260, -950],
+      [1450, 80, -500],
+      [1350, 200, 250],
+      [1000, 60, 850],
+      [350, 240, 1150],
+      [-350, 60, 1000],
+      [-900, 260, 1100],
+      [-1400, 120, 500],
+      [-1300, 240, -300],
+      [-800, 60, -850],
+      [-200, 300, -1150]
+     ],
+     "waves": [
+      {
+       "when": 16,
+       "kind": "wasp",
+       "count": 6,
+       "at": [500, 300, -1200],
+       "sharp": 0.5,
+       "label": "Chisel"
+      },
+      {
+       "when": 44,
+       "kind": "lancer",
+       "count": 2,
+       "at": [-400, 500, -1300],
+       "sharp": 0.5,
+       "label": "Wedge"
+      }
+     ],
+     "lines": [
+      ["Sefa", "The Long Patience, standing by. I have hung up my kitchen lamp. It has a frill. She will know that it is me."],
+      ["Wick", "I have never been a star before. Do I have to do anything?"],
+      ["Halla", "Perch here! We have brought the big pump lamp! Tell her not to look straight at it!"],
+      ["Rook", "The third year are holding theirs up in turns. It is good for the arms."],
+      ["Linnet", "I have brought a seed that has not been planted yet. It is very excited."],
+      ["Moss", "The gleaners are here. We have had some practice at keeping a lamp in a window."],
+      ["Pell", "I am standing on a chair! I do not know whether it helps!"],
+      ["Doctor Sayer", "The Evensong, on station. We are a little early. I can not tell you what a pleasure it is to say so."],
+      ["Captain Adeyemi", "My reading lamp again. It has had a very full life."],
+      ["Tobin", "Is this mine? Am I the pointy bit at the end? I am the pointy bit at the end!"],
+      ["Commodore Aune", "I shall stand at this one myself. I have some experience of standing still."],
+      ["Ines", "And the last one is me. It is Beacon Nine. It was always going to be Beacon Nine."]
+     ]
+    },
+    {
+     "check": true,
+     "music": "rise",
+     "goal": "",
+     "wait": 4
+    },
+    {
+     "say": ["Ember", "Oh! There they are! Hesper, there they are! Somebody has put them all back!"],
+     "wait": 6
+    },
+    {
+     "say": ["Hesper", "My grandmother told me that they would be blue. They are all sorts of colours. That one has a frill on it."],
+     "wait": 7.5
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "I put them out. I am glad that I kept the map. Good evening, Beacon One. Good evening, Beacon Two."],
+     "wait": 7.5
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "They have noticed. The machines are coming for the lights! Nobody move! If you move, she will steer wrong!"],
+     "goal": "Protect the stars",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [-1500, 400, -900],
+       "sharp": 0.55,
+       "label": "Chisel"
+      },
+      {
+       "kind": "lancer",
+       "count": 4,
+       "at": [1500, 500, 900],
+       "sharp": 0.52,
+       "label": "Wedge"
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [300, 600, -1900],
+       "sharp": 0.45,
+       "label": "Wrecking ball"
+      },
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [0, 500, 1800],
+       "sharp": 0.55,
+       "label": "Chisel"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Ember", "Turning. We are turning. She is ever so heavy. Do not go out. Please, nobody go out."],
+     "wait": 7
+    },
+    {
+     "say": ["Tobin", "My arm hurts. I am not going to put it down. I am only saying."],
+     "wait": 4.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Tonight we were all stars. I held up my reading lamp for five hours. I would not have changed places with anybody."],
+   "par": 182
+  },
+  "teach": {
+   "chapter": 8,
+   "parts": 50,
+   "name": "Two hundred names",
+   "kind": "explore",
+   "place": "rings",
+   "needs": ["shed", "new_stars"],
+   "at": [1.8, -1.9, 0.6],
+   "about": "Ember has a week to learn a new sky. She has borrowed a very old ship to do it in.",
+   "steps": [
+    {
+     "friends": {
+      "kind": "fighter",
+      "ship": "heron",
+      "count": 1,
+      "at": [120, 40, -500],
+      "label": "Ember"
+     },
+     "say": ["Ember", "Hesper let me take the skiff! Nobody has flown it for six hundred years. It has a hole in it, but it is quite a small hole."],
+     "wait": 8
+    },
+    {
+     "say": ["Ines", "The only way to learn a sky is to go and stand next to it. You need two hundred names, Ember. We had better start."],
+     "wait": 7
+    },
+    {
+     "music": "tail",
+     "goal": "Visit the new lamps with Ember",
+     "lamps": [
+      [500, 120, -700],
+      [1100, 240, -900],
+      [1500, 80, -300],
+      [1300, 200, 450],
+      [800, 60, 950],
+      [150, 260, 1150],
+      [-500, 100, 1000],
+      [-1100, 240, 800],
+      [-1450, 80, 150],
+      [-1200, 200, -600]
+     ],
+     "waves": [
+      {
+       "when": 20,
+       "kind": "wasp",
+       "count": 6,
+       "at": [500, 300, -1200],
+       "sharp": 0.5,
+       "label": "Chisel"
+      },
+      {
+       "when": 48,
+       "kind": "lancer",
+       "count": 2,
+       "at": [-400, 500, -1300],
+       "sharp": 0.5,
+       "label": "Wedge"
+      }
+     ],
+     "lines": [
+      ["Tobin", "This one is Gerald."],
+      ["Ember", "Good morning, Gerald! That is easy. He is next to the one with the crooked tail."],
+      ["Ines", "This one has not got a name yet."],
+      ["Ember", "Then it is called Hesper. Because it is old, and it is not in the least bit tired."],
+      ["Pell", "May I have one? Not to keep! I would only like one to be called something nice. Like Tuesday!"],
+      ["Ember", "Gerald, crooked tail, Hesper, Tuesday. Left at Tuesday. I can do this."],
+      ["Rook", "The third year would like that one to be called Fish. There was a vote. I am sorry."],
+      ["Sefa", "Marek. If nobody minds. I think that one looks like a Marek."],
+      ["Ines", "No. Nobody minds."],
+      ["Ember", "Nine hundred years, and I am the first one of us who has ever learned a new star. Do you know what? They are not hard. They are only new."]
+     ]
+    },
+    {
+     "check": true,
+     "music": "rise",
+     "goal": "",
+     "wait": 4
+    },
+    {
+     "say": ["Hesper", "I am too old to learn two hundred stars, child. You will have to steer."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Ember", "Me? But you always steer."],
+     "wait": 3
+    },
+    {
+     "say": ["Hesper", "I steer by the old ones. They have gone and grown new ones. I think that is rather the point of them."],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "say": ["Tobin", "Chisels! They followed the skiff! Ember, get behind me! No, behind behind me!"],
+     "goal": "Protect Ember",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [-1500, 400, -900],
+       "sharp": 0.55,
+       "label": "Chisel"
+      },
+      {
+       "kind": "lancer",
+       "count": 4,
+       "at": [1500, 500, 900],
+       "sharp": 0.52,
+       "label": "Wedge"
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [300, 600, -1900],
+       "sharp": 0.45,
+       "label": "Wrecking ball"
+      },
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [0, 500, 1800],
+       "sharp": 0.55,
+       "label": "Chisel"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Ember", "Left at Tuesday. Under the Fish. Then straight on until Gerald. Hesper, I can see the road. I can see the whole road!"],
+     "wait": 8.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "There is a star called Tuesday, and there is one called Fish. I have put them in the official record, in ink."],
+   "par": 164
+  },
+  "shoulder": {
+   "chapter": 8,
+   "parts": 50,
+   "name": "Everybody push",
+   "kind": "hold",
+   "place": "comet",
+   "needs": [
+    "stand|teach"
+   ],
+   "at": [3.0, -0.5, 1.0],
+   "about": "It is a mountain, and it has to turn. Bring everything that has an engine.",
+   "steps": [
+    {
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [-900, 420, -900],
+       "label": "Good Intentions"
+      },
+      {
+       "kind": "frigate",
+       "at": [420, 360, -1100],
+       "label": "Second Wind"
+      }
+     ],
+     "music": "tail",
+     "say": ["Captain Adeyemi", "Gently, now. Noses against the ice, all of you, and push when I say. It is like getting a piano up the stairs."],
+     "wait": 9
+    },
+    {
+     "say": ["Sefa", "I have got a piano up the stairs. We had to take the stairs out."],
+     "wait": 5
+    },
+    {
+     "music": "battle",
+     "say": ["Ember", "She is moving! It is only a very little bit, but she is moving! Oh, and here come the metal ones."],
+     "goal": "Cover the ships that are pushing",
+     "hold": {
+      "seconds": 65,
+      "every": 13,
+      "most": 12,
+      "waves": [
+       {
+        "kind": "wasp",
+        "count": 9,
+        "at": [1100, 500, -1900],
+        "sharp": 0.55,
+        "label": "Chisel"
+       },
+       {
+        "kind": "lancer",
+        "count": 3,
+        "at": [-1600, 500, -600],
+        "sharp": 0.55,
+        "label": "Wedge"
+       },
+       {
+        "kind": "bomber",
+        "count": 3,
+        "at": [900, 600, 200],
+        "sharp": 0.5,
+        "label": "Wrecking ball"
+       },
+       {
+        "kind": "wasp",
+        "count": 9,
+        "at": [-300, 700, -300],
+        "sharp": 0.55,
+        "label": "Chisel"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "refit": 0.5,
+     "music": "calm",
+     "goal": "",
+     "say": ["Tobin", "A third of the way! I can feel it in my teeth. Is that normal? In your teeth?"],
+     "wait": 6.5
+    },
+    {
+     "goal": "Look at the engines on the back of the ice",
+     "scan": {
+      "points": [
+       [260, -20, -1950],
+       [520, 120, -1700]
+      ],
+      "lines": [
+       ["Wick", "There are seven of them back here. They are older than anything that I have ever stolen from. Three of them still turn."],
+       ["Ember", "We do not light those. There is a rule. They are only for the very end. Hesper, is this the very end?"]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 5.5,
+     "goal": ""
+    },
+    {
+     "say": ["Hesper", "I believe that it is, dear. Mind your fingers."],
+     "wait": 4
+    },
+    {
+     "music": "grand",
+     "say": ["Ember", "Lighting them! Three, two. It is very loud! I did not know that it would be so loud!"],
+     "goal": "Hold on until the ice has turned",
+     "hold": {
+      "seconds": 60,
+      "every": 12,
+      "most": 12,
+      "waves": [
+       {
+        "kind": "lancer",
+        "count": 4,
+        "at": [1500, 500, -900],
+        "sharp": 0.55,
+        "label": "Wedge"
+       },
+       {
+        "kind": "wasp",
+        "count": 10,
+        "at": [-1500, 400, -1500],
+        "sharp": 0.55,
+        "label": "Chisel"
+       },
+       {
+        "kind": "warden",
+        "count": 2,
+        "at": [600, 600, 100],
+        "sharp": 0.45,
+        "label": "Foreman"
+       },
+       {
+        "kind": "lancer",
+        "count": 3,
+        "at": [-900, 700, 100],
+        "sharp": 0.55,
+        "label": "Wedge"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "rise",
+     "goal": "",
+     "wait": 4
+    },
+    {
+     "say": ["Ines", "It has turned. It is going to miss the ring by two hundred miles. It is going to miss it!"],
+     "wait": 5.5
+    },
+    {
+     "music": "deep",
+     "wait": 2
+    },
+    {
+     "say": ["Commodore Aune", "The Doorstop has turned as well."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Commodore Aune", "It was never about the ring. It was told to stop anything large. It has seen something large. It is not going to stop."],
+     "wait": 8
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Everything with an engine put its nose against a mountain and pushed. It moved. I would like to say that I was not surprised."],
+   "par": 242
+  },
+  "doorstop": {
+   "chapter": 8,
+   "parts": 80,
+   "name": "The Doorstop",
+   "kind": "giant",
+   "place": "comet",
+   "needs": [
+    "shoulder"
+   ],
+   "at": [2.5, 1.2, 0.7],
+   "about": "It strikes large things until they are small. There are three hundred and twelve people in this one.",
+   "steps": [
+    {
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [-420, 260, -420],
+       "label": "Second Wind"
+      },
+      {
+       "kind": "frigate",
+       "at": [640, 320, -300],
+       "label": "Daybreak"
+      }
+     ],
+     "music": "deep",
+     "say": ["Ember", "There is something behind us. It is hitting things. It hit a rock, and there is not a rock any more."],
+     "wait": 8
+    },
+    {
+     "say": ["Hesper", "Put the children in the middle, Ember. And then come and sit by me. We shall have some tea, and we shall let these people get on."],
+     "wait": 8.5
+    },
+    {
+     "music": "battle",
+     "goal": "Clear the way to it",
+     "gather": [
+      {
+       "kind": "lancer",
+       "count": 4,
+       "at": [1200, 500, 300],
+       "sharp": 0.55,
+       "label": "Wedge"
+      },
+      {
+       "kind": "wasp",
+       "count": 10,
+       "at": [-1300, 400, 300],
+       "sharp": 0.55,
+       "label": "Chisel"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "refit": 0.4,
+     "music": "deep",
+     "goal": "",
+     "say": ["Commodore Aune", "It has a hammer at the front. When it draws back, be somewhere else. A rock will take the blow, if you can find a big one. I have read the paper now. I have read all of it."],
+     "wait": 11
+    },
+    {
+     "goal": "Break the Doorstop",
+     "music": "grand",
+     "giant": "doorstop"
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "wait": 4
+    },
+    {
+     "say": ["Commodore Aune", "A hundred and forty years on duty. Nobody ever came to tell it that it could go home."],
+     "wait": 6
+    },
+    {
+     "say": ["Rook", "You did, Commodore. It took you a while. It took me a while, too."],
+     "wait": 5.5
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "Good night. You did what you were told. I know what that is. You may stop now."],
+     "wait": 7
+    },
+    {
+     "if": [
+      "!watch"
+     ],
+     "say": ["Wick", "I used to hit things because somebody told me to. I would not have liked to end up like that. Somebody told me something else."],
+     "wait": 7.5
+    },
+    {
+     "music": "rise",
+     "wait": 2
+    },
+    {
+     "say": ["Ember", "Lark One? The tea is still warm. You were so quick that the tea is still warm!"],
+     "wait": 5.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "It was told to stop anything large, and nobody ever told it anything else. We stopped it. Aune stood at the window until it was quite dark."],
+   "par": 218
+  },
+  "rain": {
+   "chapter": 8,
+   "parts": 0,
+   "name": "What they went to fetch",
+   "kind": "explore",
+   "place": "canyon",
+   "needs": [
+    "doorstop"
+   ],
+   "at": [0.5, 0.4, 1.2],
+   "start": "canyon:60:120",
+   "face": "canyon:80:60",
+   "about": "They have come nine hundred years to deliver something. Somebody had better go and be at home.",
+   "steps": [
+    {
+     "music": "deep",
+     "wait": 4
+    },
+    {
+     "say": ["Rook", "I looked it up, in the end. There is a stone, at the bottom of the old well, by the school. It has three hundred and twelve names on it. The children use it as a step."],
+     "wait": 10.5
+    },
+    {
+     "say": ["Rook", "The river used to come up to the rim. That is what the marks are, on the walls. It has been going down for nine hundred years, a hand at a time. We thought that it was just what rivers do."],
+     "wait": 12
+    },
+    {
+     "goal": "Follow the old marks down the canyon",
+     "music": "tail",
+     "beacons": [
+      "canyon:78:46",
+      "canyon:89:60",
+      "canyon:100:46",
+      "canyon:111:60",
+      "canyon:122:46",
+      "canyon:133:60",
+      "canyon:144:46",
+      "canyon:155:60"
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "say": ["Hesper", "We are above you now. I can see it. It is so brown. Is it supposed to be so brown?"],
+     "wait": 7
+    },
+    {
+     "say": ["Captain Adeyemi", "You can put it down now, Hesper. All of it. You are home."],
+     "wait": 5
+    },
+    {
+     "say": ["Hesper", "I had a speech. We all learned it. Thirty-six grandmothers learned it, one after the other. And now I can not think how it goes."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Ember", "It goes: here is your water. Sorry that we were so long."],
+     "wait": 5.5
+    },
+    {
+     "music": "rise",
+     "rain": 1.0,
+     "wait": 8
+    },
+    {
+     "say": ["Tobin", "Um. Something hit my window. It is wet. There is another one. Captain, the sky is leaking!"],
+     "wait": 7
+    },
+    {
+     "say": ["Rook", "Third year, stay in line. Stay in. Oh, never mind. Never mind! Go on! Go on, all of you!"],
+     "wait": 7.5
+    },
+    {
+     "goal": "Fly home through the rain",
+     "beacons": [
+      "canyon:168:50",
+      "canyon:180:70",
+      "canyon:192:50",
+      "canyon:204:70",
+      "canyon:216:50",
+      "canyon:228:70",
+      "canyon:240:50"
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 3
+    },
+    {
+     "if": [
+      "seed_ground"
+     ],
+     "say": ["Linnet", "Your seed has put out a third leaf. Just now, while I was looking at it. It has been waiting for this. So have I."],
+     "wait": 7.5
+    },
+    {
+     "if": [
+      "!seed_ground"
+     ],
+     "say": ["Linnet", "There is green on the walls already. No, there is! It must have been down there all the time, asleep. It was only thirsty."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Sefa", "I am standing in the road with my mouth open, like a fool. There are four thousand of us doing it."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Ines", "Nobody remembered that we had asked. And they came anyway."],
+     "wait": 5
+    },
+    {
+     "say": ["Captain Adeyemi", "Somebody asked for help, once, and somebody said yes. That is all that a road is, Ines. It does not matter how long it takes to get here."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Ember", "It is so loud! Is it always so loud? Is it going to do this again?"],
+     "wait": 5.5
+    },
+    {
+     "say": ["Rook", "I should think about Thursday."],
+     "wait": 3.5
+    },
+    {
+     "wait": 5
+    }
+   ],
+   "log": ["Captain Adeyemi", "It rained. I went and stood in it. I have nothing to add."],
+   "par": 186
+  },
+  "snowball": {
+   "side": true,
+   "parts": 35,
+   "name": "Not in the face",
+   "kind": "race",
+   "chapter": 8,
+   "place": "comet",
+   "needs": [
+    "thaw"
+   ],
+   "at": [-2.9, -0.6, 0.8],
+   "about": "Tobin has been told what a snowball is. Tobin has told Ember that he is very good at it.",
+   "steps": [
+    {
+     "say": ["Ember", "The rules are, you run, and we throw. And you must not cry. Tobin has already cried."],
+     "wait": 6
+    },
+    {
+     "say": ["Tobin", "It went down my NECK."],
+     "wait": 2.5
+    },
+    {
+     "goal": "Get round the ice before they hit you",
+     "music": "race",
+     "beacons": [
+      [-150, 200, -600],
+      [420, 140, -800],
+      [620, 220, -1350],
+      [300, 320, -1900],
+      [-350, 300, -2100],
+      [-900, 340, -1800],
+      [-1100, 140, -1200],
+      [-850, -60, -700],
+      [-300, -120, -500],
+      [350, 60, -600],
+      [700, 160, -1100],
+      [250, 480, -1450],
+      [-300, 520, -1300],
+      [-700, 300, -800]
+     ],
+     "seconds": 28,
+     "back": 4.7
+    },
+    {
+     "check": true,
+     "say": ["Ember", "Not even once! You are not at all like Tobin! Will you teach me?"],
+     "wait": 5.5
+    },
+    {
+     "music": "battle",
+     "say": ["Tobin", "Um. Those are not snowballs. Those are Chisels. Ember! Throw it at THEM!"],
+     "goal": "Defend the snow fort",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [600, 400, -300],
+       "sharp": 0.5,
+       "label": "Chisel"
+      },
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [-1300, 400, -900],
+       "sharp": 0.5,
+       "label": "Chisel"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [300, 700, -2300],
+       "sharp": 0.5,
+       "label": "Wedge"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Captain Adeyemi", "I have found a snowball in my chair. Nobody is in trouble. I should simply like it to be known that I have a very good arm."],
+     "wait": 8
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "I do have a very good arm."],
+   "par": 157
+  },
+  "letters9": {
+   "side": true,
+   "parts": 35,
+   "name": "Nine hundred years of post",
+   "kind": "explore",
+   "chapter": 8,
+   "place": "comet",
+   "needs": [
+    "icehome"
+   ],
+   "at": [2.4, 1.5, 0.8],
+   "about": "They wrote home every year. There was nowhere to post it.",
+   "steps": [
+    {
+     "say": ["Pell", "Is it true? Is it true that there is a room, in there, with nine hundred years of letters in it, that nobody has delivered?"],
+     "wait": 7
+    },
+    {
+     "say": ["Ember", "It is more of a cave. We send them out on a line, to air. And, um. The line has broken."],
+     "wait": 6
+    },
+    {
+     "goal": "Catch the bags of post",
+     "music": "tail",
+     "scan": {
+      "points": [
+       [420, 260, -500],
+       [800, 120, -1500],
+       [-200, 520, -2000],
+       [-1200, 300, -1000],
+       [-500, 60, -300]
+      ],
+      "lines": [
+       ["Pell", "The first year! It says: we have only just left, and I miss you already, and I forgot the salt."],
+       ["Pell", "The hundredth year. It says: nobody here has met you. We think that you sound nice."],
+       ["Pell", "Three hundred and six. It is a drawing of a cat. It says: do you still have these?"],
+       ["Pell", "Seven hundred and forty. It says: some of us wondered if we ought to turn round. We had a vote. It was not even close."],
+       ["Pell", "This one is from this morning. It says: I can see a lamp."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 7,
+     "goal": ""
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "Chisels, coming in on the bags. Pell, please stop reading and get down."],
+     "goal": "Protect the post",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [900, 400, -600],
+       "sharp": 0.5,
+       "label": "Chisel"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-1400, 500, -1500],
+       "sharp": 0.5,
+       "label": "Wedge"
+      },
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [-300, 600, -200],
+       "sharp": 0.55,
+       "label": "Chisel"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Pell", "I am going to deliver every one of them. I do not know who to. I shall just start at one end of the lane, and knock."],
+     "wait": 8.5
+    },
+    {
+     "if": [
+      "sister"
+     ],
+     "say": ["Doctor Sayer", "There was one for me. I do not know how. It says: to anybody who is late. I have put it over my desk."],
+     "wait": 7.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Pell has begun knocking on doors. Pell has done forty. Pell has been given tea forty times."],
+   "par": 133
   }
  },
  "talks": {
@@ -14359,6 +15792,256 @@
    "lines": [
     ["Linnet", "I go round every evening, and put my hand on each of them. They are breathing. You have to be patient. In, on Monday. Out, on Thursday."]
    ]
+  },
+  "t_oldwing": {
+   "who": "Wick",
+   "needs": [
+    "oldwing"
+   ],
+   "lines": [
+    ["Wick", "They still set a place for me on Tuesdays. Nobody sits in it. The cook puts a potato there, with a face on."],
+    ["Tobin", "What sort of face?"],
+    ["Wick", "Mine, apparently."]
+   ]
+  },
+  "t_firstwarm": {
+   "who": "Rook",
+   "needs": ["firstwarm", "!dayoff"],
+   "lines": [
+    ["Rook", "I walked round the whole station last night, with no coat on. It took me three hours. Everybody wanted to show me that they had no coat on either."]
+   ]
+  },
+  "t_latecore": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "latecore"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "I have been a captain for thirty years, and the thing that I am proudest of is losing one letter."],
+    ["Ines", "Sir, I found it. It was in the potatoes."],
+    ["Captain Adeyemi", "Then it was very well lost. Put it back."]
+   ]
+  },
+  "t_volunteers": {
+   "who": "Tobin",
+   "needs": [
+    "volunteers"
+   ],
+   "lines": [
+    ["Tobin", "The bakery wants to come along on every mission from now on. I said that I would ask. I would like to say, for the record, that I have never wanted anything so much."]
+   ]
+  },
+  "t_quietword": {
+   "who": "Sefa",
+   "needs": [
+    "quietword"
+   ],
+   "lines": [
+    ["Sefa", "People think that a secret is a heavy thing. It is not. It is only a thing that you have to put down whenever you need both hands."]
+   ]
+  },
+  "t_resign": {
+   "who": "Commodore Aune",
+   "needs": [
+    "resign"
+   ],
+   "lines": [
+    ["Commodore Aune", "I counted nine hundred and four letters today. Not one of them saluted me. It was bliss."],
+    ["Pell", "It was nine hundred and five."],
+    ["Commodore Aune", "And I am corrected as well! Oh, I should have done this years ago."]
+   ]
+  },
+  "t_turncoats": {
+   "who": "Ines",
+   "needs": [
+    "turncoats"
+   ],
+   "lines": [
+    ["Ines", "I sat next to one of the Cordon pilots at supper. We worked out that we had shot at each other. Twice. Then he passed me the salt."]
+   ]
+  },
+  "t_sightseers": {
+   "who": "Halla",
+   "needs": [
+    "sightseers"
+   ],
+   "lines": [
+    ["Halla", "I have had to put up a sign, love. Do not feed the elders. And then underneath I had to put: not even cake. And then I had to put: Tobin."]
+   ]
+  },
+  "t_mayorboat": {
+   "who": "Mayor Strand",
+   "needs": [
+    "mayorboat"
+   ],
+   "lines": [
+    ["Mayor Strand", "She fell asleep yesterday, during the drains. I have never felt so understood."]
+   ]
+  },
+  "t_piano": {
+   "who": "Tobin",
+   "needs": [
+    "piano"
+   ],
+   "lines": [
+    ["Tobin", "The old lady is teaching me to play. I can do one note. She says that it is the right note, and that I should leave it there."]
+   ]
+  },
+  "t_berth": {
+   "who": "Doctor Sayer",
+   "needs": [
+    "berth"
+   ],
+   "lines": [
+    ["Doctor Sayer", "We have been given a parking ticket. It is made out to a ship that was declared lost before the man who wrote it was born. I am going to have it framed."]
+   ]
+  },
+  "t_blankets": {
+   "who": "Sefa",
+   "needs": [
+    "blankets"
+   ],
+   "lines": [
+    ["Sefa", "There is some wool left over. If you see Tobin wearing something with three sleeves, you are to say that it suits him."]
+   ]
+  },
+  "t_rumour": {
+   "who": "Pell",
+   "needs": [
+    "rumour"
+   ],
+   "lines": [
+    ["Pell", "I have learned what a secret is! It is when somebody tells you a thing, and then you feel a bit ill. I am much better now. Do not tell me any more."]
+   ]
+  },
+  "t_rook1": {
+   "who": "Rook",
+   "needs": [
+    "dayoff"
+   ],
+   "lines": [
+    ["Rook", "I have been given a locker. It has my name on it. Somebody has spelled it with a heart instead of the O. I am not going to ask who."],
+    ["Tobin", "It was me."],
+    ["Rook", "I said that I was not going to ask."]
+   ]
+  },
+  "t_rook2": {
+   "who": "Rook",
+   "needs": ["dayoff", "watch|fall"],
+   "lines": [
+    ["Rook", "Your captain signed the paper that forgot us, and told me so to my face, with a cake in both hands. Do you know how hard it is to hate somebody who is holding a cake?"]
+   ]
+  },
+  "t_rook3": {
+   "who": "Rook",
+   "needs": ["dayoff", "goodnight"],
+   "lines": [
+    ["Rook", "The school has asked me to come in and talk about what I do all day. I said: I sit in a small cold ship, and worry. They said: bring pictures."]
+   ]
+  },
+  "t_rook4": {
+   "who": "Rook",
+   "needs": ["dayoff", "holiday"],
+   "lines": [
+    ["Rook", "Linnet asked me what I had grown. I said, nothing. I have only kept four thousand people warm. I was told that this counts, and that I should sit up straight."]
+   ]
+  },
+  "t_linnet1": {
+   "who": "Linnet",
+   "needs": [
+    "holiday"
+   ],
+   "lines": [
+    ["Linnet", "I sleep in a room now. It has corners. I keep waking up, and looking for the wind."],
+    ["Ines", "I could leave a fan on for you."],
+    ["Linnet", "Would you? Could it creak a bit?"]
+   ]
+  },
+  "t_linnet2": {
+   "who": "Linnet",
+   "needs": ["holiday", "names"],
+   "lines": [
+    ["Linnet", "My mother used to say: plant something that you will never sit under. I always thought that it was about trees."]
+   ]
+  },
+  "t_linnet3": {
+   "who": "Linnet",
+   "needs": ["holiday", "egg"],
+   "lines": [
+    ["Linnet", "Everybody asks me if I was lonely. I had eight trees, forty birds, and an owl who disapproved of me. When would I have had the time?"]
+   ]
+  },
+  "gerald": {
+   "who": "Tobin",
+   "needs": [
+    "moved"
+   ],
+   "lines": [
+    ["Tobin", "I am only saying, if you count something four times, and you get the same wrong answer four times, then it is not a wrong answer. It is a comet."]
+   ]
+  },
+  "chair": {
+   "who": "Ines",
+   "needs": [
+    "icehome"
+   ],
+   "lines": [
+    ["Ines", "They put chairs out, in the street, to look at us. Nine hundred years without a visitor, and they had chairs ready."]
+   ]
+  },
+  "scarf": {
+   "who": "Tobin",
+   "needs": [
+    "thaw"
+   ],
+   "lines": [
+    ["Tobin", "It is a very long scarf. It has the whole of Lantern Street on it. This is the bakery. This is the lady who knitted it. This bit is me. I am new."]
+   ]
+  },
+  "lunch": {
+   "who": "Rook",
+   "needs": [
+    "shed"
+   ],
+   "lines": [
+    ["Rook", "She asked me how long it takes to stop feeling like that. I told her the truth. I said, I will let you know."]
+   ]
+  },
+  "frillstar": {
+   "who": "Sefa",
+   "needs": [
+    "stand"
+   ],
+   "lines": [
+    ["Sefa", "Somebody has asked me if they can put my kitchen lamp in a museum. I said no. I need it for the kitchen."]
+   ]
+  },
+  "tuesday": {
+   "who": "Ines",
+   "needs": [
+    "teach"
+   ],
+   "lines": [
+    ["Ines", "I have spent my whole life learning the names of old stars. It never crossed my mind that somebody would let me name a new one."]
+   ]
+  },
+  "teeth": {
+   "who": "Tobin",
+   "needs": [
+    "shoulder"
+   ],
+   "lines": [
+    ["Tobin", "My teeth have stopped now. I rather miss it."]
+   ]
+  },
+  "umbrella": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "rain"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "I have ordered four thousand umbrellas. Rook says that nobody will use them. Not for the first year or two."]
+   ]
   }
  },
  "endings": [
@@ -14708,6 +16391,53 @@
       ["Linnet", "There is a bit of green on the First, on the sunny side. I have not told anybody yet. I wanted to tell you before the birds do."],
       ["Commodore Aune", "Our ring opened its eye this morning. Just a crack. A letter fell through it. It was from Pell. It says: is it spring yet?"],
       ["Captain Adeyemi", "Good morning, Lark One. There are two hundred new lamps out there, and not one of them is on a map. I will put the kettle on. You had better go and see."]
+     ]
+    }
+   ]
+  },
+  {
+   "ends": [
+    "rain"
+   ],
+   "seen": "ice_seen",
+   "lines": [
+    {
+     "if": [
+      "old_stars"
+     ],
+     "lines": [
+      ["Hesper", "They have let me keep my old map. I take it outside at night, and I hold it up. It does not fit any more, and I do not mind. I have seen it fit."]
+     ]
+    },
+    {
+     "if": [
+      "new_stars"
+     ],
+     "lines": [
+      ["Ember", "I have done all two hundred. There is a Gerald, and a second Gerald, and a Tuesday. They are printing it. It is going to be the map!"]
+     ]
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "lines": [
+      ["The Lamplighter", "I have met the one with nine hundred years of birthdays. We compared notes. I have more lamps. She has more stories. We have agreed to swap."]
+     ]
+    },
+    {
+     "if": [
+      "seed_ground"
+     ],
+     "lines": [
+      ["Rook", "The tree is as tall as the school roof. They have hung a swing on it. I have been on the swing. There will be no further questions."]
+     ]
+    },
+    {
+     "lines": [
+      ["Commodore Aune", "I have been round every shed that I ever signed for. There were eleven. I have read all of the papers, and I have switched everything off, and I have had my lunch."],
+      ["Hesper", "I went for a walk this morning. In a straight line. I walked for an hour, and I did not come back to where I started. I had to sit down on a rock."],
+      ["Captain Adeyemi", "It is raining at the canyon, and it is morning on the lane, and there is somebody at the door. There always is, now. Go and see who it is, Lark One."]
      ]
     }
    ]

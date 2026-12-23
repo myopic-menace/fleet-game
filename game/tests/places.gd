@@ -26,6 +26,9 @@ func _ready() -> void:
 				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
 			continue
 		if w.ground:
+			if "--rain" in OS.get_cmdline_user_args():
+				w.let_it_rain(1.0)
+				await get_tree().create_timer(7.5).timeout
 			for k in 4:
 				var a := w.ground.canyon[k * 90 + 5] + Vector3(0, [20, 60, 330, 12][k], 0)
 				var b := w.ground.canyon[k * 90 + 14] + Vector3(0, [40, 40, 100, 30][k], 0)
@@ -42,6 +45,13 @@ func _ready() -> void:
 				if k == 0:
 					c.look_at_from_position(at, at + w.sun_dir * Vector3(1, 0.3, 1))
 				for i in 8:
+					await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
+			continue
+		if w.comet:
+			for k in 4:
+				c.look_at_from_position([Vector3(300, 160, 500), Vector3(260, 40, -700), Vector3(-1500, 500, 300), Vector3(1500, 200, -2300)][k], [Vector3(-500, 0, -1350), Vector3(-250, -60, -1350), Vector3(-250, -100, -1350), Vector3(-900, 0, -1200)][k])
+				for i in 3:
 					await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
 			continue

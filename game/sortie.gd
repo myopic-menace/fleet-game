@@ -10,7 +10,7 @@ extends Node
 ##   gather [waves]: come one after another until all are down
 ##   through [points]: fly along inside           lamps [points]: like beacons, but each stays lit
 ##   ships [{kind: frigate or cruiser, count, at, label}]: large ones, ours or theirs
-##   friends {kind, count, at, label}: others who fly on our side       come {scene piece}: something arrives, or "quiet": true and it is just there
+##   friends {kind, count, at, label, ship}: others who fly on our side       come {scene piece}: something arrives, or "quiet": true and it is just there
 ##   skim [points], alarm: stay below the canyon rim, or be seen
 ##   go {place, start, face, scene}: a flash, and we are somewhere else
 ##   refit share: our large ships get that much hull back, and full shields    boon seed: an upgrade to choose
@@ -24,6 +24,7 @@ extends Node
 ##   move {model, by, seconds}: a piece of the scene drifts        come_up {name, to, seconds}: a beast moves to a new home
 ##   grove {awake, bare}: how bright the great trees are, and how many leaves are down    seeds: they all let go
 ##   boom [x, y, z]: something goes off, far down    storm: thunder for the rest of the mission
+##   rain share: clouds come over a place with a ground, and it rains that hard
 ##   "chase": true beside beacons: a skate with something in its tail flies ahead
 ##   look name: the marker points at a beast or a piece of the scene while the step lasts
 ##   "out" beside lamps: they are burning already, and go out one by one
@@ -248,6 +249,9 @@ func _friends(f: Dictionary) -> void:
 	for i in int(f.count):
 		var s := Ship.make(f.get("kind", "raider"), battle, 0, f.get("label", "Friend"))
 		s.position = v(f.at) + Vector3((i - 1) * 55.0, i * 12.0, 0)
+		if f.has("ship"):
+			var other: Dictionary = Campaign.SHIPS[f.ship]
+			s.kind = s.kind.merged({model = other.model, guns = other.guns_at, engines = other.engines, tips = other.tips}, true)
 		s.regen = 18.0
 		s.hull_max *= 2.0
 		s.hull = s.hull_max
@@ -882,6 +886,8 @@ func _siege(s: Dictionary) -> void:
 
 ## What a step brings into the place itself, and who lives there.
 func _weather(s: Dictionary) -> void:
+	if s.has("rain"):
+		battle.world.let_it_rain(s.rain)
 	if s.has("mines"):
 		for f: Dictionary in (s.mines if s.mines is Array else [s.mines]):
 			Mine.field(battle, f)

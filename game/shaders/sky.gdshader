@@ -3,6 +3,7 @@ shader_type sky;
 uniform vec3 sun_dir = vec3(0.5, 0.5, 0.3);
 uniform vec3 sun_color : source_color = vec3(1.0, 0.95, 0.88);
 uniform vec3 haze : source_color = vec3(0.0);
+uniform float haze_steep = 6.5; // how soon it gets clear higher up
 uniform float haze_much = 0.0; // air near the horizon, when there is ground below
 void sky() {
 	vec3 d = EYEDIR;
@@ -16,6 +17,6 @@ void sky() {
 	if (haze_much > 0.0) {
 		float toward = pow(max(dot(normalize(vec3(d.x, 0.0, d.z) + vec3(0.0001)), normalize(vec3(sun_dir.x, 0.0, sun_dir.z) + vec3(0.0001))), 0.0), 5.0);
 		vec3 air = mix(haze, sun_color * vec3(1.0, 0.62, 0.4), toward * 0.45);
-		COLOR = mix(COLOR, air, clamp(exp(-max(d.y, 0.0) * 6.5), 0.0, 1.0) * haze_much);
+		COLOR = mix(COLOR, air, clamp(exp(-max(d.y, 0.0) * haze_steep), 0.0, 1.0) * haze_much);
 	}
 }

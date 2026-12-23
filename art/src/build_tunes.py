@@ -303,7 +303,76 @@ def leaves():
     save('music_leaves', p.done(4.2, 2800), .54, True)
 
 
-ALL = dict(grove=grove, leaves=leaves, theme=theme, battle2=battle2, battle3=battle3, battle4=battle4, battle5=battle5, tea=tea, calm2=calm2, calm3=calm3, race2=race2, deep2=deep2, grand2=grand2)
+def battle6():
+    """Cutlass: a chase in six, with bouncing bows and the melody on the horns."""
+    p = Tape(196, 48); ch = [(38, (57, 62, 65)), (38, (57, 62, 65)), (34, (58, 62, 65)), (41, (57, 60, 65)), (43, (58, 62, 67)), (38, (57, 62, 65)), (46, (58, 62, 65)), (45, (57, 61, 64))]
+    for i in range(32): # 32 bars of six
+        root, c = ch[i % 8]; b0 = i * 6; part = i // 8
+        for k in range(6):
+            n = (root + 12, c[0], c[1], root + 12, c[2], c[1])[k]
+            p.put(bow(n, .2, 1.1 if k % 3 == 0 else .7) * (.5 if k % 3 == 0 else .3), b0 + k, .9, .7, .3)
+            if part and k % 3 == 2: p.put(bow(c[(k + i) % 3] + 12, .14, .8) * .2, b0 + k + .5, .5, 1, .4)
+        p.put(strings(root, 6 * p.b, .8, .06) * .26, b0, wet=.4)
+        p.put(kick() * .55, b0, wet=.05); p.put(kick() * .4, b0 + 3, wet=.05)
+        if part: p.put(snare() * .3, b0 + 3, wet=.3); p.put(hat() * .1, b0 + 2, .6, 1); p.put(hat() * .1, b0 + 5, 1, .6)
+        if part >= 2: drums(p, b0, ((0, .8), (2, .4), (3, .7), (4.5, .35), (5, .5)), .5)
+        if part == 3: chord(p, c, b0, 5.8, .1, bright=1.2, rise=.2, up=12)
+    tune = ((0, 62, 3), (3, 65, 2), (5, 64, 1), (6, 62, 3), (9, 69, 3), (12, 70, 3), (15, 69, 2), (17, 67, 1), (18, 65, 5), (24, 67, 3), (27, 70, 2), (29, 69, 1), (30, 65, 3), (33, 62, 3), (36, 65, 2), (38, 67, 1), (39, 70, 3), (42, 69, 5))
+    for at, f, a, up in ((48, horn, .3, 0), (96, strings, .24, 12), (96, horn, .2, -12), (144, horn, .3, 0), (144, strings, .22, 12)):
+        for b, m, d in tune: p.put(f(m + up, d * p.b) * a, at + b, 1, .85, .6)
+    save('music_battle6', np.tanh(p.done(2.2) * .75), .72, True)
+
+
+def calm4():
+    """Long way round: a plucked string, slowly, and a flute that has all day."""
+    p = Tape(72, 24); ch = [(43, (59, 62, 66)), (40, (59, 64, 67)), (36, (60, 64, 67)), (38, (57, 62, 66)), (43, (59, 62, 67)), (47, (59, 62, 66)), (36, (60, 64, 71)), (38, (57, 60, 66))]
+    for i in range(24):
+        root, c = ch[i % 8]; b0 = i * 4; part = i // 8
+        for b, m, a in ((0, root, .4), (.5, c[0], .2), (1, c[1], .22), (1.5, c[2], .24), (2, c[1], .2), (2.5, c[2], .22), (3, c[0] + 12, .2), (3.5, c[2], .16)): p.put(pluck(m, 3.2, .8) * a, b0 + b, .8, .7, .7)
+        chord(p, c, b0, 4.2, .045 + .02 * part, rise=1.4, wet=.9)
+        if part == 2 and i % 2 == 0: p.put(choir(c[2] + 12, 8 * p.b) * .05, b0, .6, 1, 1.3)
+    tune = ((0, 74, 2), (2, 71, 1), (3, 74, 1), (4, 76, 3), (8, 79, 2), (10, 76, 1), (11, 74, 1), (12, 69, 3.5), (16, 71, 2), (18, 74, 1), (19, 76, 1), (20, 78, 3), (24, 76, 2), (26, 74, 1), (27, 71, 1), (28, 69, 3.5))
+    for at, f, a, up in ((32, flute, .16, 0), (64, flute, .13, 0), (64, strings, .09, -12)):
+        for b, m, d in tune: p.put(f(m + up, d * p.b + .2) * a, at + b, .8, 1, .9)
+    save('music_calm4', p.done(3.8, 3400), .54, True)
+
+
+def tea2():
+    """The late shift: an old piano, brushes, and somebody humming next door."""
+    p = Tape(84, 24); ch = [(41, (57, 60, 64)), (38, (57, 60, 65)), (43, (58, 62, 65)), (36, (58, 62, 64)), (45, (55, 60, 64)), (38, (57, 60, 66)), (43, (58, 62, 65)), (36, (58, 64, 69))]
+    for i in range(24):
+        root, c = ch[i % 8]; b0 = i * 4; part = i // 8
+        p.put(pluck(root, 1.2, 1.2) * .5, b0, wet=.2); p.put(pluck(root + 7, .9, 1.2) * .34, b0 + 2, wet=.2); p.put(pluck(root + (4 if i % 2 else 5), .5, 1.2) * .2, b0 + 3.5, wet=.2)
+        for b in (1, 2.65, 3): chord(p, c, b0 + b, .7 if b != 3 else .4, .12, keys, .4, hard=.35)
+        for b in (1, 3): p.put(hp(noise(.22), 3000) * np.exp(-T(.22) * 16) * .1, b0 + b, .7, 1, .3)
+        for b in (0, 1.66, 2, 3.66): p.put(hat() * .035, b0 + b, 1, .6)
+    tune = ((0, 72, 1.6), (1.66, 69, .3), (2, 72, 1), (3, 74, 2.6), (6, 72, .6), (6.66, 69, 1.2), (8, 70, 1.6), (9.66, 67, .3), (10, 70, 1), (11, 72, 2.6), (14, 70, .6), (14.66, 67, 1.2), (16, 76, 1.6), (17.66, 74, .3), (18, 72, 1), (19, 74, 2.6), (22, 69, 1.4), (24, 70, 1.6), (25.66, 72, .3), (26, 74, 1), (27, 67, 2), (30, 69, 1.5))
+    for at, f, a, up in ((32, keys, .3, 0), (64, choir, .11, 0), (64, keys, .14, 12)):
+        for b, m, d in tune: p.put(f(m + up, d * p.b + .1) * a, at + b, .9, 1, .6)
+    save('music_tea2', p.done(2.2, 3200), .54, True)
+
+
+def tail():
+    """Beside the long tail: cold bells in seven, wide strings underneath, and something that has been on its way for a long time."""
+    p = Tape(126, 56); ch = [(38, (57, 62, 66)), (35, (57, 62, 66)), (43, (59, 62, 67)), (45, (57, 61, 64)), (42, (57, 61, 66)), (35, (59, 62, 66)), (40, (55, 59, 64)), (45, (57, 62, 64))]
+    bell = lambda m, w=.1, s=1.4: pluck(m, s, .18) * w
+    for i in range(64):
+        root, c = ch[i // 2 % 8]; b0 = i * 3.5; part = i // 16; up = (c[0], c[1], c[2], c[0] + 12, c[2], c[1] + 12, c[1])
+        for k, m in enumerate(up): p.put(bell(m + 12, .15 if k in (0, 4) else .09), b0 + k * .5, .25 + .1 * k, .95 - .1 * k, 1.1)
+        if part: p.put(bell(c[i % 3] + 24, .07, 2), b0 + (i * 3 % 7) * .5, 1 if i % 2 else .3, .3 if i % 2 else 1, 1.6)
+        if i % 2 == 0:
+            p.put(pluck(root, 4, 1.0) * .4, b0, wet=.4); chord(p, c, b0, 7.1, .085 + .035 * (part > 1), rise=1.4, wet=.8); p.put(strings(root, 7 * p.b, .5, 1) * .16, b0, wet=.5)
+            if part > 1: chord(p, c, b0, 7.1, .07, choir, 1.3, 12)
+        if part in (1, 3):
+            for b in (0, 2): p.put(kick(44) * .22, b0 + b, wet=.3)
+            for k in range(7): p.put(hat() * (.03 if k % 2 else .018), b0 + k * .5, 1, .6)
+    tune = ((0, 74, 4), (4, 78, 3), (7, 76, 3), (10, 74, 1), (11, 71, 3), (14, 74, 4), (18, 79, 3), (21, 78, 2), (23, 76, 5), (28, 78, 4), (32, 81, 3), (35, 79, 3), (38, 78, 1), (39, 74, 3), (42, 76, 4), (46, 71, 3), (49, 73, 2), (51, 76, 5))
+    for at, f, a, up in ((56, flute, .16, 0), (112, horn, .2, -12), (168, strings, .16, 0), (168, flute, .11, 12), (168, horn, .14, -12)):
+        for b, m, d in tune: p.put(f(m + up, d * p.b + .2) * a, at + b, .85, 1, .9)
+    save('music_tail', p.done(3.8, 3800), .56, True)
+
+
+ALL = dict(tail=tail, battle6=battle6, calm4=calm4, tea2=tea2, grove=grove, leaves=leaves, theme=theme, battle2=battle2, battle3=battle3, battle4=battle4, battle5=battle5, tea=tea, calm2=calm2, calm3=calm3, race2=race2, deep2=deep2, grand2=grand2)
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:
         ALL[name]()

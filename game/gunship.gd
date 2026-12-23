@@ -17,6 +17,9 @@ const KINDS := {
 	"mill": {model = "mill", name = "The sawmill", hull = 1000.0, post_hull = 120.0, core = 34.0, wide = 130.0,
 		posts = [[50, 8, -61], [-50, 8, -61], [0, 41, 48], [31, 4, 60], [-31, 4, 60], [0, -20, 10]], guns = [[13, 14, -46], [-13, 14, -46], [0, 27, 0], [0, 27, 38], [0, -18, -40], [0, -18, 40]],
 		posts_are = "Power box", helpers = "raider", label = "Magpie", few = 3, say = ["Ines", "Six power boxes keep those saws going round. Break all six, and it is only a shed."], goal = "Break its six power boxes"},
+	"doorstop": {model = "doorstop", name = "The doorstop", hull = 1000.0, post_hull = 120.0, core = 30.0, wide = 130.0, hammer = [0, 0, -72],
+		posts = [[43, 0, -34], [21, 37, -34], [-21, 37, -34], [-43, 0, -34], [-21, -37, -34], [21, -37, -34]], guns = [[0, 26, 22], [0, 24, 52], [0, -26, 22], [0, -24, 52], [53, 9, 64], [-53, 9, 64]],
+		posts_are = "Spring", helpers = "lancer", label = "Wedge", few = 2, say = ["Ines", "That hammer runs on six springs. When it winds up, get well away. In between, break the springs."], goal = "Break its six springs"},
 }
 const SAWS := [[56, 4, -61, 34], [-56, 4, -61, 34], [0, 21, -92, 26]] # where they turn, and how large
 
@@ -53,6 +56,7 @@ var _size := 1.0
 var _glows: Array[Node3D] = []
 var _lights := 0
 var beam: GreatBeam
+var hammer: Hammer
 var _brood := 5.0
 var _saws: Array[Node3D] = []
 
@@ -106,6 +110,12 @@ func _ready() -> void:
 		beam.position = Sortie.v(shape.beam) * _size
 		beam.lens = _part("Lens", beam.position + Vector3(0, 5, 0), 10.0, 420.0)
 		add_child(beam)
+	if shape.has("hammer"):
+		hammer = Hammer.new()
+		hammer.battle = battle
+		hammer.ship = self
+		hammer.position = Sortie.v(shape.hammer) * _size
+		add_child(hammer)
 	core = Core.new()
 	(core as Core).ship = self
 	core.battle = battle

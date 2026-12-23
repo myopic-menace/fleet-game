@@ -15,6 +15,8 @@ var shaft: Shaft # only inside
 var sea: CloudSea # only over the clouds
 var well: Well # only where the streams are
 var grove: Grove # only among the great trees
+var comet: Comet # only beside the mountain of ice
+var rain: Flurry # only when it rains
 var ground: Ground # only where there is a planet right below
 var rocks: Array[Dictionary] = [] # {at, r}
 var _rubble: MultiMesh
@@ -91,6 +93,7 @@ func _sky() -> void:
 
 ## Every place keeps the blue nebula and turns it, moves the sun, and brings its own planet and rocks.
 ## drifts: middle and spread of each cloud of rock. carrier: whether the carrier is there.
+const STORY_PLACES := {"orchard": "orchard", "comet": "icehome"} # open elsewhere once this mission has been flown
 const PLACES := {
 	"home": {name = "The Blue Reach", sun = Vector3(0.62, 0.42, 0.52), turn = Vector2(0, 0), planet = Vector3(-9500, -6200, -13000), radius = 8200.0, spin = Vector3(0.3, 2.1, 0.25), look = "blue", seed = 77, rocks = 170,
 		drifts = [[Vector3(700, 60, -1100), Vector3(750, 300, 800)], [Vector3(-1000, -80, -700), Vector3(600, 350, 900)], [Vector3(300, 250, 1100), Vector3(1100, 350, 500)]]},
@@ -116,6 +119,8 @@ const PLACES := {
 		drifts = [[Vector3(200, -300, -500), Vector3(1300, 200, 1200)], [Vector3(-700, 500, 700), Vector3(900, 300, 900)]]},
 	"heart": {name = "The Oldest Tree", sun = Vector3(-0.58, 0.36, -0.74), turn = Vector2(0.24, 0.42), planet = Vector3(-15500, 4200, 5000), radius = 3600.0, spin = Vector3(0.5, 1.9, 0.3), look = "teal", seed = 122, rocks = 30, warm = 0.55, grove = true, hidden = true, alone = true, tint = Color(0.52, 0.55, 0.42),
 		drifts = [[Vector3(0, 300, 1500), Vector3(1300, 200, 500)]]},
+	"comet": {name = "The Long Tail", sun = Vector3(0.8, 0.3, 0.12), turn = Vector2(0.5, 0.62), planet = Vector3(12500, -7600, 6500), radius = 4600.0, spin = Vector3(0.4, 2.6, 0.2), look = "ice", seed = 151, rocks = 70, violet = 0.25, comet = true, hidden = true, tint = Color(0.62, 0.72, 0.8),
+		drifts = [[Vector3(900, 100, -700), Vector3(700, 350, 800)], [Vector3(-900, 200, 700), Vector3(1000, 350, 700)]]},
 	"nowhere": {name = "Nowhere yet", sun = Vector3(0.5, 0.3, -0.7), turn = Vector2(0.62, 0.62), planet = Vector3(21000, 6000, -16000), radius = 1500.0, spin = Vector3(0.3, 1.0, 0.2), look = "slate", seed = 141, rocks = 14, dim = 0.6, hidden = true, alone = true,
 		drifts = [[Vector3(0, 0, 0), Vector3(1600, 300, 1600)]]},
 	"canyon": {name = "Canyon World", sun = Vector3(0.75, 0.42, -0.5), turn = Vector2(0.66, -0.1), warm = 0.45, ground = true, haze = Color(0.3, 0.42, 0.62)},
@@ -159,6 +164,26 @@ func go(id: String, carrier_there := true) -> void:
 	place = id
 	_settle()
 
+## Clouds come over and it rains, or it stops again. For places with a ground.
+func let_it_rain(much: float) -> void:
+	if rain == null:
+		rain = Flurry.make(6000, Vector3(9, -95, 4), Color(0.62, 0.75, 0.9) * 0.45, 0.1, 0.045, 260.0)
+		rain.mat.set_shader_parameter("much", 0.0)
+		_here.add_child(rain)
+	var was: float = rain.mat.get_shader_parameter("much")
+	var haze: Color = PLACES[place].get("haze", Color(0.3, 0.42, 0.62))
+	var t := create_tween()
+	t.tween_method(func(k: float) -> void:
+		if rain == null:
+			return
+		rain.mat.set_shader_parameter("much", k)
+		sun.light_energy = 2.6 * (1.0 - k * 0.62)
+		env.fog_density = 0.00021 * (1.0 + k * 2.6)
+		env.fog_light_color = haze.lerp(Color(0.34, 0.4, 0.47), k)
+		_sky_mat.set_shader_parameter("haze", haze.lerp(Color(0.34, 0.4, 0.47), k))
+		_sky_mat.set_shader_parameter("haze_steep", lerpf(6.5, 0.12, sqrt(k)))
+		_sky_mat.set_shader_parameter("haze_much", lerpf(0.96, 1.0, k)), was, much, 7.0)
+
 func _settle() -> void:
 	var p: Dictionary = PLACES[place]
 	if _here:
@@ -179,6 +204,9 @@ func _settle() -> void:
 	sea = null
 	well = null
 	grove = null
+	comet = null
+	rain = null
+	_sky_mat.set_shader_parameter("haze_steep", 6.5)
 	shaft = null
 	sun.visible = not p.has("shaft")
 	env.ambient_light_energy = 0.75 if not p.has("shaft") else 0.3
@@ -222,6 +250,11 @@ func _settle() -> void:
 		_here.add_child(grove)
 		grove.setup(sun_dir)
 		rocks.append_array(grove.solid)
+	if p.has("comet"):
+		comet = Comet.new()
+		_here.add_child(comet)
+		comet.setup(sun_dir)
+		rocks.append_array(comet.solid)
 	_planet(p)
 	_rocks(p)
 	if p.get("wrecks", false):
