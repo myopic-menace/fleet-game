@@ -14765,7 +14765,7 @@
    "needs": [
     "thaw"
    ],
-   "at": [-2.9, -0.6, 0.8],
+   "at": [-1.0, 1.3, 0.5],
    "about": "Tobin has been told what a snowball is. Tobin has told Ember that he is very good at it.",
    "steps": [
     {
@@ -14855,7 +14855,7 @@
    "needs": [
     "icehome"
    ],
-   "at": [2.4, 1.5, 0.8],
+   "at": [1.1, 1.9, 0.5],
    "about": "They wrote home every year. There was nowhere to post it.",
    "steps": [
     {
@@ -14939,6 +14939,876 @@
    ],
    "log": ["Captain Adeyemi", "Pell has begun knocking on doors. Pell has done forty. Pell has been given tea forty times."],
    "par": 133
+  },
+  "verse": {
+   "side": true,
+   "parts": 40,
+   "flags": "best_ines",
+   "name": "The second verse",
+   "kind": "explore",
+   "chapter": 5,
+   "place": "quiet",
+   "needs": ["bond_ines", "goodnight"],
+   "about": "The song that Ines's father taught the children has a second verse. Nobody has ever heard it.",
+   "steps": [
+    {
+     "say": ["Ines", "One of the old ladies at the station told me something. She said, your father always stopped halfway. He said that the rest of it was out here, on the way."],
+     "wait": 9
+    },
+    {
+     "say": ["Tobin", "The rest of a song? Where do you keep the rest of a song?"],
+     "wait": 4
+    },
+    {
+     "say": ["Ines", "On the way that he walked. I think that he left it on his old buoys, one line on each. I would like to go and wake them up."],
+     "wait": 7.5
+    },
+    {
+     "goal": "Wake Marek's buoys",
+     "music": "leaves",
+     "lamps": [
+      [350, 60, -650],
+      [900, 160, -900],
+      [1350, 60, -350],
+      [1100, 200, 350],
+      [550, 80, 900],
+      [-150, 180, 1150]
+     ],
+     "lines": [
+      ["Ines", "It still works! He always over-built things. Listen. It says: good morning, keeper, the kettle is on."],
+      ["Ines", "The snow is deep, and the night is long. That is the line that my mother used to hum. I never knew where it came from."],
+      ["Tobin", "You never told us that you could sing."],
+      ["Ines", "I can not. I am only reading it out. Quite high."],
+      ["Ines", "And if I am late, then start without me."],
+      ["Ines", "Oh. Give me a moment, please."]
+     ]
+    },
+    {
+     "check": true,
+     "wait": 4,
+     "goal": "",
+     "music": "deep"
+    },
+    {
+     "say": ["Ines", "There is one more. It is moving. Somebody has picked it up!"],
+     "wait": 4.5
+    },
+    {
+     "music": "battle",
+     "say": ["Wick", "Scrap boats. They do not know what it is. They only know that it is copper."],
+     "goal": "Get the last buoy back",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1300, 300, 500],
+       "sharp": 0.55,
+       "label": "Scrap boat"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-1500, 600, -300],
+       "sharp": 0.5,
+       "label": "Scrap boat"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [600, 400, 1500],
+       "sharp": 0.6,
+       "label": "Scrap boat"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [-900, 500, 1300],
+       "sharp": 0.62,
+       "label": "Scrap king"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "Listen to the last buoy",
+     "scan": {
+      "points": [
+       [-850, 120, 700]
+      ],
+      "lines": [
+       ["Ines", "It says: and leave a light for the one behind."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 6,
+     "goal": "",
+     "music": "rise"
+    },
+    {
+     "say": ["Ines", "And if I am late, then start without me, and leave a light for the one behind. That is the whole verse. That is what it was all about, all of it."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Captain Adeyemi", "I have a hundred and eleven people on this deck, Ines, and they have all gone very quiet. Would you mind reading it to us again?"],
+     "wait": 7.5
+    },
+    {
+     "say": ["Ines", "I would not mind at all."],
+     "wait": 3
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Ines read us a song. I have had it painted over the door of the mess. The painter had to stop twice."],
+   "at": [2.42, -1.6, 0.7],
+   "par": 166
+  },
+  "licence": {
+   "side": true,
+   "parts": 40,
+   "flags": "best_tobin",
+   "name": "Tobin takes a test",
+   "kind": "race",
+   "chapter": 6,
+   "place": "rings",
+   "needs": ["bond_tobin", "evening"],
+   "about": "It turns out that somebody has never had a licence.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "I have been doing the paperwork. Tobin, there is a gap in yours. It is the part where it says that you are allowed to fly."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Tobin", "Um. So. Funny story."],
+     "wait": 3
+    },
+    {
+     "say": ["Commodore Aune", "I am a qualified examiner. I have never passed anybody. I am sure that this will be very pleasant for us both."],
+     "wait": 7
+    },
+    {
+     "say": ["Tobin", "Lark One, please go in front, and go slowly, and I will do whatever you do. That is not cheating. Is it cheating?"],
+     "wait": 6.5
+    },
+    {
+     "goal": "Show Tobin the way round",
+     "music": "race",
+     "beacons": [
+      [350, 80, -700],
+      [800, 220, -1000],
+      [1250, 100, -800],
+      [1500, 220, -250],
+      [1250, 60, 250],
+      [900, 200, 700],
+      [400, 60, 1000],
+      [-150, 220, 1200],
+      [-700, 100, 950],
+      [-1100, 240, 500]
+     ],
+     "seconds": 30,
+     "back": 6.0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Commodore Aune", "He did not use his mirrors. He did not signal. He waved at a rock."],
+     "wait": 6
+    },
+    {
+     "say": ["Tobin", "It was a friendly rock!"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Ines", "Captain, a ferry has lost its engine, just off the rings. There are eight pods out, and there is nobody else near."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Commodore Aune", "The test is suspended."],
+     "wait": 2.5
+    },
+    {
+     "say": ["Tobin", "No. Sorry, Commodore. I think that this is the test. Lark One, you take the left, and I will take the right."],
+     "wait": 6.5
+    },
+    {
+     "music": "battle",
+     "goal": "Bring in the pods with Tobin",
+     "friends": {
+      "kind": "fighter",
+      "count": 1,
+      "at": [150, 60, -300],
+      "label": "Tobin's cousin"
+     },
+     "rescue": {
+      "seconds": 70,
+      "keep": 6,
+      "pods": [
+       [400, 120, -900],
+       [950, 200, -1150],
+       [1450, 120, -500],
+       [1300, 260, 300],
+       [750, 120, 900],
+       [50, 240, 1250],
+       [-600, 120, 1000],
+       [-1150, 240, 350]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "Keep the raiders off them",
+     "music": "battle",
+     "say": ["Tobin", "Behind the ferry! Three of them! No, I can see them, Ines, I have got them. I have really got them!"],
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 5,
+       "at": [-1300, 400, -700],
+       "sharp": 0.6
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [1500, 500, 600],
+       "sharp": 0.58
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [300, 700, -1700],
+       "sharp": 0.65
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Commodore Aune", "Eight people, and all of them well. He did not use his mirrors then, either. He was too busy looking out of the window, at the people."],
+     "wait": 9
+    },
+    {
+     "say": ["Commodore Aune", "In forty years I have only ever been taught to look for mistakes. I should like to try this instead. Tobin, you have passed."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Tobin", "I passed! I PASSED! Does it come with a card? Can I have two?"],
+     "wait": 4.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Tobin has a licence. He has shown it to me nine times. I have asked to see it again, because it is that sort of a day."],
+   "at": [-3.08, -0.4, 0.5],
+   "par": 223
+  },
+  "vault": {
+   "side": true,
+   "parts": 40,
+   "flags": "best_wick",
+   "name": "The last robbery",
+   "kind": "sneak",
+   "chapter": 6,
+   "place": "reef",
+   "needs": ["bond_wick", "hammer"],
+   "about": "Wick would like to steal something. Wick has asked permission.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [1090, -60, 1010],
+     "turn": 20,
+     "size": 0.4,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Wick", "Captain, I would like to rob somebody, please. I have filled in the form."],
+     "wait": 5
+    },
+    {
+     "say": ["Captain Adeyemi", "There is no form for that."],
+     "wait": 2.5
+    },
+    {
+     "say": ["Wick", "I made one. The Auctioneer has a store, in the reef, for the things that nobody would buy. Every one of them was taken from somebody. I would like to take them all back."],
+     "wait": 9
+    },
+    {
+     "say": ["Captain Adeyemi", "Hm. I appear to have signed it."],
+     "wait": 3
+    },
+    {
+     "goal": "Get in without being seen",
+     "music": "deep",
+     "sneak": {
+      "path": [
+       [400, 60, -750],
+       [950, 180, -1150],
+       [1500, 80, -800],
+       [1750, 160, -50],
+       [1350, 60, 600]
+      ],
+      "eyes": [
+       [700, 120, -950],
+       [1300, 200, -1100],
+       [1720, 60, -450],
+       [1550, 220, 280]
+      ],
+      "alarm": {
+       "kind": "raider",
+       "count": 4,
+       "at": [300, 500, -1500],
+       "sharp": 0.55,
+       "label": "Magpie"
+      }
+     }
+    },
+    {
+     "check": true,
+     "goal": "Look along the shelves",
+     "scan": {
+      "points": [
+       [1200, 140, 820],
+       [950, 40, 1130],
+       [1330, 160, 1130]
+      ],
+      "lines": [
+       ["Wick", "A box of baby shoes. One of each. A wedding hat. A sign that says, beware of the goose. They took the sign, and they left the goose. That was a mistake."],
+       ["Wick", "This is a school bell. Rook has been ringing a saucepan for eleven years. I am going to pretend that I found it in a ditch."],
+       ["Wick", "Oh. That one is mine. That is my lamp. I had it when I was five. I thought that I had lost it."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 8,
+     "goal": ""
+    },
+    {
+     "say": ["Sefa", "Then put it in your pocket, love."],
+     "wait": 3
+    },
+    {
+     "say": ["Wick", "I do not take things any more."],
+     "wait": 3
+    },
+    {
+     "say": ["Sefa", "It is yours. You are allowed to have things that are yours."],
+     "wait": 4.5
+    },
+    {
+     "music": "battle",
+     "say": ["Wick", "And that is the alarm. I have set off four hundred alarms in my life. That was the first one that I did on purpose."],
+     "goal": "Hold them off while the shelves are emptied",
+     "hold": {
+      "seconds": 60,
+      "every": 13,
+      "most": 10,
+      "waves": [
+       {
+        "kind": "raider",
+        "count": 4,
+        "at": [1700, 400, 1500],
+        "sharp": 0.58,
+        "label": "Magpie"
+       },
+       {
+        "kind": "pike",
+        "count": 3,
+        "at": [-300, 500, 1600],
+        "sharp": 0.58,
+        "label": "Magpie"
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [1900, 500, 300],
+        "sharp": 0.55,
+        "label": "Magpie"
+       },
+       {
+        "kind": "raider",
+        "count": 5,
+        "at": [300, 500, -600],
+        "sharp": 0.6,
+        "label": "Magpie"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "Finish it",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Wick", "Four hundred and six things. I am going to take them all back myself. I will knock, and I will say sorry, and then I will say, is this your goose sign?"],
+     "wait": 10
+    },
+    {
+     "say": ["Rook", "Wick. I have a new bell. It was in a ditch, I am told. It is the right bell. It has my mother's name on it."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Wick", "Funny old things, ditches."],
+     "wait": 3
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "I have signed a form that gives a member of my crew permission to rob somebody. I looked for the box where I should object, and there was not one."],
+   "at": [1.54, 0.6, 0.9],
+   "par": 211
+  },
+  "sisters": {
+   "side": true,
+   "parts": 40,
+   "flags": "best_sefa",
+   "name": "The Short Fuse",
+   "kind": "rescue",
+   "chapter": 5,
+   "place": "storm",
+   "needs": ["bond_sefa", "helping"],
+   "about": "Somebody is calling the Long Patience from inside the storm. She is not saying please.",
+   "scene": [
+    {
+     "model": "hauler",
+     "at": [260, 80, -900],
+     "turn": 60,
+     "size": 1.6,
+     "balls": [
+      [0, 0, 0, 30]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Dita", "Long Patience, this is the Short Fuse. I am stuck in the storm, I have dropped my cargo, and I do not need any help. Goodbye."],
+     "wait": 8
+    },
+    {
+     "say": ["Sefa", "That is my sister."],
+     "wait": 2.5
+    },
+    {
+     "say": ["Tobin", "You have got a sister?"],
+     "wait": 2
+    },
+    {
+     "say": ["Sefa", "I have not spoken to her for nineteen years. It was about a pan."],
+     "wait": 4.5
+    },
+    {
+     "goal": "Catch what fell off the Short Fuse",
+     "music": "race",
+     "rescue": {
+      "seconds": 75,
+      "keep": 5,
+      "pods": [
+       [700, 160, -800],
+       [1250, 260, -1100],
+       [1600, 140, -450],
+       [1300, 280, 350],
+       [700, 140, 900],
+       [0, 260, 1200],
+       [-700, 140, 900]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Dita", "There are people in those! I never said that they were cargo! I said that they were loud!"],
+     "wait": 6.5
+    },
+    {
+     "goal": "Look at her engine",
+     "scan": {
+      "points": [
+       [370, 170, -780],
+       [140, 20, -1020]
+      ],
+      "lines": [
+       ["Sefa", "She has mended it with a spoon. Who mends a drive with a spoon? I do. I taught her that."],
+       ["Sefa", "And there is the pan. It is bolted to the wall, over the stove. It has got my name scratched on it. She never sold it. She told me that she had sold it."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 7,
+     "goal": ""
+    },
+    {
+     "music": "battle",
+     "say": ["Dita", "I have company! It is the sort that does not wipe its feet!"],
+     "goal": "Protect the Short Fuse",
+     "hold": {
+      "seconds": 65,
+      "every": 13,
+      "most": 11,
+      "waves": [
+       {
+        "kind": "raider",
+        "count": 5,
+        "at": [1300, 400, -1500],
+        "sharp": 0.58
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [-1200, 500, -1500],
+        "sharp": 0.55
+       },
+       {
+        "kind": "bomber",
+        "count": 2,
+        "at": [300, 600, -2300],
+        "sharp": 0.48
+       },
+       {
+        "kind": "raider",
+        "count": 5,
+        "at": [-900, 400, 300],
+        "sharp": 0.6
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "Finish it",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "wait": 2
+    },
+    {
+     "say": ["Dita", "I suppose that you want your pan back."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Sefa", "I have got a pan. I want my sister back."],
+     "wait": 4
+    },
+    {
+     "say": ["Dita", "You always did say things like that, in front of people."],
+     "wait": 4
+    },
+    {
+     "say": ["Sefa", "Get your coat. We are having eggs."],
+     "wait": 3.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Two hauler captains are shouting at each other in my kitchen. I am told that this is what happiness sounds like."],
+   "at": [-0.88, 2.4, 0.5],
+   "par": 247
+  },
+  "leftbehind": {
+   "side": true,
+   "parts": 40,
+   "flags": "best_rook",
+   "name": "One missing",
+   "kind": "explore",
+   "chapter": 6,
+   "place": "ice",
+   "needs": ["dayoff", "evening"],
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [-1350, 300, -250],
+     "turn": 60,
+     "size": 0.28,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, 82, 85]
+     ]
+    },
+    {
+     "model": "raider",
+     "at": [700, 262, -930],
+     "turn": 130,
+     "size": 1.3
+    }
+   ],
+   "about": "There is a name that Rook reads out at the end of every list. Nobody ever answers.",
+   "steps": [
+    {
+     "say": ["Rook", "Eleven years ago we ran from this place. I counted everybody when we got home. I was one short. I had counted wrong before we left."],
+     "wait": 9
+    },
+    {
+     "say": ["Rook", "Perrin. She was nineteen. I read her name out every morning, at the end. Last night Moss sent me a boot. It has her name in it."],
+     "wait": 9
+    },
+    {
+     "goal": "Follow what is left of the trail",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [700, 300, -900],
+       [1300, 380, -500],
+       [1450, 300, 400]
+      ],
+      "lines": [
+       ["Rook", "That is her ship. It is empty, and the door was opened from the inside. She walked."],
+       ["Rook", "A camp. There was a fire here, and a pot. She has scratched the days on the wall. I am not going to count them."],
+       ["Ines", "Rook, there is a sign. It has been painted. It is quite new. It says, soup."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 5,
+     "goal": "",
+     "music": "calm"
+    },
+    {
+     "say": ["Rook", "I beg your pardon?"],
+     "wait": 2.5
+    },
+    {
+     "goal": "Follow the signs",
+     "beacons": [
+      [1000, 340, 900],
+      [400, 300, 1200],
+      [-300, 360, 1100],
+      [-900, 300, 700],
+      [-1150, 360, 100]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "say": ["Perrin", "Welcome to Perrin's! It is turnip today! It is turnip every day! Sit down anywhere. Do not sit on the goat."],
+     "wait": 8
+    },
+    {
+     "say": ["Rook", "Perrin. It is Rook. I left you behind. I have wanted to say so for eleven years. I am so very sorry."],
+     "wait": 8
+    },
+    {
+     "say": ["Perrin", "I know, sir. I was furious. I was furious for a whole year. And then somebody else crashed here, and she was hungry, so I made some soup."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Perrin", "And then there was another one. It is a very bad bit of road. I have fed nine hundred people. If you had counted right, there would be nobody here."],
+     "wait": 9
+    },
+    {
+     "music": "battle",
+     "say": ["Perrin", "Oh, not them again. They never pay! Would you mind, sir? For old times?"],
+     "goal": "Protect the soup",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1700, 500, -600],
+       "sharp": 0.55
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-400, 700, -1500],
+       "sharp": 0.5
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-1500, 500, 900],
+       "sharp": 0.54
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [300, 600, -900],
+       "sharp": 0.6,
+       "label": "Bad customer"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "rise",
+     "goal": "",
+     "wait": 3
+    },
+    {
+     "say": ["Rook", "Will you come home?"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Perrin", "I am home, sir. But I could come for the day. I would like to hear you read the list."],
+     "wait": 6
+    },
+    {
+     "say": ["Rook", "There is a new one, at the end. I shall have to learn to stop."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Rook read out the list this morning. At the end of it, somebody said: here."],
+   "at": [-1.1, 1.4, 0.9],
+   "par": 217
+  },
+  "first": {
+   "side": true,
+   "parts": 40,
+   "flags": "best_linnet",
+   "name": "The first one",
+   "kind": "explore",
+   "chapter": 8,
+   "place": "nowhere",
+   "needs": ["holiday", "rain"],
+   "about": "Linnet has a pocket full of seeds, and there is a place on the map where nobody has ever been.",
+   "steps": [
+    {
+     "say": ["Linnet", "It is very empty, is it not? I like it. It has got such a lot of room to be something."],
+     "wait": 6
+    },
+    {
+     "if": [
+      "seed_far"
+     ],
+     "say": ["Linnet", "And there is your one, look. It has got leaves! Good morning, you. I have brought you some friends."],
+     "wait": 7
+    },
+    {
+     "say": ["Ines", "What are you going to plant?"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Linnet", "All of it."],
+     "wait": 2
+    },
+    {
+     "goal": "Help Linnet plant the new orchard",
+     "music": "grove",
+     "scan": {
+      "grow": 30,
+      "points": [
+       [600, 120, -700],
+       [1200, 260, -300],
+       [1000, 60, 500],
+       [200, 240, 1000],
+       [-700, 100, 700],
+       [-1100, 260, -300]
+      ],
+      "lines": [
+       ["Linnet", "In you go. This one is for my mother. She would have put it a bit more to the left."],
+       ["Linnet", "This one is for Tobin, because he asked."],
+       ["Tobin", "I did! I did ask!"],
+       ["Linnet", "This one is for the birds. They do not know it yet. They will work it out."],
+       ["Linnet", "This one is for somebody that I have not met."],
+       ["Linnet", "And this is the last one that I have got. Lark One, you do it. I will hold your coat."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 4,
+     "goal": "",
+     "music": "calm",
+     "beast": [
+      {
+       "name": "n1",
+       "at": [300, 260, -500],
+       "size": 0.5,
+       "round": 280,
+       "model": "crane"
+      },
+      {
+       "name": "n2",
+       "at": [-400, 360, 300],
+       "size": 0.4,
+       "round": 340,
+       "model": "crane"
+      }
+     ]
+    },
+    {
+     "say": ["Linnet", "There! I told you! They have come to see! Hello! Mind the little ones!"],
+     "wait": 5.5
+    },
+    {
+     "music": "battle",
+     "say": ["Linnet", "Skates! They want the seeds! You can not have them! They are not for eating!"],
+     "goal": "Keep the skates off the seeds",
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 7,
+       "at": [-1300, 300, -700],
+       "sharp": 0.55
+      },
+      {
+       "kind": "skate",
+       "count": 7,
+       "at": [1300, 400, 900],
+       "sharp": 0.6
+      },
+      {
+       "kind": "skate",
+       "count": 8,
+       "at": [0, 600, -1700],
+       "sharp": 0.62
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "rise",
+     "goal": "",
+     "wait": 3
+    },
+    {
+     "say": ["Linnet", "There used to be eleven of us, and then there was only me. I have been the last one since I was fourteen. I was very good at it."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Linnet", "And I have just thought. Nobody has ever been here before. So I am not the last one, here. I am the first one."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Captain Adeyemi", "How does it feel?"],
+     "wait": 2
+    },
+    {
+     "say": ["Linnet", "Busy! I shall need a shed!"],
+     "wait": 3
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Linnet has asked me for a shed. I have asked how large. She said: how large are they?"],
+   "at": [-1.76, 0.4, 0.9],
+   "par": 199
   }
  },
  "talks": {
@@ -15051,11 +15921,12 @@
    ]
   },
   "list": {
-   "who": "Captain Adeyemi",
-   "needs": ["words", "!supper"],
+   "who": "Rook",
+   "needs": [
+    "leftbehind"
+   ],
    "lines": [
-    ["Captain Adeyemi", "I owe you something, Lark One. Hollow Station was on a supply list, once. It was struck off to save fuel."],
-    ["Captain Adeyemi", "I signed that paper. I was told the place was empty. I never asked twice. I do now."]
+    ["Rook", "I keep getting to the end, and stopping, with my mouth open. The children think that it is the funniest thing that they have ever seen."]
    ]
   },
   "wick2": {
@@ -16041,6 +16912,51 @@
    ],
    "lines": [
     ["Captain Adeyemi", "I have ordered four thousand umbrellas. Rook says that nobody will use them. Not for the first year or two."]
+   ]
+  },
+  "hum2": {
+   "who": "Tobin",
+   "needs": [
+    "verse"
+   ],
+   "lines": [
+    ["Tobin", "Everybody is humming it. I heard the engines humming it. Ines says that engines do not hum in tune. This one does."]
+   ]
+  },
+  "card": {
+   "who": "Tobin",
+   "needs": [
+    "licence"
+   ],
+   "lines": [
+    ["Tobin", "Would you like to see my card? It has a picture on it. I had my eyes shut, but you can tell that it is me, because it says so underneath."]
+   ]
+  },
+  "goose": {
+   "who": "Wick",
+   "needs": [
+    "vault"
+   ],
+   "lines": [
+    ["Wick", "I took back the goose sign. The goose was at the gate. I should have read the sign first."]
+   ]
+  },
+  "eggs": {
+   "who": "Sefa",
+   "needs": [
+    "sisters"
+   ],
+   "lines": [
+    ["Sefa", "She puts too much salt in. She has always put too much salt in. I had three helpings."]
+   ]
+  },
+  "shed": {
+   "who": "Linnet",
+   "needs": [
+    "first"
+   ],
+   "lines": [
+    ["Linnet", "I have got a shed! It has a shelf in it! I have nothing to put on the shelf yet. I just go in and look at it."]
    ]
   }
  },

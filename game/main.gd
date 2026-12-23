@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.21.0"
+const VERSION := "0.22.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -149,6 +149,7 @@ func show_title_view() -> void:
 
 func title() -> void:
 	battle_off()
+	world.ask = func() -> Dictionary: return campaign.changed() if campaign else {green = false, lamps = false}
 	world.go("home")
 	show_title_view()
 	var saved := Campaign.read()

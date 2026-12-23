@@ -181,15 +181,19 @@ func fly_with(crew_: Array, hurt: Array) -> void:
 static func trust_level(flights: int) -> int:
 	return STEPS.filter(func(n: int) -> bool: return flights >= n).size()
 
+## Whoever you have flown their own flight with is a little better than that again.
+func best(p: String) -> bool:
+	return "best_" + p.to_lower() in state.flags
+
 func trust_levels() -> Dictionary:
 	var t := {}
 	for p: String in state.people:
-		t[p] = trust_level(int(state.trust.get(p, 0)))
+		t[p] = trust_level(int(state.trust.get(p, 0))) + (1 if best(p) else 0)
 	return t
 
 func dots(p: String) -> String:
 	var n: int = trust_levels().get(p, 0)
-	return "●".repeat(n) + "○".repeat(STEPS.size() - n)
+	return "●".repeat(n) + "○".repeat(STEPS.size() + (1 if best(p) else 0) - n)
 
 ## Who they are to you, for the hangar.
 func about(crew_: Array) -> String:
@@ -257,6 +261,10 @@ func put_on_wing(who: String, seat: int) -> bool:
 # ------------------------------------------------------------------ flying and deciding
 
 ## Called once, after a mission is won. hurt: names of wingmates who were shot down.
+## What the story has done to the places for good.
+func changed() -> Dictionary:
+	return {green = "rain" in state.done, lamps = "everybody" in state.done}
+
 func finish(id: String, hurt := []) -> void:
 	if id in state.done:
 		return

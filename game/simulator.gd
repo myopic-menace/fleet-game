@@ -300,6 +300,8 @@ func fork() -> void:
 
 ## Puts the run's state on the ship when a flight starts.
 func dress(b: Battle) -> void:
+	if b.world.ground and b.world.changed.get("green", false) and randf() < 0.4: # it is that sort of place now
+		b.world.let_it_rain(randf_range(0.4, 1.0))
 	if b.mode.id == "war":
 		b.boons = Records.data.war.boons.duplicate()
 		b.points = int(Records.data.war.points)

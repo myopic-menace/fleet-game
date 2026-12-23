@@ -9,6 +9,8 @@ func _ready() -> void:
 		elif not a.begins_with("--"):
 			want.append(a)
 	var w := World.new()
+	if "--after" in OS.get_cmdline_user_args():
+		w.ask = func() -> Dictionary: return {green = true, lamps = true}
 	add_child(w)
 	var c := Camera3D.new()
 	c.far = 40000.0
@@ -17,6 +19,20 @@ func _ready() -> void:
 	c.current = true
 	for id: String in (want if not want.is_empty() else World.PLACES.keys()):
 		w.go(id)
+		if "--cost" in OS.get_cmdline_user_args(): # how much there is to draw, seen from the middle, the most of eight ways
+			var most := Vector3.ZERO
+			for k in 8:
+				c.look_at_from_position(Vector3(0, 60, 0) if not w.ground else w.ground.canyon[k * 40] + Vector3(0, 60, 0), Vector3(sin(k * TAU / 8.0), 0, cos(k * TAU / 8.0)) * 900.0)
+				for i in 2:
+					await RenderingServer.frame_post_draw
+				var v := get_viewport().get_viewport_rid()
+				var now := Vector3.ZERO
+				for kind in 2:
+					now.x += RenderingServer.viewport_get_render_info(v, kind as RenderingServer.ViewportRenderInfoType, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+					now.y += RenderingServer.viewport_get_render_info(v, kind as RenderingServer.ViewportRenderInfoType, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000.0
+				most = most.max(now)
+			print("COST %-9s %5d draws %6d thousand triangles" % [id, most.x, most.y])
+			continue
 		if w.shaft:
 			for k in 4:
 				var i: int = [6, 74, 104, 146][k]
