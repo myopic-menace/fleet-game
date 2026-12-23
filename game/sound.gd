@@ -15,6 +15,9 @@ var _voice: AudioStreamPlayer
 var _duck := 0.0
 var _mood := ""
 var _burning := false
+## Test runs fly many times faster than life. Godot's sound mixer frees volume settings after two frames, and
+## at that speed two frames can pass while it is still reading them, which crashes. So test runs make no sound.
+var _mute := DisplayServer.get_name() == "headless"
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -65,6 +68,8 @@ func _levels() -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Voices"), linear_to_db(maxf(Settings.data.voices, 0.0001)))
 
 func play(n: String, db := 0.0, pitch := 1.0) -> void:
+	if _mute:
+		return
 	_i = (_i + 1) % _flat.size()
 	var p := _flat[_i]
 	p.stream = _clips[n]
@@ -77,6 +82,8 @@ func speak(who: String, line: String) -> float:
 	var path := "res://voices/%s.ogg" % (who + "|" + line).md5_text().substr(0, 12)
 	if who == "" or not ResourceLoader.exists(path):
 		return 0.0
+	if _mute:
+		return (load(path) as AudioStream).get_length()
 	_voice.stream = load(path)
 	_voice.play()
 	return _voice.stream.get_length()
@@ -85,6 +92,8 @@ func hush() -> void:
 	_voice.stop()
 
 func at(n: String, where: Vector3, db := 0.0, pitch := 1.0) -> void:
+	if _mute:
+		return
 	_j = (_j + 1) % _far.size()
 	var p := _far[_j]
 	p.stream = _clips[n]
@@ -95,6 +104,8 @@ func at(n: String, where: Vector3, db := 0.0, pitch := 1.0) -> void:
 
 ## power 0 to 1; silence with quiet()
 func engine(power: float, boosting: bool) -> void:
+	if _mute:
+		return
 	if not _engine.playing:
 		_engine.play()
 		_burn.play()
@@ -111,6 +122,8 @@ func quiet() -> void:
 	_burn.stop()
 
 func music(mood: String) -> void:
+	if _mute:
+		return
 	if mood != "" and not _calm.playing: # both run together, so they stay in step
 		_calm.play()
 		_fight.play()

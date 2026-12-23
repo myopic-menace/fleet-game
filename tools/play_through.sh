@@ -19,7 +19,7 @@ for s in "${STAGES[@]}"; do
   if [ "$(cat "$OUT/$s.code")" = 0 ] && grep -q "ROBOT WON" "$OUT/$s.log" && ! grep -q "SCRIPT ERROR" "$OUT/$s.log"; then
     grep "^STAGE" "$OUT/$s.log"
   else
-    BAD=1; echo "Stage $s failed"; tail -20 "$OUT/$s.log"
+    BAD=1; echo "Stage $s failed, exit $(cat "$OUT/$s.code")"; tail -20 "$OUT/$s.log"
   fi
 done
 exit $BAD
