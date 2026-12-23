@@ -52,7 +52,7 @@ func _ready() -> void:
 		get_tree().quit(bad)
 		return
 	check(m.menu != null and m.battle == null, "title is showing")
-	await press(JOY_BUTTON_DPAD_DOWN)
+	check(get_viewport().gui_get_focus_owner().text == "Start the story", "the story comes first")
 	await press(JOY_BUTTON_DPAD_DOWN)
 	await press(JOY_BUTTON_DPAD_DOWN)
 	await press(JOY_BUTTON_A)
@@ -65,7 +65,9 @@ func _ready() -> void:
 	await press(JOY_BUTTON_B)
 	await frames(5)
 	await press(JOY_BUTTON_DPAD_DOWN)
-	await press(JOY_BUTTON_DPAD_DOWN)
+	await press(JOY_BUTTON_A)
+	await frames(5)
+	_row("Practice patrol")
 	await press(JOY_BUTTON_A)
 	await frames(5)
 	check(Controls.pad and Controls.names().fire == "RT", "briefing shows pad names")
@@ -215,6 +217,7 @@ func rooms() -> void:
 	check(m.room is FleetMap and m.campaign.open() == ["morning"], "leaving returns to the map, nothing gained")
 	for id in ["morning", "battery", "haulers"]:
 		m.campaign.finish(id, ["Tobin"] if id == "haulers" else [])
+	await halfway()
 	m.map()
 	m.launch("pods")
 	await frames(30)
@@ -222,6 +225,7 @@ func rooms() -> void:
 	m.battle.over = true
 	m.battle.finished.emit(true)
 	await frames(12)
+	check(m.campaign.place().is_empty(), "and its checkpoint is forgotten")
 	check("pods" in m.campaign.state.done and Campaign.read().state.done.size() == 4, "a won mission is saved")
 	await press(JOY_BUTTON_A)
 	await frames(12)
@@ -254,7 +258,7 @@ func rooms() -> void:
 	check(m.room is FleetMap, "B leaves the hangar for the map")
 	await press(JOY_BUTTON_B)
 	await frames(12)
-	check(m.room == null and m.menu != null and get_viewport().gui_get_focus_owner().text == "Continue", "and the map for the title, which offers to continue")
+	check(m.room == null and m.menu != null and get_viewport().gui_get_focus_owner().text == "Continue the story", "and the map for the title, which offers to continue")
 	for id: String in Campaign.story().missions: # every ship with every upgrade can fly
 		m.campaign.finish(id)
 		if m.campaign.state.asked != "":
@@ -291,6 +295,43 @@ func rooms() -> void:
 	m.title()
 	await frames(12)
 	_forget()
+
+## A checkpoint goes to the disk, and the mission can be picked up there by a game that was closed in between.
+func halfway() -> void:
+	m.launch("pods")
+	await frames(30)
+	check(m.campaign.place().is_empty(), "nothing is kept before the first checkpoint")
+	var steps: Array = Campaign.mission("pods").steps
+	var at: int = range(1, steps.size()).filter(func(i: int) -> bool: return steps[i].get("check", false))[0]
+	m.battle.sortie.at = at
+	m.battle.stats.merge({kills = 4, time = 61.5, gains = {"3": ["Pods brought in", 5, 5]}}, true)
+	m.battle.reached.emit()
+	check(Campaign.read().place("pods").step == at, "a checkpoint is written down at once")
+	m._wall -= 600.0 # ten minutes pass on the wall, and none in here
+	await frames(2)
+	check(get_tree().paused and m.menu != null, "waking up from sleep finds the game paused")
+	await press(JOY_BUTTON_B)
+	check(not get_tree().paused, "and flying goes on")
+	m.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(get_tree().paused, "another window pauses it too")
+	m.title() # the game is closed and opened again
+	await frames(12)
+	await press(JOY_BUTTON_A)
+	await frames(12)
+	check(get_viewport().gui_get_focus_owner().text == "Carry on from the checkpoint", "the story offers to carry on")
+	await press(JOY_BUTTON_A)
+	await frames(30)
+	check(m.battle.sortie.at >= at and m.battle.stats.kills == 4 and m.battle.stats.time > 61.0 and m.battle.stats.retries == 0, "from there, with everything done so far, and not as a second try")
+	check(Battle.gains(m.battle.stats)[0] == ["Pods brought in", "5 of 5"], "also who was brought in")
+	m.battle.player_down()
+	await frames(260)
+	check(Campaign.read().place("pods").stats.retries == 1, "but being shot down counts as one")
+	await press(JOY_BUTTON_A)
+	await frames(30)
+	check(m.battle.sortie.at >= at and m.battle.stats.retries == 1, "once")
+	m.pause()
+	m.leave()
+	await frames(12)
 
 func _forget() -> void:
 	if OS.get_environment("XDG_DATA_HOME") == "" and OS.get_environment("CI") == "": # never touch a real saved game

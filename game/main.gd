@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.22.0"
+const VERSION := "0.23.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -45,7 +45,10 @@ const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	Controls.setup()
-	Input.joy_connection_changed.connect(func(_which: int, _on: bool) -> void: _friend())
+	Input.joy_connection_changed.connect(func(_which: int, on: bool) -> void:
+		_friend()
+		if not on and Controls.pad:
+			_hold_still())
 	for a in OS.get_cmdline_user_args():
 		if a == "--robot":
 			_robot = true
@@ -99,14 +102,34 @@ func _ready() -> void:
 		title()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and battle and not _robot and not get_tree().paused and not battle.over:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		_hold_still()
+
+## Pauses the flight, if there is one: the window lost the keys, the controller went, or the computer slept.
+func _hold_still() -> void:
+	if battle and hud and not _robot and is_inside_tree() and not get_tree().paused and not battle.over:
 		pause()
+
+var _wall := Time.get_unix_time_from_system()
+var _ticks := Time.get_ticks_msec()
+
+## The clock on the wall goes on while a computer sleeps, and the game's own clock does not.
+func _slept() -> bool:
+	var wall := Time.get_unix_time_from_system()
+	var ticks := Time.get_ticks_msec()
+	var gap := wall - _wall
+	var own := (ticks - _ticks) * 0.001
+	_wall = wall
+	_ticks = ticks
+	return gap - own > 3.0 or own > 15.0
 
 func _fade(to: float, time: float) -> void:
 	create_tween().tween_property(shade, "color:a", to, time)
 
 func _process(dt: float) -> void:
 	_t += dt
+	if _slept():
+		_hold_still()
 	if title_cam.current:
 		var a := 2.45 + sin(_t * 0.035) * 0.5
 		var at := Vector3(cos(a) * 560.0, 120.0 + 40.0 * sin(_t * 0.06), -sin(a) * 760.0 - 60.0)
@@ -153,10 +176,10 @@ func title() -> void:
 	world.go("home")
 	show_title_view()
 	var saved := Campaign.read()
-	var items: Array = [["Continue", map]] if saved else []
+	var items: Array = [["Continue the story", go_on]] if saved else []
 	campaign = saved
-	items.append(["New game", _new_game])
-	items.append_array([["The simulator", sim.open], ["Fly the morning patrol", brief], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Quit", get_tree().quit]])
+	items.append(["Start the story again" if saved else "Start the story", _new_game])
+	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Quit", get_tree().quit]])
 	_menu("Fleet", _so_far(), items, Callable())
 	_note("Version " + VERSION)
 
@@ -215,7 +238,16 @@ func _so_far() -> String:
 	if campaign == null:
 		return "A carrier, a crew and a long way to go"
 	var n: int = campaign.state.flown
-	return "%d %s flown" % [n, "mission" if n == 1 else "missions"]
+	var words := "The story: chapter %s, %d %s flown" % [CHAPTERS[campaign.chapter() - 1], n, "mission" if n == 1 else "missions"]
+	var p := campaign.place()
+	return words if p.is_empty() else words + "\nPartway through: " + Campaign.mission(p.id).name
+
+## Back to the map, and straight on to a mission that was left halfway.
+func go_on() -> void:
+	map()
+	var p := campaign.place()
+	if room is FleetMap and campaign.state.asked == "" and not p.is_empty():
+		brief_mission(p.id)
 
 func _new_game() -> void:
 	if campaign:
@@ -422,7 +454,23 @@ func brief_mission(id: String) -> void:
 		lines.append([p, _rest(p)])
 	if x.has("first"): # a first flight needs the controls more than the crew list
 		lines = _controls()
-	_menu(x.name, x.about, [["Launch", launch.bind(id)], ["Hangar", hangar], ["Back to the map", map]], map, lines)
+	var ways := [["Launch", launch.bind(id)], ["Hangar", hangar], ["Back to the map", map]]
+	var p := campaign.place(id)
+	if not p.is_empty():
+		lines.push_front(["Checkpoint", _part(id, p.step)])
+		ways[0][0] = "Start from the beginning"
+		ways.push_front(["Carry on from the checkpoint", carry_on.bind(id)])
+	_menu(x.name, x.about, ways, map, lines)
+
+## "Part 3 of 5", for a step of a mission, or for a stage of the first one.
+func _part(id: String, step: int) -> String:
+	var steps: Array = Campaign.mission(id).get("steps", []) if id != "" else []
+	return "Part %d of %d" % ([step + 1, Battle.STAGE_NAMES.size()] if steps.is_empty() else Sortie.part(steps, step))
+
+func carry_on(id: String) -> void:
+	var p := campaign.place(id)
+	flying = id
+	start(0 if Campaign.mission(id).has("steps") else p.step, {stats = p.stats.duplicate(true), hull = maxf(p.hull, 70.0), step = p.step})
 
 func _rest(p: String) -> String:
 	var n: int = campaign.state.healing[p]
@@ -632,7 +680,7 @@ func _controls() -> Array:
 	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Your ship's own trick", k.special], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
 
 func brief() -> void:
-	_menu("Lark One", "You fly escort for a carrier. Launch, fly the morning circuit, and bring everyone home.", [["Launch", start.bind(0)], ["Back", title]], title, _controls())
+	_menu("Practice patrol", "This is practice, and not part of the story. You fly escort for a carrier. Launch, fly the morning circuit, and bring everyone home.", [["Launch", start.bind(0)], ["Back", sim.open.bind("patrol")]], sim.open.bind("patrol"), _controls())
 
 func start(from: int, keep := {}) -> void:
 	_close()
@@ -686,7 +734,7 @@ func start(from: int, keep := {}) -> void:
 		battle.bonds = c.bonds()
 		battle.trust = c.trust_levels()
 	if not keep.is_empty():
-		battle.stats = keep.stats
+		battle.stats.merge(keep.stats, true)
 		battle.carrier_hull = keep.hull
 	add_child(battle)
 	if not mode.is_empty():
@@ -694,6 +742,7 @@ func start(from: int, keep := {}) -> void:
 		battle.asked.connect(_offer)
 	battle.finished.connect(_won)
 	battle.lost.connect(_lost)
+	battle.reached.connect(_reached)
 	_friend()
 	CockpitScreens.fit(battle)
 	hud = Hud.new()
@@ -726,7 +775,28 @@ func pause() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
-	_menu("Paused", battle.stage_name(), [["Resume", resume], ["Take a picture", photo], ["Restart this stage" if mode.is_empty() else "Start again", retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+	var again := "Start again" if not mode.is_empty() or _step() == 0 else "Back to the checkpoint"
+	_menu("Paused", battle.stage_name() + _safe_here(), [["Resume", resume], ["Take a picture", photo], [again, retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+
+## Where trying again starts: a step of the mission, or a stage of the first one.
+func _step() -> int:
+	return battle.sortie.checkpoint() if battle.sortie else int(battle.stage)
+
+## What stopping now would cost.
+func _safe_here() -> String:
+	if flying == "":
+		return ""
+	if campaign.place(flying).is_empty():
+		return "\nNo checkpoint yet. If you leave now, this mission starts from the beginning."
+	return "\nCheckpoint saved: %s. You can leave now, and carry on from there later." % _part(flying, campaign.place(flying).step).to_lower()
+
+## A checkpoint goes straight to the disk, in case the battery runs out or the game is closed.
+func _reached() -> void:
+	if flying == "" or not mode.is_empty() or _robot or battle.over:
+		return
+	campaign.keep_place(flying, _step(), battle.stats, battle.carrier_hull)
+	campaign.save()
+	hud.checkpoint()
 
 ## The camera comes loose while everything stands still.
 func photo() -> void:
@@ -768,7 +838,8 @@ func leave() -> void:
 	elif flying != "":
 		map()
 	else:
-		title()
+		battle_off()
+		sim.open("patrol")
 
 func resume() -> void:
 	_close()
@@ -868,7 +939,11 @@ func _lost(why: String) -> void:
 	Sound.quiet()
 	hud.visible = false
 	Sound.sting("lose")
-	_menu(why, "Start again from: " + battle.stage_name(), [["Try again", retry], ["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
+	if flying != "" and not campaign.place(flying).is_empty(): # the try counts, also when it is flown tomorrow
+		campaign.state.place.stats.retries = battle.stats.retries + 1
+		campaign.save()
+	var from := "from the beginning" if _step() == 0 else "from the checkpoint, " + _part(flying, _step()).to_lower()
+	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from], [["Try again", retry], ["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
 
 func _won(_ok: bool) -> void:
 	var s := battle.stats
@@ -909,12 +984,18 @@ func _won(_ok: bool) -> void:
 		var close := campaign.trust_levels()
 		campaign.fly_with(battle.crew, hurt)
 		campaign.finish(flying, hurt)
+		campaign.drop_place(flying)
 		campaign.save()
 		cheer(Feats.look(campaign))
 		var gunner := int(s.get("gunner", 0))
-		lines = [["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found", str(campaign.state.parts - had)]]
+		lines = Battle.gains(s)
+		if int(s.kills) > 0:
+			lines.append(["Attackers stopped", str(int(s.kills))])
 		if gunner > 0:
-			lines.insert(2, ["Stopped by your gunner", str(gunner)])
+			lines.append(["Stopped by your gunner", str(gunner)])
+		if int(s.torpedoes) > 0:
+			lines.append(["Torpedoes stopped", str(int(s.torpedoes))])
+		lines.append_array([["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found", str(campaign.state.parts - had)]])
 		for i in 3:
 			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
 		if campaign.state.ships.size() > ships:
@@ -926,9 +1007,9 @@ func _won(_ok: bool) -> void:
 			lines.append(["For your shelf", campaign.new_keeps()[-1].name if not campaign.new_keeps().is_empty() else campaign.keeps()[-1].name])
 		for p: String in campaign.state.healing:
 			lines.append([p, _rest(p)])
-		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name, [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
+		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
 		return
-	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["Main menu", title]], Callable(), lines)
+	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["The simulator", sim.open.bind("patrol")], ["Main menu", title]], Callable(), lines)
 
 func _robot_mode(won: bool) -> void:
 	var s := battle.stats.duplicate()
@@ -990,19 +1071,25 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 		box.add_child(l)
 	box.add_child(_gap(16))
 	if not lines.is_empty():
-		var grid := GridContainer.new()
-		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", 30)
-		grid.add_theme_constant_override("v_separation", 5)
-		for row in lines:
-			for i in 2:
-				var c := Label.new()
-				c.text = row[i]
-				c.add_theme_font_size_override("font_size", 20)
-				c.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93) if i == 0 else Color(1, 1, 1))
-				c.custom_minimum_size.x = 200 if i == 0 else 0
-				grid.add_child(c)
-		box.add_child(grid)
+		var pair := HBoxContainer.new() # a long page stands in two columns, so that the buttons stay on the screen
+		pair.add_theme_constant_override("separation", 56)
+		var tall := lines.size() if lines.size() < 11 else ceili(lines.size() * 0.5)
+		for from in range(0, lines.size(), tall):
+			var grid := GridContainer.new()
+			grid.columns = 2
+			grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			grid.add_theme_constant_override("h_separation", 30)
+			grid.add_theme_constant_override("v_separation", 5)
+			for row: Array in lines.slice(from, from + tall):
+				for k in 2:
+					var c := Label.new()
+					c.text = row[k]
+					c.add_theme_font_size_override("font_size", 20)
+					c.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93) if k == 0 else Color(1, 1, 1))
+					c.custom_minimum_size.x = 200 if k == 0 else 0
+					grid.add_child(c)
+			pair.add_child(grid)
+		box.add_child(pair)
 		box.add_child(_gap(16))
 	var first: Button = null
 	for it in items:

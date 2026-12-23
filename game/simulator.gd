@@ -27,7 +27,7 @@ static func clock(s: float) -> String:
 func open(at := "siege") -> void:
 	main.battle_off()
 	main.show_title_view()
-	var rows := []
+	var rows := [{id = "patrol", name = "Practice patrol", value = "", about = "The first flight, to practice on. It is not part of the story.", act = main.brief}]
 	for id: String in Modes.KINDS:
 		var k: Dictionary = Modes.KINDS[id]
 		rows.append({id = id, name = k.name, value = _best(id), about = k.what, act = setup.bind(id)})
