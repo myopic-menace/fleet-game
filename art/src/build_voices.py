@@ -35,6 +35,8 @@ CAST = {
     'Linnet': ({'bf_alice': 0.45, 'af_nova': 0.3, 'bf_lily': 0.25}, 1.06),
     'Ember': ({'af_sky': 0.5, 'bf_lily': 0.5}, 1.1),
     'Hesper': ({'bf_isabella': 0.45, 'bf_emma': 0.55}, 0.86),
+    'Dita': ({'af_kore': 0.45, 'bf_alice': 0.55}, 1.08),
+    'Perrin': ({'af_nova': 0.6, 'af_kore': 0.4}, 1.06),
     'Pim': ({'am_puck': 0.55, 'af_sky': 0.45}, 1.12),
     'The Auctioneer': ({'bm_fable': 0.65, 'am_eric': 0.35}, 1.12),
     'Marlow': ({'bf_alice': 0.5, 'af_nova': 0.5}, 0.98),

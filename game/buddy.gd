@@ -3,7 +3,7 @@ extends Node
 ## What makes a wingmate more than a second pair of guns: a ship and colours of their own, one thing that only
 ## they do, and trust, which grows with every flight you bring them home from.
 
-const REST := [62.0, 52.0, 42.0, 33.0] # seconds between tricks, by trust
+const REST := [62.0, 52.0, 42.0, 33.0, 26.0] # seconds between tricks, by trust
 const SAYS := {
 	"Ines": [["Ines", "Marked it. Hit that one."], ["Ines", "That one is weak on the left. Go."], ["Ines", "Marking. It is all yours."], ["Ines", "I found the soft spot. Now."], ["Ines", "Look where I am pointing, Lark One."]],
 	"Tobin": [["Tobin", "Hey! Over here! I am much more annoying!"], ["Tobin", "Leave my friend alone and chase me!"], ["Tobin", "Look at me! Look at my lovely ship!"], ["Tobin", "They are following me! This was the plan! I think!"], ["Tobin", "I called your mother a rock! Come and get me!"]],

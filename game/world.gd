@@ -14,6 +14,9 @@ var carrier: Node3D
 var shaft: Shaft # only inside
 var sea: CloudSea # only over the clouds
 var well: Well # only where the streams are
+var ask := Callable() # says what has changed
+var _as := {green = false, lamps = false}
+var changed := {green = false, lamps = false} # what the story has done to these places for good: green, lamps
 var grove: Grove # only among the great trees
 var comet: Comet # only beside the mountain of ice
 var rain: Flurry # only when it rains
@@ -159,10 +162,38 @@ func go(id: String, carrier_there := true) -> void:
 		carrier.visible = carrier_there
 		for b: StaticBody3D in carrier.find_children("*", "StaticBody3D", true, false):
 			b.collision_layer = 1 if carrier_there else 0
-	if id == place and _here:
+	if ask.is_valid():
+		changed = ask.call()
+	if id == place and _here and _as == changed:
 		return
 	place = id
+	_as = changed
 	_settle()
+
+## Two hundred new lamps, far off, wherever they came down.
+func _lamps(p: Dictionary) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * 2.0
+	mm.mesh = q
+	mm.instance_count = 200
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(p.seed) + 3
+	for i in 200:
+		var a := rng.randf() * TAU
+		var at := Vector3(cos(a), rng.randfn() * 0.24, sin(a)) * rng.randf_range(2600.0, 9000.0)
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(45.0, 120.0)), at))
+		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf()))
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/seed.gdshader")
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.custom_aabb = AABB(Vector3.ONE * -12000.0, Vector3.ONE * 24000.0)
+	_here.add_child(n)
 
 ## Clouds come over and it rains, or it stops again. For places with a ground.
 func let_it_rain(much: float) -> void:
@@ -177,7 +208,10 @@ func let_it_rain(much: float) -> void:
 		if rain == null:
 			return
 		rain.mat.set_shader_parameter("much", k)
+		Sound.rain(k)
 		sun.light_energy = 2.6 * (1.0 - k * 0.62)
+		if ground and not changed.get("green", false):
+			ground.mat.set_shader_parameter("green", k * 0.55)
 		env.fog_density = 0.00021 * (1.0 + k * 2.6)
 		env.fog_light_color = haze.lerp(Color(0.34, 0.4, 0.47), k)
 		_sky_mat.set_shader_parameter("haze", haze.lerp(Color(0.34, 0.4, 0.47), k))
@@ -205,6 +239,8 @@ func _settle() -> void:
 	well = null
 	grove = null
 	comet = null
+	if rain:
+		Sound.rain(0.0)
 	rain = null
 	_sky_mat.set_shader_parameter("haze_steep", 6.5)
 	shaft = null
@@ -220,6 +256,7 @@ func _settle() -> void:
 		env.fog_aerial_perspective = 0.35
 		env.fog_sun_scatter = 0.25
 		ground = Ground.new()
+		ground.mat.set_shader_parameter("green", 1.0 if changed.get("green", false) else 0.0)
 		_here.add_child(ground)
 		return
 	if p.has("shaft"):
@@ -257,6 +294,8 @@ func _settle() -> void:
 		rocks.append_array(comet.solid)
 	_planet(p)
 	_rocks(p)
+	if changed.get("lamps", false) and not p.has("grove") and not p.has("sea"):
+		_lamps(p)
 	if p.get("wrecks", false):
 		_wrecks()
 	if p.get("storm", false):

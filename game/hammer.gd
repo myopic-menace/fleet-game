@@ -95,7 +95,7 @@ func _strike() -> void:
 	_from = global_position - global_basis.z * 20.0
 	_out = 0.0
 	_met.clear()
-	Sound.at("boom", _from, 12.0, 0.45)
+	Sound.at("hammer", _from, 12.0)
 	Sound.at("lance", _from, 4.0, 0.35)
 	var far := battle.player.global_position.distance_to(_from)
 	battle.shake(clampf(1.1 - far / 1400.0, 0.15, 0.9))

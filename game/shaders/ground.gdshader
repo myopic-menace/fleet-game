@@ -4,6 +4,7 @@ uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D rock_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float water = -14.0;
+uniform float green = 0.0; // how much has begun to grow
 varying vec3 p;
 varying vec3 n;
 void vertex() {
@@ -24,6 +25,13 @@ void fragment() {
 	vec3 dust = mix(vec3(0.24, 0.2, 0.25), vec3(0.4, 0.31, 0.29), wob);
 	vec3 c = mix(band, dust, flat_ * 0.85);
 	c *= (near * 1.5 + 0.28) * (far * 1.3 + 0.4);
+	if (green > 0.0) {
+		float patch_ = texture(noise, p.xz / 210.0).r * 0.55 + texture(noise, p.xz / 47.0 + 0.3).g * 0.45;
+		float low = 1.0 - smoothstep(water + 60.0, water + 420.0, p.y);
+		float grows = smoothstep(0.66 - green * 0.42, 0.8 - green * 0.36, patch_ + low * 0.22) * smoothstep(0.26, 0.62, m.y + (near.r - 0.5) * 0.12);
+		vec3 moss = mix(vec3(0.05, 0.13, 0.035), vec3(0.2, 0.32, 0.07), near.g * 0.7 + patch_ * 0.4);
+		c = mix(c, moss * (0.55 + near.r * 1.1), grows * 0.92);
+	}
 	float damp = smoothstep(water + 14.0, water + 1.0, p.y);
 	ALBEDO = c * mix(1.0, 0.4, damp);
 	ROUGHNESS = mix(0.95, 0.35, damp);

@@ -11,6 +11,7 @@ const CHUNK := 50
 
 static var _made := {} # heights are worked out once and kept
 
+var mat := ShaderMaterial.new()
 var heights: PackedFloat32Array
 var canyon: Array[Vector3] = [] # points along the middle of the canyon, a closed loop
 var _spray: GPUParticles3D
@@ -25,7 +26,6 @@ func _ready() -> void:
 	if not _made.has("h"):
 		_make()
 	heights = _made.h
-	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	mat.set_shader_parameter("rock", preload("res://textures/rock.png"))
 	mat.set_shader_parameter("rock_n", preload("res://textures/rock_normal.png"))

@@ -123,3 +123,8 @@ shoulder (hold; everybody pushes), doorstop (giant), rain (it rains in the canyo
 ## Forks: side jobs that open by an earlier answer (story_fork)
 Pairs, one for each answer: oldwing or answer, firstwarm or latecore, volunteers or quietword, resign or turncoats, sightseers or
 mayorboat, piano or berth, blankets or rumour. For everybody: dayoff (Rook joins the wing), holiday (Linnet joins the wing).
+
+## One flight for each of the wing (story9)
+verse (Ines: the second verse of her father's song), licence (Tobin was never allowed to fly; Aune examines him), vault (Wick steals
+everything back from the Auctioneer), sisters (Sefa and Dita, and a pan), leftbehind (Rook goes back for Perrin, who sells soup), first
+(Linnet plants a second orchard). Each sets best_<name>, which is worth one more step of trust.

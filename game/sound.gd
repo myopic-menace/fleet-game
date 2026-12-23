@@ -1,7 +1,7 @@
 extends Node
 ## All sound: quick effects, sounds out in space, the engine, and music that changes with what is going on.
 
-const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "zap"]
+const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "hammer", "zap"]
 ## Loudness of each piece of music. They are set so that all of them sound equally loud.
 const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "sea": -5.0, "well": -6.0, "rise": -5.0, "grand": -7.0,
 	"theme": -4.0, "tea": -3.0, "calm2": -6.0, "calm3": -6.5, "battle2": -5.3, "battle3": -5.1, "battle4": -7.0, "battle5": -6.2, "race2": -7.8, "deep2": -3.0, "grand2": -5.4, "grove": -5.8, "leaves": -5.4, "battle6": -4.5, "calm4": -6.6, "tea2": -5.8, "tail": -6.1}
@@ -14,6 +14,7 @@ var _far: Array[AudioStreamPlayer3D] = []
 var _i := 0
 var _j := 0
 var _engine: AudioStreamPlayer
+var _rain: AudioStreamPlayer
 var _burn: AudioStreamPlayer
 var _tunes := {}
 var _sting: AudioStreamPlayer
@@ -53,6 +54,7 @@ func _ready() -> void:
 	add_child(_voice)
 	_engine = _loop("engine", "Effects")
 	_burn = _loop("burn", "Effects")
+	_rain = _loop("rain", "Effects")
 	for m: String in TURNS:
 		_turn[m] = randi() % TURNS[m].size()
 	_sting = AudioStreamPlayer.new()
@@ -126,7 +128,19 @@ func engine(power: float, boosting: bool) -> void:
 		play("boost", -10.0)
 	_burning = boosting
 
+## How hard it rains, 0 to 1.
+func rain(much: float) -> void:
+	if _mute:
+		return
+	if much <= 0.01:
+		_rain.stop()
+		return
+	if not _rain.playing:
+		_rain.play()
+	_rain.volume_db = lerpf(-34.0, -13.0, sqrt(much))
+
 func quiet() -> void:
+	_rain.stop()
 	_engine.stop()
 	_voice.stop()
 	_burn.stop()

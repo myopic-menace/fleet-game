@@ -5,7 +5,7 @@ extends Node
 ##   wave {kind, count, at, sharp}              clear: until this many are left
 ##   beacons [points], optional seconds         escort {count, path, keep}
 ##   rescue {pods, seconds, keep}               sneak {path, eyes, alarm}
-##   hold {seconds, every, waves}               scan {points, lines}
+##   hold {seconds, every, waves}               scan {points, lines, grow: a young tree of this size comes up at each}
 ##   giant (or giant "hive", "needle")          home
 ##   gather [waves]: come one after another until all are down
 ##   through [points]: fly along inside           lamps [points]: like beacons, but each stays lit
@@ -88,13 +88,18 @@ func fly() -> void:
 			_arrive_at(plan.steps[i].go)
 			break
 	if campaign and campaign.allows(["planting"]): # what was planted grows where it was planted
-		var where: Variant = {"home": [430, -40, -560] if campaign.allows(["seed_home"]) else null, "canyon": "canyon:141:14" if campaign.allows(["seed_ground"]) or plan.get("sapling", false) else null}.get(plan.get("place", "home"))
+		var where: Variant = {"nowhere": [500, 80, -500] if campaign.allows(["seed_far"]) else null, "home": [430, -40, -560] if campaign.allows(["seed_home"]) else null, "canyon": "canyon:141:14" if campaign.allows(["seed_ground"]) or plan.get("sapling", false) else null}.get(plan.get("place", "home"))
 		if where != null:
 			var spot := [where]
 			_places(spot)
 			var young := Grove.sapling(26.0, battle.world.sun_dir)
 			battle.add_child(young)
 			young.position = v(spot[0])
+	if campaign and campaign.allows(["first"]) and plan.get("place", "") == "nowhere": # and the others beside it
+		for s: Dictionary in Campaign.mission("first").steps:
+			if s.get("scan", {}).has("grow"):
+				for p: Array in s.scan.points:
+					_grow(v(p), 30.0, false)
 	_moves({grove = plan.grove} if plan.has("grove") else {}, true)
 	for i in at: # starting again part way: whoever had come is still here
 		var before: Dictionary = plan.steps[i]
@@ -1096,6 +1101,17 @@ func _course(points: Array) -> void:
 	await battle.wait(1.6)
 
 ## Things worth a closer look: fly near each and keep it ahead of you for a moment.
+## A young tree comes up out of nothing much.
+func _grow(p: Vector3, size: float, slowly := true) -> void:
+	var tree := Grove.sapling(size, battle.world.sun_dir)
+	battle.add_child(tree)
+	tree.position = p + Vector3(0, -size, 0)
+	tree.rotation.y = p.x
+	if slowly:
+		tree.scale = Vector3.ONE * 0.05
+		tree.create_tween().tween_property(tree, "scale", Vector3.ONE, 5.0).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		battle.fx.shock(p, 70.0)
+
 func _scan(s: Dictionary) -> void:
 	var points: Array = s.points
 	var lines: Array = s.get("lines", [])
@@ -1116,6 +1132,8 @@ func _scan(s: Dictionary) -> void:
 			return
 		mark.visible = false
 		Sound.play("beacon", -6.0, 1.2)
+		if s.has("grow"):
+			_grow(p, float(s.grow))
 		if i < lines.size():
 			battle.tell(lines[i][0], lines[i][1])
 
