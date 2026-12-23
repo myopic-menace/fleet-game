@@ -51,6 +51,8 @@ func _ready() -> void:
 			_kept.stage = int(a.get_slice("=", 1))
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
+		elif a.begins_with("--ship="):
+			_kept.ship = a.get_slice("=", 1)
 		elif a.begins_with("--flags="): # pretend these story choices were made
 			_kept.flags = a.get_slice("=", 1).split(",")
 		elif a.begins_with("--mode="): # such as siege, race:reef, daily:2026-12-25, run:fight:5
@@ -258,7 +260,7 @@ func again() -> void:
 		for i in 3:
 			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.mission(id).get("par", 0)) if i == 2 else ""))
 		rows.append({id = id, name = Campaign.mission(id).name, value = "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = launch.bind(id)})
-	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts." % Campaign.STAR_PARTS, rows, map)
+	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and %d of them bring a new ship." % [Campaign.STAR_PARTS, Campaign.COMET_STARS], rows, map)
 
 func _corner(at: Vector2, words: String, big: int, c := Color(0.92, 0.97, 1.0)) -> Label:
 	var l := Label.new()
@@ -374,7 +376,7 @@ func _bay(h: Hangar, at: String) -> void:
 	for l: Label in [head, parts, what]:
 		l.reparent(box)
 	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	what.custom_minimum_size.y = 52
+	what.custom_minimum_size.y = 78
 	var rows := {}
 	var again := func(id: String) -> void: _bay(h, id)
 	var add := func(id: String, words: String, value: String, about: String, act: Callable, turn := Callable()) -> void:
@@ -409,7 +411,7 @@ func _bay(h: Hangar, at: String) -> void:
 		h.show_ship()
 		again.call("ship")
 	var this: Dictionary = Campaign.SHIPS[campaign.state.ship]
-	add.call("ship", "Ship", ("‹ %s ›" if ships.size() > 1 else "%s") % this.name, this.what, other.bind(1), other)
+	add.call("ship", "Ship", ("‹ %s ›" if ships.size() > 1 else "%s") % this.name, "%s. %s: %s" % [this.what, Campaign.SPECIALS[this.special].name, Campaign.SPECIALS[this.special].what.to_lower()], other.bind(1), other)
 	for id: String in Campaign.UPGRADES:
 		var u: Dictionary = Campaign.UPGRADES[id]
 		var cost := campaign.price(id)
@@ -472,7 +474,7 @@ func title_menu() -> void:
 
 func _controls() -> Array:
 	var k := Controls.names()
-	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
+	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Your ship's own trick", k.special], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
 
 func brief() -> void:
 	_menu("Lark One", "You fly escort for a carrier. Launch, fly the morning circuit, and bring everyone home.", [["Launch", start.bind(0)], ["Back", title]], title, _controls())
@@ -492,6 +494,8 @@ func start(from: int, keep := {}) -> void:
 	var c := Campaign.new() if _kept.has("sortie") else campaign
 	if _kept.has("sortie"):
 		c.state.flags.append_array(Array(_kept.get("flags", [])))
+		c.state.ships.append(_kept.get("ship", "lark"))
+		c.state.ship = c.state.ships[-1]
 	if not mode.is_empty():
 		world.go(mode.place, mode.get("carrier", true))
 		battle.mode = mode

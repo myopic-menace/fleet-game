@@ -445,7 +445,7 @@ func _lamps(s: Dictionary) -> void:
 
 ## How fast the watchers become sure, per second.
 static func heard(p: Player, eyes: Array[Vector3]) -> float:
-	var loud := clampf(p.speed / 125.0, 0.25, 2.2) * float(p.fit.get("quiet", 1.0))
+	var loud := clampf(p.speed / 125.0, 0.25, 2.2) * float(p.fit.get("quiet", 1.0)) * (0.0 if p.unseen() else 1.0)
 	if p.fire:
 		loud += 1.5
 	var most := 0.0

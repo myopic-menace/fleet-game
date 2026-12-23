@@ -582,6 +582,7 @@ func _foe_down(t: Target) -> void:
 			_score(60, t.last_from == player)
 	else:
 		stats.kills += 1
+		player.power = minf(player.power + (0.03 if t is Ship and (t as Ship).kind.has("drone") else 0.1), 1.0)
 
 func launch_torpedo(from: Ship, to: Vector3) -> void:
 	var t := Torpedo.make(self, from.position + from.basis * Vector3(4.3, -2, -6), from.vel, to)
@@ -694,12 +695,12 @@ func pick_target(s: Ship) -> Target:
 			for c in t.get_children():
 				if c is Pilot and t != s and c.target == player:
 					on_player += 1
-		if player.alive and player.free and on_player < level.hunters + (3 if s.kind.has("drone") else 0):
+		if player.alive and player.free and not player.unseen() and on_player < level.hunters + (3 if s.kind.has("drone") else 0):
 			return player
 		var others := guests_flying()
 		if not others.is_empty() and (wings.is_empty() or _rng.randf() < 0.65):
 			return others.pick_random()
-		return wings.pick_random() if not wings.is_empty() else (player if player.alive else null)
+		return wings.pick_random() if not wings.is_empty() else (player if player.alive and not player.unseen() else null)
 	var mine := s != player # a wingmate, so orders count
 	if mine:
 		if order == Order.BACK:

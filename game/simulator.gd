@@ -247,6 +247,8 @@ func over(won: bool, why: String) -> void:
 				lines = [["Best", clock(Records.best(key))]]
 				if medal < 3:
 					lines.append([Records.MEDALS[medal + 1] + " needs", clock(Modes.HUNT_PAR[medal])])
+				elif Records.open_ship("comet"):
+					ship = "comet"
 		"daily":
 			if won:
 				b.points += maxi(int(600.0 - s.time) * 5, 0) + int(b.carrier_hull) * 5
@@ -290,7 +292,10 @@ func _run_over(won: bool, why: String) -> void:
 		var fresh := Records.beat("run:legs", int(r.leg))
 		Records.award("run", Modes.medal(int(r.leg), [4, 6, 8], false))
 		fresh = Records.beat("run:points", int(r.points)) or fresh
+		var opened := int(r.leg) >= 4 and Records.open_ship("heron")
 		var lines := [["Flights done", "%d of %d" % [r.leg, Modes.LEGS]], ["Points", str(int(r.points))], ["Best", "%d of %d" % [Records.best("run:legs"), Modes.LEGS]]]
+		if opened:
+			lines.append(["New ship", "The Heron is yours to fly"])
 		Records.data.run = {}
 		Records.save()
 		Sound.sting("win" if fresh else "lose")
@@ -309,6 +314,8 @@ func _run_over(won: bool, why: String) -> void:
 		Records.beat("run:time", float(r.time), true)
 		Records.award("run", 3)
 		var lines := [["Medal", "Gold"], ["Points", str(int(r.points))], ["Time in the air", clock(r.time)], ["Best time", clock(Records.best("run:time"))], ["Upgrades", str(r.boons.size())]]
+		if Records.open_ship("heron"):
+			lines.append(["New ship", "The Heron is yours to fly"])
 		Records.data.run = {}
 		Records.save()
 		Sound.sting("win")

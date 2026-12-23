@@ -54,6 +54,7 @@ func _teach() -> void:
 		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
 		["fire", "%s to fire    %s to target what is ahead of you" % [k.fire, k.near_target], battle.stage == Battle.Stage.SCOUTS and not battle.theirs().is_empty()],
 		["orders", "Hold %s to give your wingmates an order" % k.orders, battle.stage == Battle.Stage.WAVE and _hints_shown.has("fire")],
+		["special", "%s: %s. It fills up again" % [k.special, Campaign.SPECIALS[battle.player.special].name.to_lower()], not battle.fighters().is_empty() and battle.player.power >= 1.0 and battle.player.shield < battle.player.shield_max * 0.8],
 		["dart", "%s to launch a dart once the diamond closes" % k.dart, battle.stage == Battle.Stage.WAVE and battle.player.lock >= 1.0],
 	]
 	for t in tips:

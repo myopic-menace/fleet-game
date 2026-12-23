@@ -20,7 +20,7 @@ const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak
 const HUNT_PAR := [300.0, 210.0, 150.0] # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
 const RACE_PAR := [1.6, 1.35, 1.15] # times the pace of a tidy lap
-const SHIP_KEYS := {"swift": "Win any medal in a ring race", "anvil": "Reach wave 8 in the last stand", "hush": "Finish the patrol of the day"}
+const SHIP_KEYS := {"swift": "Win any medal in a ring race", "anvil": "Reach wave 8 in the last stand", "hush": "Finish the patrol of the day", "heron": "Win any medal on the long way home", "comet": "Win a gold medal in the giant hunt"}
 
 ## Picked up on the way. They add up, and last until the run or the stand is over.
 const BOONS := {

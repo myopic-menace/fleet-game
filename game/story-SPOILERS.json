@@ -2159,6 +2159,7 @@
     "sefa"
    ],
    "flags": "bond_sefa",
+   "ship": "heron",
    "at": [2.0, -1.6, 0.7],
    "about": "Sefa's hauler is still out there in the storm. Sefa is not leaving it there.",
    "scene": [

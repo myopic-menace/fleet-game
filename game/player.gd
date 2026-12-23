@@ -29,6 +29,10 @@ var chain := 0
 var spare := 0
 var lock_time := 1.1
 var _dart_cool := 0.0
+var special := "burst" # what this ship alone can do
+var power := 1.0 # full when it is ready
+var special_left := 0.0 # while it lasts
+var _plain := {} # the numbers it changed
 var _shake := 0.0
 var _look := Basis.IDENTITY
 var _sway := Vector2.ZERO
@@ -58,6 +62,7 @@ func fit_out(f: Dictionary) -> void:
 	darts_max = int(f.darts)
 	darts = darts_max
 	boost_share = 1.0 / float(f.boost)
+	special = f.get("special", "burst")
 
 func _ready() -> void:
 	super()
@@ -165,6 +170,94 @@ func _unhandled_input(e: InputEvent) -> void:
 		pick(false)
 	elif e.is_action_pressed("dart"):
 		launch_dart()
+	elif e.is_action_pressed("special"):
+		use_special()
+
+func use_special() -> void:
+	if power < 1.0 or out or not free or battle.over:
+		Sound.play("deny", -10.0)
+		return
+	power = 0.0
+	battle.flash_note(Campaign.SPECIALS[special].name, true)
+	Controls.rumble(0.5, 0.7, 0.3)
+	match special:
+		"burst":
+			shield = shield_max
+			_shield_flash(position + ahead() * 5.0)
+			battle.fx.shock(position, 240.0)
+			Sound.play("boom", -8.0, 1.5)
+			for f: Ship in battle.fighters():
+				var off := f.position - position
+				if off.length() < 260.0:
+					f.vel += off.normalized() * 190.0
+					f.take_hit(26.0, f.position, self)
+		"dash":
+			special_left = 1.3
+			_plain = {boost = kind.boost, grip = kind.grip}
+			kind = kind.duplicate()
+			kind.boost *= 2.3
+			kind.grip *= 2.0
+			speed = kind.boost
+			battle.fx.shock(position, 120.0)
+			Sound.play("jump", -8.0, 1.6)
+		"salvo":
+			special_left = 5.0
+			_plain = {rate = kind.rate}
+			kind = kind.duplicate()
+			kind.rate *= 0.5
+			Sound.play("charge", -6.0, 1.3)
+		"veil":
+			special_left = 7.0
+			battle.fx.shock(position, 90.0)
+			Sound.play("whiz", -4.0, 0.6)
+			for f: Ship in battle.fighters():
+				for c in f.get_children():
+					if c is Pilot and c.target == self:
+						c.target = null
+		"mend":
+			battle.fx.shock(position, 420.0)
+			Sound.play("beacon", -2.0, 1.3)
+			hull = minf(hull + hull_max * 0.25, hull_max)
+			for w: Ship in battle.wings + battle.guests_flying():
+				if w.position.distance_to(position) < 900.0:
+					w.hull = w.hull_max
+					w.shield = w.shield_max
+					w._shield_flash(w.position + Vector3.UP)
+			if World.with_carrier and World.carrier_distance(position) < 700.0:
+				battle.carrier_hull = minf(battle.carrier_hull + 10.0, 100.0)
+		"arc":
+			var near := battle.fighters().filter(func(f: Ship) -> bool: return f.position.distance_to(position) < 620.0)
+			near.sort_custom(func(a: Ship, b: Ship) -> bool: return a.position.distance_to(position) < b.position.distance_to(position))
+			var from := position
+			for f: Ship in near.slice(0, 5):
+				battle.fx.bolt(from, f.position)
+				from = f.position
+				f.take_hit(75.0, f.position, self)
+			battle.shake(0.35)
+			Sound.play("lance", -2.0, 1.2)
+
+## Nobody can find the ship now.
+func unseen() -> bool:
+	return special == "veil" and special_left > 0.0
+
+func _specials(dt: float) -> void:
+	if special_left > 0.0:
+		special_left -= dt
+		if special == "dash":
+			energy = 1.0
+			want_boost = true
+		if special_left <= 0.0:
+			for k: String in _plain:
+				kind[k] = _plain[k]
+			_plain = {}
+			if special == "dash":
+				speed = minf(speed, kind.boost)
+			Sound.play("click", -8.0)
+	elif power < 1.0:
+		power += dt / 42.0
+		if power >= 1.0:
+			power = 1.0
+			Sound.play("lock", -9.0, 0.7)
 
 func pick(cycle: bool) -> void:
 	var foes := battle.theirs().filter(func(t: Target) -> bool: return t.on_map)
@@ -214,6 +307,7 @@ func _physics_process(dt: float) -> void:
 		else:
 			_sticks(dt)
 	_dart_cool -= dt
+	_specials(dt)
 	_aim(dt)
 	var before := position
 	fly(dt)
@@ -271,6 +365,8 @@ func _robot(dt: float) -> void:
 		fire = false
 	if is_instance_valid(robot.target) and robot.target.alive:
 		target = robot.target
+	if power >= 1.0 and not battle.creep and randf() < dt * 0.5 and battle.fighters().any(func(f: Ship) -> bool: return f.position.distance_to(position) < 300.0):
+		use_special()
 	if lock >= 1.0 and darts > 0 and not (target is Torpedo) and randf() < dt * 0.6:
 		launch_dart()
 
@@ -329,7 +425,7 @@ func _bump(before: Vector3) -> void:
 			Sound.play("thud", -4.0)
 
 func take_hit(damage: float, at: Vector3, from: Target) -> void:
-	if out or not free:
+	if out or not free or special == "dash" and special_left > 0.0:
 		return
 	damage *= battle.level.hurt
 	hurt_from = (from.global_position - position).normalized() if from and is_instance_valid(from) else (at - position).normalized()

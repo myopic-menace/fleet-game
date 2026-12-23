@@ -238,6 +238,38 @@ def hush():
         p.cyl(D,(s*.5,-.15,-.03),.018,.022,.6,'Y',12); p.box(B,(s*.17,1.19,0),(.18,.02,.03)); p.box(G,(s*.17,1.18,.03),(.22,.02,.012)); p.box(G,(s*.17,1.18,-.03),(.22,.02,.012))
         for k in range(5): p.box(X,(s*(.08+.03*(k%2)),.2+k*.15,.155),(.03,.08,.02))
     finish(p,4,'hush',.004,50)
+def heron():
+    """a round, calm hull with a wide ring, and a bright band around its middle"""
+    p=Part('n'); H,D,G,B,X,A,W_=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm),M(win); R=random.Random(31)
+    p.loft(H,[(-1.7+3.1*t,0,0,.4*(t**.5)*(1-t**5)**.5+.01,.27*(t**.52)*(1-t**5)**.5+.01,2.2) for t in [i/36 for i in range(37)]],40)
+    p.loft(M('canopy'),[(-1.35,0,.12,.03,.02),(-1.12,0,.19,.12,.07),(-.8,0,.25,.15,.09),(-.4,0,.27,.1,.06),(-.2,0,.26,.02,.02)],28)
+    p.sweep(G,[(.09,-1.25,.15),(.155,-.85,.225),(.13,-.45,.29),(.04,-.22,.29)],.016,.018,mirror=True)
+    for y,rr in((.02,.425),(.3,.428)): p.torus(G,(0,y,0),rr,.018,.68,ms=8,seg=96)
+    p.torus(B,(0,.16,0),.43,.05,.68,w=2.2,ms=10,seg=96)
+    hoop(p,.9,1.22,.075,.6,3.4)
+    for s in(1,-1):
+        p.poly(H,[(s*.34,.35,0),(s*1.16,.72,.03),(s*1.16,1.12,.03),(s*.34,1.0,0)],.05); p.poly(G,[(s*.5,.62,.035),(s*1.05,.8,.05),(s*1.05,.86,.05),(s*.5,.72,.035)],.03)
+        p.box(B,(s*.8,.57,.02),(.5,.014,.03),rot=(0,0,s*.42))
+        p.loft(H,[(.5,s*.4,0,.04,.04),(.8,s*.4,0,.13,.12),(1.4,s*.4,0,.14,.13),(1.6,s*.4,0,.1,.1)],22); engine(p,s*.4,1.64,0,.13)
+        p.cyl(D,(s*.325,-.75,-.03),.02,.026,.7,'Y',12); p.box(W_,(s*.385,-.35,.02),(.03,.55,.06)); p.box(A,(s*.2,-1.42,.03),(.02,.08,.012))
+        for k in range(9): p.box(X,(s*R.uniform(.03,.2),.42+k*.1,.235-.012*k),(R.choice([.04,.07]),R.uniform(.05,.1),R.uniform(.03,.06)))
+    p.box(H,(0,1.05,.36),(.03,.5,.34),taper=(1,.45)); p.box(B,(0,.82,.36),(.034,.012,.26))
+    finish(p,4,'heron',.005,50)
+def comet():
+    """swept forward like claws, three engines, and a ring in three bright pieces"""
+    p=Part('k'); H,D,G,B,X,A=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm); R=random.Random(44)
+    p.loft(H,[(-2.2+3.5*t,0,0,.24*(t**.7)*(1-t**6)**.5+.004,.17*(t**.7)*(1-t**6)**.5+.004,2.0) for t in [i/40 for i in range(41)]],32)
+    p.loft(M('canopy'),[(-1.0,0,.06,.02,.02),(-.75,0,.115,.08,.055),(-.4,0,.15,.105,.075),(0,0,.17,.08,.055),(.25,0,.165,.02,.02)],28)
+    p.sweep(G,[(.06,-.92,.085),(.105,-.55,.135),(.1,-.1,.165),(.03,.22,.17)],.014,.016,mirror=True)
+    for k in range(3):
+        a=90+120*k; p.arc(H,(0,.7,0),.78,.045,.8,a-46,a+46,w=3.2); p.arc(D,(0,.66,0),.745,.02,.8,a-44,a+44,w=4); p.arc(B,(0,.7,0),.728,.011,.8,a-40,a+40,w=6)
+    for s in(1,-1):
+        p.poly(H,[(s*.16,.55,0),(s*1.15,-.45,0),(s*1.16,-.2,0),(s*.72,.62,0),(s*.2,1.05,0)],.045); p.poly(G,[(s*.4,.42,.026),(s*1.08,-.3,.026),(s*1.08,-.23,.026),(s*.42,.52,.026)],.012)
+        p.sweep(B,[(s*.24,.4,.0),(s*.7,-.05,.0),(s*1.12,-.49,.0)],.012,.02); p.loft(H,[(-.95,s*1.15,0,.008,.008),(-.45,s*1.15,0,.04,.04),(.1,s*1.15,0,.045,.045),(.35,s*1.15,0,.01,.01)],12)
+        p.cyl(D,(s*.475,-.45,0),.02,.026,.8,'Y',12); p.loft(H,[(.5,s*.375,0,.03,.03),(.75,s*.375,0,.085,.08),(1.15,s*.375,0,.085,.08)],16); engine(p,s*.375,1.24,0,.075)
+        for k in range(7): p.box(X,(s*R.uniform(.03,.1),.35+k*.11,.165-.006*k),(.04,R.uniform(.05,.09),.035))
+    p.cyl(D,(0,-1.2,-.12),.022,.03,.6,'Y',12); engine(p,0,1.42,0,.17); p.box(H,(0,.95,.26),(.022,.5,.32),taper=(1,.35)); p.box(A,(0,-1.75,.05),(.03,.05,.01))
+    finish(p,4,'comet',.004,50)
 def wasp():
     """a small drone that comes in swarms: an eye between two claws"""
     p=Part('w'); H,D,G,B=M('raider'),M(dark),M('copper'),M(red)
@@ -351,6 +383,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,swift=swift,anvil=anvil,hush=hush,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()
