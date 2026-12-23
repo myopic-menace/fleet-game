@@ -18,7 +18,8 @@
    "about": "Fly escort for the carrier, and bring everyone home.",
    "chapter": 1,
    "par": 600,
-   "log": ["Captain Adeyemi", "First day with the new pilot. Lark One brought everybody home. I have written that down twice, because it does not happen as often as people think."]
+   "log": ["Captain Adeyemi", "First day with the new pilot. Lark One brought everybody home. I have written that down twice, because it does not happen as often as people think."],
+   "done": "The carrier is safe, and so is everybody on it."
   },
   "battery": {
    "name": "Lights out",
@@ -115,7 +116,8 @@
    "at": [-2.0, -1.1, 1.1],
    "chapter": 1,
    "par": 165,
-   "log": ["Captain Adeyemi", "Beacon Nine is lit again. It was not broken. Somebody switched it off, and hung the cover back on its hook. Who does that?"]
+   "log": ["Captain Adeyemi", "Beacon Nine is lit again. It was not broken. Somebody switched it off, and hung the cover back on its hook. Who does that?"],
+   "done": "The beacon is lit again, and the convoy got through the rocks."
   },
   "haulers": {
    "name": "Three slow ships",
@@ -214,7 +216,8 @@
    "at": [0.1, 1.2, 0.6],
    "chapter": 1,
    "par": 165,
-   "log": ["Captain Adeyemi", "Three haulers through the open stretch. The raiders take the cores and leave the crews. Their leader counted them for us. I do not know what to do with a polite thief."]
+   "log": ["Captain Adeyemi", "Three haulers through the open stretch. The raiders take the cores and leave the crews. Their leader counted them for us. I do not know what to do with a polite thief."],
+   "done": "The haulers made it across the open stretch."
   },
   "pods": {
    "name": "Every last pod",
@@ -308,7 +311,8 @@
    "at": [2.0, 2.0, 0.8],
    "chapter": 1,
    "par": 145,
-   "log": ["Captain Adeyemi", "Six pods out of the rocks. One of them was theirs. I have a raider in my mess, drinking my tea, and I find that I do not mind."]
+   "log": ["Captain Adeyemi", "Six pods out of the rocks. One of them was theirs. I have a raider in my mess, drinking my tea, and I find that I do not mind."],
+   "done": "The crew of the broken hauler is safe aboard, down to the very last pod."
   },
   "boneyard": {
    "name": "The quiet place",
@@ -386,7 +390,8 @@
    "chapter": 1,
    "par": 120,
    "hushed": true,
-   "log": ["Captain Adeyemi", "We found the old wrecks taken apart, with the screws sorted by size. There is something out there that is very large and very tidy. I have not told the mess."]
+   "log": ["Captain Adeyemi", "We found the old wrecks taken apart, with the screws sorted by size. There is something out there that is very large and very tidy. I have not told the mess."],
+   "done": "You found out that something very big is moving behind the wrecks."
   },
   "lantern": {
    "name": "Where they go",
@@ -500,7 +505,8 @@
     }
    ],
    "hushed": true,
-   "log": ["Captain Adeyemi", "It is not a base. It is a home. Four thousand people, and a heart that stops this winter. I signed a list once. I shall be up late."]
+   "log": ["Captain Adeyemi", "It is not a base. It is a home. Four thousand people, and a heart that stops this winter. I signed a list once. I shall be up late."],
+   "done": "You found where the raiders go, and saw who is living there."
   },
   "ring": {
    "name": "Hold the ring",
@@ -624,7 +630,8 @@
    "chapter": 1,
    "par": 220,
    "hushed": true,
-   "log": ["Captain Adeyemi", "Every raider in the Reach ran towards us tonight, because we were the only light left. We held. Then the stars went out behind them, one at a time."]
+   "log": ["Captain Adeyemi", "Every raider in the Reach ran towards us tonight, because we were the only light left. We held. Then the stars went out behind them, one at a time."],
+   "done": "The ring held, and everybody who fell is aboard: theirs and ours."
   },
   "clouds": {
    "name": "Below the rim",
@@ -740,6 +747,7 @@
    ],
    "hushed": true,
    "log": ["Captain Adeyemi", "An old signal in the canyons, and a great many small machines with small brooms. They think that we are litter. I have been called worse."],
+   "done": "The old relay has been read, and the message is home.",
    "par": 180
   },
   "rivals": {
@@ -834,6 +842,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Some of the raiders wanted Hollow Station for themselves. Lark One stood in the door. There is a picture of the ship on a school wall now."],
+   "done": "Hollow Station still stands. Its people are still in it.",
    "par": 300
   },
   "letters": {
@@ -964,6 +973,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Two hundred bags of post delivered. Some of it is twenty years late. You could hear them opening it on every channel."],
+   "done": "The flour, the medicine and the post have all been delivered.",
    "par": 230
   },
   "medicine": {
@@ -1039,6 +1049,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The medicine arrived cold. That is all that anybody wanted from it. Tobin has been very quiet, and then very loud."],
+   "done": "The medicine arrived cold, and in time.",
    "par": 210
   },
   "sefa": {
@@ -1133,6 +1144,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We went out for a hauler and came home with Captain Sefa. She has already reorganised the galley. Nobody dared to stop her."],
+   "done": "Captain Sefa and the hauler's crew are safe aboard.",
    "par": 190
   },
   "words": {
@@ -1221,6 +1233,7 @@
    ],
    "hushed": true,
    "log": ["Captain Adeyemi", "Four wrecks, and a piece of an old greeting in each. Ines has learned it by heart. She says it under her breath when she thinks that nobody is listening."],
+   "done": "The pieces of the word are home, and Ines is learning them by heart.",
    "par": 250
   },
   "hello": {
@@ -1350,6 +1363,7 @@
    },
    "hushed": true,
    "log": ["Captain Adeyemi", "Ines said good morning to the largest thing that I have ever seen, and it said good morning back. Then it told us what it does tomorrow."],
+   "done": "You said good morning, and it answered.",
    "par": 170
   },
   "away": {
@@ -1535,6 +1549,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The children are out. All of them, and the fish. I counted the haulers through myself, and then I counted them again."],
+   "done": "The haulers got away, with the children aboard.",
    "par": 260
   },
   "night": {
@@ -1744,6 +1759,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "It came for the station, and everybody whom we have ever helped was standing in the way. At the end it opened its door. Somebody has to go in."],
+   "done": "The line held. Everybody behind it is still here.",
    "par": 300
   },
   "inside": {
@@ -1840,6 +1856,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "Lark One went in alone, and told it. Fifty-four thousand mornings, and nobody had ever come to relieve it. It had not known that it was allowed to stop."],
+   "done": "You went in, and said it in person.",
    "par": 360
   },
   "lamps": {
@@ -2015,6 +2032,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Nine lamps lit, and the first hauler through. Onions. The keeper wrote it in the book."],
+   "done": "All nine beacons are lit. The lane is open.",
    "par": 330
   },
   "watch": {
@@ -2136,6 +2154,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "People came to sell the keeper for parts. They have gone away again. I have put its name on the duty list, between Ines and the cook."],
+   "done": "The keeper is safe, and nobody sold any of it.",
    "par": 480
   },
   "fall": {
@@ -2224,6 +2243,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We did what it asked. It thanked us. I have sat here for an hour, and I can not think of anything else to put down."],
+   "done": "It was asked for kindly, and it was done kindly.",
    "par": 400
   },
   "post": {
@@ -2317,6 +2337,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Lost property, recovered. The piano has no owner. The kettle has, and the note was uncalled for."],
+   "done": "The crates are back with the people who own them. That includes the piano.",
    "par": 120
   },
   "pudding": {
@@ -2392,6 +2413,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Tobin has lost a week of pudding. Morale is excellent, except for Tobin."],
+   "done": "You won the race, and with it the pudding.",
    "par": 190
   },
   "marigold": {
@@ -2500,6 +2522,7 @@
    ],
    "hushed": true,
    "log": ["Captain Adeyemi", "We found the Marigold. We found out what happened to Marek as well. Ines sat with me until late. We did not say much. It was enough."],
+   "done": "You found the Marigold, and brought its last page home to Ines.",
    "par": 170
   },
   "toby": {
@@ -2621,6 +2644,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Eight cousins, one tug, and one cake. I have asked for the red button to be covered."],
+   "done": "Tobin's family and friends are safe, and so is Toby.",
    "par": 200
   },
   "debt": {
@@ -2741,6 +2765,7 @@
    ],
    "hushed": true,
    "log": ["Captain Adeyemi", "Wick gave back a bell. I have seen medals given out with less courage."],
+   "done": "Sefa has her bell back.",
    "par": 240
   },
   "patience": {
@@ -2861,6 +2886,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The Long Patience is out of the storm. Sefa kissed the hull. She has a cold mouth now, and she says that it was worth it."],
+   "done": "The Long Patience is home after all these years.",
    "par": 220
   },
   "lesson": {
@@ -2968,6 +2994,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Rook gave my pilot eight out of ten. I asked what I would get. There was a long pause."],
+   "done": "You passed Rook's lesson, and nobody gets a ten.",
    "par": 120
   },
   "kettles": {
@@ -3059,6 +3086,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Three haulers fetched out of a storm, with everybody's kettles aboard. Also a cat, who would like it known that he was never worried."],
+   "done": "Everybody's kettles came through the storm. So did the cat.",
    "par": 300
   },
   "landing": {
@@ -3179,6 +3207,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The first shuttle has landed. A child lay down on the grass and would not get up again. I went and lay down for a bit myself."],
+   "done": "The canyon has a runway, and people have stood on the ground.",
    "par": 230
   },
   "flypast": {
@@ -3270,6 +3299,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The wall is finished. The wings are the right way up. Tobin still has two heads. He has asked for a print."],
+   "done": "The school has seen your ship properly, and the wall is being painted again.",
    "par": 150
   },
   "knock": {
@@ -3389,6 +3419,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "There was a light where there should not be one. It was knocking. The people who came to put it out were wearing uniforms, and that is what worries me."],
+   "done": "You found out who was knocking, and who did not want the door answered.",
    "par": 240
   },
   "courier": {
@@ -3484,6 +3515,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We have a guest called Pell, who came to bring medicine for a fever that ended a hundred and fifty years ago. Pell has not stopped talking. I like it."],
+   "done": "Pell and one small box of medicine are safe aboard.",
    "par": 170
   },
   "papers": {
@@ -3609,6 +3641,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "We read their files. A letter came to say that everybody was well, and it was stamped, and put in a drawer. I know that drawer. I had one."],
+   "done": "You brought home the papers that shut the door.",
    "par": 200
   },
   "proof": {
@@ -3718,6 +3751,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "One loaf of bread, still warm, taken past forty ships. It is the best evidence that anybody has ever produced."],
+   "done": "The proof is on its way: one warm loaf, among other things.",
    "par": 180
   },
   "cordon": {
@@ -3981,6 +4015,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "They came to break the ring. We stood in front of it. Then they needed help, and we stopped standing, and went and got them."],
+   "done": "The ring still stands, and it is still open.",
    "par": 380
   },
   "neighbours": {
@@ -4166,6 +4201,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "Every pod is in. The Commodore is in my mess with a cup of something that Tobin calls tea. She has not complained. That is how I know that she is brave."],
+   "done": "They were pulled out of the cold, and given tea.",
    "par": 250
   },
   "across": {
@@ -4346,6 +4382,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We went through. There were lamps along the far side, put out for visitors, a hundred and fifty years ago. Lark One lit them. We said sorry that we were late."],
+   "done": "You flew through the ring, and lit the way for everybody after you.",
    "par": 400
   },
   "coat": {
@@ -4464,6 +4501,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "There is a hook for a coat in the little house on the ring, and a letter for whoever comes next. Ines has read it to the right person."],
+   "done": "The little house is safe, and the light is on.",
    "par": 170
   },
   "firstpost": {
@@ -4612,6 +4650,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Four million letters. Some of them have cake in. We have started a rota. I have a boy of six who would like to know if we have dogs."],
+   "done": "A hundred and fifty years of post has started to arrive.",
    "par": 220
   },
   "friendly": {
@@ -4693,6 +4732,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The Commodore flew herself today. She lost, and I have never heard anybody so happy about it. We have her biscuits."],
+   "done": "You beat the Cordon's best, and nobody was hurt. There were biscuits.",
    "par": 200
   },
   "slalom": {
@@ -4774,6 +4814,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Lark One holds the record on the far side. I understand that there is a cousin who is not taking it well."],
+   "done": "You won a race that nobody from outside had ever flown.",
    "par": 210
   },
   "cold": {
@@ -4896,6 +4937,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Four gunners in bed with a cold, and one very good stand-in. They have asked if they may stay ill."],
+   "done": "You minded the guns, and the gun room could stay in bed.",
    "par": 240
   },
   "garden": {
@@ -4987,6 +5029,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The Reef is clear of mines. The haulers have sent a cake. It was a very good cake."],
+   "done": "There is a clear lane through the mines. The Reef is open again.",
    "par": 190
   },
   "shy": {
@@ -5140,6 +5183,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "I saw something above the ice tonight. I am not going to describe it. I would only get it wrong."],
+   "done": "Something large and shy is safely back with its own.",
    "par": 330
   },
   "sunburn": {
@@ -5239,6 +5283,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The survey crew are back, a little pink on one side. So is Tobin. I have ordered him to turn round more often."],
+   "done": "The survey crew is safe aboard, and the station held.",
    "par": 240
   },
   "parasol": {
@@ -5339,6 +5384,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We held an umbrella over four haulers of ice, and now it is raining in a garden that has never had rain. I did not have that on my list for today."],
+   "done": "The ice got to the gardens.",
    "par": 200
   },
   "tea": {
@@ -5476,6 +5522,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Two old friends had tea together, after forty-two years. I am not going to write down what they said. It was mostly blue."],
+   "done": "You brought two old friends some very good news.",
    "par": 210
   },
   "vigil": {
@@ -5589,6 +5636,7 @@
    ],
    "hushed": true,
    "log": ["Captain Adeyemi", "We sat up all night with a lamp. Something came and put it out, as gently as you would for a child who is asleep."],
+   "done": "Beacon Four is lit, and somebody saw who put it out.",
    "par": 190
   },
   "bait": {
@@ -5709,6 +5757,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Lark One flew a very bright light through a minefield, with twenty-five machines behind it. I had my eyes shut. Please do not tell the crew."],
+   "done": "You led the machines away from everybody else.",
    "par": 170
   },
   "market": {
@@ -5864,6 +5913,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Sixty small ships, one market, and not one stall lost. I bought a spoon. Everybody bought a spoon. We have a great many spoons."],
+   "done": "The market is still open. Not one stall was lost.",
    "par": 260
   },
   "supper": {
@@ -5983,6 +6033,7 @@
    ],
    "hushed": true,
    "log": ["Captain Adeyemi", "I went to Hollow Station and said what I should have said nineteen years ago. They gave me soup. I had not planned for soup."],
+   "done": "The captain got to Hollow Station, and stayed for supper.",
    "par": 190
   },
   "kindling": {
@@ -6115,6 +6166,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We hung up every lamp in the Reach, and it stopped for each of them. Eleven hours. I have never been so glad of a kitchen light."],
+   "done": "The lamps bought everybody eleven hours.",
    "par": 230
   },
   "weather": {
@@ -6242,6 +6294,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "There is a town on top of a storm, held up by five bags of gas and good manners. Something under it takes the boats, and tucks the people in. I should like to meet it."],
+   "done": "Perch has its washing back.",
    "par": 210
   },
   "helping": {
@@ -6383,6 +6436,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "It came up to look at us. It had been following the sound of the pumps. It thought that somebody small was calling."],
+   "done": "Halla's harvesters are safe, and you met what was singing back.",
    "par": 190
   },
   "button": {
@@ -6555,6 +6609,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Juniper Vale has a cat and forty-four blues, and she was right about everything. The little ones think that our lamps are their mothers."],
+   "done": "The little ones have been counted, and they are safe.",
    "par": 300
   },
   "small": {
@@ -6738,6 +6793,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "One little one is home. It had been sitting beside a lamp for a month, waiting for it to answer. Thirty-eight to go."],
+   "done": "One very large little one is home.",
    "par": 340
   },
   "crates": {
@@ -6892,6 +6948,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "Two hundred crates of thunder, and one tired mayor. I have met wicked people. They sleep much better than that."],
+   "done": "You found out what is in the crates.",
    "par": 210
   },
   "thunder": {
@@ -7079,6 +7136,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We stopped all of them but one. One is a very small number, until you hear it go off."],
+   "done": "The thunder barge is stopped, but one crate got past.",
    "par": 290
   },
   "hand": {
@@ -7381,6 +7439,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "The town was sinking, and something put its back underneath. All of them did. I have no word for it. I have asked Juniper. She is thinking."],
+   "done": "Perch is still in the sky, and everybody who fell was caught.",
    "par": 300
   },
   "goodnight": {
@@ -7643,6 +7702,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We turned every lamp off tonight, on purpose. I have never seen so many stars, and not one of them was ours."],
+   "done": "The lamps are out, and they found their way home.",
    "par": 220
   },
   "trousers": {
@@ -7726,6 +7786,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The mayor's trousers have been recovered. I did not think that I would ever write that sentence. I have underlined it."],
+   "done": "The mayor has the trousers back, with only one hole.",
    "par": 160
   },
   "regatta": {
@@ -7820,6 +7881,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We have won a pie. I have been in the service for thirty years, and nobody has ever won us a pie before."],
+   "done": "You won the pie. It is plum.",
    "par": 200
   },
   "compass": {
@@ -7929,6 +7991,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The cat went up in a balloon, and came down again. He has filed no report."],
+   "done": "Compass the cat is home, and pretending that nothing happened.",
    "par": 150
   },
   "shelf": {
@@ -8094,6 +8157,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "She has kept the lost boats, all four of them, washed and in a ring. We left the spoon. It seemed to be the right shelf for it."],
+   "done": "You found the four lost boats, and left the spoon where it belongs.",
    "par": 170
   },
   "hum": {
@@ -8203,6 +8267,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The hum on the radio is a person. She has been saying the same sentence for a hundred and fifty years. It is: hold on, we are coming."],
+   "done": "It was not a hum. It was a person, and somebody has heard them now.",
    "par": 170
   },
   "nine": {
@@ -8309,6 +8374,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "We answered her. She thinks that it has been nine days. The first thing that she asked was, how are the children?"],
+   "done": "Somebody has answered, after a hundred and fifty years.",
    "par": 170
   },
   "nets": {
@@ -8419,6 +8485,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "I asked before I hung a chain in somebody's river. It took ten minutes, and it saved us a war. I must remember to always ask."],
+   "done": "Moss will let us hang a chain in the river.",
    "par": 185
   },
   "chain": {
@@ -8580,6 +8647,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Nine hundred miles of chain, borrowed from everybody, and it is holding. There is a man with a small hammer who would like to sell it. No."],
+   "done": "The haulers delivered every link, and the chain is holding.",
    "par": 210
   },
   "down": {
@@ -8788,6 +8856,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "Lark One was gone for a few minutes. It was five months. Ines did not leave the radio. I brought her tea, and we did not talk about it."],
+   "done": "The chain is hooked to the Evensong, and you came back up.",
    "par": 200
   },
   "hammer": {
@@ -8957,6 +9026,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The man with the hammer has withdrawn. Moss had some words for him. I have written them on a separate page."],
+   "done": "The chain held. The hammer did not.",
    "par": 450
   },
   "upstream": {
@@ -9147,6 +9217,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The chain broke. So the gleaners opened every net that they ever made, and the river turned round. Forty people. I counted them, and then Sefa counted them."],
+   "done": "You brought the people of the Evensong up out of the dark.",
    "par": 235
   },
   "evening": {
@@ -9354,6 +9425,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The Evensong is home. She was a hundred and fifty years late, and she was right on time. The doctor knew what to say to the lamp. Nobody had told her."],
+   "done": "The Evensong's people have come home.",
    "par": 245
   },
   "lost": {
@@ -9472,6 +9544,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Moss sends back things that people have lost. Tobin got his sandwich. I have advised him about the sandwich."],
+   "done": "The lost things are on their way back to their owners.",
    "par": 210
   },
   "birthday": {
@@ -9546,6 +9619,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Wim is a hundred and sixty. He was sick twice, and he says that it was the best one so far."],
+   "done": "Wim got the wish. Twice, once backwards.",
    "par": 165
   },
   "sister": {
@@ -9636,6 +9710,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "There was a letter for every first of May. The key is under the pot. I had to go and stand in the corridor for a while."],
+   "done": "You found the house in the canyon, and the key was under the pot.",
    "par": 135
   },
   "bees": {
@@ -9729,6 +9804,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "One used drone carrier, broken up for parts. One used drone, asleep in the fruit bowl. I am told that his name is Biscuit."],
+   "done": "The haulers got clear, and the bees have calmed down.",
    "par": 420
   },
   "longgun": {
@@ -9827,6 +9903,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "A very old gun woke up, and it has been put to sleep. Rook is going to grow tomatoes with it. I have asked for a jar of the chutney."],
+   "done": "The long gun is quiet. It is going to hold up tomatoes.",
    "par": 480
   },
   "dimmer": {
@@ -9963,6 +10040,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The lamps are fading, and there was a bird asleep on one of them. It left a leaf behind. I had forgotten the smell. I was six."],
+   "done": "You followed the bird, and brought back the first clue.",
    "par": 260
   },
   "orchard": {
@@ -10091,6 +10169,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "I can not describe it, so I have asked Tobin to. He said: big trees. It turns out that he can not describe it either."],
+   "done": "You found the place where the lamps come from.",
    "par": 210
   },
   "fledgling": {
@@ -10232,6 +10311,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Something fell out of a nest, and Lark One walked it home. It bites. Its mother does not, so far."],
+   "done": "The little one is back in its nest.",
    "par": 280
   },
   "heart": {
@@ -10374,6 +10454,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "Our rings were never built. They are slices of a branch. All this time, we have been flying about inside a tree, and nobody ever thought to say thank you to it."],
+   "done": "You found the message in the oldest tree.",
    "par": 310
   },
   "water": {
@@ -10508,6 +10589,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We watered a tree today. Every hauler in the Reach carried a bucket. It got worse. I would do it again."],
+   "done": "The water got to the trees.",
    "par": 180
   },
   "sawmill": {
@@ -10671,6 +10753,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Wick opened three cages, and took nothing. I have seen that hand steady before, but never that light."],
+   "done": "The cages are open, and the birds are out.",
    "par": 210
   },
   "october": {
@@ -10813,6 +10896,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "I ordered everybody to go to the person whom they would want to be with. Then Sefa looked out of the window, and laughed. It is only October."],
+   "done": "You chose which side of the door to be on.",
    "par": 230
   },
   "everybody": {
@@ -11154,6 +11238,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "They all came. I had a list ready of the ones who might. I have torn it up. I never want to make another list."],
+   "done": "The Orchard held until the seeds let go.",
    "par": 480
   },
   "planting": {
@@ -11303,6 +11388,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "It is planted. The road is dark, and everybody is asleep, and I have the first watch. There is nothing to report. It is wonderful."],
+   "done": "One seed is in the ground.",
    "par": 170
   },
   "egg": {
@@ -11390,6 +11476,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Tobin is a mother. I have looked in the regulations. There is nothing against it."],
+   "done": "The egg was caught, and nothing was broken.",
    "par": 140
   },
   "stuck": {
@@ -11473,6 +11560,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "There was a leaf on my window. It has been removed. There is now a caterpillar. I have called him Lieutenant."],
+   "done": "The captain can see out again.",
    "par": 140
   },
   "names": {
@@ -11569,6 +11657,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Eleven names on a tree, and now there are sixteen. Mine is quite low down. I was told that I had to stand up straight."],
+   "done": "You read the names on the oldest tree.",
    "par": 120
   },
   "oldwing": {
@@ -11696,6 +11785,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Wick went out to meet four old friends, and brought back a blanket with a hole in it. I have asked the laundry not to mend it."],
+   "done": "Wick's old wing came round, and stayed for cake.",
    "par": 230
   },
   "answer": {
@@ -11814,6 +11904,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "A letter came for us, with an engine tied to it. We caught it in the end. It said hello."],
+   "done": "Wick's letter was caught, and Wick was seen safely off.",
    "par": 210
   },
   "firstwarm": {
@@ -11924,6 +12015,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "I listened in while they started the new heart. One hour of dark, and then four thousand people all said the same word. It was: oh."],
+   "done": "Hollow Station is warm tonight.",
    "par": 210
   },
   "latecore": {
@@ -12050,6 +12142,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "I have lost an important letter. I have looked in all of the places where I did not put it."],
+   "done": "The core has been fitted. Hollow Station is warm, eleven days late.",
    "par": 180
   },
   "volunteers": {
@@ -12165,6 +12258,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Nineteen boats came to help. One of them was a bakery. I shall never plan for anything ever again without a bakery."],
+   "done": "The volunteers came through the storm, and so did the bakery.",
    "par": 210
   },
   "quietword": {
@@ -12279,6 +12373,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Sefa worked it out by herself, of course. The next time I have a secret, I shall simply go and ask her what it is."],
+   "done": "Sefa is safely home, and will not say a word.",
    "par": 170
   },
   "resign": {
@@ -12390,6 +12485,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Aune has given up her sword and taken up counting letters. She says that the letters are better company."],
+   "done": "You copied the orders, and the Commodore has a new job.",
    "par": 340
   },
   "turncoats": {
@@ -12509,6 +12605,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Fifty ships for dinner. I went down and told the kitchen myself. They have asked me not to do that again."],
+   "done": "The crews are out of the ice, and on their way home.",
    "par": 480
   },
   "sightseers": {
@@ -12626,6 +12723,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The whole town went down to look, and nobody screamed. One sandwich was lost in action."],
+   "done": "The trippers saw them, and everybody was home for tea.",
    "par": 240
   },
   "mayorboat": {
@@ -12739,6 +12837,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The mayor of Perch has been reading the minutes to an animal the size of a street. I am told that attendance is up."],
+   "done": "The mayor is home, and nobody will mention it.",
    "par": 240
   },
   "piano": {
@@ -12875,6 +12974,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "They brought up a piano today. I left my door open all evening. I had forgotten that I knew the words."],
+   "done": "One very old lady has her piano back.",
    "par": 230
   },
   "berth": {
@@ -13026,6 +13126,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The Evensong is in. She missed the wall by one arm. I have asked whose arm, for the record."],
+   "done": "The Evensong is in, about one arm from the wall.",
    "par": 240
   },
   "blankets": {
@@ -13133,6 +13234,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We have wrapped a wood in blankets. I have written that sentence down exactly as it happened."],
+   "done": "The young trees are wrapped up warm.",
    "par": 210
   },
   "rumour": {
@@ -13258,6 +13360,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "I kept something from the lane, and Tobin let it out. One of us was in the wrong, and it was not the one who usually is."],
+   "done": "Everybody has now heard it from the captain.",
    "par": 220
   },
   "dayoff": {
@@ -13379,6 +13482,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Rook is going to fly with us now and then. I have hung a cup for them on the hook next to mine. Twenty years ago, I would have had to report myself for that."],
+   "done": "Rook had a day off.",
    "par": 220
   },
   "holiday": {
@@ -13505,6 +13609,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Linnet has seen a river, and would not come in for supper until she had seen where it went. We were quite late for supper."],
+   "done": "Linnet has seen the sea, or near enough.",
    "par": 180
   },
   "moved": {
@@ -13637,6 +13742,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Tobin counted the new lamps, and there was one too many. It was as long as a town, and it asked us where we had put the stars."],
+   "done": "You found out that one of the lamps is somebody's home.",
    "par": 166
   },
   "icehome": {
@@ -13785,6 +13891,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We sent three hundred and twelve people out for water, nine hundred years ago, and then we forgot. They did not. I do not know what one says. I have asked the cook to make a cake."],
+   "done": "The machines are off the ice, and you have met the people inside.",
    "par": 255
   },
   "thaw": {
@@ -13900,6 +14007,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "A street fell off, and Lark One caught it. Everybody is well. Tobin has a scarf."],
+   "done": "You caught the people of Lantern Street, and the crack is mended.",
    "par": 178
   },
   "shed": {
@@ -14067,6 +14175,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "The Commodore showed us a thing that she signed for when she was twenty-six. I have been back through my own papers since. It took all night."],
+   "done": "You found out what the Commodore signed for.",
    "par": 259
   },
   "stand": {
@@ -14205,6 +14314,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Tonight we were all stars. I held up my reading lamp for five hours. I would not have changed places with anybody."],
+   "done": "Every ship stood where its lamp was, and the ice turned.",
    "par": 182
   },
   "teach": {
@@ -14343,6 +14453,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "There is a star called Tuesday, and there is one called Fish. I have put them in the official record, in ink."],
+   "done": "Ember knows the new sky, and most of its names.",
    "par": 164
   },
   "shoulder": {
@@ -14515,6 +14626,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Everything with an engine put its nose against a mountain and pushed. It moved. I would like to say that I was not surprised."],
+   "done": "You all pushed, and the mountain turned.",
    "par": 242
   },
   "doorstop": {
@@ -14624,6 +14736,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "It was told to stop anything large, and nobody ever told it anything else. We stopped it. Aune stood at the window until it was quite dark."],
+   "done": "The Doorstop is broken, and the people in the ice are safe.",
    "par": 218
   },
   "rain": {
@@ -14753,6 +14866,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "It rained. I went and stood in it. I have nothing to add."],
+   "done": "It has been delivered, nine hundred years on.",
    "par": 186
   },
   "snowball": {
@@ -14843,6 +14957,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "I do have a very good arm."],
+   "done": "The snow fort held.",
    "par": 157
   },
   "letters9": {
@@ -14938,6 +15053,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Pell has begun knocking on doors. Pell has done forty. Pell has been given tea forty times."],
+   "done": "Nine hundred years of post has been caught, and will be delivered.",
    "par": 133
   },
   "verse": {
@@ -15065,6 +15181,7 @@
    ],
    "log": ["Captain Adeyemi", "Ines read us a song. I have had it painted over the door of the mess. The painter had to stop twice."],
    "at": [2.42, -1.6, 0.7],
+   "done": "The second verse has been heard at last.",
    "par": 166
   },
   "licence": {
@@ -15206,6 +15323,7 @@
    ],
    "log": ["Captain Adeyemi", "Tobin has a licence. He has shown it to me nine times. I have asked to see it again, because it is that sort of a day."],
    "at": [-3.08, -0.4, 0.5],
+   "done": "Tobin has a licence.",
    "par": 223
   },
   "vault": {
@@ -15373,6 +15491,7 @@
    ],
    "log": ["Captain Adeyemi", "I have signed a form that gives a member of my crew permission to rob somebody. I looked for the box where I should object, and there was not one."],
    "at": [1.54, 0.6, 0.9],
+   "done": "The shelves are empty, and the things are going home.",
    "par": 211
   },
   "sisters": {
@@ -15524,6 +15643,7 @@
    ],
    "log": ["Captain Adeyemi", "Two hauler captains are shouting at each other in my kitchen. I am told that this is what happiness sounds like."],
    "at": [-0.88, 2.4, 0.5],
+   "done": "Dit and what is left of the Short Fuse are safe, and there are eggs.",
    "par": 247
   },
   "leftbehind": {
@@ -15674,6 +15794,7 @@
    ],
    "log": ["Captain Adeyemi", "Rook read out the list this morning. At the end of it, somebody said: here."],
    "at": [-1.1, 1.4, 0.9],
+   "done": "You found the one who was missing.",
    "par": 217
   },
   "first": {
@@ -15808,6 +15929,7 @@
    ],
    "log": ["Captain Adeyemi", "Linnet has asked me for a shed. I have asked how large. She said: how large are they?"],
    "at": [-1.76, 0.4, 0.9],
+   "done": "Linnet's new orchard is planted.",
    "par": 199
   }
  },

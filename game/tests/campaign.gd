@@ -88,6 +88,30 @@ func _init() -> void:
 	t.state.flown = 20
 	t.save(file)
 	check(Campaign.read(file).trust_levels().Tobin == 2, "an older save is not forgotten")
+	# a mission left halfway
+	var old := t.state.duplicate(true)
+	old.erase("place")
+	var w := FileAccess.open(file, FileAccess.WRITE)
+	w.store_string(JSON.stringify(old))
+	w.close()
+	check(Campaign.read(file).place().is_empty() and Campaign.read(file).state.flown == 20, "a save from before checkpoints were kept still opens")
+	t.keep_place("morning", 3, {kills = 5, time = 90.5, retries = 1, hurt = 12.0}, 88.0)
+	t.save(file)
+	var half := Campaign.read(file).place("morning")
+	check(half.step == 3 and str(half.stats.kills) == "5" and half.stats.time == 90.5 and half.hull == 88.0, "a checkpoint comes back as it was")
+	check(t.place("pods").is_empty(), "and only for its own mission")
+	for id: String in Campaign.story().missions:
+		var steps: Array = Campaign.mission(id).get("steps", [])
+		check(Campaign.mission(id).get("done", "") != "", id + " says what it achieved")
+		for i in range(1, steps.size()):
+			if steps[i].get("check", false):
+				t.state.done = [id]
+				t.keep_place(id, i, {}, 100.0)
+				if t.place(id).is_empty():
+					check(false, "%s can be picked up at step %d" % [id, i])
+	t.keep_place("pods", 1, {}, 100.0)
+	t.state.place.of = 999
+	check(t.place().is_empty(), "a mission that an update changed starts from its beginning")
 	for p: String in Campaign.story().wingmates:
 		check(Campaign.WHO.has(p), p + " has something of their own")
 	var all := Campaign.new()

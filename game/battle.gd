@@ -5,6 +5,7 @@ extends Node3D
 signal finished(won: bool)
 signal lost(why: String)
 signal asked(options: Array) # an upgrade to choose; answer with take()
+signal reached # a checkpoint
 signal _taken
 
 enum Stage {PATROL, SCOUTS, WAVE, BOMBERS, GUNSHIP, ACE, HOME}
@@ -265,6 +266,8 @@ func _run() -> void:
 			if one_stage:
 				break
 		stage = (stage + 1) as Stage
+		if not over and stage <= Stage.HOME:
+			reached.emit()
 	if over: # left from the pause menu in the meantime
 		return
 	over = true
@@ -749,6 +752,25 @@ func guests_flying() -> Array[Ship]:
 	return found
 
 ## What the pause menu calls this part of the mission.
+## What the flight has achieved so far, for its last page. Flying the same part again counts once.
+## of 0: just the number. of -1: one thing that is safe.
+func gain(what: String, got: int, of := 0) -> void:
+	if not stats.has("gains"):
+		stats.gains = {}
+	stats.gains[str(sortie.at if sortie else int(stage))] = [what, got, of]
+
+## [what, how much] for every kind of thing, parts of the same kind added up.
+static func gains(s: Dictionary) -> Array:
+	var sums := {}
+	for g: Array in s.get("gains", {}).values():
+		var was: Array = sums.get(g[0], [0, 0])
+		sums[g[0]] = [was[0] + int(g[1]), was[1] + int(g[2])]
+	var out := []
+	for what: String in sums:
+		var n: Array = sums[what]
+		out.append([what, "Safe" if n[1] < 0 else "%d of %d" % n if n[1] > 0 else str(n[0])])
+	return out
+
 func stage_name() -> String:
 	if stats.has("wave"):
 		return "Wave %d" % stats.wave

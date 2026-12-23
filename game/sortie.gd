@@ -61,6 +61,17 @@ func checkpoint() -> int:
 			return i
 	return 0
 
+## Which part of the mission begins at this step, and how many parts there are.
+static func part(steps: Array, step: int) -> Array:
+	var n := 1
+	var all := 1
+	for i in range(1, steps.size()):
+		if steps[i].get("check", false):
+			all += 1
+			if i <= step:
+				n += 1
+	return [n, all]
+
 ## Called before anything moves.
 func prepare() -> void:
 	plan = plan.duplicate(true)
@@ -126,6 +137,8 @@ func fly() -> void:
 	while at < plan.steps.size() and not battle.over:
 		var s: Dictionary = plan.steps[at]
 		if campaign == null or campaign.allows(s.get("if", [])):
+			if at > 0 and s.get("check", false):
+				battle.reached.emit()
 			await _step(s)
 		at += 1
 
@@ -549,6 +562,9 @@ func _escort(e: Dictionary) -> void:
 		if battle.guests_flying().filter(func(g: Ship) -> bool: return g.title == kind).is_empty():
 			break
 	battle.guests.assign(battle.guests.filter(func(g: Variant) -> bool: return is_instance_valid(g) and g.title != kind))
+	if not battle.over:
+		var who := String(e.get("label", "Hauler"))
+		battle.gain(who if count == 1 else who + "s brought through", home, -1 if count == 1 else count)
 
 ## The same place, moved up until a wide ship fits past the rocks there.
 func _clear_of_rocks(p: Vector3) -> Vector3:
@@ -615,6 +631,7 @@ func _rescue(r: Dictionary) -> void:
 		if pods.size() - lost < int(r.get("keep", 1)):
 			battle._fail("The pods ran out of air")
 	battle.stats.saved = int(battle.stats.get("saved", 0)) + got
+	battle.gain("Pods brought in", got, pods.size())
 
 ## Watching eyes along a path. Speed and closeness make noise; too much of it and the alarm goes.
 func _sneak(s: Dictionary) -> void:
@@ -736,6 +753,8 @@ func _lamps(s: Dictionary) -> void:
 			Sound.play("beacon", -3.0, 0.8 + i * 0.06)
 		if i < lines.size():
 			battle.tell(lines[i][0], lines[i][1])
+	if String(s.get("goal", "")).to_lower().contains("lamp") or String(s.get("goal", "")).begins_with("Light"): # some lamps are nets, or pumps
+		battle.gain("Lamps put out" if out else "Lamps lit", path.size())
 
 func _big_lamp(at_: Vector3) -> Node3D:
 	var lamp := _lamp(at_, Color(1.0, 0.66, 0.3), 9.0)

@@ -225,6 +225,8 @@ func _ready() -> void:
 					for i in 20:
 						await get_tree().process_frame
 					m.battle.stats.time = 90.0
+					if words[0] == "won":
+						m.battle.stats.merge({kills = 11, shots = 90, hits = 51, gains = {"3": ["Pods brought in", 7, 8], "6": ["Haulers brought through", 3, 4], "9": ["Lamps lit", 6, 0]}}, true)
 					m._won(true)
 			"new": 
 				m.campaign = Campaign.new()
@@ -234,6 +236,30 @@ func _ready() -> void:
 				m.map()
 				await get_tree().process_frame
 				m.brief_mission("pods")
+			"halfway", "paused": # a mission with a checkpoint, on the title, its briefing and its pause menu: halfway-title, halfway-brief, paused
+				c.finish("haulers")
+				var steps: Array = Campaign.mission("pods").steps
+				for i in range(1, steps.size()):
+					if steps[i].get("check", false):
+						c.keep_place("pods", i, {kills = 3}, 90.0)
+				c.save()
+				if words[0] == "paused":
+					m._robot = false
+					m.carry_on("pods")
+					for i in 20:
+						await get_tree().process_frame
+					m.battle.reached.emit()
+					if words.size() > 1: # paused-hud
+						for i in 6:
+							await get_tree().process_frame
+					else:
+						m.pause()
+				elif words[1] == "title":
+					m.title()
+				else:
+					m.map()
+					await get_tree().process_frame
+					m.brief_mission("pods")
 			"ask":
 				c.finish("haulers")
 				c.finish("pods")

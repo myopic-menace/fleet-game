@@ -64,7 +64,7 @@ static func story() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
-		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = []}
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = [], place = {}}
 
 static func mission(id: String) -> Dictionary:
 	return story().missions[id]
@@ -384,6 +384,24 @@ static func read(path := PATH) -> Campaign:
 			return c
 	return null
 
+## Remembers the last checkpoint of the mission being flown, so that it survives the game being closed.
+func keep_place(id: String, step: int, stats: Dictionary, hull: float) -> void:
+	state.place = {id = id, step = step, of = mission(id).get("steps", []).size(), stats = stats.duplicate(true), hull = hull}
+
+## The place kept in this mission, or in any. Empty when there is none, or when an update changed the mission.
+func place(id := "") -> Dictionary:
+	var p: Dictionary = state.place
+	if p.is_empty() or (id != "" and p.id != id) or not story().missions.has(p.id):
+		return {}
+	var steps: Array = mission(p.id).get("steps", [])
+	if int(p.of) != steps.size() or (not steps.is_empty() and not steps[int(p.step)].get("check", false)):
+		return {}
+	return p if p.id in state.done or p.id in open() else {}
+
+func drop_place(id: String) -> void:
+	if state.place.get("id", "") == id:
+		state.place = {}
+
 ## Numbers come back from the file with decimals, and an update may have dropped a mission or a ship.
 func _tidy() -> void:
 	for k in ["format", "parts", "flown", "round"]:
@@ -391,6 +409,12 @@ func _tidy() -> void:
 	if state.trust.is_empty() and state.flown > 0: # from before trust was counted
 		for p: String in state.people:
 			state.trust[p] = mini(state.flown / 2, 10)
+	if not state.place.is_empty():
+		var p: Dictionary = state.place
+		p.step = int(p.step)
+		for k: String in p.stats:
+			if p.stats[k] is float and not k in ["time", "hurt", "course"]:
+				p.stats[k] = int(p.stats[k])
 	for box in [state.levels, state.healing, state.trust]:
 		for k in box:
 			box[k] = int(box[k])

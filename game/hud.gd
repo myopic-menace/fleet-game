@@ -17,6 +17,7 @@ var _hints_shown := {}
 var _t := 0.0
 var card := ""
 var card_note := ""
+var _told := 0.0 # seconds left of the word about the checkpoint
 var _goal := ""
 var _shown_points := 0.0
 var _glass := []
@@ -38,6 +39,7 @@ static func face(weight: int) -> Font:
 
 func _process(dt: float) -> void:
 	_t += dt
+	_told -= dt
 	var k: float = Settings.data.words
 	if scale.x != k or not (size * k).is_equal_approx(get_viewport_rect().size): # everything grows together
 		set_anchors_preset(PRESET_TOP_LEFT)
@@ -127,8 +129,13 @@ func _draw() -> void:
 		var y := s.y * 0.66
 		draw_style_box(_pill(0.62 * a), Rect2(mid.x - w * 0.5, y - 27, w, 40))
 		text(Vector2(mid.x, y), hint, 21, Color(INK, a), HORIZONTAL_ALIGNMENT_CENTER)
+	if _told > 0.0:
+		text(Vector2(34, 44), "Checkpoint saved", 20, Color(GOLD, minf(_told, 1.0)))
 	if battle.stray_time > 0.0:
 		text(Vector2(mid.x, s.y * 0.3), "Too far out. Turning you back", 24, FOE, HORIZONTAL_ALIGNMENT_CENTER, bold)
+
+func checkpoint() -> void:
+	_told = 4.0
 
 ## The name of the mission, for its first few seconds.
 func _card(s: Vector2) -> void:
