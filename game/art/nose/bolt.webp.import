@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6e7xu83qycaq"
-path="res://.godot/imported/bolt.webp-248bbe400062ae9c44a370c7c2b7365f.ctex"
+path.bptc="res://.godot/imported/bolt.webp-248bbe400062ae9c44a370c7c2b7365f.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/nose/bolt.webp"
-dest_files=["res://.godot/imported/bolt.webp-248bbe400062ae9c44a370c7c2b7365f.ctex"]
+dest_files=["res://.godot/imported/bolt.webp-248bbe400062ae9c44a370c7c2b7365f.bptc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.9
 compress/uastc_level=0

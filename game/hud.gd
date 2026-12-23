@@ -67,6 +67,7 @@ func _teach() -> void:
 	var step := battle.sortie.task() if story else ""
 	var tips := [
 		["sneak", "Fly slowly, and hold your fire: the faster you go, the louder you are", step == "sneak"],
+		["hush", "Stay out of the red beams, and fly slowly when a watcher is close. A lamp in the hold shines", battle.mode.get("id", "") == "hush"],
 		["rescue", "Fly close to a pod to take it aboard. The marker shows the one with the least air", step == "rescue"],
 		["scan", "Come close to the light, slow down, and keep it in front of you", step == "scan"],
 		["escort", "Stay near them, and stop the ones that are shooting at them first", step == "escort"],

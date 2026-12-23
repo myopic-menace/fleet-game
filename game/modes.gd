@@ -13,6 +13,7 @@ const KINDS := {
 	"guns": {name = "The gunner's chair", what = "Leave the ship at home and man the carrier's own guns. Four of them, and waves that never end.", place = true},
 	"wander": {name = "Just fly", what = "No enemies and no clock. Somebody hid old tins all over the Reach, a long time ago. See what you find.", place = true},
 	"pods": {name = "Out of air", what = "Lifeboats all round, and one ship to fetch them. A full hold is worth more, but nobody is safe until they are home.", place = true},
+	"hush": {name = "Softly, softly", what = "The raiders took our lamps, and hung them where their watchers can see. Fetch them back without waking anybody.", place = true},
 	"hare": {name = "Keep up", what = "Tobin has built a practice drone, and nobody has ever kept up with her. No guns. Only flying.", place = true},
 	"ladder": {name = "The ladder", what = "Ten pilots, ten names on a wall, and yours at the bottom. One at a time, two darts each.", place = false},
 	"race": {name = "Ring races", what = "A course in every place you know, against the clock, and against the ghost of your best run.", place = true},
@@ -34,11 +35,12 @@ const GIANT_NOTES := {"gunship": "Four shield posts and a lot of guns", "hive": 
 const HUNT_PAR := {"gunship": [300.0, 210.0, 150.0], "hive": [330.0, 230.0, 165.0], "needle": [330.0, 230.0, 165.0], "mill": [330.0, 230.0, 165.0], "doorstop": [330.0, 230.0, 165.0], "all": [340.0, 245.0, 180.0]} # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
 const HARE_PAR := [15.0, 32.0, 55.0] # rings
+const HUSH_PAR := [8.0, 18.0, 32.0]
 const PODS_PAR := [12.0, 24.0, 40.0]
 const GUNS_PAR := [5.0, 9.0, 14.0]
 const LADDER_PAR := [1.0e9, 110.0, 45.0] # how much you may be hurt
 const RACE_PAR := [1.6, 1.35, 1.15] # times the pace of a tidy lap
-const SHIP_KEYS := {"swift": "Win any medal in a ring race", "anvil": "Reach wave 8 in the last stand", "hush": "Finish the patrol of the day", "heron": "Win any medal on the long way home", "comet": "Win a gold medal in the giant hunt"}
+const SHIP_KEYS := {"swift": "Win any medal in a ring race", "anvil": "Reach wave 8 in the last stand", "hush": "Finish the patrol of the day", "heron": "Win any medal on the long way home", "comet": "Win a gold medal in the giant hunt", "goose": "Win a silver medal in Softly, softly"}
 
 ## Picked up on the way. They add up, and last until the run or the stand is over.
 const BOONS := {
@@ -151,6 +153,8 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 			p.steps = [{music = "battle", wait = 1.5, say = ["Captain Adeyemi", "Take the gunner's chair, Lark One. They are coming to us today."]}, {siege = {seed = rng.randi()}}]
 		"pods":
 			p.steps = [{wait = 1.0}, {pods_run = {seed = rng.randi()}}]
+		"hush":
+			p.steps = [{wait = 1.0}, {lamp_run = {seed = rng.randi()}}]
 		"hare":
 			p.steps = [{wait = 1.0}, {hare = {seed = rng.randi()}}]
 		"ladder":

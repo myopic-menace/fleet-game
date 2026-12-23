@@ -4,7 +4,7 @@ class_name Art
 
 const NOSES := {"bolt": "Bolt from the blue", "comet": "Happy comet", "koi": "Leaping koi", "lark": "Lark", "orbit": "Paper plane", "puffin": "Puffin", "watch": "Flying watch"}
 ## Where the picture sits on each ship: along the hull, height, how large, and how far down the side.
-const SPOTS := {"fighter": [-0.9, 0.0, 1.15, 0.2], "swift": [-1.2, 0.0, 1.0, 0.18], "anvil": [-5.2, 0.0, 1.5, 0.05], "hush": [-1.4, 0.1, 1.0, 0.12], "heron": [-2.4, 0.0, 1.35, 0.18], "comet": [-1.1, 0.0, 1.1, 0.16]}
+const SPOTS := {"fighter": [-0.9, 0.0, 1.15, 0.2], "swift": [-1.2, 0.0, 1.0, 0.18], "anvil": [-5.2, 0.0, 1.5, 0.05], "hush": [-1.4, 0.1, 1.0, 0.12], "heron": [-2.4, 0.0, 1.35, 0.18], "goose": [-0.4, 0.0, 1.5, 0.12], "comet": [-1.1, 0.0, 1.1, 0.16]}
 const LEAN := 0.42 # the hull slopes there, so it is painted a little from above
 ## Medals for the simulator: bronze, silver, gold.
 const METALS := ["", "wings", "star", "laurels"]

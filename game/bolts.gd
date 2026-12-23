@@ -28,15 +28,17 @@ func _ready() -> void:
 	material_override = m
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func shoot(by: Target, from: Vector3, dir: Vector3, damage: float, size := 1.0, gunner: Friend = null) -> void:
+func shoot(by: Target, from: Vector3, dir: Vector3, damage: float, size := 1.0, gunner: Friend = null, helper := false) -> void:
 	if _b.size() >= MAX:
 		return
 	var c := Color(0.12, 0.5, 1.0) if by.team == 0 else Color(1.0, 0.14, 0.03)
 	if gunner:
 		c = Color(1.0, 0.62, 0.08)
-	_b.append({at = from, dir = dir, left = LIFE, damage = damage, by = by, team = by.team, color = c, size = size, mine = by == battle.player, gunner = gunner})
+	_b.append({at = from, dir = dir, left = LIFE, damage = damage, by = by, team = by.team, color = c, size = size, mine = by == battle.player and not helper, gunner = gunner})
 	battle.fx.muzzle(from + dir * 1.5, c, size if by != battle.player or not battle.player.cockpit else 0.5)
-	if gunner:
+	if helper:
+		Sound.at("laser_far", from, -9.0, randf_range(1.5, 1.7))
+	elif gunner:
 		Sound.play("laser", -14.0, randf_range(1.25, 1.35))
 	elif by == battle.player:
 		battle.stats.shots += 1

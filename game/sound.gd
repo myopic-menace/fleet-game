@@ -1,7 +1,7 @@
 extends Node
 ## All sound: quick effects, sounds out in space, the engine, and music that changes with what is going on.
 
-const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "hammer", "zap"]
+const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "hammer", "zap", "honk"]
 ## Loudness of each piece of music. They are set so that all of them sound equally loud.
 const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "sea": -5.0, "well": -6.0, "rise": -5.0, "grand": -7.0,
 	"theme": -4.0, "tea": -3.0, "calm2": -6.0, "calm3": -6.5, "battle2": -5.3, "battle3": -5.1, "battle4": -7.0, "battle5": -6.2, "race2": -7.8, "deep2": -3.0, "grand2": -5.4, "grove": -5.8, "leaves": -5.4, "battle6": -4.5, "calm4": -6.6, "tea2": -5.8, "tail": -6.1}

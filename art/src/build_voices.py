@@ -94,6 +94,7 @@ def lines():
         for line in place['cards']:
             found[key(place['who'], line)] = (place['who'], line)
     walk(json.load(open(os.path.join(ROOT, 'game/rivals-SPOILERS.json'))))
+    walk(json.load(open(os.path.join(ROOT, 'game/sights-SPOILERS.json'))))
     for foe in json.load(open(os.path.join(ROOT, 'game/grudges-SPOILERS.json'))):
         for said in foe['says'].values():
             for line in said:

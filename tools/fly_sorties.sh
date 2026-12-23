@@ -7,7 +7,7 @@ ulimit -f 60000 # a broken script repeats its error every frame; stop before tha
 cd "$(dirname "$0")/.."
 export OUT=$(mktemp -d)
 export FLAGS=${FLAGS:-$(grep -o '"flags": "[a-z_]*"' game/story-SPOILERS.json | cut -d'"' -f4 | paste -sd,),fleet_plain,fleet_kettle,fleet_sorry,fleet_night} # as if every choice had been made, so that every line is tried
-IDS=("$@"); [ $# -gt 0 ] || mapfile -t IDS < <(python3 -c 'import json;[print(k) for k,m in json.load(open("game/story-SPOILERS.json"))["missions"].items() if "steps" in m]')
+IDS=("$@"); [ $# -gt 0 ] || mapfile -t IDS < <(python3 -c 'import json;[print(k) for k,m in sorted(json.load(open("game/story-SPOILERS.json"))["missions"].items(),key=lambda x:-x[1].get("par",0)) if "steps" in m]')
 if [ -n "${PART:-}" ]; then # PART=2/3 flies every third one, starting with the second
   IDS=($(printf '%s\n' "${IDS[@]}" | awk -v i="${PART%/*}" -v n="${PART#*/}" 'NR % n == i % n'))
 fi

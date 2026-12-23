@@ -29,7 +29,7 @@ extends Node
 ##   look name: the marker points at a beast or a piece of the scene while the step lasts
 ##   "out" beside lamps: they are burning already, and go out one by one
 ##   "waves" beside beacons or lamps: who turns up on the way, {when: seconds} each
-##   pods_run {seed}: lifeboats without end    hare {seed}: keep up with something quick    draw_race: put down rings of your own    siege {seed}: waves without end            course [points]: a race against the clock and a ghost
+##   pods_run {seed}: lifeboats without end    lamp_run {seed}: lamps to steal back    hare {seed}: keep up with something quick    draw_race: put down rings of your own    siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ##   play name: a way to play that only a few missions have. Each is a file in plays/, with what it needs written at its top
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
@@ -422,6 +422,7 @@ func _step(s: Dictionary) -> void:
 	elif s.has("skim"): await _skim(s)
 	elif s.has("gather"): await _gather(s.gather)
 	elif s.has("pods_run"): await _pods_run(s.pods_run)
+	elif s.has("lamp_run"): await _lamp_run(s.lamp_run)
 	elif s.has("hare"): await _hare(s.hare)
 	elif s.has("draw_race"): await _draw_race()
 	elif s.has("siege"): await _siege(s.siege)
@@ -895,6 +896,12 @@ func _hare(rules: Dictionary) -> void:
 	battle.add_child(r)
 	await r.fly(rules)
 
+func _lamp_run(rules: Dictionary) -> void:
+	var r := LampRun.new()
+	r.battle = battle
+	battle.add_child(r)
+	await r.fly(rules)
+
 func _pods_run(rules: Dictionary) -> void:
 	var r := PodRun.new()
 	r.battle = battle
@@ -1092,7 +1099,7 @@ func _wander() -> void:
 	battle.add_child(w)
 	while not battle.over:
 		await _tick()
-		if battle.robot and w._tins.is_empty():
+		if battle.robot and w._tins.is_empty() and w.new_sights().is_empty() and battle.radio.is_empty():
 			return
 
 ## A race over a fixed course. The clock starts at the first ring; the best run flies along as a ghost.

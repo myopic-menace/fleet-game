@@ -80,6 +80,17 @@ static func _make(part: String, big: float, small: float, windows: float) -> Mat
 		"gold": return plain(Color(0.86, 0.55, 0.24), 1.0, 0.27)
 		"sail": return plain(Color(0.72, 0.2, 0.12), 0.0, 0.55)
 		"barnacle": return plain(Color(0.34, 0.36, 0.36), 0.0, 0.9)
+		"stone": return hull(Color(0.62, 0.6, 0.56), 0.0, 0.8, big, small, 0.25, 0.25, 0.5, 0.0, 0.0)
+		"steel": return plain(Color(0.6, 0.66, 0.72), 1.0, 0.24)
+		"bone": return plain(Color(0.78, 0.73, 0.62), 0.0, 0.7)
+		"snow": return plain(Color(0.56, 0.62, 0.7), 0.0, 0.7)
+		"moss": return plain(Color(0.2, 0.32, 0.12), 0.0, 0.95)
+		"sand": return plain(Color(0.86, 0.66, 0.36), 0.0, 0.9)
+		"ice": return plain(Color(0.42, 0.72, 0.86), 0.1, 0.12, 1.0)
+		"drop": return plain(Color(0.35, 0.7, 0.95), 0.2, 0.05, 1.0)
+		"paper": return glow(Color(1.0, 0.56, 0.22), 1.3)
+		"glass": return _glass()
+		"beam": return _ray()
 		"copper": return plain(Color(0.6, 0.26, 0.13), 1.0, 0.35)
 		"cabin": return plain(Color(0.5, 0.53, 0.57), 0.1, 0.45, 0.2)
 		"cabin_soft": return plain(Color(0.085, 0.095, 0.115), 0.0, 0.8)
@@ -87,6 +98,18 @@ static func _make(part: String, big: float, small: float, windows: float) -> Mat
 	if part.begins_with("paint_"):
 		return plain(Color(part.get_slice("_", 1)), 0.0, 0.5, 0.25)
 	return plain(Color(0.5, 0.5, 0.5), 0.0, 0.5)
+
+static func _glass() -> Material:
+	var m := plain(Color(0.7, 0.85, 1.0, 0.16), 0.2, 0.04)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+## The long light of a lighthouse.
+static func _ray() -> Material:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/ray.gdshader")
+	return m
 
 static func glow(c: Color, strength: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
