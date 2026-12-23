@@ -14,6 +14,8 @@ extends Node
 ##   skim [points], alarm: stay below the canyon rim, or be seen
 ##   go {place, start, face, scene}: a flash, and we are somewhere else
 ##   refit share: our large ships get that much hull back, and full shields    boon seed: an upgrade to choose
+##   rope [points]: a long chain with lights on it    above days: a clock for everybody at home, on its way to this many
+##   pitch, beside say: how high the voice comes over
 ##   mines {at, spread, count}: old mines, asleep until somebody comes close
 ##   flares {every, burn}: a sun that burns whatever it can see, now and then ("every": 0 calms it)
 ##   beast {name, at, size, round}: a large animal    follow {name, path}: fly beside it to the end of its way
@@ -43,6 +45,7 @@ var at := 0 # the step being flown
 var _things: Array[Node3D] = []
 var _pieces: Array[Node3D] = []
 var _beasts := {}
+var _ropes: Array[Node3D] = []
 var _look: Node3D
 var _solid: Array[Dictionary] = []
 
@@ -74,6 +77,12 @@ func fly() -> void:
 		if campaign == null or campaign.allows(before.get("if", [])):
 			_weather(before)
 			_moves(before, true)
+			if before.has("go"):
+				_rope([])
+			if before.has("rope"):
+				_rope(before.rope)
+			battle.above = before.get("above", battle.above)
+			battle.above_time = battle.above * 86400.0
 			for k: String in ["follow", "lead"]: # and where it had got to
 				if before.has(k):
 					_beasts[before[k].name].home = v(before[k].path[-1])
@@ -147,6 +156,47 @@ func _piece(p: Dictionary) -> Node3D:
 			battle.world.rocks.append(one)
 	return n
 
+## A chain from point to point, with a small light every so often.
+func _rope(points: Array) -> void:
+	for n in _ropes:
+		n.queue_free()
+	_ropes.clear()
+	var bright := MultiMesh.new()
+	bright.transform_format = MultiMesh.TRANSFORM_3D
+	var ball := SphereMesh.new()
+	ball.radius = 1.6
+	ball.height = 3.2
+	ball.radial_segments = 10
+	ball.rings = 5
+	bright.mesh = ball
+	var lights: Array[Vector3] = []
+	for i in points.size() - 1:
+		var a := v(points[i])
+		var b := v(points[i + 1])
+		var c := CylinderMesh.new()
+		c.top_radius = 0.7
+		c.bottom_radius = 0.7
+		c.height = a.distance_to(b)
+		c.radial_segments = 8
+		c.rings = 0
+		var n := MeshInstance3D.new()
+		n.mesh = c
+		n.material_override = ShipMaterials.plain(Color(0.5, 0.53, 0.58), 0.7, 0.35)
+		battle.add_child(n)
+		n.position = (a + b) * 0.5
+		n.basis = Basis(Quaternion(Vector3.UP, (b - a).normalized()))
+		_ropes.append(n)
+		for k in int(c.height / 45.0):
+			lights.append(a + (b - a).normalized() * k * 45.0)
+	bright.instance_count = lights.size()
+	for i in lights.size():
+		bright.set_instance_transform(i, Transform3D(Basis.IDENTITY, lights[i]))
+	var m := MultiMeshInstance3D.new()
+	m.multimesh = bright
+	m.material_override = ShipMaterials.glow(Color(1.0, 0.7, 0.35), 5.0)
+	battle.add_child(m)
+	_ropes.append(m)
+
 ## A set piece drops in from far away.
 func _come(p: Dictionary) -> void:
 	var n := _piece(p.merged({ghost = true}))
@@ -209,6 +259,9 @@ func _arrive_at(g: Dictionary) -> void:
 	for b: Drifter in _beasts.values(): # they stay behind
 		b.queue_free()
 	_beasts.clear()
+	for n in _ropes:
+		n.queue_free()
+	_ropes.clear()
 	_solid.clear() # the old place's rocks go with it
 	battle.world.go(g.place, true)
 	_places(plan) # points along a canyon can be worked out now
@@ -236,7 +289,7 @@ func _step(s: Dictionary) -> void:
 		battle.goal = s.goal
 		battle.goal_note = ""
 	if s.has("say"):
-		battle.tell(s.say[0], s.say[1])
+		battle.tell(s.say[0], s.say[1], s.get("pitch", 1.0))
 	if s.has("music"):
 		Sound.music(s.music)
 	if s.has("friends"):
@@ -259,6 +312,10 @@ func _step(s: Dictionary) -> void:
 		battle.player.hull = minf(battle.player.hull + 30.0, battle.player.hull_max)
 		battle.player.darts = battle.player.darts_max
 		battle.carrier_hull = minf(battle.carrier_hull + 12.0, 100.0)
+	if s.has("rope"):
+		_rope(s.rope)
+	if s.has("above"):
+		battle.above = s.above
 	if s.has("dark"):
 		_dark(s.dark)
 	if s.has("wave"):

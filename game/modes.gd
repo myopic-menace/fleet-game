@@ -16,8 +16,8 @@ const KINDS := {
 	"hunt": {name = "Giant hunt", what = "One gunship, one stopwatch.", place = true},
 	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},
 }
-const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run"}
-const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66}
+const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run", "well": "Downstream"}
+const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66, "well": 91}
 const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "skate": "Skates", "ace": "Aces", "giant": "A gunship", "fleet": "Their fleet"}
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8
@@ -397,17 +397,30 @@ static func along(world: World, from: int, n: int, each: int, up: float) -> Arra
 static func course(place: String, world: World) -> Array:
 	if world.ground:
 		return along(world, 0, 24, 15, 34.0)
+	if world.well: # down one stream, across to the next, and so on
+		var pts := []
+		var at := Vector3(0, 0, -900)
+		for i in world.well.streams.size():
+			var c := world.well.streams[i]
+			var far := c.get_baked_length()
+			var off := c.get_closest_offset(at)
+			for k in 7:
+				at = c.sample_baked(fposmod(off + 200.0 + k * 520.0, far))
+				pts.append(Sortie.list(at))
+		return pts
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEEDS[place]
 	return path(rng, world, 16, 300.0, 620.0, 34.0)
 
 ## Bronze, silver and gold times for a course.
-static func pars(pts: Array) -> Array:
+static func pars(pts: Array, place := "") -> Array:
 	var t := 1.5
 	for i in pts.size() - 1:
 		t += Sortie.v(pts[i]).distance_to(Sortie.v(pts[i + 1])) / 225.0
 		if i > 0:
 			t += (Sortie.v(pts[i]) - Sortie.v(pts[i - 1])).angle_to(Sortie.v(pts[i + 1]) - Sortie.v(pts[i])) * 0.45
+	if place == "well": # carried along
+		t *= 0.85
 	return RACE_PAR.map(func(k: float) -> float: return snappedf(t * k, 0.1))
 
 static func medal(value: float, par: Array, lower: bool) -> int:

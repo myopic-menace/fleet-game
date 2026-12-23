@@ -15,6 +15,9 @@ func _ready() -> void:
 		for id in ["morning", "battery"]:
 			c.finish(id)
 		c.state.parts = 65
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--flags="):
+				c.state.flags.append_array(a.get_slice("=", 1).split(","))
 		var words := spec[k].split("-") # fly-reef-12c-race:reef: a mode, after so many seconds, c for cockpit
 		if words[0] in ["fly", "mission"]: # mission-40-battery-3: the same for the story, from step 3
 			m._robot = true
@@ -55,6 +58,9 @@ func _ready() -> void:
 						if big == null or a.size > (big as Drifter).size:
 							big = a
 				var me: Ship = m.battle.player
+				me.robot = null
+				me.fire = false
+				me.stick = Vector2.ZERO
 				me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4].trim_prefix("b"))
 				me.look_at(big.position)
 				me.vel = Vector3.ZERO

@@ -35,7 +35,7 @@ const ALL := {
 	"days": {name = "Early riser", what = "Fly the patrol of the day on five different days"},
 	"blue": {name = "Blue again", what = "Win back the Reach", paint = "ice"},
 	"tins": {name = "Somebody was here", what = "Find ten old tins", tins = 10, light = "amber"},
-	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 45, paint = "ribbon"},
+	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 50, paint = "ribbon"},
 	"friend": {name = "Good company", what = "Make a friend while just flying", light = "sea"},
 	"ladder": {name = "Top of the wall", what = "Beat everybody on the ladder", light = "chalk"},
 	"dark": {name = "Lights out", what = "Be there on the night when everybody puts out their lamps", paint = "deep"},

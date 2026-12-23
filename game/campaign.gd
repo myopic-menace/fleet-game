@@ -140,7 +140,7 @@ func ending(which := 0) -> Array:
 			lines.append_array(part.lines)
 	return lines
 
-const ENDS := ["end_seen", "far_seen", "deep_seen"] # flags kept once an ending has been watched
+const ENDS := ["end_seen", "far_seen", "deep_seen", "fall_seen"] # flags kept once an ending has been watched
 ## The ending that is due now, or -1.
 func next_ending() -> int:
 	if state.asked != "":

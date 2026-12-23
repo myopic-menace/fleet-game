@@ -45,6 +45,16 @@ func _ready() -> void:
 					await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
 			continue
+		if w.well:
+			var s := w.well.streams[0]
+			for k in 4:
+				var off: float = s.get_baked_length() * [0.25, 0.7, 0.45, 0.0][k]
+				var a: Vector3 = s.sample_baked(off) + [Vector3(130, 60, 300), Vector3.ZERO, Vector3(0, 260, 0), Vector3(500, 300, 700)][k]
+				c.look_at_from_position(a, [Well.FAR * 0.2 + Vector3(0, -300, 0), s.sample_baked(off + 160.0), Vector3(0, 0, -100), Vector3.ZERO][k])
+				for i in 3:
+					await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
+			continue
 		var eye := Vector3(-260, 90, 620)
 		var to := (World.PLACES[id].planet as Vector3).normalized()
 		eye = -to * 700.0 + Vector3(0, 160, 0) if absf(to.y) < 0.6 else Vector3(-420, 160, 560)

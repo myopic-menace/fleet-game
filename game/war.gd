@@ -16,9 +16,9 @@ const NODES := {
 	"cut": {name = "The Cut", at = [-0.8, 2.5, 0.6], place = "canyon", deep = 1},
 	"moor": {name = "Far Mooring", at = [0.8, -1.5, 0.7], place = "dusk", deep = 2},
 	"field": {name = "Quiet Field", at = [0.9, 1.4, 1.2], place = "quiet", deep = 2},
-	"crown": {name = "The Crown", at = [2.2, -2.5, 1.3], place = "ice", deep = 3},
+	"crown": {name = "The Crown", at = [2.2, -2.5, 1.3], place = "clouds", deep = 3},
 	"wall": {name = "Stormwall", at = [2.3, 0.0, 0.8], place = "storm", deep = 3},
-	"gate": {name = "Dusk Gate", at = [2.1, 2.3, 1.0], place = "dusk", deep = 3},
+	"gate": {name = "Dusk Gate", at = [2.1, 2.3, 1.0], place = "well", deep = 3},
 	"citadel": {name = "The Citadel", at = [3.8, -0.2, 1.7], place = "storm", deep = 4},
 }
 const WAYS := [["rest", "bells"], ["rest", "shoal"], ["bells", "shelf"], ["bells", "narrows"], ["shoal", "narrows"], ["shoal", "cut"], ["shelf", "moor"], ["narrows", "moor"], ["narrows", "field"], ["cut", "field"], ["moor", "crown"], ["moor", "wall"], ["field", "wall"], ["field", "gate"], ["crown", "citadel"], ["wall", "citadel"], ["gate", "citadel"]]

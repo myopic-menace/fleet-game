@@ -95,6 +95,8 @@ var note_left := 0.0
 
 var order := Order.FREE
 var fleet_order := Order.FREE
+var above := 0.0 # how many days it has been for everybody at home, soon
+var above_time := 0.0
 var _said := {} # when each kind of call was last heard
 var _last_call := ""
 var _back_time := 0.0
@@ -695,8 +697,8 @@ func say(who: String, line: String) -> void:
 	tell(who, line)
 
 ## Radio from anyone, wherever they are.
-func tell(who: String, line: String) -> void:
-	radio.append({who = who, line = line, left = 2.4 + line.length() * 0.052, new = true, spoken = false})
+func tell(who: String, line: String, pitch := 1.0) -> void:
+	radio.append({who = who, line = line, pitch = pitch, left = 2.4 + line.length() * 0.052, new = true, spoken = false})
 
 func ray(a: Vector3, b: Vector3) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
@@ -827,6 +829,8 @@ func _next_beacon(at: Variant, from: Vector3) -> void:
 
 func _physics_process(dt: float) -> void:
 	clock += dt
+	if above > 0.0:
+		above_time += (maxf(above * 86400.0 - above_time, 0.0) * 0.2 + above * 260.0) * dt
 	combo_left -= dt
 	if combo_left <= 0.0:
 		combo = 0
@@ -926,7 +930,7 @@ func _process(dt: float) -> void:
 		if r.new:
 			r.new = false
 			Sound.play("radio", -14.0)
-			var long := Sound.speak(r.who, r.line)
+			var long := Sound.speak(r.who, r.line, r.pitch)
 			if long > 0.0:
 				r.left = long + 0.55
 				r.spoken = true

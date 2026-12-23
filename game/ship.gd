@@ -157,6 +157,19 @@ static func _mat(what: String, shader: Shader, c: Color) -> ShaderMaterial:
 		_mats[key] = m
 	return _mats[key]
 
+var ride := 1.0 # how much a stream helps, or hinders
+var stream := Vector3.ZERO
+var _feel := 0
+func _ride(dt: float) -> void:
+	_feel -= 1
+	if _feel <= 0:
+		_feel = 3 if self is Player else 12
+		stream = battle.world.well.flow(position)
+	var along := ahead().dot(stream)
+	ride = lerpf(ride, 1.0 + (0.6 * along if along > 0.0 else 0.35 * along), 1.0 - exp(-2.5 * dt))
+	if along > 0.5:
+		energy = minf(energy + dt * 0.4, 1.0)
+
 func ahead() -> Vector3:
 	return -basis.z
 
@@ -176,7 +189,9 @@ func fly(dt: float) -> void:
 	var angle := spin.length() * dt
 	if angle > 0.00001:
 		basis = (basis * Basis(spin.normalized(), angle)).orthonormalized()
-	vel = vel.lerp(ahead() * speed, 1.0 - exp(-kind.grip * dt))
+	if battle.world.well:
+		_ride(dt)
+	vel = vel.lerp(ahead() * speed * ride, 1.0 - exp(-kind.grip * dt))
 	position += vel * dt
 	# lean into turns
 	body.rotation.z = lerpf(body.rotation.z, -s.x * 0.5, 1.0 - exp(-4.0 * dt))
