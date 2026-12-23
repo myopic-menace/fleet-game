@@ -11,6 +11,8 @@ var mode := HUNT
 var skill := 0.6 # 0 clumsy, 1 sharp
 var hold_at := Callable() # for wingmates and escorts: where to be when there is nothing to fight
 var bombs := 2
+var hurry := false # it is a race
+var peace := false # leaves everybody alone, and goes where it is told
 var _timer := 0.0
 var _way := Vector3.ZERO
 var _burst := 0.0
@@ -41,7 +43,7 @@ func think(dt: float) -> void:
 		return
 	if _rethink <= 0.0 or not is_instance_valid(target) or not target.alive:
 		_rethink = randf_range(1.5, 3.0)
-		target = battle.pick_target(ship)
+		target = battle.pick_target(ship) if not peace else null
 		_wander = Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * (1.0 - skill) * 14.0
 	if mode == BREAK:
 		ship.throttle = 1.0
@@ -56,7 +58,7 @@ func think(dt: float) -> void:
 			var gap := ship.position.distance_to(spot)
 			ship.throttle = clampf(gap / 150.0, 0.25, 1.0)
 			ship.want_boost = gap > 500.0
-			if ship == battle.player and battle.mode.get("id", "") in ["race", "hare", "draw"]:
+			if hurry or ship == battle.player and battle.mode.get("id", "") in ["race", "hare", "draw"]:
 				ship.throttle = 1.0
 				ship.want_boost = ship.ahead().angle_to(spot - ship.position) < 0.2 and gap > 230.0
 			steer(spot, 0.8)

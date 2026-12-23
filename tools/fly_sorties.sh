@@ -1,6 +1,7 @@
 #!/bin/bash
 # The robot flies campaign missions without a picture, a few at a time.
 #   tools/fly_sorties.sh [mission names]
+# MORE=--clumsy makes it do the special ways to play wrong; then most of them should be lost.
 set -uo pipefail
 ulimit -f 60000 # a broken script repeats its error every frame; stop before that fills the disk
 cd "$(dirname "$0")/.."
@@ -10,8 +11,9 @@ IDS=("$@"); [ $# -gt 0 ] || mapfile -t IDS < <(python3 -c 'import json;[print(k)
 if [ -n "${PART:-}" ]; then # PART=2/3 flies every third one, starting with the second
   IDS=($(printf '%s\n' "${IDS[@]}" | awk -v i="${PART%/*}" -v n="${PART#*/}" 'NR % n == i % n'))
 fi
-fly() { mkdir -p "$OUT/h$1"; XDG_DATA_HOME="$OUT/h$1" timeout 600 godot --headless --path game --fixed-fps 60 -- --robot "--sortie=$1" "--flags=$FLAGS" > "$OUT/$1.log" 2>&1; }
+fly() { mkdir -p "$OUT/h$1"; XDG_DATA_HOME="$OUT/h$1" timeout 600 godot --headless --path game --fixed-fps 60 -- --robot "--sortie=$1" "--flags=$FLAGS" ${MORE:-} > "$OUT/$1.log" 2>&1; }
 export -f fly
+export MORE
 printf '%s\n' "${IDS[@]}" | xargs -P "$(nproc)" -I{} bash -c 'fly {}'
 BAD=0
 for s in "${IDS[@]}"; do
