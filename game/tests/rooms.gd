@@ -70,6 +70,15 @@ func _ready() -> void:
 						break
 				for i in 5:
 					await get_tree().process_frame
+			if words[0] == "fly" and words.size() > 3 and words[3].begins_with("s"): # fly-3-wander:home-s260: on the way to the first sight there
+				var me: Player = m.battle.player
+				var sight: Sight = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Sight)[0]
+				me.position = sight.position + (Vector3(-0.3, 0.2, 1.0) if sight.position.z > 0 else Vector3(0.3, 0.2, -1.0)).normalized() * float(words[3].trim_prefix("s"))
+				me.look_at(sight.position)
+				me.vel = Vector3.ZERO
+				me.reset_physics_interpolation()
+				for i in 4:
+					await get_tree().process_frame
 			if words[0] == "fly" and words.size() > 3 and words[3].begins_with("w"): # fly-4-hush:quiet-w260: a watcher from so far off, its beam to one side
 				var w: Watcher = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Watcher)[0]
 				var you: Ship = m.battle.player
@@ -126,6 +135,9 @@ func _ready() -> void:
 			"tins":
 				Records.data.tins = {"home": [0, 1, 2, 3, 4], "reef": [2, 0], "ice": [1]}
 				m.sim.postcards()
+			"sights": # sights-anchor: the page of sights, that one chosen
+				Records.data.sights = ["lighthouse", "busstop", "anchor", "snowman", "theatre", "library", "kite", "carousel", "rowboat"]
+				m.sim.sights(words[1] if words.size() > 1 else "")
 			"ladder":
 				for i in int(words[1]):
 					Records.data.medal["rung:%d" % i] = 1 + i % 3

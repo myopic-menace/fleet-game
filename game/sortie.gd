@@ -1099,7 +1099,7 @@ func _wander() -> void:
 	battle.add_child(w)
 	while not battle.over:
 		await _tick()
-		if battle.robot and w._tins.is_empty():
+		if battle.robot and w._tins.is_empty() and w.new_sights().is_empty() and battle.radio.is_empty():
 			return
 
 ## A race over a fixed course. The clock starts at the first ring; the best run flies along as a ghost.

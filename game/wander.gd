@@ -2,6 +2,7 @@ class_name Wander
 extends Node3D
 ## Flying for no reason: no enemies and no clock. Five old tins are hidden in every place, each with a postcard in it.
 ## They can be heard before they are seen. What was found is kept with the simulator's records.
+## There are also two sights to see in every place; see sight.gd.
 
 const FILE := "res://cards-SPOILERS.json"
 const EACH := 5
@@ -13,6 +14,8 @@ static var _cards := {}
 var battle: Battle
 var place := ""
 var _tins: Array[Dictionary] = [] # {n, at, node}
+var _sights: Array[Sight] = []
+var _told := [] # sights that somebody has pointed out
 var _beep := 0.0
 var _friends := 0
 
@@ -74,6 +77,13 @@ func _ready() -> void:
 	for i in at.size():
 		if not i in had:
 			_tins.append({n = i, at = at[i], node = _tin(at[i])})
+	var things: Array = Sight.all().get(place, [])
+	var stands := Sight.spots(battle.world, at)
+	for i in things.size():
+		var s := Sight.make(battle, things[i], stands[i])
+		_sights.append(s)
+		add_child(s)
+		s.seen.connect(_seen)
 	_life()
 	_words()
 
@@ -135,13 +145,48 @@ func _glad() -> void:
 	battle.stats.friend = true
 
 func _words() -> void:
-	battle.goal = "All five found here" if _tins.is_empty() else "Tins found here: %d of %d" % [EACH - _tins.size(), EACH]
+	var left := new_sights().size()
+	battle.goal = "All five tins found" if _tins.is_empty() else "Tins found here: %d of %d" % [EACH - _tins.size(), EACH]
+	battle.goal += ", sights %d of %d" % [_sights.size() - left, _sights.size()]
 	battle.goal_note = ""
 
+func new_sights() -> Array:
+	return _sights.filter(func(s: Sight) -> bool: return not s.known)
+
+func _seen(s: Sight) -> void:
+	Records.data.sights.append(s.id)
+	Records.save()
+	Sound.play("beacon", -5.0, 0.85)
+	battle.flash_note(s.title, true)
+	for l: Array in s.lines:
+		battle.tell(l[0], l[1])
+	battle.stats.sights = int(battle.stats.get("sights", 0)) + 1
+	battle.goal_point = null
+	_words()
+
+## Points at a sight that has come near and has not been looked at yet.
+func _point_out(p: Player) -> bool:
+	var best: Sight = null
+	for s: Sight in new_sights():
+		var d := p.position.distance_to(s.position)
+		if (d < Sight.NEAR or s.id in _told or battle.robot and _tins.is_empty()) and (best == null or d < p.position.distance_to(best.position)):
+			best = s
+	if best == null:
+		return false
+	if not best.id in _told:
+		_told.append(best.id)
+		battle.flash_note("There is something over there", true)
+	battle.goal_point = best.position
+	return true
+
 func _physics_process(dt: float) -> void:
-	if battle.over or _tins.is_empty():
+	if battle.over:
 		return
 	var p := battle.player
+	if _tins.is_empty():
+		if not _point_out(p):
+			battle.goal_point = null
+		return
 	var best := {}
 	var gap := INF
 	for t in _tins:
@@ -158,7 +203,10 @@ func _physics_process(dt: float) -> void:
 	var signal_ := clampf((1.0 - gap / FAR), 0.0, 1.0) * 0.55 + facing * facing * 0.45 * clampf(1.6 - gap / FAR, 0.3, 1.0)
 	var bars := clampi(ceili(signal_ * 8.0), 0, 8)
 	battle.goal_note = "Finder  " + "▮".repeat(bars) + "▯".repeat(8 - bars)
-	battle.goal_point = best.at if gap < 260.0 or battle.robot else null
+	if gap < 260.0 or battle.robot:
+		battle.goal_point = best.at
+	elif not _point_out(p):
+		battle.goal_point = null
 	_beep -= dt
 	if _beep <= 0.0:
 		_beep = lerpf(2.6, 0.32, signal_)

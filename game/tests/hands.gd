@@ -757,10 +757,30 @@ func simulator() -> void:
 	m.battle.player.position = w._tins[0].at + Vector3(0, 30, 0)
 	await frames(6)
 	check(Wander.count() == 1 and not m.battle.radio.is_empty(), "a tin is found, and its card is read out")
+	check(w.new_sights().size() == 2, "two sights stand here")
+	var sight: Sight = w.new_sights()[0]
+	m.battle.radio.clear()
+	for i in 200:
+		if sight.known:
+			break
+		m.battle.player.position = sight.position + Vector3(0, 0, sight.radius + 120.0)
+		m.battle.player.look_at(sight.position)
+		await frames(2)
+	check(Sight.count() == 1 and Sight.has(sight.id) and not m.battle.radio.is_empty(), "looking at one for a moment is enough, and it is talked about")
 	m.pause()
 	m.leave()
 	m.sim.postcards()
 	check(m.menu.find_children("*", "Button", true, false).size() == 2, "the card can be read again")
+	m.sim.sights()
+	check(m.menu.find_children("*", "Button", true, false).size() > 12, "and there is a page of sights")
+	await frames(3)
+	check(m._art != null, "with a picture of the one just seen")
+	m.sim.setup("wander", "sights")
+	check(m._art == null, "which goes away again")
+	for p: String in Sight.all():
+		for s: Dictionary in Sight.all()[p]:
+			check(World.PLACES.has(p) and Art.get_picture("sights/" + s.id) != null and ResourceLoader.exists("res://models/sights/%s.glb" % s.id), "%s is all there" % s.id)
+	check(Sight.total() == Feats.ALL.allsights.sights, "the badge for all sights asks for as many as there are")
 	for i in 2: # a duel lost, then won
 		m.sim._next_rung(0, "lark")
 		await frames(320)

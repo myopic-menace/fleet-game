@@ -1,0 +1,38 @@
+{
+"home": [
+ {"id": "lighthouse", "name": "The Old Light", "lines": [["Ines", "A lighthouse. Out here. With nothing to run into for a thousand kilometres."], ["Tobin", "Well, it worked, then."]]},
+ {"id": "busstop", "name": "The Bus Stop", "lines": [["Tobin", "There is a timetable. The next one is in two hundred and six years."], ["Ines", "Somebody left their case. They must have given up."], ["Tobin", "Or they are just early."]]}],
+"reef": [
+ {"id": "anchor", "name": "The Anchor", "lines": [["Tobin", "That is an anchor. That is the biggest anchor I have ever seen."], ["Ines", "The chain is broken. So I have two questions, and the second one is, where is the boat?"]]},
+ {"id": "table", "name": "Table for Nine", "lines": [["Ines", "It is laid for nine. There is a cake. The candles are lit, Tobin."], ["Tobin", "One chair is tipped over. Somebody left in a hurry, or laughing."]]}],
+"ice": [
+ {"id": "organ", "name": "The Ice Organ", "lines": [["Ines", "It is an organ. All of it is ice. I wonder what it sounds like."], ["Tobin", "Slippery."]]},
+ {"id": "snowman", "name": "A Snowman", "lines": [["Tobin", "He has a hat, a scarf and a broom. He is better dressed than I am."], ["Ines", "Fly past slowly. It is only polite."]]}],
+"dusk": [
+ {"id": "sundial", "name": "The Sundial", "lines": [["Ines", "A sundial, in the one place where the sun never moves."], ["Tobin", "It is always the same time here, then. What time is it?"], ["Ines", "Nearly supper."], ["Tobin", "I love it here."]]},
+ {"id": "theatre", "name": "The Little Theatre", "lines": [["Tobin", "Every seat is empty, and there is one candle on the stage."], ["Ines", "They always leave one burning. So that the theatre knows somebody is coming back."]]}],
+"quiet": [
+ {"id": "bell", "name": "The Bell", "lines": [["Ines", "It must have been cast right here. It would not fit through any door I know."], ["Tobin", "I could fire one very small shot at it."], ["Ines", "Tobin. This is the Quiet Place."]]},
+ {"id": "library", "name": "The Reading Room", "lines": [["Tobin", "One of the shelves is missing."], ["Ines", "Somebody borrowed it. Look how many books. Nobody has been here in a hundred years, and the lamp is still on."], ["Tobin", "Imagine what they owe."]]}],
+"storm": [
+ {"id": "kite", "name": "The Kite", "lines": [["Tobin", "Who flies a kite in this?"], ["Ines", "Somebody who is not holding the other end any more."]]},
+ {"id": "forks", "name": "The Tuning Forks", "lines": [["Ines", "Every time the lightning goes, they hum. Can you hear it? They are all in tune."], ["Tobin", "So somebody came out here and tuned a storm. Good for them."]]}],
+"rings": [
+ {"id": "carousel", "name": "The Carousel", "lines": [["Tobin", "It is still turning! Ines, it is still turning!"], ["Ines", "No, Tobin."], ["Tobin", "One of them has no rider. All of them have no rider."], ["Ines", "On the way back, then. Once."]]},
+ {"id": "bones", "name": "The Long Bones", "lines": [["Ines", "Something enormous came here to lie down. It has the best view in the whole Reach."], ["Tobin", "I hope it knew."]]}],
+"clouds": [
+ {"id": "rowboat", "name": "The Rowing Boat", "lines": [["Tobin", "There is nobody in it, but the line is still out."], ["Ines", "What do you catch in a cloud?"], ["Tobin", "Going by the float, not much."]]},
+ {"id": "windmill", "name": "The Windmill", "lines": [["Ines", "There is a light on upstairs, and the sacks are fresh."], ["Tobin", "So that is where the bread comes from. I always wondered, and I never asked."]]}],
+"canyon": [
+ {"id": "chair", "name": "The Giant's Chair", "lines": [["Tobin", "Somebody put a cushion on it. And there is a cup of tea on the arm."], ["Ines", "The cup is our size. So who is the chair for?"]]},
+ {"id": "lanterns", "name": "Forty Lanterns", "lines": [["Ines", "People let one go when they miss somebody. They must all come down the same wind, and end up here."], ["Tobin", "Then nobody up there is missing on their own."]]}],
+"well": [
+ {"id": "clock", "name": "The Slow Clock", "lines": [["Tobin", "It is running late."], ["Ines", "Everything is, this close to the Fall. It might be the only clock here that is right."]]},
+ {"id": "hourglass", "name": "The Hourglass", "lines": [["Ines", "The sand is falling, but so slowly that you can count it."], ["Tobin", "Seven. That was seven."], ["Ines", "We can go now, Tobin."]]}],
+"orchard": [
+ {"id": "birdhouse", "name": "The Birdhouse", "lines": [["Tobin", "I would like to meet the bird."], ["Ines", "Look at the size of that door. Are you sure?"]]},
+ {"id": "wateringcan", "name": "The Watering Can", "lines": [["Ines", "It is still dripping."], ["Tobin", "Trees this size, you would need a proper can. I am only surprised that there is one."]]}],
+"comet": [
+ {"id": "signpost", "name": "The Signpost", "lines": [["Tobin", "It has seven arms, and one of them says, home."], ["Ines", "Which way does it point?"], ["Tobin", "It turns. I think it is still making up its mind."]]},
+ {"id": "telescope", "name": "The Stargazer", "lines": [["Ines", "A telescope, a stool and a cup. Somebody came here just to look."], ["Tobin", "What is it aimed at?"], ["Ines", "Us, right now. Wave."]]}]
+}
