@@ -68,7 +68,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
-	var s := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var s := Input.get_joy_axis(maxi(Controls.mine(), 0), JOY_AXIS_RIGHT_X)
 	if absf(s) > 0.15:
 		_turn += s * dt * 2.4
 	_now = lerp_angle(_now, _want + _turn, 1.0 - exp(-5.0 * dt))

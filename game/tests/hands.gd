@@ -411,6 +411,58 @@ func _row(words: String) -> void:
 			return
 	check(false, "a row called " + words)
 
+func slide(far: float) -> void:
+	var e := InputEventMouseMotion.new()
+	e.relative = Vector2(far, 0)
+	Input.parse_input_event(e)
+	await frames(2)
+
+## A Deck: gyro and trackpads that move the mouse, a dock with two controllers, a frame limit, and a page left alone.
+func deck() -> void:
+	Controls.pretend = [0, 1]
+	await pad(1, JOY_AXIS_RIGHT_X, 1.0)
+	check(Controls.pad and Controls.mine() == 1, "the controller in the hands is the one that shakes")
+	await slide(30.0)
+	check(Controls.pad, "a gyro that moves the mouse leaves the controller's names")
+	await pad(1, JOY_AXIS_RIGHT_X, 0.0)
+	Controls._touched -= 4000
+	await slide(30.0)
+	check(not Controls.pad, "a mouse, once the controller is down, does not")
+	await pad(0, JOY_AXIS_RIGHT_X, 1.0)
+	await pad(0, JOY_AXIS_RIGHT_X, 0.0)
+	check(Controls.pad and Controls.mine() == 0, "and back again")
+	Controls.pretend = []
+	await axis(JOY_AXIS_RIGHT_X, 0.1)
+	await axis(JOY_AXIS_RIGHT_Y, 0.1)
+	check(Input.get_vector("steer_left", "steer_right", "steer_down", "steer_up").length() < 0.05, "a stick that rests a little off its middle does nothing")
+	await axis(JOY_AXIS_RIGHT_X, 1.0)
+	check(Input.get_vector("steer_left", "steer_right", "steer_down", "steer_up").y != 0.0, "and pushed to one side, it still feels a little up or down")
+	await axis(JOY_AXIS_RIGHT_X, 0.0)
+	await axis(JOY_AXIS_RIGHT_Y, 0.0)
+	check(Settings.too_much(0.022, 0.021, Settings.longest(60.0)), "a card that can't keep up draws fewer pixels")
+	check(not Settings.too_much(0.025, 0.012, Settings.longest(60.0)) and not Settings.too_much(0.033, 0.02, Settings.longest(90.0)), "a frame limit does not")
+	check(not Settings.too_much(0.025, 0.024, Settings.longest(40.0)), "nor a screen set to forty a second")
+	m.title()
+	m._idle = 6.0
+	await frames(2)
+	check(Engine.max_fps == 30, "a page that nobody touches rests")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	check(Engine.max_fps == 0, "until somebody does")
+	var most := 0
+	for place: String in World.PLACES: # a cloud of copies is drawn whole, however far off, so each copy has to be simple
+		m.world.go(place)
+		for n: MultiMeshInstance3D in m.world._here.find_children("*", "MultiMeshInstance3D", true, false):
+			var one := 0
+			for i in n.multimesh.mesh.get_surface_count():
+				var index: Variant = n.multimesh.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX]
+				one += (index as PackedInt32Array).size() / 3 if index else 0
+			most = maxi(most, one * (n.multimesh.visible_instance_count if n.multimesh.visible_instance_count >= 0 else n.multimesh.instance_count))
+	check(most > 0 and most < 300000, "no place has a cloud of copies that a Deck can't draw (%d faces at most)" % most)
+	m.world.go("comet")
+	m.world.set_glow(0.2)
+	m.world.go("comet")
+	check(is_equal_approx(m.world.glow(), 1.0), "a sky that a mission darkened is bright again for the next try")
+
 ## Two controllers: the second one works the turret, and only the turret.
 func friend() -> void:
 	Controls.pretend = [0, 1]
@@ -721,6 +773,7 @@ func simulator() -> void:
 		var two: PackedStringArray = big.twist.split("+")
 		if two.size() != 2 or two[0] == two[1] or big.legs.size() != 5 or not World.PLACES.has(big.place):
 			check(false, "week %d" % i)
+	await deck()
 	m.title()
 	await frames(12)
 	check(World.with_carrier and m.world.place == "home", "and everything is put back")

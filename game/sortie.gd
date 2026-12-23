@@ -763,7 +763,7 @@ func _lamps(s: Dictionary) -> void:
 			Sound.play("beacon", -3.0, 0.8 - i * 0.05)
 			var w := battle.world
 			var sky := battle.create_tween() # and the night gets deeper each time
-			sky.tween_method(func(k: float) -> void: w._sky_mat.set_shader_parameter("glow", k), w._sky_mat.get_shader_parameter("glow"), float(w._sky_mat.get_shader_parameter("glow")) * 0.86, 1.5)
+			sky.tween_method(w.set_glow, w.glow(), w.glow() * 0.86, 1.5)
 			sky.parallel().tween_property(w.sun, "light_energy", w.sun.light_energy * 0.8, 1.5)
 			sky.parallel().tween_property(w.env, "ambient_light_energy", w.env.ambient_light_energy * 0.86, 1.5)
 		else:
@@ -957,13 +957,14 @@ func _weather(s: Dictionary) -> void:
 func _dark(seconds: float) -> void:
 	var w := battle.world
 	var sun := w.sun.light_energy
-	var glow: float = w._sky_mat.get_shader_parameter("glow")
+	var glow := w.glow()
+	var visit := w.visit
 	var sky := w.env.ambient_light_energy
 	var set_ := func(k: float) -> void:
-		if is_instance_valid(w):
+		if is_instance_valid(w) and w.visit == visit:
 			w.sun.light_energy = sun * k
 			w.env.ambient_light_energy = sky * (0.2 + 0.8 * k)
-			w._sky_mat.set_shader_parameter("glow", glow * (0.1 + 0.9 * k))
+			w.set_glow(glow * (0.1 + 0.9 * k))
 	Sound.play("song", 0.0, 0.32)
 	var t := battle.create_tween()
 	t.tween_method(set_, 1.0, 0.0, 3.0).set_trans(Tween.TRANS_SINE)

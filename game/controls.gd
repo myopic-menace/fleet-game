@@ -5,14 +5,47 @@ static var pad := false
 static var pilot := -1 # whose buttons fly the ship: any controller, or just one when a friend has the other
 static var friend := -1
 const SHARED := ["pause", "ui_accept", "ui_cancel"]
-const PAD := {"fire": "RT", "dart": "LT", "boost": "A", "view": "Y", "near_target": "X", "next_target": "B", "look_back": "R3", "special": "RB", "steer": "Right stick", "speed": "Left stick up and down", "roll": "Left stick sideways", "orders": "LB", "pause": "Menu"}
+const PAD := {"fire": "RT", "dart": "LT", "boost": "A or L3", "view": "Y", "near_target": "X", "next_target": "B", "look_back": "R3", "special": "RB", "steer": "Right stick", "speed": "Left stick up and down", "roll": "Left stick sideways", "orders": "LB", "pause": "Menu"}
 const KEYS := {"fire": "Left click", "dart": "Right click", "boost": "Shift", "view": "V", "near_target": "T", "next_target": "Tab", "look_back": "C", "special": "E", "steer": "Mouse", "speed": "W and S", "roll": "A and D", "orders": "Q", "pause": "Esc"}
 
 ## Shakes the controller, when one is in use and the setting is on.
 static func rumble(weak: float, strong: float, seconds: float) -> void:
-	var mine := pads().filter(func(i: int) -> bool: return i != friend)
-	if pad and Settings.data.rumble and not mine.is_empty():
-		Input.start_joy_vibration(mine[0], clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), seconds)
+	if pad and Settings.data.rumble and mine() >= 0:
+		Input.start_joy_vibration(mine(), clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), seconds)
+
+## Nothing keeps shaking while the game stands still.
+static func calm() -> void:
+	for i in pads():
+		Input.stop_joy_vibration(i)
+
+static var hand := -1 # the controller that was touched last. A Deck in its dock has its own and the one you hold
+
+## The pilot's controller, or -1.
+static func mine() -> int:
+	var all := pads().filter(func(i: int) -> bool: return i != friend)
+	return -1 if all.is_empty() else hand if hand in all else all[0]
+
+const STEADY := 3000
+static var _touched := -STEADY
+
+## Works out what is in the hands now. A Deck's gyro and trackpads move the mouse while the sticks are in use, so for a
+## moment after the controller was touched, mouse movement alone changes nothing.
+static func notice(e: InputEvent) -> void:
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4):
+		pad = true
+		hand = e.device
+		_touched = Time.get_ticks_msec()
+	elif e is InputEventKey or e is InputEventMouseButton:
+		pad = false
+	elif e is InputEventMouseMotion and e.relative.length() > 6.0 and not (pad and (held() or Time.get_ticks_msec() - _touched < STEADY)):
+		pad = false
+
+## A stick or trigger held still sends nothing new, but it is in use.
+static func held() -> bool:
+	for a in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y, JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+		if mine() >= 0 and absf(Input.get_joy_axis(mine(), a)) > 0.3:
+			return true
+	return false
 
 ## Gives one controller to a friend, so that its buttons no longer fly the ship. -1 takes it back.
 static func share(with: int) -> void:
@@ -40,6 +73,7 @@ static func names() -> Dictionary:
 	return PAD if pad else KEYS
 
 static func setup() -> void:
+	pad = pad or Settings.is_deck() # until a key says otherwise
 	# this engine leaves the pad's A and B out of the menus
 	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
 		var e := _button(pair[1])
