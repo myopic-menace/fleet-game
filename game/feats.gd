@@ -9,7 +9,7 @@ const PAINTS := {
 }
 const LIGHTS := {
 	"blue": Color(0.16, 0.55, 1.0), "gold": Color(1.0, 0.62, 0.16), "green": Color(0.2, 1.0, 0.45), "violet": Color(0.62, 0.3, 1.0),
-	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06), "amber": Color(1.0, 0.42, 0.1), "sea": Color(0.1, 0.95, 0.8), "chalk": Color(1.0, 0.95, 0.75), "peach": Color(1.0, 0.6, 0.42),
+	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06), "amber": Color(1.0, 0.42, 0.1), "sea": Color(0.1, 0.95, 0.8), "chalk": Color(1.0, 0.95, 0.75), "peach": Color(1.0, 0.6, 0.42), "ember": Color(1.0, 0.28, 0.02),
 }
 const ALL := {
 	"home": {name = "Good morning", what = "Come home from a flight"},
@@ -34,6 +34,7 @@ const ALL := {
 	"chair": {name = "Best seat in the house", what = "Reach wave 9 in the gunner's chair", best = ["guns:wave", 9], light = "white"},
 	"pods": {name = "Room for one more", what = "Bring 30 people home in one go in Out of air", best = ["pods", 30], light = "peach"},
 	"hare": {name = "And the tortoise", what = "Take 60 rings in one go in Keep up", best = ["hare", 60], light = "gold"},
+	"hush": {name = "Like a mouse in slippers", what = "Bring 24 lamps home in one go in Softly, softly", best = ["hush", 24], light = "ember"},
 	"line": {name = "Nobody sinks today", what = "Bring all three frigates home from the battle line", best = ["line", 3], paint = "harbour"},
 	"racer": {name = "Round and round", what = "Win a medal on every ring race", light = "rose"},
 	"golds": {name = "All that glitters", what = "Win five gold medals"},
@@ -50,7 +51,7 @@ const ALL := {
 }
 
 ## The medal that hangs beside each badge.
-const MEDALS := {"home": "sun", "busy": "flare", "busier": "flare", "busiest": "flare", "sharp": "star", "untouched": "prism", "thread": "torch", "darts": "star", "tricks": "orbit", "big": "anchor", "wing": "wings", "trust": "wings", "stars20": "star", "stars60": "laurels", "side": "torch", "fleet": "anchor", "told": "laurels", "again": "sun", "wave12": "shield", "chair": "anchor", "pods": "torch", "hare": "orbit", "line": "shield", "racer": "orbit", "golds": "laurels", "days": "sun", "blue": "compass", "tins": "compass", "alltins": "compass", "friend": "wings", "ladder": "summit", "dark": "star", "peace": "shield", "allpeace": "laurels", "photo": "prism"}
+const MEDALS := {"home": "sun", "busy": "flare", "busier": "flare", "busiest": "flare", "sharp": "star", "untouched": "prism", "thread": "torch", "darts": "star", "tricks": "orbit", "big": "anchor", "wing": "wings", "trust": "wings", "stars20": "star", "stars60": "laurels", "side": "torch", "fleet": "anchor", "told": "laurels", "again": "sun", "wave12": "shield", "chair": "anchor", "pods": "torch", "hare": "orbit", "hush": "torch", "line": "shield", "racer": "orbit", "golds": "laurels", "days": "sun", "blue": "compass", "tins": "compass", "alltins": "compass", "friend": "wings", "ladder": "summit", "dark": "star", "peace": "shield", "allpeace": "laurels", "photo": "prism"}
 ## Cloth patches: one for coming home from most places, and a few for the squadron.
 const PATCHES := {
 	"lark": {name = "Lark Squadron", what = "Come home from a flight"},

@@ -1081,7 +1081,7 @@ func _offer(options: Array) -> void:
 func _test_mode(words: String) -> void:
 	var w := words.split(":")
 	var m := {id = w[0], ship = "lark", place = "home", crew = ["Ines", "Tobin"]}
-	if w[0] in ["siege", "line", "hunt", "pods"] and w.size() > 1:
+	if w[0] in ["siege", "line", "hunt", "pods", "hush"] and w.size() > 1:
 		m.place = w[1]
 		if w[0] == "hunt" and w.size() > 2:
 			m.giant = w[2]

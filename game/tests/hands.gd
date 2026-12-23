@@ -705,6 +705,34 @@ func simulator() -> void:
 	check(plane.get_children().all(func(n: Node) -> bool: return not n is Decal), "and comes off again")
 	plane.queue_free()
 	check(m.menu != null and m.menu.find_children("*", "Button", true, false).size() == Feats.ALL.size() + Feats.PATCHES.size() + 1, "every badge and patch has a line")
+	# lamps to steal back, under the noses of the watchers
+	m.sim.setup("hush")
+	await frames(4)
+	m.sim._go("hush")
+	await frames(150)
+	var run: LampRun = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is LampRun)[0]
+	var thief: Player = m.battle.player
+	check(run.lamps.size() == 4 and run.watchers.size() == 3, "four lamps, three watchers")
+	for eye in run.watchers:
+		eye.set_process(false)
+	thief.position = run.lamps[0].position
+	await frames(3)
+	check(run.held == 1 and run.lamps.size() == 4, "a lamp comes aboard, and another is hung up")
+	thief.position = Battle.HANGAR + Vector3(0, -30, -170)
+	await frames(3)
+	check(run.saved == 1 and run.held == 0, "and is home")
+	var eye: Watcher = run.watchers[0]
+	thief.position = eye.position - eye._beam.global_basis.z * 200.0
+	check(eye.lights(thief.position) and not eye.lights(eye.position + eye._beam.global_basis.z * 200.0), "the beam shines one way")
+	for i in 300:
+		if run.awake:
+			break
+		thief.position = eye.position - eye._beam.global_basis.z * 60.0
+		await frames(2)
+	check(run.awake and run.alarms == 1 and not m.battle.creep, "standing in it wakes them")
+	run.alarms = 2
+	run._wake()
+	check(m.battle.over and int(m.battle.stats.saved) == 1, "the third alarm ends it")
 	m.sim.setup("wander")
 	m.sim._go("wander")
 	await frames(60)

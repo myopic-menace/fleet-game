@@ -70,6 +70,17 @@ func _ready() -> void:
 						break
 				for i in 5:
 					await get_tree().process_frame
+			if words[0] == "fly" and words.size() > 3 and words[3].begins_with("w"): # fly-4-hush:quiet-w260: a watcher from so far off, its beam to one side
+				var w: Watcher = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Watcher)[0]
+				var you: Ship = m.battle.player
+				you.robot = null
+				you.position = w.position + Vector3(0.75, 0.25, 0.6).normalized() * float(words[3].trim_prefix("w"))
+				w._turn = atan2(-0.6, -1.0)
+				you.look_at(w.position + Vector3(0, 10, -30))
+				you.vel = Vector3.ZERO
+				you.reset_physics_interpolation()
+				for i in 5:
+					await get_tree().process_frame
 			if words[0] == "mission" and words.size() > 4 and m.battle: # mission-10-night-5-900: stand 900 m from the big thing and look at it
 				var big: Node3D = m.battle.gunship if m.battle.gunship else (null if m.battle.sortie._pieces.is_empty() else m.battle.sortie._pieces.back())
 				if words[4].begins_with("b"): # b900: from 900 m off, the largest animal
