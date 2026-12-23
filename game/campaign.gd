@@ -40,7 +40,7 @@ static func story() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
-		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = []}
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}}
 
 static func mission(id: String) -> Dictionary:
 	return story().missions[id]
@@ -64,17 +64,53 @@ func open() -> Array[String]:
 	var found: Array[String] = []
 	if state.asked != "":
 		return found
-	for id: String in story().missions:
-		if not id in state.done and allows(mission(id).get("needs", [])):
-			found.append(id)
+	for side in [false, true]: # the story first, then side jobs
+		for id: String in story().missions:
+			if mission(id).get("side", false) == side and not id in state.done and allows(mission(id).get("needs", [])):
+				found.append(id)
 	return found
 
 ## Which chapter the map shows: the newest one reached.
 func chapter() -> int:
 	var c := 1
 	for id: String in state.done + open():
-		c = maxi(c, int(mission(id).get("chapter", 1)))
+		if not mission(id).get("side", false):
+			c = maxi(c, int(mission(id).get("chapter", 1)))
 	return c
+
+# ------------------------------------------------------------------ stars
+
+const STARS := ["Everyone unhurt", "Hardly a scratch", "Quick"]
+const STAR_PARTS := 5 # for each star won for the first time
+
+## Which of the three stars a flight earned.
+static func earned(id: String, stats: Dictionary, hurt: Array) -> Array:
+	return [hurt.is_empty(), float(stats.hurt) < 220.0 and int(stats.retries) == 0, float(stats.time) <= float(mission(id).get("par", 0))]
+
+func stars(id: String) -> Array:
+	return state.stars.get(id, [false, false, false])
+
+func star_count() -> int:
+	var n := 0
+	for id: String in state.stars:
+		n += state.stars[id].count(true)
+	return n
+
+## Keeps the best of every flight. Returns how many stars are new.
+func star(id: String, got: Array) -> int:
+	var had := stars(id).duplicate()
+	var fresh_ones := 0
+	for i in 3:
+		if got[i] and not had[i]:
+			had[i] = true
+			fresh_ones += 1
+	state.stars[id] = had
+	state.parts += fresh_ones * STAR_PARTS
+	return fresh_ones
+
+## Wingmates you have done a favour fly better for it.
+func bonds() -> Array:
+	return state.people.filter(func(p: String) -> bool: return "bond_" + p.to_lower() in state.flags)
 
 ## What is said at the very end, put together from what you decided on the way.
 func ending() -> Array:

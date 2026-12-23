@@ -25,7 +25,7 @@ func _init() -> void:
 		seed(run)
 		var c := Campaign.new()
 		var steps := 0
-		while not c.ended():
+		while not c.ended() or not c.open().is_empty():
 			steps += 1
 			if steps > 200:
 				check(false, "run %d never ends" % run)
@@ -46,6 +46,9 @@ func _init() -> void:
 			var id: String = now.pick_random()
 			seen[id] = true
 			c.finish(id, crew.filter(func(_p: String) -> bool: return randf() < 0.4))
+			var stars := c.star_count()
+			check(c.star(id, [true, false, randf() < 0.5]) == c.star_count() - stars, "stars are counted")
+			check(c.star(id, [true, false, false]) == 0, "a star pays once")
 			var parts: int = c.state.parts
 			c.finish(id)
 			check(parts == c.state.parts, "a mission pays once")

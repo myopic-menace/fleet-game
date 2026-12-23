@@ -1,17 +1,15 @@
 #!/bin/bash
-# The robot flies campaign missions without a picture, all at the same time.
+# The robot flies campaign missions without a picture, a few at a time.
 #   tools/fly_sorties.sh [mission names]
 set -uo pipefail
 ulimit -f 60000 # a broken script repeats its error every frame; stop before that fills the disk
 cd "$(dirname "$0")/.."
-OUT=$(mktemp -d)
-FLAGS=${FLAGS:-$(grep -o '"flags": "[a-z_]*"' game/story-SPOILERS.json | cut -d'"' -f4 | paste -sd,)} # as if every choice had been made, so that every line is tried
+export OUT=$(mktemp -d)
+export FLAGS=${FLAGS:-$(grep -o '"flags": "[a-z_]*"' game/story-SPOILERS.json | cut -d'"' -f4 | paste -sd,)} # as if every choice had been made, so that every line is tried
 IDS=("$@"); [ $# -gt 0 ] || mapfile -t IDS < <(python3 -c 'import json;[print(k) for k,m in json.load(open("game/story-SPOILERS.json"))["missions"].items() if "steps" in m]')
-for s in "${IDS[@]}"; do
-  mkdir -p "$OUT/h$s"
-  XDG_DATA_HOME="$OUT/h$s" timeout 240 godot --headless --path game --fixed-fps 60 -- --robot "--sortie=$s" "--flags=$FLAGS" > "$OUT/$s.log" 2>&1 &
-done
-wait
+fly() { mkdir -p "$OUT/h$1"; XDG_DATA_HOME="$OUT/h$1" timeout 280 godot --headless --path game --fixed-fps 60 -- --robot "--sortie=$1" "--flags=$FLAGS" > "$OUT/$1.log" 2>&1; }
+export -f fly
+printf '%s\n' "${IDS[@]}" | xargs -P "$(nproc)" -I{} bash -c 'fly {}'
 BAD=0
 for s in "${IDS[@]}"; do
   grep -E "^ROBOT" "$OUT/$s.log" | sed "s/^/$s: /"

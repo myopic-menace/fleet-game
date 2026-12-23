@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.5.0"
+const VERSION := "0.6.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -225,7 +225,7 @@ func map() -> void:
 	about.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	m.looked.connect(func(id: String) -> void:
 		var x := Campaign.mission(id)
-		about.text = "%s: %s\n%s" % [x.name, FleetMap.KINDS[x.kind].to_lower(), x.about])
+		about.text = "%s: %s%s\n%s" % [x.name, "side job, " if x.get("side", false) else "", FleetMap.KINDS[x.kind].to_lower(), x.about])
 	m.chosen.connect(func(id: String) -> void:
 		Sound.play("click", -8.0)
 		brief_mission(id))
@@ -237,13 +237,28 @@ func map() -> void:
 	row.offset_bottom = -30
 	row.add_theme_constant_override("separation", 12)
 	menu.add_child(row)
-	for it in [["Hangar" + ("  •" if not campaign.talk().is_empty() else ""), hangar], ["Main menu", title]]:
+	var buttons := [["Hangar" + ("  •" if not campaign.talk().is_empty() else ""), hangar], ["Main menu", title]]
+	if not campaign.state.done.is_empty():
+		buttons.insert(1, ["Fly again", again])
+		_corner(Vector2(40, 96), "%d of %d stars" % [campaign.star_count(), campaign.state.done.size() * 3], 18, Color(0.68, 0.82, 0.93))
+	for it: Array in buttons:
 		row.add_child(_button(it[0], it[1]))
 	var first: Button = m.first()
 	if first == null:
 		about.text = "The story is told. The simulator is always open, and a new game can go another way." if campaign.ended() else "That is the story so far. The next chapter comes with an update."
 		first = row.get_child(0)
 	first.grab_focus.call_deferred()
+
+## Everything flown so far, to fly once more for its stars.
+func again() -> void:
+	var rows := []
+	for id: String in campaign.state.done:
+		var s := campaign.stars(id)
+		var lines := []
+		for i in 3:
+			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.mission(id).get("par", 0)) if i == 2 else ""))
+		rows.append({id = id, name = Campaign.mission(id).name, value = "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = launch.bind(id)})
+	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts." % Campaign.STAR_PARTS, rows, map)
 
 func _corner(at: Vector2, words: String, big: int, c := Color(0.92, 0.97, 1.0)) -> Label:
 	var l := Label.new()
@@ -495,6 +510,7 @@ func start(from: int, keep := {}) -> void:
 	elif id != "" and not Campaign.mission(id).has("steps"): # the first mission has its own script
 		battle.crew = c.crew()
 		battle.fit = c.fit()
+		battle.bonds = c.bonds()
 	elif id != "":
 		battle.sortie = Sortie.new()
 		battle.sortie.battle = battle
@@ -655,14 +671,19 @@ func _won(_ok: bool) -> void:
 		var hurt := battle.gone.duplicate()
 		var had: int = campaign.state.parts
 		var ships: int = campaign.state.ships.size()
+		var before := campaign.stars(flying)
+		var got := Campaign.earned(flying, s, hurt)
+		campaign.star(flying, got)
 		campaign.finish(flying, hurt)
 		campaign.save()
 		lines = [["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found", str(campaign.state.parts - had)]]
+		for i in 3:
+			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
 		if campaign.state.ships.size() > ships:
 			lines.append(["New ship", "The %s is in your hangar" % Campaign.SHIPS[campaign.state.ships[-1]].name])
 		for p: String in campaign.state.healing:
 			lines.append([p, _rest(p)])
-		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name, [["Go on", map]], Callable(), lines)
+		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name, [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
 		return
 	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["Main menu", title]], Callable(), lines)
 
@@ -769,6 +790,16 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 	note.add_theme_font_size_override("font_size", 20)
 	note.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93))
 	var first: Button = null
+	var into := box
+	if rows.size() > 9: # a long list scrolls with the choice
+		var pane := ScrollContainer.new()
+		pane.custom_minimum_size = Vector2(540, 410)
+		pane.follow_focus = true
+		pane.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		box.add_child(pane)
+		into = VBoxContainer.new()
+		into.add_theme_constant_override("separation", 6)
+		pane.add_child(into)
 	for r: Dictionary in rows:
 		var b := _button(r.name, r.act)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -800,7 +831,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 						b.accept_event()
 						Sound.play("click", -8.0)
 						r.turn.call(way[1]))
-		box.add_child(b)
+		into.add_child(b)
 		if first == null or r.id == at:
 			first = b
 	if back.is_valid():

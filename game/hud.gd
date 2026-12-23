@@ -29,6 +29,7 @@ func _ready() -> void:
 static func face(weight: int) -> Font:
 	var f := FontVariation.new()
 	f.base_font = preload("res://fonts/Saira.ttf")
+	f.fallbacks = [preload("res://fonts/Marks.ttf")]
 	var ts := TextServerManager.get_primary_interface()
 	f.variation_opentype = {ts.name_to_tag("wght"): weight, ts.name_to_tag("wdth"): 100} # names as text are ignored
 	return f

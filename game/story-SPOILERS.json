@@ -16,7 +16,8 @@
    "parts": 20,
    "at": [-3.1, 1.6, 0.7],
    "about": "Fly escort for the carrier, and bring everyone home.",
-   "chapter": 1
+   "chapter": 1,
+   "par": 600
   },
   "battery": {
    "name": "Lights out",
@@ -78,7 +79,8 @@
     }
    ],
    "at": [-2.0, -1.1, 1.1],
-   "chapter": 1
+   "chapter": 1,
+   "par": 120
   },
   "haulers": {
    "name": "Three slow ships",
@@ -148,7 +150,8 @@
     }
    ],
    "at": [0.1, 1.2, 0.6],
-   "chapter": 1
+   "chapter": 1,
+   "par": 140
   },
   "pods": {
    "name": "Every last pod",
@@ -217,7 +220,8 @@
     ]
    },
    "at": [2.0, 2.0, 0.8],
-   "chapter": 1
+   "chapter": 1,
+   "par": 90
   },
   "boneyard": {
    "name": "The quiet place",
@@ -261,7 +265,8 @@
     }
    ],
    "at": [0.6, -2.6, 1.5],
-   "chapter": 1
+   "chapter": 1,
+   "par": 80
   },
   "lantern": {
    "name": "Where they go",
@@ -334,7 +339,8 @@
     ]
    },
    "at": [2.7, -0.4, 0.9],
-   "chapter": 1
+   "chapter": 1,
+   "par": 160
   },
   "ring": {
    "name": "Hold the ring",
@@ -401,7 +407,8 @@
     }
    ],
    "at": [3.4, -2.7, 1.5],
-   "chapter": 1
+   "chapter": 1,
+   "par": 160
   },
   "clouds": {
    "name": "Below the rim",
@@ -507,7 +514,8 @@
      "say": ["Captain Adeyemi", "Tidying. It is not angry with us, Lark One. It thinks we are litter."],
      "wait": 7
     }
-   ]
+   ],
+   "par": 180
   },
   "rivals": {
    "name": "The price of a heart",
@@ -599,7 +607,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 300
   },
   "letters": {
    "name": "Two hundred bags of post",
@@ -675,7 +684,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 150
   },
   "medicine": {
    "name": "Before it warms up",
@@ -748,7 +758,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 210
   },
   "sefa": {
    "name": "One ship in the dark",
@@ -829,7 +840,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 190
   },
   "words": {
    "name": "Pieces of a word",
@@ -914,7 +926,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 250
   },
   "hello": {
    "name": "Good morning",
@@ -1019,7 +1032,8 @@
       "parts": 30
      }
     ]
-   }
+   },
+   "par": 130
   },
   "away": {
    "name": "Everybody out",
@@ -1145,7 +1159,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 160
   },
   "night": {
    "name": "The long night",
@@ -1332,7 +1347,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 300
   },
   "inside": {
    "name": "In at the front door",
@@ -1426,7 +1442,8 @@
       "flags": "stop"
      }
     ]
-   }
+   },
+   "par": 360
   },
   "lamps": {
    "name": "Nine lamps",
@@ -1500,7 +1517,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 100
   },
   "watch": {
    "name": "The night watch",
@@ -1619,7 +1637,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 480
   },
   "fall": {
    "name": "Good night",
@@ -1705,7 +1724,855 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 480
+  },
+  "post": {
+   "side": true,
+   "parts": 20,
+   "name": "Lost property",
+   "kind": "explore",
+   "chapter": 1,
+   "place": "home",
+   "needs": [
+    "battery"
+   ],
+   "at": [-3.4, -2.4, 0.6],
+   "about": "A freighter lost its crates near Beacon Nine. Somebody would like their kettle back.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Four crates went over the side of a freighter last night. Find them, please. One of them is mine."],
+     "wait": 6
+    },
+    {
+     "goal": "Look inside the crates",
+     "scan": {
+      "points": [
+       [700, 60, -700],
+       [1250, 180, -100],
+       [600, -60, 800],
+       [-600, 120, 700]
+      ],
+      "lines": [
+       ["Tobin", "Socks. This crate is entirely socks."],
+       ["Ines", "Seeds. Tomatoes, mostly. Somebody out here is planning a garden."],
+       ["Tobin", "A piano! Who posts a piano?"],
+       ["Ines", "One kettle, for the captain. With a note. It says: stop borrowing mine."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "Raiders! They want the piano!"],
+     "goal": "Guard the crates",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [-1200, 300, 900],
+       "sharp": 0.45
+      },
+      {
+       "kind": "raider",
+       "count": 2,
+       "at": [500, 300, 1500],
+       "sharp": 0.45
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Captain Adeyemi", "I heard about the note. We will not be discussing the note. Come home."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 120
+  },
+  "pudding": {
+   "side": true,
+   "parts": 20,
+   "name": "For pudding",
+   "kind": "race",
+   "chapter": 1,
+   "place": "reef",
+   "needs": [
+    "haulers"
+   ],
+   "at": [1.4, -1.0, 1.7],
+   "about": "Tobin says nobody can fly the reef faster. Tobin has bet a pudding on it.",
+   "steps": [
+    {
+     "say": ["Tobin", "Twelve beacons, through the reef, as fast as you like. I did it in a minute. Loser gives up pudding for a week."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Beat the clock",
+     "beacons": [
+      [400, 60, -800],
+      [850, 160, -1050],
+      [1250, 60, -700],
+      [1150, -60, -200],
+      [1400, 120, 300],
+      [1000, 240, 750],
+      [450, 120, 1050],
+      [-150, 0, 900],
+      [-650, 120, 1100],
+      [-1100, 220, 600],
+      [-900, 100, 0],
+      [-500, 40, -600]
+     ],
+     "seconds": 26,
+     "back": 4.6
+    },
+    {
+     "check": true,
+     "say": ["Tobin", "That was, um. All right. That was faster than me. I may have rounded my time. Downwards."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Ines", "It is jam sponge tonight, Tobin. I just thought you should know."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 100
+  },
+  "marigold": {
+   "side": true,
+   "parts": 20,
+   "name": "The Marigold",
+   "kind": "explore",
+   "chapter": 2,
+   "place": "quiet",
+   "needs": [
+    "clouds"
+   ],
+   "flags": "bond_ines",
+   "at": [2.7, 0.1, 0.8],
+   "about": "Ines has found a ship on an old chart. It was her father's.",
+   "scene": [
+    {
+     "model": "hauler",
+     "at": [660, -120, 1130],
+     "turn": 140,
+     "size": 1.1,
+     "balls": [
+      [0, 0, 0, 24]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Ines", "This is not on the mission list. My father flew a survey ship, the Marigold. It never came back. I think it is here."],
+     "wait": 7.5
+    },
+    {
+     "goal": "Look for the Marigold",
+     "scan": {
+      "points": [
+       [900, 120, -700],
+       [1500, 260, 200],
+       [700, -100, 1000]
+      ],
+      "lines": [
+       ["Ines", "Not this one. Too new."],
+       ["Ines", "Not this one. Wait. That is Marigold paint, on the hull. They touched."],
+       ["Ines", "There. That is her. That is his ship."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "wait": 2.5
+    },
+    {
+     "say": ["Ines", "There is no core in it. But nobody cut this one. These bolts were undone by hand. He took it out himself."],
+     "wait": 7
+    },
+    {
+     "goal": "Read the last page of the log",
+     "scan": {
+      "points": [
+       [640, -60, 1080]
+      ],
+      "lines": [
+       ["Ines", "It says: they have children there, and no heat. I have given them our heart. We are walking the last part. Tell Ines I was only a little late."]
+      ]
+     }
+    },
+    {
+     "wait": 10,
+     "goal": ""
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Tobin", "Ines, I am so sorry. There are machines coming. We can hold them. You take your time."],
+     "goal": "Keep them away from the Marigold",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [-900, 300, -800],
+       "sharp": 0.45,
+       "label": "Tidier"
+      },
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [1500, 300, 1500],
+       "sharp": 0.45,
+       "label": "Tidier"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Rook", "Marek. Tall, and he sang badly. He taught the little ones a song. He lived eleven more years, Ines, and he talked about you in all of them."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Ines", "The song. Good morning, keeper. That was him. That was my father."],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 170
+  },
+  "toby": {
+   "side": true,
+   "parts": 20,
+   "name": "Toby",
+   "kind": "rescue",
+   "chapter": 2,
+   "place": "ice",
+   "needs": [
+    "letters|medicine"
+   ],
+   "flags": "bond_tobin",
+   "at": [-3.4, 0.2, 1.3],
+   "about": "Tobin's cousin is learning to fly. It is not going well.",
+   "steps": [
+    {
+     "say": ["Tobin", "So. My cousin borrowed a tug. And her friends came too. And they pressed the big red button. They are all in pods."],
+     "wait": 7
+    },
+    {
+     "say": ["Captain Adeyemi", "All of them?"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Tobin", "It is a very inviting button, Captain."],
+     "wait": 4
+    },
+    {
+     "goal": "Collect Tobin's family and friends",
+     "rescue": {
+      "seconds": 70,
+      "keep": 5,
+      "pods": [
+       [300, 120, -1000],
+       [950, 250, -1100],
+       [1450, 100, -350],
+       [1250, 300, 500],
+       [500, 200, 1100],
+       [-500, 260, 950],
+       [-1200, 150, 300]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Ines", "Raiders on the way. Not Rook's. These ones take people."],
+     "goal": "Protect the pods",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1500, 300, -600],
+       "sharp": 0.5
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [1300, 500, -1200],
+       "sharp": 0.45
+      },
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [300, 500, 1600],
+       "sharp": 0.5
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Tobin", "She says: thank you, Lark One. She also says: Toby, why is your ship so small? I am not going to answer that."],
+     "wait": 8.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 120
+  },
+  "debt": {
+   "side": true,
+   "parts": 20,
+   "name": "What Wick took",
+   "kind": "sneak",
+   "chapter": 2,
+   "place": "reef",
+   "needs": ["rivals", "wick_stayed"],
+   "flags": "bond_wick",
+   "at": [1.0, 2.3, 1.0],
+   "about": "Wick once stole something that was not a core. Wick would like to give it back.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [1090, -60, 1010],
+     "turn": 20,
+     "size": 0.4,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Wick", "Before Rook, I flew with the ones who do not count pods. They have a hideout in this reef, and I know the way in."],
+     "wait": 7
+    },
+    {
+     "goal": "Follow Wick's route without being seen",
+     "sneak": {
+      "path": [
+       [450, 40, -800],
+       [1000, 120, -1100],
+       [1500, 60, -600],
+       [1700, 180, 100],
+       [1300, 100, 700]
+      ],
+      "eyes": [
+       [850, 60, -820],
+       [1450, 160, -1000],
+       [1800, 60, -250],
+       [1400, 220, 350]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "Search the hideout",
+     "scan": {
+      "points": [
+       [1200, 140, 850],
+       [950, 60, 1100]
+      ],
+      "lines": [
+       ["Wick", "There it is. A ship's bell. The Long Patience. I took it off a hauler, when I was new and stupid."],
+       ["Wick", "And there is a list of every ship they plan to hit. Nice of them to write it down."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Wick", "They are awake. Hello, everyone. I quit, by the way. I do not think I ever said."],
+     "goal": "Fight your way out",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1700, 300, 1500],
+       "sharp": 0.5
+      },
+      {
+       "kind": "bomber",
+       "count": 1,
+       "at": [1900, 300, 1300],
+       "sharp": 0.45
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-300, 400, 1500],
+       "sharp": 0.45
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [1500, 500, -400],
+       "sharp": 0.65
+      }
+     ]
+    },
+    {
+     "if": [
+      "sefa"
+     ],
+     "say": ["Sefa", "My bell. You had my bell. Wick, come here. No, I am not angry. Come here and let me look at you."],
+     "wait": 7
+    },
+    {
+     "if": [
+      "!sefa"
+     ],
+     "say": ["Wick", "I will find the hauler this belongs to, one day. I have been practising what to say."],
+     "wait": 6
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "wait": 1
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 240
+  },
+  "patience": {
+   "side": true,
+   "parts": 20,
+   "name": "The Long Patience",
+   "kind": "hold",
+   "chapter": 2,
+   "place": "storm",
+   "needs": [
+    "sefa"
+   ],
+   "flags": "bond_sefa",
+   "at": [2.0, -1.6, 0.7],
+   "about": "Sefa's hauler is still out there in the storm. Sefa is not leaving it there.",
+   "scene": [
+    {
+     "model": "hauler",
+     "at": [260, 80, -900],
+     "turn": 60,
+     "size": 1.6,
+     "balls": [
+      [0, 0, 0, 30]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Sefa", "There she is. Folded, but not finished. Give me two minutes with the engine and nobody shooting at me."],
+     "wait": 6.5
+    },
+    {
+     "music": "battle",
+     "say": ["Sefa", "If you see a small round part float past, please catch it. It is important. Probably."],
+     "goal": "Cover Sefa while she works",
+     "hold": {
+      "seconds": 75,
+      "every": 12,
+      "most": 10,
+      "waves": [
+       {
+        "kind": "wasp",
+        "count": 6,
+        "at": [1200, 300, -1400],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "kind": "wasp",
+        "count": 6,
+        "at": [-1000, 200, -1500],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [300, 500, -2100],
+        "sharp": 0.45
+       },
+       {
+        "kind": "warden",
+        "count": 1,
+        "at": [1250, 300, -1400],
+        "sharp": 0.4,
+        "label": "Overseer"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "say": ["Sefa", "Come on, old girl. Come on. There! Do you hear that? That is the sound of thirty years of not giving up."],
+     "wait": 7.5
+    },
+    {
+     "goal": "Bring the Long Patience home",
+     "escort": {
+      "count": 1,
+      "keep": 1,
+      "path": [
+       [260, 120, -900],
+       [500, 260, -300],
+       [400, 200, 500]
+      ],
+      "waves": [
+       {
+        "when": 6,
+        "kind": "wasp",
+        "count": 7,
+        "at": [1500, 300, 600],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "when": 20,
+        "kind": "lancer",
+        "count": 2,
+        "at": [1200, 500, 1300],
+        "sharp": 0.45
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Sefa", "Next time you are cold, or lost, or hungry, you find this ship. The kettle is always on. That is the whole rule."],
+     "wait": 7.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 220
+  },
+  "lesson": {
+   "side": true,
+   "parts": 35,
+   "name": "A flying lesson",
+   "kind": "skim",
+   "chapter": 2,
+   "place": "canyon",
+   "needs": [
+    "words"
+   ],
+   "at": [-3.0, 1.7, 1.1],
+   "start": "canyon:8:70",
+   "face": "canyon:16:50",
+   "about": "Rook still teaches. Today's subject is the canyon, and you are the class.",
+   "steps": [
+    {
+     "say": ["Rook", "Sit up straight, Lark One. Lesson one. The ground is your friend. It hides you, and it never gets bored of you."],
+     "wait": 7
+    },
+    {
+     "say": ["Rook", "Below the rim, please. I have put a few watchers up there. They are only cameras. The children are marking you."],
+     "goal": "Follow the canyon, below the rim",
+     "skim": [
+      "canyon:20:34",
+      "canyon:33:34",
+      "canyon:46:34",
+      "canyon:59:34",
+      "canyon:72:34",
+      "canyon:85:34",
+      "canyon:98:34",
+      "canyon:111:34",
+      "canyon:124:34",
+      "canyon:137:34",
+      "canyon:150:34",
+      "canyon:163:34",
+      "canyon:176:34",
+      "canyon:189:34",
+      "canyon:202:34",
+      "canyon:215:34",
+      "canyon:228:34",
+      "canyon:241:34"
+     ],
+     "alarm": {
+      "kind": "wasp",
+      "count": 3,
+      "at": [300, 500, 600],
+      "sharp": 0.45,
+      "label": "Tidier"
+     }
+    },
+    {
+     "check": true,
+     "say": ["Rook", "Good. Lesson two. These are my best three pilots. Paint shots only. They have been told to embarrass you."],
+     "goal": "Beat Rook's best pilots",
+     "music": "battle",
+     "gather": [
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": "canyon:275:260",
+       "sharp": 0.6,
+       "label": "Star pupil"
+      },
+      {
+       "kind": "raider",
+       "count": 2,
+       "at": "canyon:280:240",
+       "sharp": 0.65,
+       "label": "Pupil"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Rook", "Eight out of ten. I never give ten. Ten is for people who have stopped learning."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Tobin", "I got a six! Out of ten! That is more than half!"],
+     "wait": 5
+    }
+   ],
+   "par": 80
+  },
+  "kettles": {
+   "side": true,
+   "parts": 30,
+   "name": "A kettle in every window",
+   "kind": "escort",
+   "chapter": 3,
+   "place": "storm",
+   "needs": [
+    "away"
+   ],
+   "at": [-3.4, -1.6, 0.9],
+   "about": "The haulers carrying everybody's things have flown into the storm.",
+   "steps": [
+    {
+     "say": ["Sefa", "Three haulers, full of beds and blankets and one very cross cat. They took a short cut. There are no short cuts."],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "say": ["Sefa", "There they are. Wave at them, somebody. They look frightened."],
+     "goal": "Bring them through the storm",
+     "escort": {
+      "count": 3,
+      "keep": 2,
+      "path": [
+       [1700, 400, -900],
+       [900, 460, -1200],
+       [0, 420, -1100],
+       [-900, 460, -900],
+       [-1500, 420, 0]
+      ],
+      "waves": [
+       {
+        "when": 8,
+        "kind": "wasp",
+        "count": 8,
+        "at": [-300, 500, -2300],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "when": 24,
+        "kind": "warden",
+        "count": 1,
+        "at": [100, 600, -2300],
+        "sharp": 0.4,
+        "label": "Overseer"
+       },
+       {
+        "when": 25,
+        "kind": "wasp",
+        "count": 7,
+        "at": [200, 500, -2200],
+        "sharp": 0.45,
+        "label": "Tidier"
+       },
+       {
+        "when": 42,
+        "kind": "lancer",
+        "count": 3,
+        "at": [-1900, 700, -900],
+        "sharp": 0.45
+       },
+       {
+        "when": 58,
+        "kind": "wasp",
+        "count": 8,
+        "at": [-1700, 300, 1100],
+        "sharp": 0.45,
+        "label": "Tidier"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Sefa", "All three. And the cat. The cat would like it known that the cat was never worried."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 300
+  },
+  "landing": {
+   "side": true,
+   "parts": 30,
+   "name": "Somewhere to land",
+   "kind": "skim",
+   "chapter": 3,
+   "place": "canyon",
+   "needs": [
+    "lamps|watch|fall"
+   ],
+   "at": [-2.2, 0.4, 0.9],
+   "start": "canyon:8:70",
+   "face": "canyon:16:50",
+   "about": "Four thousand people have never stood on the ground. The canyon needs a runway.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "The first shuttle for the surface leaves in an hour. The pilots would like some lights to follow. So would I."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Light the way down the canyon",
+     "music": "grand",
+     "lamps": [
+      "canyon:22:55",
+      "canyon:42:55",
+      "canyon:62:55",
+      "canyon:82:55",
+      "canyon:102:55",
+      "canyon:122:55",
+      "canyon:142:55",
+      "canyon:162:55",
+      "canyon:182:55",
+      "canyon:202:55",
+      "canyon:222:55",
+      "canyon:242:55"
+     ],
+     "lines": [
+      ["Tobin", "One! Hello, ground."],
+      ["Ines", "Two. There is grass down there. Look, by the river."],
+      ["Tobin", "Three. I want to touch the grass."],
+      ["Sefa", "Four. My mother farmed in a place like this."],
+      ["Ines", "Five."],
+      ["Tobin", "Six! Halfway!"],
+      ["Rook", "Seven. The children are asking what the wet part is for."],
+      ["Ines", "Eight."],
+      ["Captain Adeyemi", "Nine."],
+      ["Tobin", "Ten."],
+      ["Sefa", "Eleven. Nearly, friend."],
+      ["Captain Adeyemi", "Twelve. That is a runway, Lark One. That is a front door."]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 5
+    },
+    {
+     "music": "calm",
+     "say": ["Rook", "The first one out of the shuttle was seven years old. She lay down on the grass and refused to move. I have not been so happy in thirty years."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Captain Adeyemi", "Take the long way home, Lark One. There is no hurry at all."],
+     "wait": 5
+    }
+   ],
+   "par": 110
+  },
+  "flypast": {
+   "side": true,
+   "parts": 20,
+   "name": "The wings are wrong",
+   "kind": "race",
+   "chapter": 3,
+   "place": "dusk",
+   "needs": [
+    "lamps|watch|fall"
+   ],
+   "at": [0.9, 2.0, 0.8],
+   "about": "The school on Hollow Station is painting a new wall. They need you to hold still. At speed.",
+   "scene": [
+    {
+     "model": "outpost",
+     "at": [760, 60, -620],
+     "turn": 35,
+     "size": 1.0,
+     "balls": [
+      [0, 0, -60, 60],
+      [0, 0, 30, 50],
+      [0, 0, -110, 110],
+      [0, 0, 82, 85]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Rook", "The class would like to see the ship from the front, the back, and upside down. You have one minute, before they lose interest."],
+     "wait": 7
+    },
+    {
+     "goal": "Show the school your ship",
+     "beacons": [
+      [900, 240, -1000],
+      [1250, 60, -650],
+      [1000, -80, -200],
+      [600, -60, -150],
+      [330, 120, -500],
+      [500, 260, -950],
+      [900, 80, -1150],
+      [1300, 240, -900],
+      [1200, 120, -250],
+      [760, 300, -100],
+      [260, 200, -300],
+      [350, 60, -900]
+     ],
+     "seconds": 26,
+     "back": 4.4
+    },
+    {
+     "check": true,
+     "say": ["Rook", "They say it is much rounder than they thought. They are painting over the old one now. Tobin has two heads. I have decided not to say anything."],
+     "wait": 9
+    },
+    {
+     "say": ["Tobin", "I heard that. Are they both handsome?"],
+     "wait": 4.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "par": 110
   }
  },
  "talks": {
@@ -1861,6 +2728,61 @@
    ],
    "lines": [
     ["Captain Adeyemi", "You were in there for eleven minutes. I counted every one. Go and finish it, whatever finishing means."]
+   ]
+  },
+  "marigold2": {
+   "who": "Ines",
+   "needs": [
+    "marigold"
+   ],
+   "lines": [
+    ["Ines", "I sang it to the captain, the whole song. I only know it badly. That is how he sang it, so it is right."],
+    ["Ines", "I am all right. I am better than all right. Stay on my wing a while."]
+   ]
+  },
+  "tobypic": {
+   "who": "Tobin",
+   "needs": [
+    "toby"
+   ],
+   "lines": [
+    ["Tobin", "She sent me a drawing. It is me, saving everybody. You are in it as well. You are the small one at the back."]
+   ]
+  },
+  "wickbell": {
+   "who": "Wick",
+   "needs": ["debt", "sefa"],
+   "lines": [
+    ["Wick", "Sefa hung the bell in the mess. She makes me ring it for supper. I think it is a punishment. I like it."]
+   ]
+  },
+  "sefarule": {
+   "who": "Sefa",
+   "needs": [
+    "patience"
+   ],
+   "lines": [
+    ["Sefa", "Thirty people had supper on the Long Patience last night. I only know four of them."],
+    ["Sefa", "That is how it is supposed to be."]
+   ]
+  },
+  "cat": {
+   "who": "Sefa",
+   "needs": [
+    "kettles"
+   ],
+   "lines": [
+    ["Sefa", "The cat has moved into your cockpit, by the way. You may negotiate. I would not expect much."]
+   ]
+  },
+  "grass": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "landing"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "I took my boots off down there. Forty years a captain, and I stood in a river with no boots on."],
+    ["Captain Adeyemi", "You did that, you know."]
    ]
   }
  },

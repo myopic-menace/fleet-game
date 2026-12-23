@@ -34,3 +34,11 @@ The Lamplighter (only ever greets, asks and apologises).
 13. inside (sneak): fly through the Lamplighter.
 14. lamplighter (all of it). CHOICE: let it rest, give it the lane to keep, or break it.
 Endings change with Wick, the core, who was told, and the last choice. All endings are hopeful; the cost differs.
+
+## Side jobs (never needed to go on; favours for a wingmate make them fly better)
+Chapter one: post (lost crates), pudding (Tobin's race).
+Chapter two: marigold (Ines's father gave his ship's core to Hollow Station and taught the children the greeting as a
+song; explains the tune Tobin's cousin hums), toby (Tobin's cousin in seven pods), debt (Wick returns a ship's bell to
+Sefa), patience (Sefa's hauler flies again), lesson (Rook teaches in the canyon).
+Chapter three: kettles (haulers in the storm). After the finale: landing (runway lights for the first shuttle to the
+ground), flypast (the school paints your ship, with the wings right this time).

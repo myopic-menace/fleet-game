@@ -87,6 +87,25 @@ func _ready() -> void:
 						m._call._over = true
 						m._call.done.emit()
 						m._call.queue_free()
+			"again", "won":
+				for i in 40:
+					if not c.open().is_empty():
+						c.star(c.open()[0], [true, i % 2 == 0, i % 3 == 0])
+						c.finish(c.open()[0])
+					if c.state.asked != "":
+						c.answer(0)
+				c.state.flags.append("end_seen")
+				if words[0] == "again":
+					m.map()
+					m.again()
+				else:
+					m._robot = false
+					m.flying = "post"
+					m.start(0)
+					for i in 20:
+						await get_tree().process_frame
+					m.battle.stats.time = 90.0
+					m._won(true)
 			"new": 
 				m.campaign = Campaign.new()
 				m.map()
