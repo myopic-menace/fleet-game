@@ -284,7 +284,7 @@ func _launch() -> void:
 	Sound.play("boost", -4.0)
 	player.throttle = 0.9
 	while player.position.z > -230.0 and not over:
-		await get_tree().physics_frame
+		await frame()
 	player.free = true
 	player.throttle = 0.6
 
@@ -300,7 +300,7 @@ func _patrol() -> void:
 		elif i == 3:
 			say("Tobin", "Now through the big ring, over the top of the hull. Go on, everyone does it once.")
 		while player.position.distance_to(stops[i]) > (75.0 if robot else 38.0) and not over:
-			await get_tree().physics_frame
+			await frame()
 		if over:
 			return
 		Sound.play("beacon", -6.0)
@@ -382,7 +382,7 @@ func _the_gunship(shape := {}) -> void:
 	var fresh := 24.0
 	_giant_there = true
 	while _giant_there and is_instance_valid(gunship) and not over:
-		await get_tree().physics_frame
+		await frame()
 		if not _giant_there or not is_instance_valid(gunship):
 			break
 		if not gunship.open:
@@ -461,7 +461,7 @@ func _home() -> void:
 			if goal == "Fly back to the hangar":
 				small_talk())
 	while player.position.distance_to(door) > (110.0 if robot else 55.0) and not over:
-		await get_tree().physics_frame
+		await frame()
 	if over:
 		return
 	_set_beacon(null)
@@ -476,7 +476,7 @@ func _home() -> void:
 	var t := 0.0
 	var pace := player.speed
 	while t < 1.0 and not over:
-		await get_tree().physics_frame
+		await frame()
 		t += get_physics_process_delta_time() / 7.5
 		var k := smoothstep(0.0, 1.0, t)
 		var a := from.interpolate_with(mid, smoothstep(0.0, 0.65, k))
@@ -494,10 +494,16 @@ func _home() -> void:
 
 # ------------------------------------------------------------------ helpers for the stages
 
+## The next moment of the battle. While the game is paused there is none, however long that takes.
+func frame() -> void:
+	await get_tree().physics_frame
+	while is_inside_tree() and get_tree().paused:
+		await get_tree().physics_frame
+
 func wait(seconds: float) -> void:
 	var until := clock + seconds
 	while clock < until and not over and is_inside_tree():
-		await get_tree().physics_frame
+		await frame()
 
 func _quiet_goal() -> void:
 	goal = ""
@@ -517,7 +523,7 @@ func _supply() -> void:
 
 func _clear_foes(until := 0) -> void:
 	while not over:
-		await get_tree().physics_frame
+		await frame()
 		var left := theirs().size()
 		goal_note = "%d left" % left if left > 0 else ""
 		if left <= until:
@@ -713,7 +719,7 @@ func _fail(why: String) -> void:
 	over = true
 	goal = ""
 	Sound.music("")
-	get_tree().create_timer(2.6).timeout.connect(func() -> void: lost.emit(why))
+	get_tree().create_timer(2.6, false).timeout.connect(func() -> void: lost.emit(why))
 
 func stray(dt: float) -> void:
 	stray_time = 1.0

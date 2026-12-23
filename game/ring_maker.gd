@@ -25,7 +25,7 @@ func fly() -> void:
 		_auto = Modes.path(rng, battle.world, 7, 300.0, 500.0)
 	var left := false # far enough from the first ring to come back to it
 	while not battle.over:
-		await battle.get_tree().physics_frame
+		await battle.frame()
 		if battle.over or not p.alive:
 			return
 		if battle.robot and not _auto.is_empty():

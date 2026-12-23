@@ -15,7 +15,7 @@ const KINDS := {
 	"pods": {name = "Out of air", what = "Lifeboats all round, and one ship to fetch them. A full hold is worth more, but nobody is safe until they are home.", place = true},
 	"hare": {name = "Keep up", what = "Tobin has built a practice drone, and nobody has ever kept up with her. No guns. Only flying.", place = true},
 	"ladder": {name = "The ladder", what = "Ten pilots, ten names on a wall, and yours at the bottom. One at a time, two darts each.", place = false},
-	"race": {name = "Ring races", what = "Ten courses against the clock, and against the ghost of your best run.", place = true},
+	"race": {name = "Ring races", what = "A course in every place you know, against the clock, and against the ghost of your best run.", place = true},
 	"draw": {name = "Draw a race", what = "Fly wherever you like and put down rings as you go. Then race your own course, and the ghost of your best run.", place = true},
 	"hunt": {name = "Giant hunt", what = "Giants, one at a time or all in a row, and one stopwatch.", place = true},
 	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},

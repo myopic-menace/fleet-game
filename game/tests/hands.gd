@@ -153,6 +153,16 @@ func _ready() -> void:
 	await frames(60)
 	m.battle.player.position = Vector3(0, -58, -500)
 	m.battle.player.reset_physics_interpolation()
+	for i in 200:
+		if not m.battle.player.gliding:
+			await frames(3)
+	await frames(60)
+	m.pause()
+	await frames(2)
+	var hung: Vector3 = m.battle.player.position
+	await frames(60 * 30)
+	check(m.battle.player.gliding and m.battle.player.position == hung, "a landing waits while the game is paused")
+	m.resume()
 	await frames(60 * 15)
 	check(m.menu != null and m.battle.over, "landing shows the results")
 	# a campaign mission: start again from a checkpoint, and a wingmate shot down twice
@@ -209,6 +219,11 @@ func rooms() -> void:
 	await press(JOY_BUTTON_A)
 	await frames(6)
 	check(m.menu != null and m.battle == null, "a briefing comes before the launch")
+	var words := func() -> String: return " ".join(m.menu.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+	var with_pad: String = words.call()
+	await key(KEY_SHIFT)
+	await frames(3)
+	check(words.call() != with_pad, "picking up the keyboard changes the names of the buttons")
 	await press(JOY_BUTTON_A)
 	await frames(30)
 	check(m.battle != null and m.room == null and m.flying == "morning", "and then the launch")
@@ -276,6 +291,9 @@ func rooms() -> void:
 	m.map()
 	await frames(12)
 	check(m.room is FleetMap and get_viewport().gui_get_focus_owner() != null, "the map still works when everything is flown")
+	m.captains_log()
+	var rows: Array = m.menu.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	check(rows.count("▶") == Campaign.ENDS.size() + 1, "every ending that was seen can be seen again")
 	m.captains_log("endstart")
 	await frames(6)
 	await press(JOY_BUTTON_A)
@@ -306,6 +324,19 @@ func halfway() -> void:
 		if not Records.data.taught.has("rescue"):
 			await frames(10)
 	check(Records.data.taught.get("rescue", 0) == 1 and m.hud._hints_shown.has("rescue"), "the first rescue explains itself")
+	m.pause()
+	await frames(2)
+	var air: String = m.battle.goal_note
+	await frames(60 * 30)
+	check(air.contains("of air") and m.battle.goal_note == air, "nobody runs out of air while the game is paused")
+	m.photo()
+	await frames(120)
+	check(m.battle.goal_note == air, "nor while a picture is taken")
+	await press(JOY_BUTTON_B)
+	await frames(4)
+	m.resume()
+	await frames(90)
+	check(m.battle.goal_note != air, "and then the clock goes on")
 	var steps: Array = Campaign.mission("pods").steps
 	var at: int = range(1, steps.size()).filter(func(i: int) -> bool: return steps[i].get("check", false))[0]
 	m.battle.sortie.at = at
@@ -502,9 +533,23 @@ func simulator() -> void:
 		m.battle.player.hull = m.battle.player.hull_max * 0.5
 		await _end(true)
 		if i == 3: # stop halfway, and pick up again another day
+			m.title() # with the upgrade not picked yet
+			Records.open()
+			m.sim.setup("run")
+			await frames(6)
+			await press(JOY_BUTTON_DPAD_DOWN)
+			await press(JOY_BUTTON_A)
+			await frames(6)
+			check(Records.data.run.leg == 4 and get_viewport().gui_get_focus_owner().text == "Keep it", "giving up a run needs a second word")
+			await press(JOY_BUTTON_A)
+			await frames(6)
+			await press(JOY_BUTTON_A)
+			await frames(6)
+			check(m.battle == null and Records.data.run.boons.size() == 3, "the upgrade is still waiting to be picked")
 			await press(JOY_BUTTON_A)
 			await frames(6)
 			var now: Dictionary = Records.data.run.duplicate(true)
+			check(now.boons.size() == 4, "and is fitted")
 			m.title()
 			Records.open()
 			check(Records.data.run.leg == 4 and Records.data.run.boons == now.boons, "a run waits for you")
@@ -575,6 +620,18 @@ func simulator() -> void:
 			await frames(1)
 		check(m.menu != null and Records.medal("rung:0") == [0, 3][i], "a duel is " + ["lost", "won"][i])
 	await friend()
+	Records.data.days.clear()
+	m.sim._go("daily")
+	m.battle.points = 0
+	m.battle.robot = false
+	await _end(false)
+	check(m.menu != null and Records.data.days.is_empty(), "a first patrol of the day without a single point still has its results")
+	check(not Disk.write("user://nowhere/at/all.json", "{}"), "a save that fails is noticed")
+	await frames(3)
+	check(m._worry_box != null, "and the screen says so")
+	Records.save()
+	await frames(3)
+	check(m._worry_box == null, "until one works again")
 	m.sim._go("daily")
 	await frames(50)
 	m.pause()

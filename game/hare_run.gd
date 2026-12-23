@@ -49,7 +49,7 @@ func fly(rules: Dictionary) -> void:
 	_to = _next()
 	battle.tell(HELLO[0], HELLO[1])
 	while not battle.over:
-		await battle.get_tree().physics_frame
+		await battle.frame()
 		if not battle.over:
 			_tick(battle.get_physics_process_delta_time())
 

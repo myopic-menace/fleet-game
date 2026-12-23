@@ -148,7 +148,7 @@ func _draw() -> void:
 		draw_style_box(_pill(0.62 * a), Rect2(mid.x - w * 0.5, y - 27, w, 40))
 		text(Vector2(mid.x, y), hint, 21, Color(INK, a), HORIZONTAL_ALIGNMENT_CENTER)
 	if _told > 0.0:
-		text(Vector2(34, 44), "Checkpoint saved", 20, Color(GOLD, minf(_told, 1.0)))
+		text(Vector2(34, 104), "Checkpoint saved", 20, Color(GOLD, minf(_told, 1.0)))
 	if battle.stray_time > 0.0:
 		text(Vector2(mid.x, s.y * 0.3), "Too far out. Turning you back", 24, FOE, HORIZONTAL_ALIGNMENT_CENTER, bold)
 
@@ -177,7 +177,7 @@ func _wheel(pl: Player, mid: Vector2) -> void:
 		draw_style_box(_pill(0.8), Rect2(mid.x - half * 2, top - 22, half * 4, 42))
 		text(Vector2(mid.x - half, top + 6), "Larks", 20, INK if pl.to_fleet else GOLD, HORIZONTAL_ALIGNMENT_CENTER, font if pl.to_fleet else bold)
 		text(Vector2(mid.x + half, top + 6), "Frigates", 20, GOLD if pl.to_fleet else INK, HORIZONTAL_ALIGNMENT_CENTER, bold if pl.to_fleet else font)
-		text(Vector2(mid.x, top + 5), "‹ %s ›" % Controls.names().special, 16, Color(BLUE, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
+		text(Vector2(mid.x, top + 5), "‹ %s ›" % Controls.names().special, 19, Color(BLUE, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
 	text(mid + Vector2(0, -2), "Fight", 18, GOLD if pl.choice < 0 else Color(INK, 0.6), HORIZONTAL_ALIGNMENT_CENTER)
 	text(mid + Vector2(0, 19), "freely", 18, GOLD if pl.choice < 0 else Color(INK, 0.6), HORIZONTAL_ALIGNMENT_CENTER)
 	for k in 4:
@@ -290,7 +290,7 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			var q: Vector2 = p
 			draw_colored_polygon(PackedVector2Array([q + Vector2(-6, -8), q + Vector2(6, -8), q]), Color(BLUE, 0.85))
 			if pl.position.distance_to(w.position) < 420.0:
-				text(q + Vector2(0, -14), w.label, 16, Color(BLUE, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
+				text(q + Vector2(0, -14), w.label, 19, Color(BLUE, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
 	for c in battle.capitals:
 		if c.team == 0 and c.alive:
 			var p: Variant = _spot(where(c) + pl.camera.global_basis.y * 48.0)
@@ -298,7 +298,7 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 				var q: Vector2 = p
 				draw_colored_polygon(PackedVector2Array([q + Vector2(-8, -10), q + Vector2(8, -10), q]), Color(BLUE, 0.9))
 				if pl.position.distance_to(c.position) < 1300.0:
-					text(q + Vector2(0, -22), c.label, 16, Color(BLUE, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+					text(q + Vector2(0, -22), c.label, 19, Color(BLUE, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
 					bar(q + Vector2(-26, -17), 52, 3, c.hull / c.hull_max, BLUE)
 	if pl.target and is_instance_valid(pl.target):
 		_bracket(pl, pl.target, s, mid, true)
@@ -312,7 +312,7 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 		else:
 			var q: Vector2 = at
 			draw_polyline(PackedVector2Array([q + Vector2(0, -8), q + Vector2(8, 0), q + Vector2(0, 8), q + Vector2(-8, 0), q + Vector2(0, -8)]), c, 1.8, true)
-			text(q + Vector2(0, 26), e.words, 15, c, HORIZONTAL_ALIGNMENT_CENTER)
+			text(q + Vector2(0, 30), e.words, 19, c, HORIZONTAL_ALIGNMENT_CENTER)
 	if battle.goal_point != null:
 		_pointer(battle.goal_point, GOLD, s, mid, "%d m" % int(pl.position.distance_to(battle.goal_point)))
 

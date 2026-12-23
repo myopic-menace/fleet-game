@@ -127,7 +127,7 @@ func _places() -> void:
 		else:
 			var l := Label.new()
 			l.text = Campaign.mission(id).name + star_text(campaign.stars(id))
-			l.add_theme_font_size_override("font_size", 16)
+			l.add_theme_font_size_override("font_size", 18)
 			l.add_theme_color_override("font_color", Color(0.62, 0.8, 0.94, 0.8))
 			pills.add_child(l)
 			_names.append({node = l, at = at})

@@ -461,7 +461,7 @@ func _physics_process(_dt: float) -> void:
 		battle.goal_point = _look.position
 
 func _tick() -> float:
-	await battle.get_tree().physics_frame
+	await battle.frame()
 	return battle.get_physics_process_delta_time()
 
 func _near(p: Vector3, far: float) -> bool:
@@ -572,7 +572,7 @@ func _escort(e: Dictionary) -> void:
 					h.alive = false
 					h.queue_free()
 		battle.goal_point = mid / flying.size() if not flying.is_empty() else null
-		battle.goal_note = "%d of %d still flying" % [flying.size() + home, count]
+		battle.goal_note = "%d flying    %d safe" % [flying.size(), home]
 		if flying.size() + home < keep:
 			battle._fail("Too many haulers were lost" if count > 1 else "The %s was lost" % String(e.get("label", "Hauler")).to_lower())
 			return

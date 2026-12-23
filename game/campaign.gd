@@ -221,7 +221,7 @@ func next_ending() -> int:
 func last_of(which: int) -> String:
 	var ends: Array = story().ends if which == 0 else story().afters[which - 1].ends
 	for i in range(state.done.size() - 1, -1, -1):
-		if state.done[i] in ends:
+		if ends.any(func(e: String) -> bool: return state.done[i] in e.split("|")):
 			return state.done[i]
 	return ""
 
@@ -368,14 +368,7 @@ func fit() -> Dictionary:
 
 ## Written beside the old file first, so losing power halfway never costs a campaign.
 func save(path := PATH) -> bool:
-	var f := FileAccess.open(path + ".new", FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(state))
-	f.close()
-	if FileAccess.file_exists(path):
-		DirAccess.rename_absolute(path, path + ".old")
-	return DirAccess.rename_absolute(path + ".new", path) == OK
+	return Disk.write(path, JSON.stringify(state))
 
 static func read(path := PATH) -> Campaign:
 	for p in [path, path + ".old"]:

@@ -31,15 +31,7 @@ static func late_places() -> Array:
 	return World.STORY_PLACES.keys().filter(func(p: String) -> bool: return World.STORY_PLACES[p] in data.known)
 
 static func save() -> void:
-	var p := folder + "records.json"
-	var f := FileAccess.open(p + ".new", FileAccess.WRITE)
-	if f == null:
-		return
-	f.store_string(JSON.stringify(data))
-	f.close()
-	if FileAccess.file_exists(p):
-		DirAccess.rename_absolute(p, p + ".old")
-	DirAccess.rename_absolute(p + ".new", p)
+	Disk.write(folder + "records.json", JSON.stringify(data))
 
 static func best(key: String) -> float:
 	return float(data.best.get(key, 0.0))

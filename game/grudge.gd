@@ -170,7 +170,7 @@ func _flee() -> void:
 	var way := (ship.position - battle.player.position).normalized() + Vector3(0, 0.35, 0)
 	away.set_physics_process(false)
 	var run := func() -> void:
-		if is_instance_valid(ship) and ship.alive and is_instance_valid(away):
+		if is_instance_valid(ship) and ship.alive and is_instance_valid(away) and not get_tree().paused:
 			ship.throttle = 1.0
 			ship.want_boost = true
 			ship.fire = false
