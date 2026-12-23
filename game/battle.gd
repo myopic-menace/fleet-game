@@ -169,7 +169,7 @@ func _twist() -> void:
 				player.hull = player.hull_max
 
 func scored() -> bool:
-	return not mode.is_empty() and not mode.id in ["race", "wander", "ladder"]
+	return not mode.is_empty() and not mode.id in ["race", "wander", "ladder", "hare"]
 
 ## Points for a ship brought down. Your own, one soon after another, are worth more and more.
 func _score(worth: int, mine: bool) -> void:

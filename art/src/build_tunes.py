@@ -269,7 +269,41 @@ def grand2():
     save('music_grand2', np.tanh(p.done(3.0) * .56), .76, True)
 
 
-ALL = dict(theme=theme, battle2=battle2, battle3=battle3, battle4=battle4, battle5=battle5, tea=tea, calm2=calm2, calm3=calm3, race2=race2, deep2=deep2, grand2=grand2)
+def grove():
+    """Among the great trees: a slow turn in three, like something coming down through the air and taking its time."""
+    p = Tape(84, 48); ch = [(41, (60, 64, 69)), (36, (60, 64, 67)), (38, (57, 62, 65)), (46, (58, 62, 69)), (41, (60, 65, 69)), (43, (58, 62, 67)), (46, (58, 62, 65)), (36, (58, 64, 67))]
+    for i in range(64):
+        root, c = ch[i // 2 % 8]; b0 = i * 3; part = i // 16
+        for k, (b, n) in enumerate(((0, 0), (.5, 1), (1, 2), (1.5, 3), (2, 2), (2.5, 1))): # the harp
+            m = (c + (c[0] + 12,))[n] + (12 if part in (1, 3) and i % 2 else 0); p.put(pluck(m, 2.6, .35) * .2 * (1 if k == 0 else .62), b0 + b, .3 + .12 * k, .95 - .12 * k, .8)
+        if i % 2 == 0:
+            p.put(pluck(root, 4, 1.1) * .42, b0, wet=.4); chord(p, c, b0, 6.1, .09 + .03 * (part > 0), rise=1.2); p.put(strings(root, 6 * p.b, .5, 1) * .16, b0, wet=.5)
+            if part == 3: chord(p, c, b0, 6.1, .07, choir, 1.2, 12)
+        if part and i % 4 == 3: # leaves
+            for k, m in enumerate((c[2] + 24, c[1] + 24, c[0] + 24, c[2] + 12, c[1] + 12)): p.put(pluck(m, 1.6, .2) * .1, b0 + .5 + k * .33, .2 + .18 * k, 1 - .18 * k, 1.3)
+    tune = ((0, 72, 3), (3, 69, 2), (5, 70, 1), (6, 67, 4.5), (12, 69, 2), (14, 70, 1), (15, 69, 2), (17, 65, 1), (18, 65, 4.5), (24, 72, 3), (27, 77, 2), (29, 76, 1), (30, 74, 3), (33, 70, 2), (35, 72, 1), (36, 74, 2), (38, 70, 1), (39, 69, 2), (41, 65, 1), (42, 67, 5))
+    for at, f, a, up in ((48, flute, .17, 0), (96, horn, .2, -12), (144, strings, .15, 0), (144, flute, .12, 12)):
+        for b, m, d in tune: p.put(f(m + up, d * p.b + .2) * a, at + b, .85, 1, .8)
+    save('music_grove', p.done(3.6, 3600), .54, True)
+
+
+def leaves():
+    """The quiet one: a piano in a cold room, and later a voice or two."""
+    p = Tape(58, 24); ch = [(38, (57, 62, 65)), (34, (58, 62, 65)), (41, (57, 60, 65)), (36, (55, 60, 64)), (43, (58, 62, 67)), (38, (57, 62, 65)), (34, (58, 62, 65)), (45, (57, 61, 64))]
+    for i in range(24):
+        root, c = ch[i % 8]; b0 = i * 4; part = i // 8
+        for b, m in ((0, root), (1, c[0]), (1.5, c[1]), (2, c[2]), (3, c[1])): p.put(keys(m, 3.4, .32) * (.26 if b == 0 else .16), b0 + b, .8, .75, .9)
+        if part: chord(p, c, b0, 4.2, .055 + .03 * (part > 1), rise=1.6, wet=1.0)
+        if part == 2: p.put(choir(c[2] + 12, 4 * p.b) * .07, b0, .6, 1, 1.4); p.put(choir(c[0] + 12, 4 * p.b) * .06, b0, 1, .6, 1.4)
+    tune = ((0, 77, 1.5), (1.5, 76, .5), (2, 74, 2), (5, 72, 1), (6, 74, 2), (8, 77, 1.5), (9.5, 79, .5), (10, 81, 2), (13, 79, 1), (14, 76, 2), (16, 74, 1.5), (17.5, 76, .5), (18, 77, 2), (21, 74, 1), (22, 69, 2), (24, 70, 1.5), (25.5, 72, .5), (26, 74, 2), (28, 73, 3))
+    for at, f, a in ((32, keys, .32), (64, keys, .26), (64, bow, .0)):
+        for b, m, d in tune:
+            if a: p.put(f(m, d * p.b + 1.4, .4) * a, at + b, 1, .85, 1)
+    for b, m, d in tune: p.put(strings(m, d * p.b + .3, .8, .3) * .1, 64 + b, .7, 1, 1.1)
+    save('music_leaves', p.done(4.2, 2800), .54, True)
+
+
+ALL = dict(grove=grove, leaves=leaves, theme=theme, battle2=battle2, battle3=battle3, battle4=battle4, battle5=battle5, tea=tea, calm2=calm2, calm3=calm3, race2=race2, deep2=deep2, grand2=grand2)
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:
         ALL[name]()

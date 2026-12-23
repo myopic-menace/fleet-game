@@ -96,6 +96,13 @@ func open() -> Array[String]:
 func left_over() -> Array[String]:
 	return open().filter(func(id: String) -> bool: return int(mission(id).get("chapter", 1)) < chapter())
 
+## What was picked at the end of a mission, in the words of the question. Empty when there was nothing to pick.
+func chose(id: String) -> String:
+	for o: Dictionary in mission(id).get("ask", {}).get("options", []):
+		if String(o.get("flags", "")).split(",", false).size() > 0 and Array(String(o.flags).split(",")).all(func(f: String) -> bool: return f in state.flags):
+			return o.name
+	return ""
+
 ## Which chapter the map shows: the newest one reached.
 func chapter() -> int:
 	var c := 1
@@ -171,7 +178,7 @@ func ending(which := 0) -> Array:
 			lines.append_array(part.lines)
 	return lines
 
-const ENDS := ["end_seen", "far_seen", "deep_seen", "fall_seen"] # flags kept once an ending has been watched
+const ENDS := ["end_seen", "far_seen", "deep_seen", "fall_seen", "grove_seen"] # flags kept once an ending has been watched
 ## The ending that is due now, or -1.
 func next_ending() -> int:
 	if state.asked != "":
@@ -180,6 +187,14 @@ func next_ending() -> int:
 		if not ENDS[i] in state.flags and allows(story().ends if i == 0 else story().afters[i - 1].ends):
 			return i
 	return -1
+
+## The flight that an ending came straight after, out of those flown.
+func last_of(which: int) -> String:
+	var ends: Array = story().ends if which == 0 else story().afters[which - 1].ends
+	for i in range(state.done.size() - 1, -1, -1):
+		if state.done[i] in ends:
+			return state.done[i]
+	return ""
 
 func ended() -> bool:
 	return state.asked == "" and allows(story().afters[-1].ends)

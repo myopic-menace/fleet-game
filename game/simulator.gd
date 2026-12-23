@@ -58,6 +58,9 @@ func _best(id: String) -> String:
 		"pods":
 			var n := int(Records.best("pods"))
 			return "Best: %d saved" % n if n > 0 else ""
+		"hare":
+			var n := int(Records.best("hare"))
+			return "Best: %d rings" % n if n > 0 else ""
 		"line":
 			var n := int(Records.best("line"))
 			return "Best: %d home" % n if n > 0 else ""
@@ -77,8 +80,8 @@ func _best(id: String) -> String:
 		"wander":
 			return "%d of %d tins" % [Wander.count(), Wander.total()] if Wander.count() > 0 else ""
 		"race":
-			var n := Modes.COURSES.keys().filter(func(c: String) -> bool: return Records.medal("race:" + c) > 0).size()
-			return "%d of %d medals" % [n, Modes.COURSES.size()] if n > 0 else ""
+			var n := places_known().filter(func(c: String) -> bool: return Records.medal("race:" + c) > 0).size()
+			return "%d of %d medals" % [n, places_known().size()] if n > 0 else ""
 		"daily":
 			var p := int(Records.data.days.get(Modes.today(), 0))
 			return "Today: %d" % p if p > 0 else "New today"
@@ -108,7 +111,10 @@ func setup(id: String, at := "go") -> void:
 	var locked := Modes.SHIP_KEYS.keys().filter(func(s: String) -> bool: return not s in ships)
 	if not locked.is_empty():
 		ship_notes = ship_notes.map(func(s: String) -> String: return s + ". For another ship: " + Modes.SHIP_KEYS[locked[0]].to_lower())
-	var places: Array = World.all_places() if id in ["race", "skirmish"] else World.open_places()
+	var places: Array = World.all_places() if id in ["race", "skirmish", "hare"] else World.open_places()
+	Records.know(main.campaign)
+	if "orchard" in Records.data.known:
+		places.append("orchard")
 	if id == "wander":
 		places = Wander.places(main.campaign)
 	var place: String = pick(id, "place", "home")
@@ -178,13 +184,16 @@ func setup(id: String, at := "go") -> void:
 		go.about = "Bronze for wave %d, silver for %d, gold for %d" % (Modes.SIEGE_PAR if id == "siege" else Modes.GUNS_PAR)
 	elif id == "pods":
 		go.about = "Bronze for %d people, silver for %d, gold for %d" % Modes.PODS_PAR
+	elif id == "hare":
+		go.about = "Bronze for %d rings, silver for %d, gold for %d" % Modes.HARE_PAR
 	elif id == "line":
 		go.about = "Bronze for winning, silver with two frigates left, gold with all three"
 	elif id == "war":
 		go.about = "Bronze within %d flights, silver %d, gold %d. You have %d lives" % (War.PAR + [War.LIVES])
 	elif id == "hunt":
 		var g: String = pick(id, "giant", "gunship")
-		turn.call("giant", "Against", Modes.GIANTS.keys(), Modes.GIANTS.values(), Modes.GIANT_NOTES.values())
+		var giants: Array = Modes.GIANTS.keys().filter(func(x: String) -> bool: return x != "mill" or "everybody" in Records.data.known)
+		turn.call("giant", "Against", giants, giants.map(func(x: String) -> String: return Modes.GIANTS[x]), giants.map(func(x: String) -> String: return Modes.GIANT_NOTES[x]))
 		go.about = "Bronze under %s, silver under %s, gold under %s" % Modes.HUNT_PAR[g].map(func(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60])
 	main.list(k.name, sub, rows, open.bind(id), at)
 
@@ -200,7 +209,7 @@ func _go(id: String) -> void:
 		war_map()
 		return
 	var m := {id = id, ship = pick(id, "ship", "lark") if id != "guns" else "lark", place = pick(id, "place", "home"), crew = pair().slice(0, int(pick(id, "wing", 2)))}
-	if id in ["race", "wander"]:
+	if id in ["race", "wander", "hare"]:
 		m.crew = []
 	elif id == "daily":
 		m.merge(Modes.daily(Modes.today()), true)
@@ -220,7 +229,7 @@ func _go(id: String) -> void:
 	fly(m)
 
 func fly(m: Dictionary) -> void:
-	if not m.has("seed") or m.id in ["siege", "guns", "skirmish", "pods"]:
+	if not m.has("seed") or m.id in ["siege", "guns", "skirmish", "pods", "hare"]:
 		m.seed = randi()
 	_last = m
 	main.fly_mode(m)
@@ -467,6 +476,16 @@ func over(won: bool, why: String) -> void:
 			lines = [["Points", str(b.points)], ["Most brought home", str(int(Records.best(key)))]]
 			if medal < 3:
 				lines.append([Records.MEDALS[medal + 1] + " needs", "%d people" % Modes.PODS_PAR[medal]])
+		"hare":
+			var n := int(s.get("rings", 0))
+			key = "hare"
+			medal = Modes.medal(n, Modes.HARE_PAR, false)
+			head = "%d rings" % n
+			fresh = Records.beat("hare:points", b.points)
+			fresh = Records.beat(key, n) or fresh
+			lines = [["Points", str(b.points)], ["Most rings", str(int(Records.best(key)))]]
+			if medal < 3:
+				lines.append([Records.MEDALS[medal + 1] + " needs", "%d rings" % Modes.HARE_PAR[medal]])
 		"line":
 			var left := b.frigates().size()
 			lines = [["Frigates home", "%d of %d" % [left, Modes.LINE_NAMES.size()]], ["Points", str(b.points)]]
@@ -624,3 +643,6 @@ func _run_over(won: bool, why: String) -> void:
 		Sound.play("beacon", -4.0, 1.25)
 		fork()
 	offer(Modes.offers(rng, r.boons, false, false), next, "Flight %d done" % r.leg)
+
+static func places_known() -> Array:
+	return Modes.COURSES.keys().filter(func(c: String) -> bool: return c != "orchard" or "orchard" in Records.data.known)

@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.19.0"
+const VERSION := "0.20.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -39,6 +39,8 @@ var room: Node3D # the map or the hangar
 var _call: Call
 var sim := Simulator.new()
 var mode := {} # the simulator mode in the air, or nothing
+
+const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven"]
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -221,7 +223,18 @@ func _new_game() -> void:
 func _begin() -> void:
 	campaign = Campaign.new()
 	campaign.save()
-	map()
+	opening()
+
+## Who these people are, before the first flight.
+func opening() -> void:
+	_close()
+	_film("start", Campaign.story().opening)
+	_call.done.connect(map)
+
+func _film(which: String, lines: Array) -> void:
+	shade.color.a = 1.0
+	_fade(0.0, 1.2)
+	_call = Film.open(self, which, lines).call_
 
 # ------------------------------------------------------------------ between missions
 
@@ -261,13 +274,13 @@ func map() -> void:
 	_enter(m)
 	table_screen(m)
 	_back = title
-	_corner(Vector2(40, 26), "Chapter " + ["one", "two", "three", "four", "five", "six"][campaign.chapter() - 1], 34)
+	_corner(Vector2(40, 26), "Chapter " + CHAPTERS[campaign.chapter() - 1], 34)
 	_corner(Vector2(40, 68), "%d parts" % campaign.state.parts, 20, Hud.GOLD)
 	var about := _corner(Vector2(40, 0), "", 21)
 	about.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	about.offset_left = 40
-	about.offset_right = 570
-	about.offset_top = -164
+	about.offset_right = 445
+	about.offset_top = -200
 	about.offset_bottom = -30
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -288,6 +301,7 @@ func map() -> void:
 	var buttons := [["Hangar" + ("  •" if not campaign.talk().is_empty() or not campaign.new_keeps().is_empty() else ""), hangar], ["Main menu", title]]
 	if not campaign.state.done.is_empty():
 		buttons.insert(1, ["Fly again", again])
+		buttons.insert(2, ["The log", captains_log])
 		_corner(Vector2(40, 96), "%d of %d stars" % [campaign.star_count(), campaign.state.done.size() * 3], 18, Color(0.68, 0.82, 0.93))
 	if not campaign.left_over().is_empty():
 		buttons.insert(1, ["Side jobs  %d" % campaign.left_over().size(), side_jobs])
@@ -317,6 +331,36 @@ func again() -> void:
 			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.mission(id).get("par", 0)) if i == 2 else ""))
 		rows.append({id = id, name = Campaign.mission(id).name, value = "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = launch.bind(id)})
 	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and %d of them bring a new ship." % [Campaign.STAR_PARTS, Campaign.COMET_STARS], rows, map)
+
+## What the captain wrote down after every flight, newest first, and what you decided then.
+func captains_log(at := "") -> void:
+	var rows := []
+	var done: Array = campaign.state.done.duplicate()
+	done.reverse()
+	for id: String in done:
+		var x := Campaign.mission(id)
+		if not x.has("log"):
+			continue
+		for i in Campaign.ENDS.size():
+			if id == campaign.last_of(i) and Campaign.ENDS[i] in campaign.state.flags:
+				rows.append({id = "end%d" % i, name = "The end of chapter " + CHAPTERS[i + 2], value = "▶", about = "See it again.", act = _again_film.bind(str(i), campaign.ending(i))})
+		var words: String = x.log[1]
+		var chose := campaign.chose(id)
+		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + ".", act = func() -> void: Sound.speak(x.log[0], words)})
+	rows.append({id = "endstart", name = "The first evening", value = "▶", about = "See it again.", act = _again_film.bind("start", Campaign.story().opening)})
+	var box := list("The captain's log", "Choose a day to hear it.", rows, func() -> void:
+		Sound.hush()
+		map(), at)
+	(box.get_meta("note") as Label).custom_minimum_size.y = 118
+
+func _again_film(which: String, lines: Array) -> void:
+	battle_off()
+	_close()
+	Sound.music("theme")
+	_film(which, lines)
+	_call.done.connect(func() -> void:
+		map()
+		captains_log("end" + which))
 
 ## The empty screen over the light table, with its places to press.
 func table_screen(m: FleetMap) -> void:
@@ -398,17 +442,18 @@ func _ask() -> void:
 ## The last words, over the lights of the Reach, and then the names of everybody who flew.
 func _ending(which: int) -> void:
 	battle_off()
-	world.go("home")
 	show_title_view()
 	_close()
 	Sound.music("theme")
-	_call = Call.open(ui, campaign.ending(which))
+	_film(str(which), campaign.ending(which))
 	_call.done.connect(func() -> void:
+		title_cam.make_current()
+		world.go("home")
 		campaign.state.flags.append(Campaign.ENDS[which])
 		campaign.save()
 		Sound.sting("win")
 		var lines := [["Missions flown", str(campaign.state.flown)], ["Ships in the hangar", str(campaign.state.ships.size())], ["Crew", ", ".join(campaign.state.people)]]
-		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late.", "Somebody is always on the way."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
+		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late.", "Somebody is always on the way.", "It will need watering."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
 
 func _answer(i: int) -> void:
 	campaign.answer(i)
@@ -749,7 +794,7 @@ func _test_mode(words: String) -> void:
 		"ladder":
 			var i := int(w[1])
 			m.merge({rung = i, place = Rival.all()[i].place, carrier = false, crew = []}, true)
-		"race", "wander":
+		"race", "wander", "hare":
 			m.place = w[1]
 			m.crew = []
 		"daily":
@@ -968,12 +1013,13 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 
 ## A page of rows with a value on the right. rows: {id, name, value, about, act, optional turn}.
 ## big shows each row's about under its name, for choices that need reading.
-func list(head: String, sub: String, rows: Array, back: Callable, at := "", lines := [], big := false) -> void:
+func list(head: String, sub: String, rows: Array, back: Callable, at := "", lines := [], big := false) -> Control:
 	var box := _menu(head, sub, [], back, lines)
 	box.add_theme_constant_override("separation", 6)
 	var note := Label.new()
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.y = 62
+	box.set_meta("note", note)
 	note.add_theme_font_size_override("font_size", 20)
 	note.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93))
 	var first: Button = null
@@ -1032,6 +1078,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		box.add_child(note)
 	if first:
 		first.grab_focus.call_deferred()
+	return box
 
 func _gap(h: float) -> Control:
 	var c := Control.new()

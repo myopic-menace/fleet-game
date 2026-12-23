@@ -22,12 +22,13 @@ extends Node
 ##   lead {name, path, waves}: it follows you from place to place, if you are gentle
 ##   dark seconds: something stands in front of the sun for a while
 ##   move {model, by, seconds}: a piece of the scene drifts        come_up {name, to, seconds}: a beast moves to a new home
+##   grove {awake, bare}: how bright the great trees are, and how many leaves are down    seeds: they all let go
 ##   boom [x, y, z]: something goes off, far down    storm: thunder for the rest of the mission
 ##   "chase": true beside beacons: a skate with something in its tail flies ahead
 ##   look name: the marker points at a beast or a piece of the scene while the step lasts
 ##   "out" beside lamps: they are burning already, and go out one by one
 ##   "waves" beside beacons or lamps: who turns up on the way, {when: seconds} each
-##   pods_run {seed}: lifeboats without end    siege {seed}: waves without end            course [points]: a race against the clock and a ghost
+##   pods_run {seed}: lifeboats without end    hare {seed}: keep up with something quick    siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
 
@@ -85,6 +86,15 @@ func fly() -> void:
 		if plan.steps[i].has("go"):
 			_arrive_at(plan.steps[i].go)
 			break
+	if campaign and campaign.allows(["planting"]): # what was planted grows where it was planted
+		var where: Variant = {"home": [430, -40, -560] if campaign.allows(["seed_home"]) else null, "canyon": "canyon:141:14" if campaign.allows(["seed_ground"]) else null}.get(plan.get("place", "home"))
+		if where != null:
+			var spot := [where]
+			_places(spot)
+			var young := Grove.sapling(26.0, battle.world.sun_dir)
+			battle.add_child(young)
+			young.position = v(spot[0])
+	_moves({grove = plan.grove} if plan.has("grove") else {}, true)
 	for i in at: # starting again part way: whoever had come is still here
 		var before: Dictionary = plan.steps[i]
 		if campaign == null or campaign.allows(before.get("if", [])):
@@ -142,6 +152,8 @@ func _places(x: Variant) -> void:
 func _piece(p: Dictionary) -> Node3D:
 	var n: Node3D = load("res://models/%s.glb" % p.model).instantiate()
 	ShipMaterials.dress(n, 90.0, 18.0, 1.0)
+	if p.model == "mill":
+		Gunship.saws(n)
 	battle.add_child(n)
 	n.position = v(p.at)
 	n.rotation.y = deg_to_rad(p.get("turn", 0.0))
@@ -363,6 +375,7 @@ func _step(s: Dictionary) -> void:
 	elif s.has("skim"): await _skim(s)
 	elif s.has("gather"): await _gather(s.gather)
 	elif s.has("pods_run"): await _pods_run(s.pods_run)
+	elif s.has("hare"): await _hare(s.hare)
 	elif s.has("siege"): await _siege(s.siege)
 	elif s.has("course"): await _course(s.course)
 	elif s.has("duel"): await _duel(Rival.all()[int(s.duel)])
@@ -750,6 +763,11 @@ func _moves(s: Dictionary, already := false) -> void:
 				b.sing(0.45)
 			if already:
 				b.position = b.home
+	if battle.world.grove:
+		if s.has("grove"):
+			battle.world.grove.change(s.grove.awake, s.grove.bare, already)
+		if s.has("seeds"):
+			battle.world.grove.gone = 60.0 if already else 0.0
 	if s.has("storm") and battle.world.sea:
 		battle.world.sea.wild = true
 	if s.has("boom") and not already:
@@ -807,6 +825,12 @@ func _gather(waves: Array) -> void:
 		battle.goal_note = "%d left" % (here + later)
 		if here == 0 and coming.is_empty():
 			return
+
+func _hare(rules: Dictionary) -> void:
+	var r := HareRun.new()
+	r.battle = battle
+	battle.add_child(r)
+	await r.fly(rules)
 
 func _pods_run(rules: Dictionary) -> void:
 	var r := PodRun.new()

@@ -393,6 +393,63 @@ def skate():
         _wing(b,(.15,-1.15,0),2.05,1.7,1.9,.13,NS=26,NC=12,side=s,dip=.28); p.sph(M(red),(s*.17,-1.12,.09),.045,seg=12)
         p.sweep(m,[(s*.16,-1.35,0),(s*.3,-1.85,-.05),(s*.2,-2.15,-.1)],.05,.03); p.sweep(M('ribbon'),[(s*.12,1.0+j*.28,0) for j in range(8)],.05,.012)
     finish(p,5.0,'skate',0,80)
+def crane():
+    """a very large bird: a long neck, wings that end in fingers, a fan of a tail and thin legs behind"""
+    p=Part('c'); m=M('skin'); b=p.bm(m)
+    p.loft(m,[(-1.5,0,.04,.1,.12),(-1.1,0,.03,.3,.3),(-.4,0,0,.5,.48),(.4,0,0,.46,.42),(1.1,0,.03,.26,.22),(1.7,0,.06,.1,.08)],24)
+    neck=[(0,-1.2,.05),(0,-1.9,.24),(0,-2.6,.24),(0,-3.3,.1),(0,-3.9,.12),(0,-4.3,.24)]
+    for i in range(len(neck)-1): p.sweep(m,[neck[i],tuple((a+c)/2 for a,c in zip(neck[i],neck[i+1])),neck[i+1]],.25-.03*i,.26-.03*i)
+    p.loft(m,[(-4.95,0,.2,.06,.05),(-4.75,0,.23,.15,.13),(-4.45,0,.26,.18,.17),(-4.15,0,.22,.12,.12)],18)
+    p.loft(M('copper'),[(-6.1,0,.06,.012,.012),(-5.5,0,.13,.045,.045),(-4.85,0,.2,.075,.075)],12)
+    for s in(1,-1):
+        p.sph(M(warm),(s*.15,-4.56,.31),.045,seg=12)
+        _wing(b,(.25,-1.15,.12),4.2,.35,1.75,.2,NS=34,NC=14,side=s,dip=.5,lift=.12)
+        for k in range(8): # the fingers of the wing
+            t=k/7; x0=2.5+1.75*t; _wing(b,(x0,-.72+.42*(1-t),.32+.2*t),1.3+.75*t,.55-1.05*t+.95*(1-t),.34,.03,NS=12,NC=6,side=s,dip=.16)
+        for k in range(9): # and the shorter feathers behind it
+            t=k/8; p.sweep(M('ribbon'),[(s*(.6+2.3*t),.3-.25*t+j*.2,.1+.12*t-.01*j) for j in range(5)],.12,.014)
+        p.sweep(m,[(s*.16,1.1,-.14),(s*.17,2.3,-.2),(s*.15,3.6,-.14),(s*.15,4.2,-.1)],.035,.035)
+        for k in range(3): p.sweep(m,[(s*.15,4.1,-.1),(s*(.15+(k-1)*.12),4.6,-.12)],.022,.022)
+    for k in range(9):
+        a=(k-4)*.13; p.sweep(M('ribbon'),[(math.sin(a)*(1.3+j*.32),1.3+math.cos(a)*j*.32,.06-abs(a)*.1) for j in range(6)],.15,.014)
+    finish(p,15.5,'crane',0,80)
+def mill():
+    """a barge full of saws: a long shed, chimneys, arms that hold the discs, and cages at the back"""
+    p=Part('m'); H,W_,D,G,X,A,B=M('raider'),M(win),M(dark),M('copper'),M(greeb),M(amber),M(red); R=random.Random(5)
+    p.loft(H,[(-7.6,0,-.1,.5,.2),(-7.0,0,0,1.25,.62),(-4.5,0,0,1.6,.9),(3.6,0,0,1.6,.95),(5.6,0,0,1.3,.8),(6.4,0,0,.9,.55)],40,5.5)
+    p.loft(D,[(-7.3,0,-.75,.4,.1),(-6.4,0,-.95,.8,.3),(4.5,0,-.95,.8,.32),(5.6,0,-.7,.3,.1)],24,4)
+    p.box(H,(0,1.6,1.25),(1.9,5.2,.7)); p.box(D,(0,1.6,1.66),(1.5,5.0,.14)); p.box(H,(0,3.4,1.95),(1.2,1.2,.7)); p.box(B,(0,2.78,2.02),(1.0,.03,.16))
+    for k in range(5): p.box(H,(0,-.6+k*1.05,1.78),(1.96,.14,.14)); p.box(G,(0,-.6+k*1.05,1.87),(1.96,.05,.04))
+    for s in(1,-1):
+        for k in range(3): p.cyl(H,(s*.62,.1+k*1.1,2.3),.17,.21,1.5,'Z',20); p.cyl(G,(s*.62,.1+k*1.1,3.0),.22,.22,.14,'Z',20); p.cyl(A,(s*.62,.1+k*1.1,3.08),.14,.14,.03,'Z',16)
+        # arms for the saws
+        p.sweep(H,[(s*1.4,-3.0,.2),(s*2.6,-3.8,.5),(s*3.5,-4.4,.3)],.3,.24); p.sweep(H,[(s*1.4,-1.0,-.2),(s*2.6,-2.6,-.3),(s*3.5,-4.2,.1)],.18,.16); p.cyl(G,(s*3.55,-4.4,.3),.4,.4,.5,'X',24)
+        for k in range(26):
+            for z in(-.45,-.1,.3):
+                if R.random()<.55: p.box(A,(s*1.6,-4.2+k*.3,z),(.05,.14,.07))
+        for k in range(3): # cages
+            y=3.0+k*1.15; p.box(D,(s*2.15,y,-.42),(.9,1.0,.08)); p.box(D,(s*2.15,y,.62),(.9,1.0,.08))
+            for i in range(5): p.box(G,(s*2.58,y-.44+i*.22,.1),(.03,.03,1.0))
+            for i in range(4): p.box(G,(s*(1.75+i*.24),y-.48,.1),(.03,.03,1.0))
+        engine(p,s*.62,6.55,0,.42); p.box(B,(s*1.62,-1,.62),(.03,8.5,.05))
+    for k in range(7): p.cyl(X,(-.75+k*.25,-3.9,1.05+.12*(k%2)),.13,.14,3.6,'Y',14)
+    p.box(H,(0,-6.2,.95),(.5,.9,.9)); p.cyl(G,(0,-6.6,1.5),.36,.36,.42,'X',24)
+    for k in range(240):
+        y=R.uniform(-6,5.4); s=R.choice([1,-1]); p.box(R.choice([X,D]),(s*R.uniform(.98,1.45),y,.93),(R.choice([.08,.16,.3]),R.choice([.1,.24,.5]),R.uniform(.04,.2)))
+        p.box(X,(s*1.6,y,R.uniform(-.6,.6)),(.06,R.choice([.1,.2,.4]),R.choice([.06,.12])))
+    finish(p,14,'mill',.014)
+def saw():
+    """one disc with teeth, standing across the way it flies"""
+    p=Part('s'); D,G=M('copper'),M(dark); n=36; b=p.bm(D); rim=[]
+    for side in(-.05,.05):
+        c=b.verts.new((side,0,0)); vs=[]
+        for k in range(n*2): a=TAU_*k/(n*2)+(.05 if k%2 else 0); r=1.0 if k%2 else .86; vs.append(b.verts.new((side*(.5 if k%2 else 1),r*math.cos(a),r*math.sin(a))))
+        for k in range(n*2): b.faces.new((c,vs[k],vs[(k+1)%(n*2)]))
+        rim.append(vs)
+    for k in range(n*2): b.faces.new((rim[0][k],rim[1][k],rim[1][(k+1)%(n*2)],rim[0][(k+1)%(n*2)]))
+    p.cyl(G,(0,0,0),.2,.2,.24,'X',28)
+    for k in range(6): a=k*TAU_/6; p.cyl(G,(0,.5*math.cos(a),.5*math.sin(a)),.1,.1,.115,'X',18)
+    finish(p,1,'saw',0,30)
 def harvester():
     """gathers gas from the clouds: a barge under a striped bag, with four long mouths hanging down"""
     p=Part('h'); H,D,G,B,X,A,W_=M(hull),M(dark),M('copper'),M(blue),M(greeb),M(warm),M(win); R=random.Random(52)
@@ -818,6 +875,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,harvester=harvester,perch=perch,balloon=balloon,mast=mast,pod=pod,crate=crate,village=village,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,crane=crane,mill=mill,saw=saw,harvester=harvester,perch=perch,balloon=balloon,mast=mast,pod=pod,crate=crate,village=village,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

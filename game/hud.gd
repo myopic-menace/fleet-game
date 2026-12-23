@@ -382,7 +382,7 @@ func _orders(s: Vector2) -> void:
 		text(Vector2(32, 70), words, 26, GOLD, HORIZONTAL_ALIGNMENT_LEFT, bold)
 	if battle.note_left > 0.0 and not battle.player.choosing:
 		text(Vector2(s.x * 0.5, s.y * 0.36), battle.note, 30, Color(GOLD if battle.note_good else FOE, minf(battle.note_left * 2.0, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, bold)
-	if World.with_carrier and (battle.mode.is_empty() or not battle.mode.id in ["race", "wander", "ladder"]) and battle.stage >= Battle.Stage.SCOUTS and battle.stage < Battle.Stage.HOME:
+	if World.with_carrier and (battle.mode.is_empty() or not battle.mode.id in ["race", "wander", "ladder", "hare"]) and battle.stage >= Battle.Stage.SCOUTS and battle.stage < Battle.Stage.HOME:
 		var c := FOE if battle.carrier_alarm > 0.0 and fmod(_t, 0.3) < 0.15 else (BLUE if battle.carrier_hull > 40.0 else FOE)
 		text(Vector2(s.x - 32, 42), "Carrier %d%%" % ceili(battle.carrier_hull), 19, INK, HORIZONTAL_ALIGNMENT_RIGHT)
 		bar(Vector2(s.x - 212, 52), 180, 6, battle.carrier_hull / 100.0, c)

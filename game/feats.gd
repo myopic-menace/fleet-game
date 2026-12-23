@@ -31,6 +31,7 @@ const ALL := {
 	"wave12": {name = "Still here", what = "Reach wave 12 in the last stand", best = ["siege:wave", 12], paint = "plum"},
 	"chair": {name = "Best seat in the house", what = "Reach wave 9 in the gunner's chair", best = ["guns:wave", 9], light = "white"},
 	"pods": {name = "Room for one more", what = "Bring 30 people home in one go in Out of air", best = ["pods", 30], light = "peach"},
+	"hare": {name = "And the tortoise", what = "Take 60 rings in one go in Keep up", best = ["hare", 60], light = "gold"},
 	"line": {name = "Nobody sinks today", what = "Bring all three frigates home from the battle line", best = ["line", 3], paint = "harbour"},
 	"racer": {name = "Round and round", what = "Win a medal on every ring race", light = "rose"},
 	"golds": {name = "All that glitters", what = "Win five gold medals"},
@@ -115,7 +116,7 @@ static func look(c: Campaign) -> Array:
 		if 3 in c.trust_levels().values(): got.append("trust")
 		if "goodnight" in c.state.done: got.append("dark")
 		if c.state.done.filter(func(m: String) -> bool: return Campaign.mission(m).get("side", false)).size() >= 10: got.append("side")
-	if Modes.COURSES.keys().all(func(p: String) -> bool: return Records.medal("race:" + p) > 0): got.append("racer")
+	if Modes.COURSES.keys().all(func(p: String) -> bool: return p == "orchard" or Records.medal("race:" + p) > 0): got.append("racer")
 	if range(Rival.all().size()).all(func(i: int) -> bool: return Records.medal("rung:%d" % i) > 0): got.append("ladder")
 	if Records.medals(3) >= 5: got.append("golds")
 	if Records.data.days.size() >= 5: got.append("days")

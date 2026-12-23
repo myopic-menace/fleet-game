@@ -38,6 +38,8 @@ const PEOPLE := {
 	"Wim": {skin = Color(0.8, 0.6, 0.48), hair = Color(0.3, 0.18, 0.1), cut = "messy", suit = Color(0.35, 0.55, 0.62), trim = Color(1, 0.8, 0.45), wall = Color(0.18, 0.12, 0.07), wears = ["freckles", "scarf"]},
 	"Moss": {skin = Color(0.55, 0.38, 0.28), hair = Color(0.72, 0.72, 0.7), cut = "messy", suit = Color(0.3, 0.32, 0.2), trim = Color(1, 0.7, 0.3), wall = Color(0.14, 0.09, 0.04), wears = ["goggles", "earrings"]},
 	"The Auctioneer": {skin = Color(0.9, 0.74, 0.66), hair = Color(0.1, 0.08, 0.1), cut = "short", suit = Color(0.12, 0.1, 0.14), trim = Color(0.95, 0.75, 0.3), wall = Color(0.16, 0.05, 0.08), wears = ["moustache", "glasses"]},
+	"Pim": {skin = Color(0.7, 0.5, 0.38), hair = Color(0.5, 0.34, 0.16), cut = "messy", suit = Color(0.5, 0.42, 0.3), trim = Color(1, 0.8, 0.5), wall = Color(0.12, 0.1, 0.05), wears = ["freckles"]},
+	"Linnet": {skin = Color(0.62, 0.42, 0.3), hair = Color(0.78, 0.3, 0.12), cut = "messy", suit = Color(0.32, 0.36, 0.2), trim = Color(1, 0.62, 0.2), wall = Color(0.17, 0.08, 0.04), wears = ["freckles", "scarf"]},
 	"Captain Brandt": {skin = Color(0.5, 0.33, 0.25), hair = Color(0.82, 0.82, 0.85), cut = "short", suit = Color(0.1, 0.18, 0.36), trim = Color(0.95, 0.8, 0.45), wall = Color(0.05, 0.09, 0.16), wears = ["earrings"]},
 	"Magnus the Enormous": {skin = Color(0.86, 0.6, 0.5), hair = Color(0.85, 0.35, 0.12), cut = "messy", suit = Color(0.7, 0.12, 0.08), trim = Color(1, 0.75, 0.2), wall = Color(0.18, 0.05, 0.04), beard = true, wears = ["moustache"]},
 	"Raider leader": {mask = true, suit = Color(0.17, 0.15, 0.17), trim = Color(1.0, 0.3, 0.14), wall = Color(0.14, 0.05, 0.05)},

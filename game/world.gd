@@ -14,6 +14,7 @@ var carrier: Node3D
 var shaft: Shaft # only inside
 var sea: CloudSea # only over the clouds
 var well: Well # only where the streams are
+var grove: Grove # only among the great trees
 var ground: Ground # only where there is a planet right below
 var rocks: Array[Dictionary] = [] # {at, r}
 var _rubble: MultiMesh
@@ -111,6 +112,12 @@ const PLACES := {
 		drifts = [[Vector3(-1100, 100, -900), Vector3(800, 350, 600)], [Vector3(1200, 200, 900), Vector3(700, 350, 700)], [Vector3(0, -400, 0), Vector3(1500, 130, 1500)]]},
 	"brink": {name = "The Edge", sun = Vector3(-0.25, -0.12, -1.0), turn = Vector2(0.36, -0.35), planet = Vector3(26000, 9000, 9000), radius = 900.0, spin = Vector3(0.6, 2.6, 0.3), look = "sand", seed = 98, rocks = 60, warm = 0.75, bright = 0.8, well = true, hidden = true, alone = true, fall = Vector3(-3200, -1500, -13500), heavy = 2300.0, tint = Color(0.78, 0.7, 0.66),
 		drifts = [[Vector3(-1100, 100, -900), Vector3(800, 350, 600)], [Vector3(1200, 200, 900), Vector3(700, 350, 700)]]}, # only used by the story
+	"orchard": {name = "The Orchard", sun = Vector3(-0.58, 0.36, -0.74), turn = Vector2(0.24, 0.42), planet = Vector3(-15500, 4200, 5000), radius = 3600.0, spin = Vector3(0.5, 1.9, 0.3), look = "teal", seed = 121, rocks = 90, warm = 0.55, grove = true, hidden = true, tint = Color(0.52, 0.55, 0.42),
+		drifts = [[Vector3(200, -300, -500), Vector3(1300, 200, 1200)], [Vector3(-700, 500, 700), Vector3(900, 300, 900)]]},
+	"heart": {name = "The Oldest Tree", sun = Vector3(-0.58, 0.36, -0.74), turn = Vector2(0.24, 0.42), planet = Vector3(-15500, 4200, 5000), radius = 3600.0, spin = Vector3(0.5, 1.9, 0.3), look = "teal", seed = 122, rocks = 30, warm = 0.55, grove = true, hidden = true, alone = true, tint = Color(0.52, 0.55, 0.42),
+		drifts = [[Vector3(0, 300, 1500), Vector3(1300, 200, 500)]]},
+	"nowhere": {name = "Nowhere yet", sun = Vector3(0.5, 0.3, -0.7), turn = Vector2(0.62, 0.62), planet = Vector3(21000, 6000, -16000), radius = 1500.0, spin = Vector3(0.3, 1.0, 0.2), look = "slate", seed = 141, rocks = 14, dim = 0.6, hidden = true, alone = true,
+		drifts = [[Vector3(0, 0, 0), Vector3(1600, 300, 1600)]]},
 	"canyon": {name = "Canyon World", sun = Vector3(0.75, 0.42, -0.5), turn = Vector2(0.66, -0.1), warm = 0.45, ground = true, haze = Color(0.3, 0.42, 0.62)},
 	"shaft": {name = "Inside", sun = Vector3(0.2, 0.9, 0.3), turn = Vector2(0, 0), shaft = true, hidden = true}, # only used by the story
 }
@@ -171,11 +178,12 @@ func _settle() -> void:
 	ground = null
 	sea = null
 	well = null
+	grove = null
 	shaft = null
 	sun.visible = not p.has("shaft")
 	env.ambient_light_energy = 0.75 if not p.has("shaft") else 0.3
 	_rubble = null
-	env.fog_enabled = p.has("ground")
+	env.fog_enabled = p.has("ground") or p.has("grove")
 	if p.has("ground"):
 		_sky_mat.set_shader_parameter("haze", p.haze)
 		env.fog_light_color = p.haze
@@ -203,6 +211,17 @@ func _settle() -> void:
 		_here.add_child(well)
 		for k in ["turn", "glow", "mix_violet"]:
 			well.hole.set_shader_parameter(k, _sky_mat.get_shader_parameter(k))
+	if p.has("grove"):
+		env.fog_light_color = Color(0.42, 0.34, 0.36)
+		env.fog_density = 0.00004
+		env.fog_sky_affect = 0.0
+		env.fog_aerial_perspective = 0.0
+		env.fog_sun_scatter = 0.3
+		grove = Grove.new()
+		grove.close = p.has("alone")
+		_here.add_child(grove)
+		grove.setup(sun_dir)
+		rocks.append_array(grove.solid)
 	_planet(p)
 	_rocks(p)
 	if p.get("wrecks", false):

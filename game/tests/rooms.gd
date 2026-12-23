@@ -243,6 +243,21 @@ func _ready() -> void:
 				c.state.ship = words[1]
 				m.hangar()
 			"hangar": m.hangar()
+			"film": # film-<which>-<line>
+				m._close()
+				m._film(words[1], Campaign.story().opening if words[1] == "start" else c.ending(int(words[1])))
+				for i in int(words[2]):
+					m._call._next()
+				var film: Film = m.find_children("*", "Film", true, false)[0]
+				film._process(0.0)
+				film._t = 4.0
+			"log":
+				c.state.done = Campaign.story().missions.keys().slice(0, 16)
+				c.state.flags = ["wick_stayed", "core_given"]
+				if words.size() > 1:
+					m.map()
+				else:
+					m.captains_log("pods")
 			"keep": # the shelf, everything won, looking at one of them, or at all of them
 				c.state.done = Campaign.story().missions.keys()
 				m._keep = c.keeps().filter(func(k: Dictionary) -> bool: return k.id == words[1] or words[1] == "all")[0]

@@ -4,7 +4,7 @@ extends Node
 const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "zap"]
 ## Loudness of each piece of music. They are set so that all of them sound equally loud.
 const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "sea": -5.0, "well": -6.0, "rise": -5.0, "grand": -7.0,
-	"theme": -4.0, "tea": -3.0, "calm2": -6.0, "calm3": -6.5, "battle2": -5.3, "battle3": -5.1, "battle4": -7.0, "battle5": -6.2, "race2": -7.8, "deep2": -3.0, "grand2": -5.4}
+	"theme": -4.0, "tea": -3.0, "calm2": -6.0, "calm3": -6.5, "battle2": -5.3, "battle3": -5.1, "battle4": -7.0, "battle5": -6.2, "race2": -7.8, "deep2": -3.0, "grand2": -5.4, "grove": -5.8, "leaves": -5.4}
 ## Moods with several tunes take turns, so that no two flights in a row sound the same.
 const TURNS := {"calm": ["calm", "calm2", "calm3"], "battle": ["battle", "battle2", "battle3", "battle5", "battle4"], "race": ["race", "race2"], "deep": ["deep", "deep2"], "grand": ["grand", "grand2"]}
 var _turn := {}

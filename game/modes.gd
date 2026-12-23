@@ -13,23 +13,25 @@ const KINDS := {
 	"guns": {name = "The gunner's chair", what = "Leave the ship at home and man the carrier's own guns. Four of them, and waves that never end.", place = true},
 	"wander": {name = "Just fly", what = "No enemies and no clock. Somebody hid old tins all over the Reach, a long time ago. See what you find.", place = true},
 	"pods": {name = "Out of air", what = "Lifeboats all round, and one ship to fetch them. A full hold is worth more, but nobody is safe until they are home.", place = true},
+	"hare": {name = "Keep up", what = "Tobin has built a practice drone, and nobody has ever kept up with her. No guns. Only flying.", place = true},
 	"ladder": {name = "The ladder", what = "Ten pilots, ten names on a wall, and yours at the bottom. One at a time, two darts each.", place = false},
 	"race": {name = "Ring races", what = "Ten courses against the clock, and against the ghost of your best run.", place = true},
 	"hunt": {name = "Giant hunt", what = "Three giants, one stopwatch.", place = true},
 	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},
 }
-const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run", "well": "Downstream"}
-const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66, "well": 91}
+const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run", "well": "Downstream", "orchard": "Under the branches"}
+const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66, "well": 91, "orchard": 104}
 const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "skate": "Skates", "ace": "Aces", "giant": "Giants", "fleet": "Their fleet"}
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8
 const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Giant", "skim": "Stay low", "lamps": "Light the lamps"}
 const LINE_NAMES := ["Daybreak", "Second Helping", "Good Company"]
 const WEEK_PAR := [1.0e9, 320.0, 130.0] # how much you may be hurt
-const GIANTS := {"gunship": "The gunship", "hive": "The hive", "needle": "The needle"}
-const GIANT_NOTES := {"gunship": "Four shield posts and a lot of guns", "hive": "Six bays, and drones out of every one of them", "needle": "One great beam. Find something to hide behind"}
-const HUNT_PAR := {"gunship": [300.0, 210.0, 150.0], "hive": [330.0, 230.0, 165.0], "needle": [330.0, 230.0, 165.0]} # bronze, silver, gold
+const GIANTS := {"gunship": "The gunship", "hive": "The hive", "needle": "The needle", "mill": "The sawmill"}
+const GIANT_NOTES := {"gunship": "Four shield posts and a lot of guns", "hive": "Six bays, and drones out of every one of them", "needle": "One great beam. Find something to hide behind", "mill": "Six power boxes, and saws all the way round"}
+const HUNT_PAR := {"gunship": [300.0, 210.0, 150.0], "hive": [330.0, 230.0, 165.0], "needle": [330.0, 230.0, 165.0], "mill": [330.0, 230.0, 165.0]} # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
+const HARE_PAR := [15.0, 32.0, 55.0] # rings
 const PODS_PAR := [12.0, 24.0, 40.0]
 const GUNS_PAR := [5.0, 9.0, 14.0]
 const LADDER_PAR := [1.0e9, 110.0, 45.0] # how much you may be hurt
@@ -147,6 +149,8 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 			p.steps = [{music = "battle", wait = 1.5, say = ["Captain Adeyemi", "Take the gunner's chair, Lark One. They are coming to us today."]}, {siege = {seed = rng.randi()}}]
 		"pods":
 			p.steps = [{wait = 1.0}, {pods_run = {seed = rng.randi()}}]
+		"hare":
+			p.steps = [{wait = 1.0}, {hare = {seed = rng.randi()}}]
 		"ladder":
 			var who: Dictionary = Rival.all()[int(m.rung)]
 			p.name = who.name

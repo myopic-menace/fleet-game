@@ -17,7 +17,8 @@
    "at": [-3.1, 1.6, 0.7],
    "about": "Fly escort for the carrier, and bring everyone home.",
    "chapter": 1,
-   "par": 600
+   "par": 600,
+   "log": ["Captain Adeyemi", "First day with the new pilot. Lark One brought everybody home. I have written that down twice, because it does not happen as often as people think."]
   },
   "battery": {
    "name": "Lights out",
@@ -113,7 +114,8 @@
    ],
    "at": [-2.0, -1.1, 1.1],
    "chapter": 1,
-   "par": 165
+   "par": 165,
+   "log": ["Captain Adeyemi", "Beacon Nine is lit again. It was not broken. Somebody switched it off, and hung the cover back on its hook. Who does that?"]
   },
   "haulers": {
    "name": "Three slow ships",
@@ -211,7 +213,8 @@
    ],
    "at": [0.1, 1.2, 0.6],
    "chapter": 1,
-   "par": 165
+   "par": 165,
+   "log": ["Captain Adeyemi", "Three haulers through the open stretch. The raiders take the cores and leave the crews. Their leader counted them for us. I do not know what to do with a polite thief."]
   },
   "pods": {
    "name": "Every last pod",
@@ -304,7 +307,8 @@
    },
    "at": [2.0, 2.0, 0.8],
    "chapter": 1,
-   "par": 145
+   "par": 145,
+   "log": ["Captain Adeyemi", "Six pods out of the rocks. One of them was theirs. I have a raider in my mess, drinking my tea, and I find that I do not mind."]
   },
   "boneyard": {
    "name": "The quiet place",
@@ -381,7 +385,8 @@
    "at": [0.6, -2.6, 1.5],
    "chapter": 1,
    "par": 120,
-   "hushed": true
+   "hushed": true,
+   "log": ["Captain Adeyemi", "We found the old wrecks taken apart, with the screws sorted by size. There is something out there that is very large and very tidy. I have not told the mess."]
   },
   "lantern": {
    "name": "Where they go",
@@ -494,7 +499,8 @@
      ]
     }
    ],
-   "hushed": true
+   "hushed": true,
+   "log": ["Captain Adeyemi", "It is not a base. It is a home. Four thousand people, and a heart that stops this winter. I signed a list once. I shall be up late."]
   },
   "ring": {
    "name": "Hold the ring",
@@ -617,7 +623,8 @@
    "at": [3.4, -2.7, 1.5],
    "chapter": 1,
    "par": 220,
-   "hushed": true
+   "hushed": true,
+   "log": ["Captain Adeyemi", "Every raider in the Reach ran towards us tonight, because we were the only light left. We held. Then the stars went out behind them, one at a time."]
   },
   "clouds": {
    "name": "Below the rim",
@@ -732,6 +739,7 @@
     }
    ],
    "hushed": true,
+   "log": ["Captain Adeyemi", "An old signal in the canyons, and a great many small machines with small brooms. They think that we are litter. I have been called worse."],
    "par": 180
   },
   "rivals": {
@@ -825,6 +833,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Some of the raiders wanted Hollow Station for themselves. Lark One stood in the door. There is a picture of the ship on a school wall now."],
    "par": 300
   },
   "letters": {
@@ -954,6 +963,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Two hundred bags of post delivered. Some of it is twenty years late. You could hear them opening it on every channel."],
    "par": 230
   },
   "medicine": {
@@ -1028,6 +1038,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The medicine arrived cold. That is all that anybody wanted from it. Tobin has been very quiet, and then very loud."],
    "par": 210
   },
   "sefa": {
@@ -1121,6 +1132,7 @@
      ]
     }
    ],
+   "log": ["Captain Adeyemi", "We went out for a hauler and came home with Captain Sefa. She has already reorganised the galley. Nobody dared to stop her."],
    "par": 190
   },
   "words": {
@@ -1208,6 +1220,7 @@
     }
    ],
    "hushed": true,
+   "log": ["Captain Adeyemi", "Four wrecks, and a piece of an old greeting in each. Ines has learned it by heart. She says it under her breath when she thinks that nobody is listening."],
    "par": 250
   },
   "hello": {
@@ -1336,6 +1349,7 @@
     ]
    },
    "hushed": true,
+   "log": ["Captain Adeyemi", "Ines said good morning to the largest thing that I have ever seen, and it said good morning back. Then it told us what it does tomorrow."],
    "par": 170
   },
   "away": {
@@ -1520,6 +1534,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The children are out. All of them, and the fish. I counted the haulers through myself, and then I counted them again."],
    "par": 260
   },
   "night": {
@@ -1728,6 +1743,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "It came for the station, and everybody whom we have ever helped was standing in the way. At the end it opened its door. Somebody has to go in."],
    "par": 300
   },
   "inside": {
@@ -1823,6 +1839,7 @@
      }
     ]
    },
+   "log": ["Captain Adeyemi", "Lark One went in alone, and told it. Fifty-four thousand mornings, and nobody had ever come to relieve it. It had not known that it was allowed to stop."],
    "par": 360
   },
   "lamps": {
@@ -1997,6 +2014,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Nine lamps lit, and the first hauler through. Onions. The keeper wrote it in the book."],
    "par": 330
   },
   "watch": {
@@ -2117,6 +2135,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "People came to sell the keeper for parts. They have gone away again. I have put its name on the duty list, between Ines and the cook."],
    "par": 480
   },
   "fall": {
@@ -2204,6 +2223,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "We did what it asked. It thanked us. I have sat here for an hour, and I can not think of anything else to put down."],
    "par": 400
   },
   "post": {
@@ -2296,6 +2316,7 @@
      "size": 1.1
     }
    ],
+   "log": ["Captain Adeyemi", "Lost property, recovered. The piano has no owner. The kettle has, and the note was uncalled for."],
    "par": 120
   },
   "pudding": {
@@ -2370,6 +2391,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Tobin has lost a week of pudding. Morale is excellent, except for Tobin."],
    "par": 190
   },
   "marigold": {
@@ -2477,6 +2499,7 @@
     }
    ],
    "hushed": true,
+   "log": ["Captain Adeyemi", "We found the Marigold. We found out what happened to Marek as well. Ines sat with me until late. We did not say much. It was enough."],
    "par": 170
   },
   "toby": {
@@ -2597,6 +2620,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Eight cousins, one tug, and one cake. I have asked for the red button to be covered."],
    "par": 200
   },
   "debt": {
@@ -2716,6 +2740,7 @@
     }
    ],
    "hushed": true,
+   "log": ["Captain Adeyemi", "Wick gave back a bell. I have seen medals given out with less courage."],
    "par": 240
   },
   "patience": {
@@ -2835,6 +2860,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The Long Patience is out of the storm. Sefa kissed the hull. She has a cold mouth now, and she says that it was worth it."],
    "par": 220
   },
   "lesson": {
@@ -2941,6 +2967,7 @@
      "wait": 5
     }
    ],
+   "log": ["Captain Adeyemi", "Rook gave my pilot eight out of ten. I asked what I would get. There was a long pause."],
    "par": 120
   },
   "kettles": {
@@ -3031,6 +3058,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Three haulers fetched out of a storm, with everybody's kettles aboard. Also a cat, who would like it known that he was never worried."],
    "par": 300
   },
   "landing": {
@@ -3150,6 +3178,7 @@
      "wait": 5
     }
    ],
+   "log": ["Captain Adeyemi", "The first shuttle has landed. A child lay down on the grass and would not get up again. I went and lay down for a bit myself."],
    "par": 230
   },
   "flypast": {
@@ -3240,6 +3269,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The wall is finished. The wings are the right way up. Tobin still has two heads. He has asked for a print."],
    "par": 150
   },
   "knock": {
@@ -3358,6 +3388,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "There was a light where there should not be one. It was knocking. The people who came to put it out were wearing uniforms, and that is what worries me."],
    "par": 240
   },
   "courier": {
@@ -3452,6 +3483,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "We have a guest called Pell, who came to bring medicine for a fever that ended a hundred and fifty years ago. Pell has not stopped talking. I like it."],
    "par": 170
   },
   "papers": {
@@ -3576,6 +3608,7 @@
      }
     ]
    },
+   "log": ["Captain Adeyemi", "We read their files. A letter came to say that everybody was well, and it was stamped, and put in a drawer. I know that drawer. I had one."],
    "par": 200
   },
   "proof": {
@@ -3684,6 +3717,7 @@
      "size": 1.15
     }
    ],
+   "log": ["Captain Adeyemi", "One loaf of bread, still warm, taken past forty ships. It is the best evidence that anybody has ever produced."],
    "par": 180
   },
   "cordon": {
@@ -3946,6 +3980,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "They came to break the ring. We stood in front of it. Then they needed help, and we stopped standing, and went and got them."],
    "par": 380
   },
   "neighbours": {
@@ -4130,6 +4165,7 @@
      }
     ]
    },
+   "log": ["Captain Adeyemi", "Every pod is in. The Commodore is in my mess with a cup of something that Tobin calls tea. She has not complained. That is how I know that she is brave."],
    "par": 250
   },
   "across": {
@@ -4309,6 +4345,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "We went through. There were lamps along the far side, put out for visitors, a hundred and fifty years ago. Lark One lit them. We said sorry that we were late."],
    "par": 400
   },
   "coat": {
@@ -4426,6 +4463,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "There is a hook for a coat in the little house on the ring, and a letter for whoever comes next. Ines has read it to the right person."],
    "par": 170
   },
   "firstpost": {
@@ -4573,6 +4611,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Four million letters. Some of them have cake in. We have started a rota. I have a boy of six who would like to know if we have dogs."],
    "par": 220
   },
   "friendly": {
@@ -4653,6 +4692,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The Commodore flew herself today. She lost, and I have never heard anybody so happy about it. We have her biscuits."],
    "par": 200
   },
   "slalom": {
@@ -4733,6 +4773,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Lark One holds the record on the far side. I understand that there is a cousin who is not taking it well."],
    "par": 210
   },
   "cold": {
@@ -4854,6 +4895,7 @@
      "wait": 8
     }
    ],
+   "log": ["Captain Adeyemi", "Four gunners in bed with a cold, and one very good stand-in. They have asked if they may stay ill."],
    "par": 240
   },
   "garden": {
@@ -4944,6 +4986,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The Reef is clear of mines. The haulers have sent a cake. It was a very good cake."],
    "par": 190
   },
   "shy": {
@@ -5096,6 +5139,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "I saw something above the ice tonight. I am not going to describe it. I would only get it wrong."],
    "par": 330
   },
   "sunburn": {
@@ -5194,6 +5238,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The survey crew are back, a little pink on one side. So is Tobin. I have ordered him to turn round more often."],
    "par": 240
   },
   "parasol": {
@@ -5293,6 +5338,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "We held an umbrella over four haulers of ice, and now it is raining in a garden that has never had rain. I did not have that on my list for today."],
    "par": 200
   },
   "tea": {
@@ -5429,6 +5475,7 @@
      "wait": 6.5
     }
    ],
+   "log": ["Captain Adeyemi", "Two old friends had tea together, after forty-two years. I am not going to write down what they said. It was mostly blue."],
    "par": 210
   },
   "vigil": {
@@ -5541,6 +5588,7 @@
     }
    ],
    "hushed": true,
+   "log": ["Captain Adeyemi", "We sat up all night with a lamp. Something came and put it out, as gently as you would for a child who is asleep."],
    "par": 190
   },
   "bait": {
@@ -5660,6 +5708,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Lark One flew a very bright light through a minefield, with twenty-five machines behind it. I had my eyes shut. Please do not tell the crew."],
    "par": 170
   },
   "market": {
@@ -5814,6 +5863,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Sixty small ships, one market, and not one stall lost. I bought a spoon. Everybody bought a spoon. We have a great many spoons."],
    "par": 260
   },
   "supper": {
@@ -5932,6 +5982,7 @@
     }
    ],
    "hushed": true,
+   "log": ["Captain Adeyemi", "I went to Hollow Station and said what I should have said nineteen years ago. They gave me soup. I had not planned for soup."],
    "par": 190
   },
   "kindling": {
@@ -6063,6 +6114,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "We hung up every lamp in the Reach, and it stopped for each of them. Eleven hours. I have never been so glad of a kitchen light."],
    "par": 230
   },
   "weather": {
@@ -6189,6 +6241,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "There is a town on top of a storm, held up by five bags of gas and good manners. Something under it takes the boats, and tucks the people in. I should like to meet it."],
    "par": 210
   },
   "helping": {
@@ -6329,6 +6382,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "It came up to look at us. It had been following the sound of the pumps. It thought that somebody small was calling."],
    "par": 190
   },
   "button": {
@@ -6500,6 +6554,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Juniper Vale has a cat and forty-four blues, and she was right about everything. The little ones think that our lamps are their mothers."],
    "par": 300
   },
   "small": {
@@ -6682,6 +6737,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "One little one is home. It had been sitting beside a lamp for a month, waiting for it to answer. Thirty-eight to go."],
    "par": 340
   },
   "crates": {
@@ -6835,6 +6891,7 @@
      }
     ]
    },
+   "log": ["Captain Adeyemi", "Two hundred crates of thunder, and one tired mayor. I have met wicked people. They sleep much better than that."],
    "par": 210
   },
   "thunder": {
@@ -7021,6 +7078,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "We stopped all of them but one. One is a very small number, until you hear it go off."],
    "par": 290
   },
   "hand": {
@@ -7322,6 +7380,7 @@
      }
     ]
    },
+   "log": ["Captain Adeyemi", "The town was sinking, and something put its back underneath. All of them did. I have no word for it. I have asked Juniper. She is thinking."],
    "par": 300
   },
   "goodnight": {
@@ -7583,6 +7642,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "We turned every lamp off tonight, on purpose. I have never seen so many stars, and not one of them was ours."],
    "par": 220
   },
   "trousers": {
@@ -7665,6 +7725,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The mayor's trousers have been recovered. I did not think that I would ever write that sentence. I have underlined it."],
    "par": 160
   },
   "regatta": {
@@ -7758,6 +7819,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "We have won a pie. I have been in the service for thirty years, and nobody has ever won us a pie before."],
    "par": 200
   },
   "compass": {
@@ -7866,6 +7928,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The cat went up in a balloon, and came down again. He has filed no report."],
    "par": 150
   },
   "shelf": {
@@ -8030,6 +8093,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "She has kept the lost boats, all four of them, washed and in a ring. We left the spoon. It seemed to be the right shelf for it."],
    "par": 170
   },
   "hum": {
@@ -8138,6 +8202,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The hum on the radio is a person. She has been saying the same sentence for a hundred and fifty years. It is: hold on, we are coming."],
    "par": 170
   },
   "nine": {
@@ -8243,6 +8308,7 @@
      }
     ]
    },
+   "log": ["Captain Adeyemi", "We answered her. She thinks that it has been nine days. The first thing that she asked was, how are the children?"],
    "par": 170
   },
   "nets": {
@@ -8352,6 +8418,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "I asked before I hung a chain in somebody's river. It took ten minutes, and it saved us a war. I must remember to always ask."],
    "par": 185
   },
   "chain": {
@@ -8512,6 +8579,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Nine hundred miles of chain, borrowed from everybody, and it is holding. There is a man with a small hammer who would like to sell it. No."],
    "par": 210
   },
   "down": {
@@ -8719,6 +8787,7 @@
      }
     ]
    },
+   "log": ["Captain Adeyemi", "Lark One was gone for a few minutes. It was five months. Ines did not leave the radio. I brought her tea, and we did not talk about it."],
    "par": 200
   },
   "hammer": {
@@ -8887,6 +8956,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The man with the hammer has withdrawn. Moss had some words for him. I have written them on a separate page."],
    "par": 450
   },
   "upstream": {
@@ -9076,6 +9146,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The chain broke. So the gleaners opened every net that they ever made, and the river turned round. Forty people. I counted them, and then Sefa counted them."],
    "par": 235
   },
   "evening": {
@@ -9282,6 +9353,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "The Evensong is home. She was a hundred and fifty years late, and she was right on time. The doctor knew what to say to the lamp. Nobody had told her."],
    "par": 245
   },
   "lost": {
@@ -9399,6 +9471,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Moss sends back things that people have lost. Tobin got his sandwich. I have advised him about the sandwich."],
    "par": 210
   },
   "birthday": {
@@ -9472,6 +9545,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "Wim is a hundred and sixty. He was sick twice, and he says that it was the best one so far."],
    "par": 165
   },
   "sister": {
@@ -9561,6 +9635,7 @@
      "size": 1.15
     }
    ],
+   "log": ["Captain Adeyemi", "There was a letter for every first of May. The key is under the pot. I had to go and stand in the corridor for a while."],
    "par": 135
   },
   "bees": {
@@ -9653,6 +9728,7 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "One used drone carrier, broken up for parts. One used drone, asleep in the fruit bowl. I am told that his name is Biscuit."],
    "par": 420
   },
   "longgun": {
@@ -9750,7 +9826,1750 @@
      "home": true
     }
    ],
+   "log": ["Captain Adeyemi", "A very old gun woke up, and it has been put to sleep. Rook is going to grow tomatoes with it. I have asked for a jar of the chutney."],
    "par": 480
+  },
+  "dimmer": {
+   "chapter": 7,
+   "parts": 45,
+   "name": "A little dimmer",
+   "kind": "explore",
+   "place": "home",
+   "needs": [
+    "evening"
+   ],
+   "at": [-3.0, 1.5, 0.8],
+   "about": "The lamps on the lane are fading. All of them, all at once, and nobody knows why.",
+   "steps": [
+    {
+     "say": ["Ines", "It is not only ours. I have asked everybody. Every lamp from Hollow Station to Perch is a little dimmer than it was last week."],
+     "wait": 8
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "I have forty-one words for a lamp that is not well. This is none of them. They are not broken. They are getting quieter."],
+     "wait": 8.5
+    },
+    {
+     "if": [
+      "!watch"
+     ],
+     "say": ["Pell", "I looked it up in the keeper's old book. It has forty-one words for a lamp that is not well. This is none of them."],
+     "wait": 8
+    },
+    {
+     "goal": "Look at the lamps",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [800, 80, -700],
+       [1250, 160, 200],
+       [500, 60, 1000]
+      ],
+      "lines": [
+       ["Ines", "This one is warm, and it should not be. It is almost as if it had a fever."],
+       ["Tobin", "This one has a crack in it. A straight one, all the way round. Like a, I do not know. Like a nut."],
+       ["Ines", "There is something on top of this one. Hold still, everybody. I think that it is asleep."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 6,
+     "goal": "",
+     "music": "calm",
+     "beast": {
+      "name": "bird",
+      "at": [380, 190, 1150],
+      "size": 0.5,
+      "round": 60,
+      "model": "crane"
+     },
+     "look": "bird"
+    },
+    {
+     "say": ["Tobin", "That is a bird. That is a BIRD. In SPACE. I told you! I told you that there was a nest!"],
+     "wait": 6
+    },
+    {
+     "say": ["Captain Adeyemi", "Then it has flown a very long way, to sit on our lamp. Do not frighten it. See where it wants to go."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Follow the bird. Stay close, and do not shoot",
+     "follow": {
+      "name": "bird",
+      "pace": 66,
+      "path": [
+       [-100, 240, 1250],
+       [-800, 200, 900],
+       [-1200, 300, 200],
+       [-900, 380, -700],
+       [-300, 260, -1300]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Ines", "Little machines! They must have followed the light. Keep them off it!"],
+     "goal": "Protect the bird",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [-1300, 400, -1900],
+       "sharp": 0.5,
+       "label": "Tidier"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [900, 500, -1700],
+       "sharp": 0.5,
+       "label": "Cutter"
+      },
+      {
+       "kind": "wasp",
+       "count": 7,
+       "at": [600, 200, -2100],
+       "sharp": 0.5,
+       "label": "Tidier"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "rise",
+     "goal": "",
+     "wait": 3
+    },
+    {
+     "say": ["Ines", "It has gone. It flew straight at nothing, and nothing opened. There is a road there, Captain. It is not on any map."],
+     "wait": 8
+    },
+    {
+     "say": ["Tobin", "It dropped something. It is sort of flat, and red, and it has got lines on it. Captain, it is as big as my house."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Captain Adeyemi", "Bring it in, Lark One. I know what that is. I just have not seen one since I was six years old."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "The lamps are fading, and there was a bird asleep on one of them. It left a leaf behind. I had forgotten the smell. I was six."],
+   "par": 260
+  },
+  "orchard": {
+   "chapter": 7,
+   "parts": 45,
+   "name": "Where the leaves come from",
+   "kind": "explore",
+   "place": "orchard",
+   "needs": [
+    "dimmer"
+   ],
+   "at": [-1.3, -1.4, 1.2],
+   "about": "A road that is not on any map, and a leaf as big as a house. Go and see.",
+   "steps": [
+    {
+     "music": "rise",
+     "wait": 5
+    },
+    {
+     "say": ["Tobin", "Oh."],
+     "wait": 3
+    },
+    {
+     "say": ["Tobin", "Captain, I think that I might need to describe this to you quite slowly."],
+     "wait": 5
+    },
+    {
+     "goal": "Fly in among the trees",
+     "music": "grove",
+     "beacons": [
+      [250, 120, -700],
+      [480, 260, -1250],
+      [1000, 330, -1300],
+      [1300, 240, -700],
+      [1150, 160, -150]
+     ]
+    },
+    {
+     "check": true,
+     "say": ["Linnet", "You there! Mind the branches! Nobody comes for nine hundred years, and then they come in autumn and fly like that!"],
+     "wait": 7
+    },
+    {
+     "friends": {
+      "kind": "raider",
+      "count": 1,
+      "at": [900, 200, 300],
+      "label": "Linnet"
+     },
+     "say": ["Linnet", "I am Linnet. I look after the trees. There used to be eleven of us, and now there is me. Who taught you to park?"],
+     "wait": 8
+    },
+    {
+     "goal": "Look at the trees with Linnet",
+     "scan": {
+      "points": [
+       [700, 420, -900],
+       [932, 163, -1101],
+       [560, 380, 960]
+      ],
+      "lines": [
+       ["Ines", "There is something hanging here, with silk all round it. It is glowing. Captain, it is a lamp. It is one of our lamps."],
+       ["Linnet", "Lamps? Those are seeds. What have you been doing with them?"],
+       ["Tobin", "We have been, um. Hanging them up. For a thousand years. Sorry."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 6,
+     "goal": ""
+    },
+    {
+     "say": ["Linnet", "So that is where they went. Well, no wonder. You have had them on the hook all this time, and now they can feel it too."],
+     "wait": 8
+    },
+    {
+     "say": ["Ines", "Feel what?"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Linnet", "Look around you. It was all green when I was little. My mother said that it would go red, and then it would go dark. And then everything that ever grew here would go dark with it."],
+     "wait": 10.5
+    },
+    {
+     "music": "battle",
+     "say": ["Linnet", "And now this! They have been coming all week! Magpies! Get off my trees!"],
+     "goal": "Chase the magpies away",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1300, 500, -300],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "raider",
+       "count": 3,
+       "at": [300, 600, 1500],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [1500, 500, -1500],
+       "sharp": 0.5,
+       "label": "Magpie"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "say": ["Captain Adeyemi", "Everything that ever grew there. Linnet, my name is Adeyemi. How many of our lamps came from your trees?"],
+     "wait": 8.5
+    },
+    {
+     "say": ["Linnet", "All of them. Where else would you get a lamp?"],
+     "wait": 4.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "I can not describe it, so I have asked Tobin to. He said: big trees. It turns out that he can not describe it either."],
+   "par": 210
+  },
+  "fledgling": {
+   "chapter": 7,
+   "parts": 45,
+   "name": "The one that fell out",
+   "kind": "rescue",
+   "place": "orchard",
+   "needs": [
+    "orchard"
+   ],
+   "at": [0.9, 1.6, 0.9],
+   "about": "Linnet will show us the oldest tree, if somebody helps her with a very small problem. It is the size of a hauler.",
+   "steps": [
+    {
+     "say": ["Linnet", "You want to see the oldest tree. I want you to be useful first. One of the little ones has fallen out of the nest, and it will not come to me. It bites."],
+     "wait": 9
+    },
+    {
+     "goal": "Find the little one",
+     "music": "grove",
+     "scan": {
+      "points": [
+       [-760, 140, -900],
+       [-1250, 260, -560],
+       [-1080, 120, 300]
+      ],
+      "lines": [
+       ["Tobin", "Not here. There is just a very big egg shell. I am going to call it a boat."],
+       ["Ines", "Feathers. Small ones. Small for here, I mean. This one is only as long as I am."],
+       ["Wick", "There. Down in the fork of that branch. It is pretending to be a leaf. It is quite good at it."]
+      ]
+     },
+     "beast": {
+      "name": "small",
+      "at": [-1030, 150, 420],
+      "size": 0.22,
+      "round": 30,
+      "model": "crane"
+     }
+    },
+    {
+     "check": true,
+     "look": "small",
+     "say": ["Sefa", "Slowly, friend. No guns. Hum something, if you know something. It only wants somebody large to walk behind."],
+     "wait": 7
+    },
+    {
+     "goal": "Lead it home, gently",
+     "music": "calm",
+     "lead": {
+      "name": "small",
+      "path": [
+       [-700, 200, 250],
+       [-250, 260, -250],
+       [150, 300, -900],
+       [-150, 330, -1350]
+      ],
+      "waves": [
+       {
+        "when": 26,
+        "kind": "skate",
+        "count": 3,
+        "at": [-900, 300, -600],
+        "sharp": 0.45
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "beast": [
+      {
+       "name": "big",
+       "at": [-250, 420, -1500],
+       "size": 0.62,
+       "round": 180,
+       "model": "crane"
+      },
+      {
+       "name": "big2",
+       "at": [-100, 520, -1700],
+       "size": 0.55,
+       "round": 240,
+       "model": "crane"
+      }
+     ],
+     "look": "big",
+     "music": "rise",
+     "say": ["Tobin", "Its mum is here! Its mum is ENORMOUS! She is looking at me! Hello! I did not touch it!"],
+     "wait": 7
+    },
+    {
+     "say": ["Linnet", "She likes you. She has not bitten you, at least. That is as good as it gets."],
+     "wait": 5.5
+    },
+    {
+     "music": "battle",
+     "say": ["Linnet", "Magpies again! They sell the feathers! Do not let them near the nest!"],
+     "goal": "Guard the nest",
+     "hold": {
+      "seconds": 60,
+      "every": 14,
+      "most": 9,
+      "waves": [
+       {
+        "kind": "raider",
+        "count": 4,
+        "at": [900, 500, -2100],
+        "sharp": 0.55,
+        "label": "Magpie"
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [-1500, 600, -1600],
+        "sharp": 0.5,
+        "label": "Magpie"
+       },
+       {
+        "kind": "pike",
+        "count": 3,
+        "at": [500, 300, -300],
+        "sharp": 0.5,
+        "label": "Magpie"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Linnet", "All right. You will do. Come on. I will take you to see her. Wipe your feet."],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Something fell out of a nest, and Lark One walked it home. It bites. Its mother does not, so far."],
+   "par": 280
+  },
+  "heart": {
+   "chapter": 7,
+   "parts": 50,
+   "name": "The oldest tree",
+   "kind": "explore",
+   "place": "heart",
+   "needs": [
+    "fledgling"
+   ],
+   "at": [2.7, -0.8, 1.4],
+   "about": "One tree was here before all of the others. Linnet thinks that somebody left a message in it.",
+   "start": [-300, 300, 1500],
+   "face": [0, 300, 0],
+   "steps": [
+    {
+     "music": "rise",
+     "say": ["Linnet", "There she is. My mother called her the First. She was old already, when the first people came. Go up on the sunny side, and keep your voice down."],
+     "wait": 9.5
+    },
+    {
+     "goal": "Fly up into the branches",
+     "music": "grove",
+     "beacons": [
+      [-250, 120, 500],
+      [330, 220, 120],
+      [560, 420, -560],
+      [330, 620, -1250],
+      [-340, 700, -1300],
+      [-620, 820, -700]
+     ]
+    },
+    {
+     "check": true,
+     "say": ["Ines", "Look at the cut, on that big branch. It is quite round. Somebody took a slice out of it, a long time ago. A slice with a hole in the middle."],
+     "wait": 8
+    },
+    {
+     "say": ["Captain Adeyemi", "A ring. That is one of our rings. They were not built at all. They were cut, like biscuits."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Linnet", "Nobody cut her. That branch fell off in a storm, and the first people asked if they could have it. My mother was very clear. They asked."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Look for the message",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [-420, 560, -420],
+       [300, 260, -520],
+       [60, 60, -430]
+      ],
+      "lines": [
+       ["Tobin", "There are lines cut in the bark here. With names. Oh, it is how tall everybody was! Eleven children! This one is called Pim!"],
+       ["Ines", "A swing. The ropes are gone, but somebody has worn a hole in the bark with their feet."],
+       ["Linnet", "There. Over the door. I can not read it. None of us could. We forgot how, and then we were embarrassed."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 6.5,
+     "goal": ""
+    },
+    {
+     "say": ["Ines", "It is very old, and half of it has grown over. It says: when she turns red, do not. And then there is a lot of bark. And then it says: goes out."],
+     "wait": 10
+    },
+    {
+     "say": ["Tobin", "Do not what? Do not WHAT?"],
+     "wait": 3.5
+    },
+    {
+     "music": "battle",
+     "say": ["The Auctioneer", "Do not delay! Good evening, good evening. What a charming property. In need of some clearance, I would say."],
+     "wait": 7
+    },
+    {
+     "goal": "Drive them off",
+     "gather": [
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [300, 500, 1300],
+       "sharp": 0.6,
+       "label": "Magpie"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-1300, 600, 300],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1300, 300, 300],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [0, 900, 1500],
+       "sharp": 0.55,
+       "label": "Magpie"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "say": ["The Auctioneer", "As you wish. I only came to measure. Wood from the last tree, from the last lane! Can you imagine the prices, once the lights are out?"],
+     "wait": 9.5
+    },
+    {
+     "say": ["Captain Adeyemi", "Come home, Lark One. We have to decide who to tell."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Captain Adeyemi", "If Linnet is right, then every lamp and every ring will go out before the winter. I can tell everybody tonight, and they will be frightened. Or I can keep it to ourselves until we are sure, and hope that nobody asks me to my face."],
+    "options": [
+     {
+      "name": "Tell everybody tonight",
+      "flags": "told_lane"
+     },
+     {
+      "name": "Wait until we are sure",
+      "flags": "kept_lane"
+     }
+    ]
+   },
+   "log": ["Captain Adeyemi", "Our rings were never built. They are slices of a branch. All this time, we have been flying about inside a tree, and nobody ever thought to say thank you to it."],
+   "par": 310
+  },
+  "water": {
+   "chapter": 7,
+   "parts": 45,
+   "name": "Something to drink",
+   "kind": "escort",
+   "place": "orchard",
+   "needs": [
+    "heart"
+   ],
+   "at": [-2.4, 0.3, 1.6],
+   "about": "If a tree is ill, you give it water. That is all that anybody can think of.",
+   "steps": [
+    {
+     "if": [
+      "told_lane"
+     ],
+     "say": ["Sefa", "I told them that a tree was poorly. Every hauler in the Reach has turned up, and all of them have brought water. One of them has brought soup."],
+     "wait": 8.5
+    },
+    {
+     "if": [
+      "kept_lane"
+     ],
+     "say": ["Sefa", "I have told them that it is for a garden. It is not a lie, friend. It is just a very large garden."],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "goal": "Protect the water",
+     "escort": {
+      "count": 4,
+      "keep": 2,
+      "label": "Water hauler",
+      "path": [
+       [-900, 460, 900],
+       [-600, 440, 100],
+       [-200, 440, -700],
+       [400, 470, -1300],
+       [1200, 560, -1500]
+      ],
+      "waves": [
+       {
+        "when": 8,
+        "kind": "raider",
+        "count": 4,
+        "at": [300, 700, -1500],
+        "sharp": 0.55,
+        "label": "Magpie"
+       },
+       {
+        "when": 24,
+        "kind": "pike",
+        "count": 3,
+        "at": [-1400, 600, -900],
+        "sharp": 0.5,
+        "label": "Magpie"
+       },
+       {
+        "when": 38,
+        "kind": "raider",
+        "count": 4,
+        "at": [900, 300, -300],
+        "sharp": 0.55,
+        "label": "Magpie"
+       },
+       {
+        "when": 54,
+        "kind": "bomber",
+        "count": 2,
+        "at": [1500, 600, -600],
+        "sharp": 0.5,
+        "label": "Magpie"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "Spray the roots",
+     "say": ["Linnet", "Down there, round the roots. Not on the leaves! She does not like it on the leaves!"],
+     "lamps": [
+      [1000, 60, -1250],
+      [640, 20, -1180],
+      [600, 0, -800],
+      [950, 40, -740]
+     ],
+     "lines": [
+      ["Tobin", "Drink up! There is a good tree!"],
+      ["Wick", "I have never watered anything before. Is it meant to gurgle?"],
+      ["Linnet", "That is a happy gurgle. I think. I have never heard it do that."],
+      ["Sefa", "That is the last of it, friend. And the soup."]
+     ]
+    },
+    {
+     "check": true,
+     "wait": 4,
+     "goal": "",
+     "music": "deep",
+     "grove": {
+      "awake": 0.7,
+      "bare": 0
+     }
+    },
+    {
+     "say": ["Tobin", "It is getting brighter! Look! It is working! It is working!"],
+     "wait": 4.5
+    },
+    {
+     "wait": 2,
+     "grove": {
+      "awake": 0.08,
+      "bare": 0.35
+     }
+    },
+    {
+     "say": ["Linnet", "No. No, no, no. They are all coming down. I have made it worse. What did we do? What did I do?"],
+     "wait": 7.5
+    },
+    {
+     "say": ["Sefa", "Hush, now. You gave a thirsty thing a drink. Whatever this is, that was not wrong."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "We watered a tree today. Every hauler in the Reach carried a bucket. It got worse. I would do it again."],
+   "par": 180
+  },
+  "sawmill": {
+   "chapter": 7,
+   "parts": 45,
+   "name": "The sawmill",
+   "kind": "sneak",
+   "place": "orchard",
+   "needs": [
+    "water"
+   ],
+   "at": [1.9, 2.0, 1.0],
+   "about": "The Magpies have a mill now, and cages. Somebody ought to have a quiet look at that.",
+   "grove": {
+    "awake": 0.08,
+    "bare": 0.35
+   },
+   "scene": [
+    {
+     "model": "mill",
+     "at": [-200, 520, 350],
+     "turn": 70,
+     "size": 1.0,
+     "balls": [
+      [0, 0, 0, 60],
+      [0, 0, 70, 55],
+      [0, 0, -70, 55]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Ines", "They have parked it right in the middle of the trees. It is a whole ship full of saws. And there are cages on the back. They have got the birds."],
+     "wait": 8.5,
+     "look": "mill"
+    },
+    {
+     "say": ["Wick", "I used to open things for a living. Quietly, please, Lark One. Stay near the branches, and nobody shoots."],
+     "wait": 7
+    },
+    {
+     "goal": "Get close to the cages. Keep near the branches",
+     "music": "deep",
+     "sneak": {
+      "path": [
+       [450, 160, -450],
+       [760, 280, -100],
+       [620, 360, 480],
+       [230, 420, 760]
+      ],
+      "eyes": [
+       [240, 330, -240],
+       [560, 520, 140],
+       [330, 640, 520]
+      ],
+      "alarm": {
+       "kind": "raider",
+       "count": 5,
+       "at": [-700, 700, 900],
+       "sharp": 0.55,
+       "label": "Magpie"
+      }
+     }
+    },
+    {
+     "check": true,
+     "goal": "Open the cages",
+     "scan": {
+      "points": [
+       [20, 470, 560],
+       [-120, 600, 660],
+       [-420, 480, 600]
+      ],
+      "lines": [
+       ["Wick", "One. It is only a bolt. They did not even lock it. They thought that nobody would come."],
+       ["Wick", "Two. Mind your fingers. Good evening, madam."],
+       ["Tobin", "Three! They are out! They are all out! Go on! Go home!"]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "grand",
+     "goal": "",
+     "beast": [
+      {
+       "name": "b1",
+       "at": [100, 560, 700],
+       "size": 0.5,
+       "round": 160,
+       "model": "crane"
+      },
+      {
+       "name": "b2",
+       "at": [-100, 640, 800],
+       "size": 0.6,
+       "round": 220,
+       "model": "crane"
+      },
+      {
+       "name": "b3",
+       "at": [-500, 560, 700],
+       "size": 0.45,
+       "round": 190,
+       "model": "crane"
+      },
+      {
+       "name": "b4",
+       "at": [-200, 740, 500],
+       "size": 0.55,
+       "round": 260,
+       "model": "crane"
+      }
+     ],
+     "look": "b2",
+     "say": ["The Auctioneer", "My stock! My beautiful stock! Stop them! Stop everything!"],
+     "wait": 5
+    },
+    {
+     "goal": "Cover the birds",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-900, 700, -500],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [600, 700, 1300],
+       "sharp": 0.62,
+       "label": "Magpie"
+      },
+      {
+       "kind": "lancer",
+       "count": 3,
+       "at": [900, 400, -600],
+       "sharp": 0.5,
+       "label": "Magpie"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-900, 300, 1300],
+       "sharp": 0.55,
+       "label": "Magpie"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Wick", "When I was with the raiders, I opened a lot of doors, and I always took something out. That is the first time that I have ever let something go."],
+     "wait": 9.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Wick opened three cages, and took nothing. I have seen that hand steady before, but never that light."],
+   "par": 210
+  },
+  "october": {
+   "chapter": 7,
+   "parts": 0,
+   "name": "The last leaf",
+   "kind": "explore",
+   "place": "orchard",
+   "needs": [
+    "sawmill"
+   ],
+   "at": [-0.4, -2.5, 1.5],
+   "hushed": true,
+   "about": "The lamps are nearly out, and so are the rings. Everybody has to choose which side of the door to be on.",
+   "grove": {
+    "awake": 0.03,
+    "bare": 0.72
+   },
+   "steps": [
+    {
+     "music": "leaves",
+     "wait": 4
+    },
+    {
+     "if": [
+      "told_lane"
+     ],
+     "say": ["Pell", "It is very quiet here. Everybody has come out to look at the ring. Nobody is shouting. They have all just brought a chair."],
+     "wait": 8
+    },
+    {
+     "if": [
+      "kept_lane"
+     ],
+     "say": ["Pell", "Captain? Somebody asked me to my face. I said that I did not know. I am a terrible liar. Now they all know, and they are being very nice about it."],
+     "wait": 9
+    },
+    {
+     "say": ["Commodore Aune", "When the ring goes out, there will be no road between us. I had only just got used to having neighbours. I find that I mind it a great deal."],
+     "wait": 9
+    },
+    {
+     "say": ["Halla", "My gran has packed. She says that if the door is shutting, then she wants to be on the side with the good biscuits."],
+     "wait": 7
+    },
+    {
+     "say": ["Captain Adeyemi", "All ships, this is the carrier. The road will be shut by tonight. If there is somebody whom you want to be with, go to them now. That is an order. It is the nicest one that I have ever given."],
+     "wait": 11.5
+    },
+    {
+     "goal": "Fly with Linnet",
+     "music": "leaves",
+     "friends": {
+      "kind": "raider",
+      "count": 1,
+      "at": [300, 120, -500],
+      "label": "Linnet"
+     },
+     "beacons": [
+      [300, 160, -800],
+      [1050, 200, -1400],
+      [1420, 220, -600],
+      [1050, 140, 200]
+     ],
+     "lines": []
+    },
+    {
+     "check": true,
+     "goal": "",
+     "say": ["Linnet", "I am sorry that I was cross about the parking. I had not talked to anybody for four years. I think that I had forgotten what it was for."],
+     "wait": 9
+    },
+    {
+     "say": ["Sefa", "Captain said to go to somebody. I did not know where to go, so I have come to look at your trees, little one. I hope that is all right."],
+     "wait": 8.5
+    },
+    {
+     "wait": 3
+    },
+    {
+     "say": ["Sefa", "Oh. Oh, friend. Is this what you have all been crying about?"],
+     "wait": 6
+    },
+    {
+     "say": ["Linnet", "They are dying."],
+     "wait": 3
+    },
+    {
+     "music": "rise",
+     "wait": 1.5
+    },
+    {
+     "say": ["Sefa", "My mother had an orchard. A small one, on a hill. Every year it went red, and every year I cried, and every year she told me the same thing. That is not dying, my love. That is only October."],
+     "wait": 14
+    },
+    {
+     "wait": 2
+    },
+    {
+     "say": ["Tobin", "What is an October?"],
+     "wait": 3.5
+    },
+    {
+     "say": ["Sefa", "They are not going out. They are going to sleep. They let go of the leaves, and then they let go of the seeds, and then they rest. And in the spring, there is more of everything."],
+     "wait": 12
+    },
+    {
+     "say": ["Ines", "When she turns red, do not be afraid. That is what it said! That is what was under the bark! It never comes back dark! It only goes out for the winter!"],
+     "wait": 9.5
+    },
+    {
+     "say": ["Linnet", "Nine hundred years. A year here is nine hundred years. There was nobody left who had ever seen one."],
+     "wait": 8
+    },
+    {
+     "check": true,
+     "music": "grand",
+     "goal": "",
+     "say": ["Ines", "Captain, there are ships coming in. A lot of ships. They all have a little hammer on the side."],
+     "wait": 6
+    },
+    {
+     "say": ["The Auctioneer", "Everything must go! Final reductions! The seeds, the wood, the birds, the lot!"],
+     "wait": 5.5
+    },
+    {
+     "say": ["Captain Adeyemi", "Sefa. How long until the seeds are ready?"],
+     "wait": 3.5
+    },
+    {
+     "say": ["Sefa", "They are nearly there. An hour. Maybe two. If somebody cuts those branches now, there is no spring."],
+     "wait": 7
+    },
+    {
+     "say": ["Captain Adeyemi", "Then I take back my last order. All ships. All ships, to the Orchard."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "I ordered everybody to go to the person whom they would want to be with. Then Sefa looked out of the window, and laughed. It is only October."],
+   "par": 230
+  },
+  "everybody": {
+   "chapter": 7,
+   "parts": 80,
+   "name": "Everybody",
+   "kind": "giant",
+   "place": "orchard",
+   "needs": [
+    "october"
+   ],
+   "at": [0.3, 0.2, 1.9],
+   "about": "Hold the Orchard until the seeds let go. You will not be alone.",
+   "grove": {
+    "awake": 0.03,
+    "bare": 0.9
+   },
+   "steps": [
+    {
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [420, 160, -420],
+       "label": "Second Wind"
+      },
+      {
+       "kind": "frigate",
+       "at": [-420, 200, -420],
+       "label": "Good Intentions"
+      }
+     ],
+     "music": "grand",
+     "say": ["Captain Adeyemi", "Two frigates, one carrier, and Lark One. There are sixty of them. I would like it to be known that I have had worse mornings."],
+     "wait": 9
+    },
+    {
+     "goal": "Hold the Orchard",
+     "hold": {
+      "seconds": 55,
+      "every": 13,
+      "most": 10,
+      "waves": [
+       {
+        "kind": "raider",
+        "count": 4,
+        "at": [1500, 500, -900],
+        "sharp": 0.55,
+        "label": "Magpie"
+       },
+       {
+        "kind": "pike",
+        "count": 3,
+        "at": [-1500, 500, -600],
+        "sharp": 0.55,
+        "label": "Magpie"
+       },
+       {
+        "kind": "raider",
+        "count": 4,
+        "at": [300, 700, 1700],
+        "sharp": 0.55,
+        "label": "Magpie"
+       },
+       {
+        "kind": "lancer",
+        "count": 2,
+        "at": [-900, 800, -1500],
+        "sharp": 0.55,
+        "label": "Magpie"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "refit": 0.4,
+     "goal": "",
+     "friends": {
+      "kind": "raider",
+      "count": 3,
+      "at": [-900, 400, 900],
+      "label": "Rook's pilot"
+     },
+     "say": ["Rook", "You gave us a morning, once. We have brought you some of it back. Class, form up. Neatly."],
+     "wait": 7
+    },
+    {
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [700, 300, 200],
+       "label": "Daybreak"
+      }
+     ],
+     "say": ["Commodore Aune", "This is the Daybreak. Thirty years I guarded a door against nobody. Today, at last, I have found somebody. Gunners, you need not be slow."],
+     "wait": 9
+    },
+    {
+     "goal": "Hold the Orchard",
+     "ships": [
+      {
+       "kind": "cruiser",
+       "count": 2,
+       "at": [-300, 420, -2300],
+       "label": "Auction barge"
+      }
+     ],
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 5,
+       "at": [900, 600, -1900],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "bomber",
+       "count": 3,
+       "at": [-1700, 500, -900],
+       "sharp": 0.5,
+       "label": "Magpie"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [1700, 600, 600],
+       "sharp": 0.62,
+       "label": "Magpie"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "refit": 0.4,
+     "goal": "",
+     "friends": {
+      "kind": "pike",
+      "count": 3,
+      "at": [900, 300, 900],
+      "label": "Watch boat"
+     },
+     "say": ["Halla", "Perch is here! We have brought every boat, and my gran, and my gran has brought a rolling pin!"],
+     "wait": 6.5
+    },
+    {
+     "say": ["Moss", "And the gleaners. Lot number one, my lad, is a net. It is coming down on your head."],
+     "wait": 5.5
+    },
+    {
+     "if": [
+      "told_lane"
+     ],
+     "friends": {
+      "kind": "raider",
+      "count": 3,
+      "at": [0, 500, 1200],
+      "label": "Hauler guard"
+     },
+     "say": ["Sefa", "You told them the truth, and they came anyway. That is every hauler in the Reach, friend. That is everybody."],
+     "wait": 7
+    },
+    {
+     "if": [
+      "kept_lane"
+     ],
+     "friends": {
+      "kind": "raider",
+      "count": 2,
+      "at": [0, 500, 1200],
+      "label": "Hauler guard"
+     },
+     "say": ["Sefa", "Some of them are cross that you did not say. They would like you to know that they are cross. And they came anyway."],
+     "wait": 7
+    },
+    {
+     "music": "grand",
+     "goal": "Hold the Orchard",
+     "gather": [
+      {
+       "kind": "lancer",
+       "count": 3,
+       "at": [1500, 500, -700],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "raider",
+       "count": 5,
+       "at": [-1500, 500, 900],
+       "sharp": 0.55,
+       "label": "Magpie"
+      },
+      {
+       "kind": "ace",
+       "count": 2,
+       "at": [300, 700, -2000],
+       "sharp": 0.62,
+       "label": "Magpie"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1300, 300, 1300],
+       "sharp": 0.55,
+       "label": "Magpie"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "refit": 0.5,
+     "music": "deep",
+     "goal": "",
+     "say": ["Tobin", "Um. The sawmill is moving. All of the saws are going round. It is going for the big one. It is going for the First!"],
+     "wait": 6.5
+    },
+    {
+     "goal": "Break the sawmill",
+     "music": "grand",
+     "giant": "mill"
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "wait": 4
+    },
+    {
+     "say": ["The Auctioneer", "You do not understand. I have never kept anything. Not one single thing. I only ever wanted to have something that was the last of something."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Linnet", "Then sit down, and be quiet, and look up."],
+     "wait": 4.5
+    },
+    {
+     "wait": 3
+    },
+    {
+     "grove": {
+      "awake": 1.0,
+      "bare": 0.97
+     },
+     "seeds": true,
+     "music": "rise",
+     "wait": 9
+    },
+    {
+     "say": ["Linnet", "There they go. There they go! Oh, Mother, look at them. Look at them all."],
+     "wait": 7
+    },
+    {
+     "beast": [
+      {
+       "name": "a1",
+       "at": [200, 300, -700],
+       "size": 0.6,
+       "round": 260,
+       "model": "crane"
+      },
+      {
+       "name": "a2",
+       "at": [-300, 420, -500],
+       "size": 0.5,
+       "round": 320,
+       "model": "crane"
+      },
+      {
+       "name": "a3",
+       "at": [500, 520, 300],
+       "size": 0.55,
+       "round": 300,
+       "model": "crane"
+      },
+      {
+       "name": "a4",
+       "at": [-600, 300, 500],
+       "size": 0.45,
+       "round": 280,
+       "model": "crane"
+      }
+     ],
+     "goal": "Fly with the seeds",
+     "beacons": [
+      [250, 260, -600],
+      [350, 480, -1150],
+      [-250, 620, -1000],
+      [-700, 700, -300],
+      [-300, 820, 400],
+      [400, 900, 500]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 4
+    },
+    {
+     "say": ["Ines", "Every one of those is going to be a lamp, somewhere. Every one of them is going to be a road."],
+     "wait": 7.5
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "I put out nine lamps, once, because I thought that nobody was left. I would like somebody to count these for me, please. I have run out of numbers."],
+     "wait": 10
+    },
+    {
+     "if": [
+      "!watch"
+     ],
+     "say": ["Ines", "I wish that the old keeper could see this. It thought that it had nine lamps. It had all of them."],
+     "wait": 7
+    },
+    {
+     "say": ["Captain Adeyemi", "Stand down, everybody. Put your guns away, and put the kettle on. We are going to be here for a while."],
+     "wait": 7.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Linnet", "One of them came to me. It just sat down on my wing, and it would not go. I think that it is for you. It wants to be planted, before the frost. But I can not tell you where. You have to know that yourself."],
+    "options": [
+     {
+      "name": "At home, by the carrier",
+      "flags": "seed_home"
+     },
+     {
+      "name": "In the canyon, by the school",
+      "flags": "seed_ground"
+     },
+     {
+      "name": "Where nobody has ever been",
+      "flags": "seed_far"
+     }
+    ]
+   },
+   "log": ["Captain Adeyemi", "They all came. I had a list ready of the ones who might. I have torn it up. I never want to make another list."],
+   "par": 480
+  },
+  "planting": {
+   "chapter": 7,
+   "parts": 0,
+   "name": "Before the frost",
+   "kind": "explore",
+   "place": "home",
+   "needs": [
+    "everybody"
+   ],
+   "at": [-3.3, -1.8, 1.2],
+   "hushed": true,
+   "about": "One seed, and one good place for it.",
+   "steps": [
+    {
+     "if": [
+      "seed_home"
+     ],
+     "say": ["Captain Adeyemi", "Here is good. Just off the bow, where I can see it from my kettle."],
+     "wait": 5.5
+    },
+    {
+     "if": [
+      "seed_ground"
+     ],
+     "go": {
+      "place": "canyon",
+      "start": "canyon:120:120",
+      "face": "canyon:140:60"
+     },
+     "say": ["Rook", "The class has dug a hole. It is far too deep. They would not stop. They have all put something in it, for luck."],
+     "wait": 8
+    },
+    {
+     "if": [
+      "seed_far"
+     ],
+     "go": {
+      "place": "nowhere",
+      "start": [0, 100, 900],
+      "face": [0, 100, -900]
+     },
+     "say": ["Ines", "There is nothing here at all, Lark One. No road, no lamp. Nobody has ever stopped here. I think that you are right. I think that this is just the place."],
+     "wait": 10
+    },
+    {
+     "if": [
+      "!seed_ground"
+     ],
+     "goal": "Plant the seed",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [500, 120, -500]
+      ],
+      "lines": [
+       ["Linnet", "Gently. Push it in, and say something to it. It does not matter what. They like to be told things."]
+      ]
+     }
+    },
+    {
+     "if": [
+      "seed_ground"
+     ],
+     "goal": "Plant the seed",
+     "music": "deep",
+     "scan": {
+      "points": [
+       "canyon:141:45"
+      ],
+      "lines": [
+       ["Linnet", "Gently. Push it in, and say something to it. It does not matter what. They like to be told things."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 5
+    },
+    {
+     "say": ["Ines", "Good morning. The road is open, and we are glad of your light."],
+     "wait": 5.5
+    },
+    {
+     "wait": 2.5,
+     "dark": 4
+    },
+    {
+     "say": ["Commodore Aune", "Our ring has gone out. It is very dark. There are eleven hundred people standing outside with me, in blankets. Good night, Lark One. We shall see you in the spring."],
+     "wait": 10.5
+    },
+    {
+     "say": ["Pell", "Good night! I have written you all a letter for every day! They will all come at once!"],
+     "wait": 5.5
+    },
+    {
+     "say": ["Rook", "Four thousand people here say good night. The fish says good night."],
+     "wait": 5
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "I will stay up. I do not sleep. I have a book now. It is about a fish. Good night, everybody. I will wake you."],
+     "wait": 8
+    },
+    {
+     "if": [
+      "!watch"
+     ],
+     "say": ["Wick", "I will sit up with the last lamp, tonight. Somebody ought to. The keeper would have."],
+     "wait": 6
+    },
+    {
+     "check": true,
+     "music": "leaves",
+     "goal": "",
+     "wait": 3
+    },
+    {
+     "say": ["Tobin", "How long is a winter?"],
+     "wait": 3
+    },
+    {
+     "say": ["Sefa", "As long as it needs to be. And then one day you go outside, and there is a bit of green."],
+     "wait": 7
+    },
+    {
+     "wait": 3,
+     "music": "rise"
+    },
+    {
+     "say": ["Captain Adeyemi", "There used to be two sorts of people out here. The ones who put the lamps out, and the ones who lit them. I think that perhaps it was only ever one sort, and it was only ever the time of year."],
+     "wait": 13
+    },
+    {
+     "say": ["Captain Adeyemi", "Sleep well, Lark One. I have the first watch."],
+     "wait": 5
+    },
+    {
+     "if": [
+      "seed_home"
+     ],
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "It is planted. The road is dark, and everybody is asleep, and I have the first watch. There is nothing to report. It is wonderful."],
+   "par": 170
+  },
+  "egg": {
+   "side": true,
+   "parts": 35,
+   "name": "The runaway egg",
+   "kind": "race",
+   "chapter": 7,
+   "place": "orchard",
+   "needs": [
+    "fledgling"
+   ],
+   "at": [-2.9, -0.6, 0.8],
+   "about": "An egg has rolled out of a nest. It is round, it is heavy, and it is picking up speed.",
+   "steps": [
+    {
+     "say": ["Linnet", "It has rolled off the branch! It will hatch when it is warm, and it gets warm when it goes fast! Do NOT let it hatch halfway down!"],
+     "wait": 8
+    },
+    {
+     "goal": "Catch the egg",
+     "music": "race",
+     "beacons": [
+      [-150, 240, -1250],
+      [250, 160, -1400],
+      [800, 240, -1550],
+      [1250, 60, -1150],
+      [1350, -60, -450],
+      [1150, 120, 150],
+      [950, 40, 700],
+      [300, -40, 1100],
+      [-150, 60, 900],
+      [-700, 120, 1100],
+      [-1000, 40, 900],
+      [-900, 160, 250]
+     ],
+     "seconds": 28,
+     "back": 4.8
+    },
+    {
+     "check": true,
+     "say": ["Tobin", "I have got it! It is lovely and warm. It is, um. It is moving. Linnet? It is moving!"],
+     "wait": 6
+    },
+    {
+     "music": "battle",
+     "say": ["Linnet", "Skates! They love an egg! Keep them off, I am coming!"],
+     "goal": "Protect the egg",
+     "gather": [
+      {
+       "kind": "skate",
+       "count": 5,
+       "at": [-1200, 300, -600],
+       "sharp": 0.5
+      },
+      {
+       "kind": "skate",
+       "count": 6,
+       "at": [900, 300, 1200],
+       "sharp": 0.55
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "beast": {
+      "name": "chick",
+      "at": [-700, 220, 300],
+      "size": 0.16,
+      "round": 40,
+      "model": "crane"
+     },
+     "look": "chick",
+     "goal": "",
+     "say": ["Tobin", "It thinks that I am its mum."],
+     "wait": 5
+    },
+    {
+     "say": ["Linnet", "Well, you are the first thing that it saw. I hope that you like worms."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Tobin is a mother. I have looked in the regulations. There is nothing against it."],
+   "par": 140
+  },
+  "stuck": {
+   "side": true,
+   "parts": 30,
+   "name": "A leaf on the window",
+   "kind": "explore",
+   "chapter": 7,
+   "place": "orchard",
+   "needs": [
+    "orchard"
+   ],
+   "at": [2.4, 1.5, 0.8],
+   "about": "The captain cannot see out. There is a leaf on the carrier.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "I do not wish to make a fuss. But there is a leaf on my window, and it is the size of a playing field, and I have not seen the sun since breakfast."],
+     "wait": 9
+    },
+    {
+     "goal": "Blow the leaves off the carrier",
+     "music": "race",
+     "beacons": [
+      [150, 90, -480],
+      [-160, 70, -300],
+      [190, 120, -60],
+      [-190, 110, 120],
+      [260, 40, 320],
+      [-60, 240, 420],
+      [-300, 60, 200],
+      [60, 130, -250]
+     ],
+     "seconds": 24,
+     "back": 4.6
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Tobin", "Off it goes! Oh. It has landed on the other window."],
+     "wait": 5
+    },
+    {
+     "goal": "And again",
+     "music": "race",
+     "beacons": [
+      [120, 150, -350],
+      [280, 60, -120],
+      [120, 180, 150],
+      [-150, 170, 250],
+      [-320, 40, 0],
+      [-120, 110, -430],
+      [200, 60, -420]
+     ],
+     "seconds": 22,
+     "back": 4.4
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "Look at what was under it",
+     "scan": {
+      "points": [
+       [230, 120, -200]
+      ],
+      "lines": [
+       ["Ines", "There is a caterpillar. It has eaten one of the aerials. It looks very pleased."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 4,
+     "goal": ""
+    },
+    {
+     "say": ["Captain Adeyemi", "It may stay. I never liked that aerial."],
+     "wait": 4.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "There was a leaf on my window. It has been removed. There is now a caterpillar. I have called him Lieutenant."],
+   "par": 140
+  },
+  "names": {
+   "side": true,
+   "parts": 40,
+   "name": "Eleven names",
+   "kind": "explore",
+   "chapter": 7,
+   "place": "heart",
+   "needs": [
+    "everybody"
+   ],
+   "alone": true,
+   "start": [-300, 300, 1500],
+   "face": [0, 300, 0],
+   "at": [-1.9, 2.3, 1.0],
+   "grove": {
+    "awake": 0.5,
+    "bare": 0.97
+   },
+   "about": "There were eleven heights cut into the bark of the oldest tree. Linnet would like to know who they were.",
+   "steps": [
+    {
+     "say": ["Linnet", "You can read. I never learned. Would you read them to me? My mother used to put her hand on each one, but she did not know what they said."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Read the names",
+     "music": "calm",
+     "scan": {
+      "points": [
+       [-430, 560, -420],
+       [-480, 480, -560],
+       [-378, 640, -294],
+       [-300, 420, -420]
+      ],
+      "lines": [
+       ["Ines", "Pim, aged nine. Ode, aged seven. Pim again, aged ten, and he has cut the line a bit too high."],
+       ["Ines", "Hesper. Tam. Little Tam. Sorrel. They were the first children who ever lived on the lane."],
+       ["Ines", "Ada. There is an Ada. There is always an Ada. Ferren. Jun. Wren."],
+       ["Ines", "And one at the bottom, very low down. It must have been a baby. It says: Linnet."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 5,
+     "goal": ""
+    },
+    {
+     "say": ["Linnet", "That is my name."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Ines", "I think that it has been somebody's name the whole time. I think that they kept on handing it down, so that there would always be one."],
+     "wait": 8.5
+    },
+    {
+     "wait": 2,
+     "music": "rise"
+    },
+    {
+     "say": ["Linnet", "Is there any room left? On the bark?"],
+     "wait": 4
+    },
+    {
+     "say": ["Tobin", "There is loads of room."],
+     "wait": 2.5
+    },
+    {
+     "goal": "Go up to the top",
+     "music": "rise",
+     "beacons": [
+      [-650, 700, -300],
+      [-350, 900, -1000],
+      [300, 1000, -1100],
+      [450, 1150, -500]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "calm",
+     "say": ["Linnet", "Lark One. Sefa. Tobin. Ines. Wick. I have put you all in. You will have to come back every year, so that I can see if you have grown."],
+     "wait": 9
+    },
+    {
+     "say": ["Tobin", "A year here is nine hundred years."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Linnet", "Then you had better eat your vegetables."],
+     "wait": 4
+    }
+   ],
+   "log": ["Captain Adeyemi", "Eleven names on a tree, and now there are sixteen. Mine is quite low down. I was told that I had to stand up straight."],
+   "par": 120
   }
  },
  "talks": {
@@ -9900,12 +11719,12 @@
    ]
   },
   "last": {
-   "who": "Captain Adeyemi",
+   "who": "Rook",
    "needs": [
-    "inside"
+    "everybody"
    ],
    "lines": [
-    ["Captain Adeyemi", "You were in there for eleven minutes. I counted every one. Go and finish it, whatever finishing means."]
+    ["Rook", "The man with the little hammer is at our school now. He is in the back row. He is very good at sums. The children have given him a plant. It is his. He keeps on asking them what it costs."]
    ]
   },
   "marigold2": {
@@ -10056,13 +11875,12 @@
    ]
   },
   "biscuit": {
-   "who": "Tobin",
+   "who": "Ines",
    "needs": [
-    "shy"
+    "heart"
    ],
    "lines": [
-    ["Tobin", "I went back to look for Biscuit. It has grown. It remembered my engine. I may have cried. You cannot prove anything."],
-    ["Tobin", "They are called drifters. Somebody wrote it on a chart once, in pencil. I wonder who."]
+    ["Ines", "All these years I have been flying through a slice of tree. I went and touched it today. It is warm, if you wait."]
    ]
   },
   "tins": {
@@ -10551,6 +12369,60 @@
     ["Rook", "They have hung the lens over the beds. At noon the whole greenhouse goes gold. The little ones lie down in it."],
     ["Rook", "My grandfather made one thing in his life that he could not bear to look at. I sat under it this morning, and I ate a tomato. I think that I will write that on his stone."]
    ]
+  },
+  "leafy": {
+   "who": "Tobin",
+   "needs": [
+    "dimmer"
+   ],
+   "lines": [
+    ["Tobin", "I have put the leaf on my wall. It is also on my ceiling. It is also on Wick's ceiling, and Wick has asked me about it."]
+   ]
+  },
+  "pim": {
+   "who": "Linnet",
+   "needs": [
+    "heart"
+   ],
+   "lines": [
+    ["Linnet", "Your cook gave me something called toast. I have been eating leaves for four years. I am not going to talk about the toast. I might cry."]
+   ]
+  },
+  "green": {
+   "who": "Sefa",
+   "needs": [
+    "water"
+   ],
+   "lines": [
+    ["Sefa", "I keep thinking about my mother's hill. There is something about those trees that I ought to remember. It will come to me. It always does, when I stop looking."]
+   ]
+  },
+  "bolt": {
+   "who": "Wick",
+   "needs": [
+    "sawmill"
+   ],
+   "lines": [
+    ["Wick", "One of the birds has left me a feather. I am told that this means that we are friends, or that I am its lunch. Linnet says that it is a bit early to tell."]
+   ]
+  },
+  "hill": {
+   "who": "Sefa",
+   "needs": [
+    "october"
+   ],
+   "lines": [
+    ["Sefa", "I have been thirty years at sea, and the only useful thing that I ever knew was something that my mother said about apples."]
+   ]
+  },
+  "asleep": {
+   "who": "Linnet",
+   "needs": [
+    "planting"
+   ],
+   "lines": [
+    ["Linnet", "I go round every evening, and put my hand on each of them. They are breathing. You have to be patient. In, on Monday. Out, on Thursday."]
+   ]
   }
  },
  "endings": [
@@ -10840,6 +12712,69 @@
      ]
     }
    ]
+  },
+  {
+   "ends": [
+    "planting"
+   ],
+   "seen": "winter_seen",
+   "lines": [
+    {
+     "if": [
+      "seed_home"
+     ],
+     "lines": [
+      ["Captain Adeyemi", "It came up on a Tuesday. I was making tea. It is as tall as my thumb, and it has two leaves, and I have told absolutely everybody."]
+     ]
+    },
+    {
+     "if": [
+      "seed_ground"
+     ],
+     "lines": [
+      ["Rook", "It came up behind the school, during sums. Nobody did any more sums. It has two leaves. The class has given each of them a name."]
+     ]
+    },
+    {
+     "if": [
+      "seed_far"
+     ],
+     "lines": [
+      ["Ines", "I went out to the empty place today. It is not empty. There is a light there, about as big as a teacup. And, Lark One, there was somebody else there, looking at it. They waved."]
+     ]
+    },
+    {
+     "if": [
+      "told_lane"
+     ],
+     "lines": [
+      ["Pell", "Everybody is still telling the story of the night that you told them. They say, she was frightened, and she said so, and then nobody was so frightened."]
+     ]
+    },
+    {
+     "if": [
+      "kept_lane"
+     ],
+     "lines": [
+      ["Captain Adeyemi", "I should have told them. They have all forgiven me, one at a time, over cake. It has been the most expensive secret that I ever kept."]
+     ]
+    },
+    {
+     "if": [
+      "names"
+     ],
+     "lines": [
+      ["Linnet", "I have learned to read. Tobin taught me, so I can read the word sandwich, and I am working on the others."]
+     ]
+    },
+    {
+     "lines": [
+      ["Linnet", "There is a bit of green on the First, on the sunny side. I have not told anybody yet. I wanted to tell you before the birds do."],
+      ["Commodore Aune", "Our ring opened its eye this morning. Just a crack. A letter fell through it. It was from Pell. It says: is it spring yet?"],
+      ["Captain Adeyemi", "Good morning, Lark One. There are two hundred new lamps out there, and not one of them is on a map. I will put the kettle on. You had better go and see."]
+     ]
+    }
+   ]
   }
  ],
  "keeps": [
@@ -11022,6 +12957,50 @@
    ],
    "line": "A present from a house with a red door. The key goes with it. They said that you might need it one day.",
    "size": 0.85
+  },
+  {
+   "id": "leaf",
+   "name": "Leaf",
+   "needs": [
+    "orchard"
+   ],
+   "line": "A small one. The large ones did not fit through the door.",
+   "size": 0.95
+  },
+  {
+   "id": "feather",
+   "name": "Feather",
+   "needs": [
+    "sawmill"
+   ],
+   "line": "Wick's, from a friend. It is either a thank you, or a bill.",
+   "size": 0.95
+  },
+  {
+   "id": "shell",
+   "name": "Egg shell",
+   "needs": [
+    "egg"
+   ],
+   "line": "Tobin is keeping it, in case she wants to come and see where she was born. He knitted the scarf himself.",
+   "size": 1.1
+  },
+  {
+   "id": "seed",
+   "name": "Seed",
+   "needs": [
+    "everybody"
+   ],
+   "line": "Not that one. This is its little brother. Linnet says that it only wants to sit somewhere warm, and listen.",
+   "size": 1.0
   }
+ ],
+ "opening": [
+  ["Captain Adeyemi", "This is the Blue Reach. It is a long way from anywhere. People live out here on purpose."],
+  ["Captain Adeyemi", "They live on rocks, and in rings, and they are joined up by a line of lights. When a light goes out, somebody goes to look."],
+  ["Captain Adeyemi", "That is us. One old carrier, a handful of small ships, and whoever happens to be awake."],
+  ["Tobin", "I am awake. Mostly."],
+  ["Ines", "Flight deck to bridge. The new pilot is aboard. They have put their bag on the wrong bunk."],
+  ["Captain Adeyemi", "Then it is the right bunk now. Welcome aboard, Lark One. Get some sleep. There is a patrol in the morning."]
  ]
 }

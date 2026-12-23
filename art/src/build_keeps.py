@@ -120,8 +120,43 @@ def drone(p):
         for y in(.14,-.1): p.sweep(X,[(s*.25,y,.44),(s*.5,y,.6),(s*.62,y-.04,.34)],.018,.018); p.sph(D,(s*.62,y-.04,.32),.03,seg=8)
         p.loft(X,[(-.05,s*.18,.6,.03,.01),(.2,s*.26,.66,.1,.01),(.4,s*.3,.62,.02,.01)],12)
     p.torus(RED,(0,-.02,.5),.29,.03,w=1,seg=36,ms=8); p.box(RED,(.1,-.32,.5),(.12,.05,.07),rot=(0,.5,0)); p.box(RED,(-.1,-.32,.5),(.12,.05,.07),rot=(0,-.5,0))
+def leaf(p):
+    """pressed, in a frame that is a bit too small for it"""
+    p.box(WOOD,(0,0,.62),(1.15,.05,1.2)); p.box(CREAM,(0,-.03,.62),(1.0,.02,1.05)); y=-.055
+    for a,l,z in((0,.5,.55),(1.0,.42,.45),(-1.0,.42,.45),(1.75,.3,.36),(-1.75,.3,.36)):
+        for k in range(12):
+            t=(k+.5)/12; w=.13*math.sin(math.pi*t**.75)+.012; c=(math.sin(a)*l*t,y,z+math.cos(a)*l*t); p.box(C('d9581c') if k%3 else C('c23a18'),c,(w*2,.012,l/12*1.15),rot=(0,a,0))
+        p.box(C('f0a63c'),(math.sin(a)*l*.5,y-.008,z+math.cos(a)*l*.5),(.012,.008,l),rot=(0,a,0))
+    p.box(C('8a5528'),(0,y,.27),(.02,.014,.36))
+    for s in(1,-1): p.box(WOOD,(s*.35,.16,.32),(.05,.32,.04),rot=(-.9,0,0))
+def feather(p):
+    """in a bottle, because nobody had a vase tall enough"""
+    turned(p,C('2f6f62'),[(0,.2),(.04,.24),(.36,.24),(.5,.09),(.62,.08),(.64,.1)])
+    q=[(.02+.16*(k/14)**2,0,.3+1.25*k/14) for k in range(15)]; p.sweep(CREAM,q,.016,.016)
+    for k in range(3,15):
+        x,_,z=q[k]; w=.17*math.sin(math.pi*((k-2)/13.5)**.7)+.02; o=C('f2f0ea') if k<11 else C('e2741f')
+        for s in(1,-1): p.box(o,(x+s*w*.5,0,z+.05),(w,.012,.1),rot=(0,-s*.55,0))
+def shell(p):
+    """half of a very large egg, with somebody's scarf in it"""
+    for k in range(10): a=k*TAU_/10; p.sweep(C('c9a552'),[(.42*math.cos(a+j*.35),.42*math.sin(a+j*.35),.05+.03*(j%2)) for j in range(6)],.03,.03)
+    m=C('e9dcc0'); b=p.bm(m); n=36; rows=[]
+    for i in range(12):
+        t=i/11*1.75; r=.43*math.sin(t); z=.48-.43*math.cos(t)*1.1; vs=[]
+        for k in range(n): a=k*TAU_/n; lift=(.06 if k%4<2 else -.03) if i==11 else 0; vs.append(b.verts.new((r*math.cos(a)+1e-4*k,r*math.sin(a),z+lift)))
+        rows.append(vs)
+    for i in range(11):
+        for k in range(n): b.faces.new((rows[i][k],rows[i][(k+1)%n],rows[i+1][(k+1)%n],rows[i+1][k])); 
+    for k in range(16): a=R.uniform(0,TAU_); t=R.uniform(.7,1.6); p.sph(C('a8763e'),(.435*math.sin(t)*math.cos(a),.435*math.sin(t)*math.sin(a),.48-.47*math.cos(t)),R.uniform(.018,.04),seg=8)
+    p.sph(RED,(0,0,.5),.36,(1,1,.28),20); p.sweep(RED,[(.2,-.2,.6),(.34,-.36,.66),(.42,-.46,.42),(.44,-.48,.24)],.09,.025)
+def seed(p):
+    """asleep in a jam jar, with the lid off so that it can breathe"""
+    turned(p,C('b8c9c4'),[(0,.3),(.05,.34),(.07,.34)]); ring(p,C('b8c9c4'),(0,0,.78),.33,.025); ring(p,RED,(0,0,.68),.345,.03); p.cyl(SOIL,(0,0,.12),.32,.32,.12,'Z',32)
+    for k in range(10): a=k*TAU_/10; p.cyl(C('b8c9c4'),(.34*math.cos(a),.34*math.sin(a),.42),.012,.012,.7,'Z',8)
+    p.sph(A,(0,0,.36),.11,(1,1,1.25),20)
+    for k in range(30):
+        a=k*2.4; b=.15+1.1*((k*7)%30)/30; q=[(math.sin(b)*math.cos(a)*r,math.sin(b)*math.sin(a)*r,.44+math.cos(b)*r) for r in(.06,.2,.34+.1*(k%3))]; p.sweep(CREAM,q,.004,.004); p.sph(A,q[-1],.012,seg=6)
 if __name__=='__main__':
-    names=sys.argv[1:] or 'mug piano pudding cake sack drawing spoon duck tomato pie biscuits cup crown kettle key jar lantern envelope gavel drone'.split()
+    names=sys.argv[1:] or 'mug piano pudding cake sack drawing spoon duck tomato pie biscuits cup crown kettle key jar lantern envelope gavel drone leaf feather shell seed'.split()
     for n in names:
         for o in list(bpy.data.objects): bpy.data.objects.remove(o)
         p=Part('p'); globals()[n](p); finish(p,1,n,.006)

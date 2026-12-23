@@ -45,6 +45,15 @@ func _ready() -> void:
 					await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
 			continue
+		if w.grove:
+			var look := [[Vector3(-300, 60, 700), Vector3(500, 60, -1000)], [Vector3(1150, 40, -650), Vector3(780, 180, -1000)], [Vector3(300, 500, 900), Vector3(-1000, 0, -1100)], [Vector3(0, 100, 400), Vector3(900, 600, -7200)]] if not w.grove.close else \
+				[[Vector3(-900, 200, 1500), Vector3(0, 0, -900)], [Vector3(300, 500, 200), Vector3(0, 700, -900)], [Vector3(1500, -600, 600), Vector3(0, -500, -900)], [Vector3(-600, 900, -1500), Vector3(0, 700, -900)]]
+			for k in 4:
+				c.look_at_from_position(look[k][0], look[k][1])
+				for i in 3:
+					await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
+			continue
 		if w.well:
 			var s := w.well.streams[0]
 			for k in 4:
