@@ -131,7 +131,7 @@ func _places() -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_carrier.scale = Vector3.ONE * 0.0013
 	add_child(_carrier)
-	_carrier.position = (spot(last) if last != "" else Vector3(-3.9, 0.5, 2.6)) + Vector3(-0.1, 0.42, 0.25)
+	_carrier.position = (spot(last) if last != "" else Vector3(-1.9, 0.5, 2.9)) + Vector3(-0.1, 0.42, 0.25)
 	_carrier.rotation = Vector3(0.0, -1.1, 0.0)
 
 func _process(dt: float) -> void:
