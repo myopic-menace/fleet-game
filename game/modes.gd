@@ -7,6 +7,7 @@ const KINDS := {
 	"siege": {name = "Last stand", what = "Waves that never end. Guard the carrier, and pick an upgrade every other wave.", place = true},
 	"run": {name = "The long way home", what = "Eight flights in a row on one ship. Choose your route, keep your upgrades, and don't get shot down. Damage stays.", place = false},
 	"war": {name = "Win back the Reach", what = "Twelve places, two fleets, one map. Take one at a time, share out your frigates, and hold what you have.", place = false},
+	"line": {name = "The battle line", what = "Three frigates under your orders, and their whole line ahead. Four rounds. Bring as many home as you can.", place = true},
 	"guns": {name = "The gunner's chair", what = "Leave the ship at home and man the carrier's own guns. Four of them, and waves that never end.", place = true},
 	"wander": {name = "Just fly", what = "No enemies and no clock. Somebody hid old tins all over the Reach, a long time ago. See what you find.", place = true},
 	"ladder": {name = "The ladder", what = "Ten pilots, ten names on a wall, and yours at the bottom. One at a time, two darts each.", place = false},
@@ -21,6 +22,7 @@ const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bo
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8
 const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Gunship", "skim": "Stay low"}
+const LINE_NAMES := ["Daybreak", "Second Helping", "Good Company"]
 const HUNT_PAR := [300.0, 210.0, 150.0] # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
 const GUNS_PAR := [5.0, 9.0, 14.0]
@@ -94,6 +96,8 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 	match m.id:
 		"siege":
 			p.steps = [{music = "battle", wait = 1.5}, {siege = {seed = rng.randi()}}]
+		"line":
+			p.steps = _line(rng)
 		"guns":
 			p.gunner = true
 			p.steps = [{music = "battle", wait = 1.5, say = ["Captain Adeyemi", "Take the gunner's chair, Lark One. They are coming to us today."]}, {siege = {seed = rng.randi()}}]
@@ -235,6 +239,24 @@ static func _war(m: Dictionary, rng: RandomNumberGenerator, world: World) -> Arr
 		s.erase("check")
 	steps.append({music = "calm", say = _one(rng, TAKEN), wait = 4.0})
 	return steps
+
+## Four rounds against more and more cruisers, with a breath and an upgrade after each.
+static func _line(rng: RandomNumberGenerator) -> Array:
+	var ours := []
+	for i in LINE_NAMES.size():
+		ours.append({kind = "frigate", at = [420 - i * 420, 120 + i * 40, -480 - i * 90], label = LINE_NAMES[i]})
+	var steps := [{ships = ours, say = ["Captain Brandt", "Three frigates at your word, Lark One. Tell us where you want us."], wait = 4.5}]
+	for i in 4:
+		var at: Array = [[250, 160, -1750], [-1700, 220, 300], [300, 60, 1800], [1750, 240, -200]][i]
+		steps.append({music = "grand", goal = "Round %d of 4" % (i + 1), ships = [{kind = "cruiser", count = [1, 2, 2, 3][i], at = at}], gather = groups(rng, 2 + i * 2, [3.0, 4.0, 5.5, 6.5][i], true, 0.3 + i * 0.1)})
+		if i < 3:
+			steps.append({music = "calm", say = LULL[i], refit = 0.5, wait = 3.5, boon = rng.randi()})
+	steps.append({say = ["Tobin", "Big one. Big, big one."], wait = 2.0})
+	steps.append({goal = "Break their flagship", giant = true})
+	steps.append({music = "calm", say = ["Captain Brandt", "The line held. That was good company, Lark One."], wait = 4.0})
+	return steps
+
+const LULL := [["Captain Brandt", "Round one is ours. Patch what you can, and quickly."], ["Captain Brandt", "They are turning. More of them, from the other side."], ["Captain Brandt", "One more line behind this one. Hold together."]]
 
 static func _skirmish(m: Dictionary, rng: RandomNumberGenerator) -> Array:
 	var depth: int = {"few": 2, "many": 5, "lots": 9}[m.size]

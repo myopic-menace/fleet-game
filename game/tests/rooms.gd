@@ -62,6 +62,11 @@ func _ready() -> void:
 				for i in 5:
 					await get_tree().process_frame
 		match words[0]:
+			"settings": m.settings(m.title)
+			"wheel": # after fly-...: the orders, spoken to the frigates
+				m.battle.player.choosing = true
+				m.battle.player.to_fleet = true
+				m.battle.player.choice = 0
 			"sim":
 				Records.data.best = {"siege:wave": 11, "hunt": 171.4, "race:reef": 41.2, "race:home": 44.7}
 				Records.data.medal = {"siege": 2, "hunt": 2, "race:reef": 3, "race:home": 1}

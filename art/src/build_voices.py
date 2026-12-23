@@ -28,6 +28,7 @@ CAST = {
     'Bo': ({'am_michael': 0.7, 'bm_lewis': 0.3}, 0.98),
     'Halla': ({'af_kore': 0.35, 'af_aoede': 0.65}, 1.08),
     'Mayor Strand': ({'bm_daniel': 0.45, 'bf_emma': 0.55}, 0.92),
+    'Captain Brandt': ({'bf_alice': 0.55, 'af_kore': 0.45}, 0.97),
     'Marlow': ({'bf_alice': 0.5, 'af_nova': 0.5}, 0.98),
     'Crumb': ({'am_liam': 0.7, 'am_puck': 0.3}, 1.18),
     'Gran Tulip': ({'bf_lily': 0.6, 'bf_emma': 0.4}, 0.86),

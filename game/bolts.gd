@@ -28,13 +28,17 @@ func _ready() -> void:
 	material_override = m
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func shoot(by: Target, from: Vector3, dir: Vector3, damage: float, size := 1.0) -> void:
+func shoot(by: Target, from: Vector3, dir: Vector3, damage: float, size := 1.0, gunner: Friend = null) -> void:
 	if _b.size() >= MAX:
 		return
 	var c := Color(0.12, 0.5, 1.0) if by.team == 0 else Color(1.0, 0.14, 0.03)
-	_b.append({at = from, dir = dir, left = LIFE, damage = damage, by = by, team = by.team, color = c, size = size, mine = by == battle.player})
+	if gunner:
+		c = Color(1.0, 0.62, 0.08)
+	_b.append({at = from, dir = dir, left = LIFE, damage = damage, by = by, team = by.team, color = c, size = size, mine = by == battle.player, gunner = gunner})
 	battle.fx.muzzle(from + dir * 1.5, c, size if by != battle.player or not battle.player.cockpit else 0.5)
-	if by == battle.player:
+	if gunner:
+		Sound.play("laser", -14.0, randf_range(1.25, 1.35))
+	elif by == battle.player:
 		battle.stats.shots += 1
 		Sound.play("laser", -9.0, randf_range(0.96, 1.05))
 	else:
@@ -72,19 +76,24 @@ func _physics_process(dt: float) -> void:
 			battle.fx.sparks(wall.position + wall.normal * 0.5, Vector3.ZERO)
 			var owner_: Node = wall.collider
 			if owner_.has_meta("capital"):
-				(owner_.get_meta("capital") as Capital).body_hit(b.damage, wall.position, by, b.mine, b.team)
+				(owner_.get_meta("capital") as Capital).body_hit(b.damage, wall.position, by, b.mine and not b.gunner, b.team)
 			elif owner_.has_meta("gunship") and b.team == 0:
-				(owner_.get_meta("gunship") as Gunship).body_hit(b.damage, wall.position, by, b.mine)
+				(owner_.get_meta("gunship") as Gunship).body_hit(b.damage, wall.position, by, b.mine and not b.gunner)
 			elif b.team == 1 and owner_.get_parent() is MeshInstance3D:
 				battle.carrier_hit(b.damage * 0.02, wall.position, true)
 		elif who:
 			gone = true
 			if b.mine:
-				battle.stats.hits += 1
-				battle.hit_mark = 1.0
+				if b.gunner:
+					b.gunner.hit = 1.0
+				else:
+					battle.stats.hits += 1
+					battle.hit_mark = 1.0
 				Sound.play("tick", -8.0, randf_range(0.95, 1.05))
 				battle.kill_check(who, b.damage)
 			who.take_hit(b.damage, a.lerp(z, minf(best, 1.0)), by)
+			if b.gunner and not who.alive:
+				battle.stats.gunner = int(battle.stats.get("gunner", 0)) + 1
 		elif b.team == 1 and not b.get("passed", false): # a near miss
 			var pl := battle.player.global_position
 			var near := Geometry3D.get_closest_point_to_segment(pl, a, z)

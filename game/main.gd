@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.12.0"
+const VERSION := "0.13.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -13,6 +13,7 @@ const FIELDS := [
 	["mouse", "Mouse speed", [0.5, 0.75, 1.0, 1.4, 1.9], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
 	["shake", "Camera shake", [true, false], ["On", "Off"]],
 	["rumble", "Controller rumble", [true, false], ["On", "Off"]],
+	["friend", "A friend on the guns", [0, 1, 2], ["Off", "Second controller", "First controller"]],
 	["smooth", "Keep it smooth", [true, false], ["On", "Off"]],
 	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
 	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
@@ -41,6 +42,7 @@ var mode := {} # the simulator mode in the air, or nothing
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	Controls.setup()
+	Input.joy_connection_changed.connect(func(_which: int, _on: bool) -> void: _friend())
 	for a in OS.get_cmdline_user_args():
 		if a == "--robot":
 			_robot = true
@@ -56,6 +58,8 @@ func _ready() -> void:
 			_kept.ship = a.get_slice("=", 1)
 		elif a.begins_with("--flags="): # pretend these story choices were made
 			_kept.flags = a.get_slice("=", 1).split(",")
+		elif a == "--friend": # the robot sits at the turret too
+			_kept.friend = true
 		elif a.begins_with("--mode="): # such as siege, race:reef, daily:2026-12-25, run:fight:5
 			_kept.mode = a.get_slice("=", 1)
 	Records.open()
@@ -100,7 +104,9 @@ func _process(dt: float) -> void:
 		title_cam.global_transform = frame.translated_local(Vector3(-150, 0, 0))
 
 func _input(e: InputEvent) -> void:
-	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4):
+	if Controls.friend >= 0 and menu == null and e.device == Controls.friend and (e is InputEventJoypadButton or e is InputEventJoypadMotion):
+		pass # not the pilot's
+	elif e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4):
 		Controls.pad = true
 	elif e is InputEventKey or e is InputEventMouseButton or (e is InputEventMouseMotion and e.relative.length() > 6.0):
 		Controls.pad = false
@@ -610,6 +616,7 @@ func start(from: int, keep := {}) -> void:
 		battle.asked.connect(_offer)
 	battle.finished.connect(_won)
 	battle.lost.connect(_lost)
+	_friend()
 	CockpitScreens.fit(battle)
 	hud = Hud.new()
 	hud.battle = battle
@@ -631,6 +638,7 @@ func _end_battle() -> void:
 	if hud:
 		hud.queue_free()
 		hud = null
+	Controls.share(-1)
 	if battle:
 		battle.over = true
 		battle.queue_free()
@@ -656,6 +664,22 @@ func photo() -> void:
 		battle.player.camera.current = true
 		pause())
 
+## Sits a second person down at the turret, or lets them up again, by the settings and the controllers there are.
+func _friend() -> void:
+	if battle == null or battle.player == null:
+		Controls.share(-1)
+		return
+	var pad := Friend.whose() if mode.get("id", "") != "ladder" and not _robot else -1 # a duel is for one
+	var p := battle.player
+	if p.friend and not p.friend.robot and p.friend.device != pad:
+		p.friend.queue_free()
+		p.friend = null
+	if pad >= 0 and p.friend == null:
+		Friend.give(p, pad)
+	elif _kept.has("friend") and p.friend == null:
+		Friend.give(p, -1, true)
+	Controls.share(pad)
+
 func leave() -> void:
 	if not mode.is_empty():
 		if mode.id == "wander":
@@ -670,6 +694,7 @@ func leave() -> void:
 
 func resume() -> void:
 	_close()
+	_friend()
 	hud.visible = true
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -692,6 +717,8 @@ func _offer(options: Array) -> void:
 func _test_mode(words: String) -> void:
 	var w := words.split(":")
 	var m := {id = w[0], ship = "lark", place = "home", crew = ["Ines", "Tobin"]}
+	if w[0] in ["siege", "line", "hunt"] and w.size() > 1:
+		m.place = w[1]
 	match w[0]:
 		"ladder":
 			var i := int(w[1])
@@ -793,7 +820,10 @@ func _won(_ok: bool) -> void:
 		campaign.finish(flying, hurt)
 		campaign.save()
 		cheer(Feats.look(campaign))
+		var gunner := int(s.get("gunner", 0))
 		lines = [["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found", str(campaign.state.parts - had)]]
+		if gunner > 0:
+			lines.insert(2, ["Stopped by your gunner", str(gunner)])
 		for i in 3:
 			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
 		if campaign.state.ships.size() > ships:
@@ -808,7 +838,7 @@ func _robot_mode(won: bool) -> void:
 	var s := battle.stats.duplicate()
 	s.erase("path")
 	s.erase("splits")
-	print("ROBOT MODE ", _kept.get("mode", mode.id), " ", "won" if won else "lost", " points ", battle.points, " boons ", battle.boons.size(), " carrier ", int(battle.carrier_hull), " hull ", int(battle.player.hull), " ", s, " pars ", Modes.pars(battle.sortie.plan.steps[0].course) if mode.id == "race" else [])
+	print("ROBOT MODE ", _kept.get("mode", mode.id), " ", "won" if won else "lost", " points ", battle.points, " boons ", battle.boons.size(), " carrier ", int(battle.carrier_hull), " hull ", int(battle.player.hull), " frigates ", battle.frigates().size(), " ", s, " pars ", Modes.pars(battle.sortie.plan.steps[0].course) if mode.id == "race" else [])
 	if get_parent() == get_tree().root:
 		get_tree().quit()
 
@@ -983,7 +1013,7 @@ func settings(back: Callable) -> void:
 	var first: Button = null
 	for f in FIELDS:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(500, 40)
+		b.custom_minimum_size = Vector2(500, 34)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.text = f[1]
 		var v := Label.new()

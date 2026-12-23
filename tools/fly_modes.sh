@@ -5,7 +5,7 @@ set -uo pipefail
 ulimit -f 60000 # a broken script repeats its error every frame; stop before that fills the disk
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
-ALL=(race:home race:reef race:ice race:dusk race:quiet race:storm race:rings siege guns hunt skirmish:mixed:many skirmish:fleet:few war:bells:1 war:moor:9 war:citadel:12 war:rest:10 run:fight:4 run:race:3:dusk run:rescue:5 run:sneak:4:quiet run:escort:4:ice run:hold:6 daily:2026-12-25 daily:2027-02-14)
+ALL=(race:home race:reef race:ice race:dusk race:quiet race:storm race:rings siege line guns hunt skirmish:mixed:many skirmish:fleet:few war:bells:1 war:moor:9 war:citadel:12 war:rest:10 run:fight:4 run:race:3:dusk run:rescue:5 run:sneak:4:quiet run:escort:4:ice run:hold:6 daily:2026-12-25 daily:2027-02-14)
 M=("$@"); [ $# -gt 0 ] || M=("${ALL[@]}")
 fly() { mkdir -p "$2/$3"; XDG_DATA_HOME="$2/$3" timeout 280 godot --headless --path game --fixed-fps 60 -- --robot "--mode=$1" > "$2/$3.log" 2>&1; }
 export -f fly

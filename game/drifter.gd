@@ -77,7 +77,7 @@ func _physics_process(dt: float) -> void:
 	var p := battle.player
 	var gap := p.position.distance_to(position)
 	# it does not like guns, or anything that rushes at it
-	if gap < 420.0 * size and p.fire:
+	if gap < 420.0 * size and p.firing():
 		shy = minf(shy + dt * 1.2, 1.0)
 	shy = maxf(shy - dt * 0.14, 0.0)
 	var beside := gap < REACH * size + 95.0 and shy < 0.2

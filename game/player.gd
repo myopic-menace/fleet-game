@@ -7,6 +7,7 @@ const DARTS := 8
 var camera: Camera3D
 var cabin: Node3D
 var seat: GunSeat # set when this is one of the carrier's guns, not a ship
+var friend: Friend # a second person on the turret
 var cockpit := true
 var target: Target
 var lock := 0.0
@@ -15,6 +16,7 @@ var darts_max := DARTS
 var fit := {}
 var cursor := Vector2.ZERO # mouse stick
 var choosing := false # the orders wheel is open
+var to_fleet := false # the wheel speaks to the frigates
 var choice := -1 # up, right, down, left
 var _push := Vector2.ZERO
 var gliding := false # the carrier is bringing us in
@@ -167,13 +169,21 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if e.is_action_pressed("orders") and not out:
 		choosing = true
+		to_fleet = to_fleet and not battle.frigates().is_empty()
 		_push = Vector2.ZERO
 		choice = -1
 		cursor = Vector2.ZERO
 		Sound.play("click", -10.0)
 	elif e.is_action_released("orders") and choosing:
 		choosing = false
-		battle.give_order(choice)
+		if to_fleet:
+			battle.give_fleet_order(choice)
+		else:
+			battle.give_order(choice)
+	elif choosing and e.is_action_pressed("special"):
+		if not battle.frigates().is_empty():
+			to_fleet = not to_fleet
+			Sound.play("click", -10.0, 1.3)
 	elif e.is_action_pressed("view"):
 		swap_view()
 	elif e.is_action_pressed("next_target"):
@@ -251,7 +261,11 @@ func use_special() -> void:
 
 ## Nobody can find the ship now.
 func unseen() -> bool:
-	return special == "veil" and special_left > 0.0 or in_cloud and not fire
+	return special == "veil" and special_left > 0.0 or in_cloud and not firing()
+
+## Either of the two people aboard.
+func firing() -> bool:
+	return fire or (friend != null and friend.fire)
 
 ## Deep in cloud, as long as nothing is fired.
 var in_cloud := false
@@ -387,6 +401,12 @@ func _robot(dt: float) -> void:
 		fire = false
 	if is_instance_valid(robot.target) and robot.target.alive:
 		target = robot.target
+	if randf() < dt / 3.0 and not battle.frigates().is_empty(): # a careful admiral
+		var worst: float = battle.frigates().map(func(c: Capital) -> float: return c.hull / c.hull_max).min()
+		if worst < 0.5:
+			battle.give_fleet_order(Battle.Order.BACK)
+		elif battle.fleet_order != Battle.Order.BACK or worst > 0.8:
+			battle.give_fleet_order(Battle.Order.ATTACK if battle.capitals.size() > battle.frigates().size() else Battle.Order.PROTECT)
 	if power >= 1.0 and not battle.creep and randf() < dt * 0.5 and battle.fighters().any(func(f: Ship) -> bool: return f.position.distance_to(position) < 300.0):
 		use_special()
 	if lock >= 1.0 and darts > 0 and not (target is Torpedo) and randf() < dt * 0.6:

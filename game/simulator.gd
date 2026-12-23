@@ -39,6 +39,9 @@ func _best(id: String) -> String:
 		"siege", "guns":
 			var w := int(Records.best(id + ":wave"))
 			return "Best: wave %d" % w if w > 0 else ""
+		"line":
+			var n := int(Records.best("line"))
+			return "Best: %d home" % n if n > 0 else ""
 		"run":
 			if not Records.data.run.is_empty():
 				return "Under way"
@@ -143,12 +146,14 @@ func setup(id: String, at := "go") -> void:
 		var foes := Modes.FOES.keys().filter(func(f: String) -> bool: return not World.PLACES[place].has("ground") or not f in ["bomber", "giant", "fleet"]) # nothing for them to attack there
 		turn.call("foes", "Against", foes, foes.map(func(f: String) -> String: return Modes.FOES[f]), "Who comes")
 		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
-	if id in ["skirmish", "siege", "guns", "hunt"]:
+	if id in ["skirmish", "siege", "guns", "hunt", "line"]:
 		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], ["Ines and Tobin", "Ines", "Nobody"] if id == "skirmish" else ["Ines and Tobin", "Nobody"], "Who flies with you")
 	if id == "wander" and Wander.count() > 0:
 		rows.append({id = "cards", name = "Read the postcards", value = "%d of %d" % [Wander.count(), Wander.total()], about = "Everything you have found so far", act = postcards})
 	if id in ["siege", "guns"]:
 		go.about = "Bronze for wave %d, silver for %d, gold for %d" % (Modes.SIEGE_PAR if id == "siege" else Modes.GUNS_PAR)
+	elif id == "line":
+		go.about = "Bronze for winning, silver with two frigates left, gold with all three"
 	elif id == "war":
 		go.about = "Bronze within %d flights, silver %d, gold %d. You have %d lives" % (War.PAR + [War.LIVES])
 	elif id == "hunt":
@@ -420,6 +425,15 @@ func over(won: bool, why: String) -> void:
 			lines = [["Waves held", str(held)], ["Points", str(b.points)], ["Best points", str(int(Records.best(key + ":points")))]]
 			if key == "siege" and reached >= 8 and Records.open_ship("anvil"):
 				ship = "anvil"
+		"line":
+			var left := b.frigates().size()
+			lines = [["Frigates home", "%d of %d" % [left, Modes.LINE_NAMES.size()]], ["Points", str(b.points)]]
+			if won:
+				key = "line"
+				medal = clampi(left, 1, 3)
+				head = "The line held"
+				fresh = Records.beat(key + ":points", b.points)
+				Records.beat(key, left)
 		"race":
 			if won:
 				var pts: Array = b.sortie.plan.steps[0].course
@@ -491,6 +505,8 @@ func over(won: bool, why: String) -> void:
 	if m.id != "race":
 		lines.append(["Ships stopped", str(s.kills)])
 		lines.append(["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))])
+	if int(s.get("gunner", 0)) > 0:
+		lines.append(["Stopped by your gunner", str(s.gunner)])
 	if medal > 0:
 		lines.push_front(["Medal", Records.MEDALS[medal] + ("" if medal <= was or was == 0 else ", up from " + Records.MEDALS[was].to_lower())])
 	if ship != "":
