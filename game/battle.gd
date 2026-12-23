@@ -12,6 +12,24 @@ const LEVELS := {
 	"normal": {hurt = 1.0, foe_damage = 1.0, foe_rate = 1.0, skill = 0.0, hunters = 3, torpedo = 8.0},
 	"hard": {hurt = 1.35, foe_damage = 1.15, foe_rate = 1.3, skill = 0.2, hunters = 5, torpedo = 11.0},
 }
+enum Order {FREE = -1, ATTACK, PROTECT, STAY, BACK}
+const ORDER_NAMES := ["Attack my target", "Protect the carrier", "Stay with me", "Fall back"]
+## Short calls that anyone may make. Each is one of several, so they don't wear thin.
+const CALLS := {
+	"kill": [["Ines", "Got one."], ["Tobin", "Woo! Got him!"]],
+	"player_kill": [["Ines", "Nice shot."], ["Tobin", "Did you see that?"], ["Captain Adeyemi", "Nice flying, Lark One."]],
+	"tail": [["Ines", "Behind you!"], ["Ines", "Break left, break left!"], ["Tobin", "Uh, there's one behind you."]],
+	"low": [["Ines", "Shields are gone. Cover me."], ["Tobin", "Help would be lovely right now."]],
+	"again": [["Ines", "Back in the fight."], ["Tobin", "Okay. Okay, I'm still here."]],
+	"carrier": [["Captain Adeyemi", "We are taking hits here."], ["Captain Adeyemi", "Shields are holding."]],
+	"rocks": [["Ines", "Watch the rocks."]],
+	"clear": [["Ines", "Clear on this side."], ["Captain Adeyemi", "That is all of them. Well done."]],
+	"order-1": [["Ines", "Fighting freely."]],
+	"order0": [["Ines", "I've got your target."], ["Tobin", "Going in!"]],
+	"order1": [["Ines", "Covering the carrier."], ["Tobin", "On my way."]],
+	"order2": [["Ines", "On your wing."], ["Tobin", "Right beside you, Lark One."]],
+	"order3": [["Ines", "Falling back."]],
+}
 const HANGAR := Vector3(0, -56, -40)
 
 var world: World
@@ -38,6 +56,11 @@ var robot := false
 var one_stage := false # for tests: stop after the first stage played
 var carrier_alarm := 0.0
 var stray_time := 0.0
+
+var order := Order.FREE
+var _said := {} # when each kind of call was last heard
+var _last_call := ""
+var _back_time := 0.0
 
 var _beacon: MeshInstance3D
 var _flak := 0.0
@@ -75,7 +98,10 @@ func _ready() -> void:
 		add_child(w)
 		var p := Pilot.attach(w, 0.55)
 		var slot := Vector3([-34, 34][i], 4, 26)
-		p.hold_at = func() -> Vector3: return player.position + player.basis * slot + player.vel * 0.8
+		p.hold_at = func() -> Vector3:
+			if order == Order.BACK:
+				return Vector3(slot.x * 9.0, 40.0, -40.0) # beside the carrier, clear of its ring
+			return player.position + player.basis * slot + player.vel * 0.8
 		wings.append(w)
 		targets.append(w)
 	if robot:
@@ -358,7 +384,41 @@ func _arrive(kind: String, count: int, at: Vector3, sharp: float) -> void:
 	Sound.at("jump", at, 2.0, 1.4)
 	Sound.play("warn", -12.0)
 
+## Up, right, down, left on the wheel, or -1 for letting go in the middle.
+func give_order(which: int) -> void:
+	if over or which == order and which == Order.FREE:
+		return
+	order = which as Order
+	_back_time = 0.0
+	for w in wings:
+		for c in w.get_children():
+			if c is Pilot:
+				c.target = null
+				c.mode = Pilot.HUNT
+				c._rethink = 0.0
+	call_out("order%d" % which, 0.0)
+
+## A short call over the radio, unless someone is already talking or the same kind was heard lately.
+func call_out(kind: String, every: float) -> void:
+	if over or not radio.is_empty() or clock - float(_said.get(kind, -100.0)) < every:
+		return
+	var found: Array = CALLS[kind].filter(func(c: Array) -> bool: return c[1] != _last_call and _on_air(c[0]))
+	if found.is_empty():
+		return
+	var c: Array = found.pick_random()
+	_said[kind] = clock
+	_last_call = c[1]
+	say(c[0], c[1])
+
+func _on_air(who: String) -> bool:
+	for w in wings:
+		if w.label == who:
+			return not w.has_meta("back")
+	return true
+
 func _foe_down(t: Target) -> void:
+	if not t is Torpedo:
+		call_out("player_kill" if t.last_from == player else "kill", 14.0)
 	if t is Torpedo:
 		if t.position.distance_to((t as Torpedo).goal) > 20.0:
 			stats.torpedoes += 1
@@ -386,6 +446,7 @@ func carrier_hit(much: float, _at: Vector3, small := false) -> void:
 	if not small:
 		carrier_alarm = 1.0
 		Sound.play("alarm", -10.0, 0.7)
+		call_out("carrier", 25.0)
 		var c := int(carrier_hull)
 		if c < 60 and not _warned.has("c60"):
 			_warned.c60 = true
@@ -420,7 +481,7 @@ func shake(much: float) -> void:
 		player.jolt(much)
 
 func say(who: String, line: String) -> void:
-	radio.append({who = who, line = line, left = 2.4 + line.length() * 0.052, new = true})
+	radio.append({who = who, line = line, left = 2.4 + line.length() * 0.052, new = true, spoken = false})
 
 func ray(a: Vector3, b: Vector3) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
@@ -458,6 +519,12 @@ func pick_target(s: Ship) -> Target:
 		if player.alive and player.free and on_player < level.hunters:
 			return player
 		return wings.pick_random()
+	var mine := s != player # a wingmate, so orders count
+	if mine:
+		if order == Order.BACK:
+			return null
+		if order == Order.ATTACK and is_instance_valid(player.target) and player.target.alive:
+			return player.target
 	var best: Target = null
 	var score := INF
 	for t in theirs():
@@ -466,8 +533,14 @@ func pick_target(s: Ship) -> Target:
 			if t is Torpedo: gap -= 700.0
 			elif t is Gunship.Part: gap += 0.0 if (t as Gunship.Part).post else 900.0
 			elif t is Gunship.Core: gap -= 200.0
+		elif order == Order.PROTECT and (t is Ship or t is Torpedo):
+			gap = World.carrier_distance(t.global_position) - (900.0 if t is Torpedo else 0.0)
 		elif not (t is Ship):
 			continue
+		elif order == Order.STAY:
+			gap = t.global_position.distance_to(player.position)
+			if gap > 650.0:
+				continue
 		elif t == player.target:
 			gap += 500.0
 		if gap < score:
@@ -506,12 +579,22 @@ func _physics_process(dt: float) -> void:
 			w.hittable = false
 			if clock - float(_warned.get("fallback", -60.0)) > 50.0:
 				_warned.fallback = clock
-				say(w.label, "I'm hit. Falling back to patch up.")
+				say(w.label, "I'm hit. Falling back." if w.label == "Ines" else "I'm hit, I'm hit!")
 		if w.has_meta("back") and clock - float(w.get_meta("back")) > 14.0:
 			w.remove_meta("back")
 			w.hittable = true
 			w.hull = w.hull_max
 			w.shield = w.shield_max
+			call_out("again", 20.0)
+		elif w.shield <= 0.0 and w.alive and not w.has_meta("back"):
+			call_out("low", 40.0)
+	if order == Order.BACK:
+		_back_time += dt
+		for w in wings:
+			w.hull = minf(w.hull + dt * 9.0, w.hull_max)
+		if _back_time > 12.0:
+			give_order(Order.FREE)
+	_watch()
 	# the carrier's own guns
 	_flak -= dt
 	if _flak <= 0.0:
@@ -530,7 +613,20 @@ func _physics_process(dt: float) -> void:
 			if dir.y * signf(t.y) > -0.15:
 				bolts.shoot(carrier, t + dir * 9.0, dir, 5.0, 1.7)
 
+## Wingmates warn about what the player may not see.
+func _watch() -> void:
+	if not player.free or player.out or Engine.get_physics_frames() % 15 != 0:
+		return
+	for t in fighters():
+		var to := t.position - player.position
+		if to.length() < 420.0 and player.ahead().dot(to.normalized()) < -0.6 and t.ahead().dot(-to.normalized()) > 0.93:
+			call_out("tail", 16.0)
+			return
+
 func _process(dt: float) -> void:
+	# time slows while an order is being chosen
+	if not robot and Engine.time_scale != 0.4:
+		Engine.time_scale = 0.25 if player.choosing else 1.0
 	hit_mark = maxf(hit_mark - dt * 5.0, 0.0)
 	carrier_alarm = maxf(carrier_alarm - dt * 0.4, 0.0)
 	stray_time = maxf(stray_time - dt, 0.0)
@@ -539,7 +635,11 @@ func _process(dt: float) -> void:
 		if r.new:
 			r.new = false
 			Sound.play("radio", -14.0)
-		# hurry along when lines are waiting
-		r.left -= dt * (1.5 if radio.size() > 2 else 1.0)
+			var long := Sound.speak(r.who, r.line)
+			if long > 0.0:
+				r.left = long + 0.55
+				r.spoken = true
+		# hurry along when silent lines are waiting
+		r.left -= dt / maxf(Engine.time_scale, 0.01) * (1.5 if radio.size() > 2 and not r.spoken else 1.0)
 		if r.left <= 0.0:
 			radio.pop_front()

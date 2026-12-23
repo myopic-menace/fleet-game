@@ -15,6 +15,7 @@ var shield_max := 0.0
 var alive := true
 var vel := Vector3.ZERO
 var last_hit := -100.0
+var last_from: Target = null # who hit it last
 var hittable := true
 var on_map := true
 
@@ -22,6 +23,7 @@ func take_hit(damage: float, at: Vector3, from: Target) -> void:
 	if not alive or not hittable:
 		return
 	last_hit = battle.clock
+	last_from = from
 	if shield > 0.0:
 		shield -= damage
 		_shield_flash(at)
