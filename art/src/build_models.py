@@ -450,6 +450,81 @@ def saw():
     p.cyl(G,(0,0,0),.2,.2,.24,'X',28)
     for k in range(6): a=k*TAU_/6; p.cyl(G,(0,.5*math.cos(a),.5*math.sin(a)),.1,.1,.115,'X',18)
     finish(p,1,'saw',0,30)
+def doorstop():
+    """an old machine made to stop large things: a great hammer on six springs, and engines to push it"""
+    p=Part('k'); H,D,G,X,B,A=M('raider'),M(dark),M('copper'),M(greeb),M(red),M(amber); R=random.Random(31)
+    ring=lambda r,k,n=6,o=0: (r*math.cos(TAU_*k/n+o),r*math.sin(TAU_*k/n+o))
+    # the shaft it runs on
+    p.cyl(G,(0,-2.4,0),.95,.95,4.6,'Y',40)
+    for k in range(9): p.torus(D,(0,-4.1+k*.42,0),.98,.06,seg=56,ms=8)
+    for k in range(6): # springs, each round its own rod
+        x,z=ring(2.35,k); p.cyl(D,(x,-2.5,z),.16,.16,3.9,'Y',16)
+        p.sweep(H,[(x+.46*math.cos(t*.5),-4.15+t*.0535,z+.46*math.sin(t*.5)) for t in range(0,64)],.12,.12); p.cyl(G,(x,-.6,z),.62,.7,.3,'Y',28); p.cyl(G,(x,-4.2,z),.66,.6,.2,'Y',28)
+    # the body behind it
+    p.loft(H,[(-.55,0,0,2.75,2.75),(-.1,0,0,3.0,3.0),(.5,0,0,2.7,2.6),(1.0,0,0,2.0,1.85),(3.6,0,0,1.85,1.6),(5.0,0,0,1.6,1.35),(5.9,0,0,1.0,.85)],48,3.2)
+    p.torus(G,(0,.2,0),2.86,.09,seg=120,ms=8); p.torus(B,(0,-.32,0),2.9,.03,seg=120,ms=6)
+    for k in range(5): p.torus(D,(0,1.5+k*.62,0),1.92-k*.045,.05,.87,seg=96,ms=8,w=1.3)
+    for s in(1,-1):
+        p.sweep(H,[(s*1.7,1.7,0),(s*3.0,2.6,0),(s*3.7,4.4,0)],.24,.8); p.loft(H,[(3.2,s*3.8,0,.12,.12),(3.7,s*3.8,0,.5,.62),(5.4,s*3.8,0,.52,.66),(6.0,s*3.8,0,.4,.5)],24,2.6)
+        for z in(.27,-.27): engine(p,s*3.8,6.05,z,.24)
+        p.box(A,(s*4.32,4.6,0),(.03,1.2,.06)); engine(p,s*.52,5.95,.2,.36); engine(p,s*.52,5.95,-.42,.22)
+        p.box(D,(0,2.4,s*1.72),(.9,1.7,.24)); p.box(G,(0,2.4,s*1.86),(.6,1.4,.08))
+        for j in range(6): p.box(A if j%2 else D,(0,1.86+j*.22,s*1.92),(.62,.09,.03))
+    for k in range(320):
+        a=R.random()*TAU_; y=R.uniform(1.1,4.7); w=2.0-.1*(y-1); p.box(R.choice([X,D,H]),(w*math.cos(a)*.93,y,w*math.sin(a)*.8),(R.uniform(.06,.2),R.choice([.1,.2,.4]),R.uniform(.06,.2)),rot=(0,-a,0))
+    for k in range(120): a=R.random()*TAU_; r=R.uniform(1.2,2.7); p.box(X,(r*math.cos(a),.62+.1*R.random(),r*math.sin(a)),(R.uniform(.08,.3),R.uniform(.1,.3),R.uniform(.08,.3)),rot=(0,-a,0))
+    finish(p,14,'doorstop',.014)
+def hammer():
+    """the head of the doorstop, a piece of its own so that it can move: a thick six sided plate with rings let into its face"""
+    p=Part('k'); H,D,G,X,B,A=M('raider'),M(dark),M('copper'),M(greeb),M(red),M(amber)
+    ring=lambda r,k,n=6,o=0: (r*math.cos(TAU_*k/n+o),r*math.sin(TAU_*k/n+o))
+    p.cyl(H,(0,-5.9,0),3.3,3.75,.7,'Y',6); p.cyl(H,(0,-5.1,0),3.75,3.55,.95,'Y',6); p.cyl(D,(0,-4.45,0),3.3,2.2,.4,'Y',6); p.cyl(D,(0,-6.27,0),2.95,2.95,.08,'Y',6)
+    for r in(.9,1.75,2.55): p.torus(G,(0,-6.32,0),r,.075,seg=96,ms=8); p.torus(B,(0,-6.33,0),r-.17,.035,seg=96,ms=6)
+    p.cyl(G,(0,-6.4,0),.5,.62,.3,'Y',6); p.cyl(B,(0,-6.56,0),.3,.3,.03,'Y',24)
+    for k in range(6):
+        x,z=ring(3.72,k,6,math.pi/6); a=TAU_*k/6+math.pi/6
+        p.box(G,(x*.89,-5.1,z*.89),(.16,.8,2.2),rot=(0,-a,0)); p.box(A,(x*.9,-5.1,z*.9),(.16,.05,1.9),rot=(0,-a,0))
+        for j in range(-3,4): p.box(X,(x*.875-math.sin(a)*j*.42,-5.72,z*.875+math.cos(a)*j*.42),(.1,.2,.16),rot=(0,-a,0))
+    finish(p,14,'hammer',.014)
+def icehome():
+    """a mountain of ice that people have lived in for a very long time: windows, a harbour, and old engines at the back"""
+    from mathutils import noise as nz
+    p=Part('i'); H,D,G,A,X,B=M(hull),M(dark),M('copper'),M(warm),M(greeb),M(blue); R=random.Random(77)
+    def skin(d):
+        q=d*1.05+Vector((31,4,9)); f=1.0+.42*nz.noise(q)+.24*abs(nz.noise(q*2.2))-.20*abs(nz.noise(q*4.1))+.055*nz.noise(q*10)+.02*nz.noise(q*24)
+        return Vector((d.x*.86,d.y*1.3,d.z*.74))*f
+    b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=7,radius=1)
+    for v in b.verts: v.co=skin(v.co.normalized())
+    p.b['ice']=(b,M('ice'))
+    def stand(d):
+        d=d.normalized(); at=skin(d); e=.01; u=d.cross(Vector((0,0,1))).normalized(); w=d.cross(u); n=(skin((d+u*e).normalized())-at).cross(skin((d+w*e).normalized())-at).normalized()
+        return at,(n if n.dot(d)>0 else -n)
+    def put(m,at,n,dims,up=0.): p.box(m,at+n*up,dims,rot=n.to_track_quat('Z','Y').to_euler())
+    # streets of windows, in ragged rows
+    for k in range(46):
+        d=Vector((R.uniform(-1,1),R.uniform(-1,.6),R.uniform(-.8,.9))).normalized(); u=d.cross(Vector((R.uniform(-.3,.3),R.uniform(-.3,.3),1))).normalized()
+        for j in range(R.randint(9,30)):
+            for row in range(R.randint(1,4)):
+                if R.random()<.3: continue
+                at,n=stand(d+u*(j*.0135)+d.cross(u)*(row*.017)); put(D,at,n,(.0095,.0095,.01),-.001); put(A,at,n,(.0062,.0066,.004),.0045)
+    # houses that stick out
+    for k in range(150):
+        d=Vector((R.uniform(-1,1),R.uniform(-1,.7),R.uniform(-.6,.9))).normalized(); at,n=stand(d); h=R.uniform(.02,.055); w=R.uniform(.018,.034); put(R.choice([H,H,X,G]),at,n,(w,w,h),h*.35); put(D,at,n,(w*1.12,w*1.12,.006),h*.86); put(A,at,n,(w*1.03,w*.4,.007),h*.62); put(A,at,n,(w*.4,w*1.03,.007),h*.42)
+    # masts with a lantern on each
+    for k in range(22):
+        d=Vector((R.uniform(-1,1),R.uniform(-1,.8),R.uniform(-.3,1))).normalized(); at,n=stand(d); h=R.uniform(.08,.17); put(D,at,n,(.005,.005,h),h*.45); p.sph(A,at+n*h*.97,.0105,seg=14)
+    # the harbour at the front, with a round mouth
+    at,n=stand(Vector((.12,-1,.05))); f=n
+    m4=n.to_track_quat('Y','Z').to_matrix()
+    for r,t,m in((.2,.026,G),(.172,.008,A),(.15,.014,D)):
+        for j in range(72):
+            a=TAU_*j/72; q=m4@Vector((r*math.cos(a),0,r*math.sin(a))); p.sph(m,at+n*.03+q,t,seg=8) if m!=G else p.box(m,at+n*.01+q,(.022,.022,.06),rot=n.to_track_quat('Z','Y').to_euler())
+    p.b.setdefault('dark',(bmesh.new(),D)); p.sph(D,at-n*.03,.15,sc=(1,.5,1),seg=32)
+    # old engines, half sunk in the ice
+    for k in range(7):
+        a=TAU_*k/6; r=0 if k==6 else .26; q=skin(Vector((r*math.cos(a)*1.1,1,r*math.sin(a)*1.1)).normalized()); y=q.y+.03
+        p.cyl(D,(q.x,y-.05,q.z),.07,.09,.2,'Y',32); p.torus(G,(q.x,y+.05,q.z),.092,.012,seg=48,ms=8); p.cyl(B,(q.x,y+.03,q.z),.06,.06,.01,'Y',28)
+    finish(p,400,'icehome',0,70)
 def harvester():
     """gathers gas from the clouds: a barge under a striped bag, with four long mouths hanging down"""
     p=Part('h'); H,D,G,B,X,A,W_=M(hull),M(dark),M('copper'),M(blue),M(greeb),M(warm),M(win); R=random.Random(52)
@@ -875,6 +950,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,crane=crane,mill=mill,saw=saw,harvester=harvester,perch=perch,balloon=balloon,mast=mast,pod=pod,crate=crate,village=village,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,crane=crane,mill=mill,doorstop=doorstop,hammer=hammer,icehome=icehome,saw=saw,harvester=harvester,perch=perch,balloon=balloon,mast=mast,pod=pod,crate=crate,village=village,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

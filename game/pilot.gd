@@ -188,6 +188,9 @@ func steer(to: Vector3, hard: float) -> void:
 			var side := ship.position - Geometry3D.get_closest_point_to_segment(ship.position, ray.global_position, ray.global_position + ray.way * GreatBeam.LONG)
 			if side.length() < 70.0:
 				push += (side.normalized() if side.length() > 1.0 else ship.basis.x) * 1.2
+		var knock: Hammer = battle.gunship.hammer
+		if knock and knock.wound > 0.05 and ship.team == 0 and off.length() < Hammer.REACH * 1.05: # well away before it strikes
+			push += off.normalized() * 1.6
 	for big: Capital in battle.capitals:
 		var off := ship.position + ship.vel * 0.6 - big.position
 		var gap := off.length() - 95.0

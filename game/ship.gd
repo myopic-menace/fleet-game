@@ -32,6 +32,7 @@ const KINDS := {
 		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.2, 0, 10.4), 0.6], [Vector3(-1.2, 0, 10.4), 0.6]], tips = [Vector3(6.6, 0, 6.0), Vector3(-6.6, 0, 6.0)]},
 }
 const PLUME := preload("res://shaders/plume.gdshader")
+const BURNER := preload("res://shaders/burner.gdshader")
 const SHIELD := preload("res://shaders/shield.gdshader")
 
 var kind: Dictionary
@@ -67,6 +68,7 @@ var _smoke: GPUParticles3D
 var _skins: Array[MeshInstance3D] = [] # of a living one
 var _beat := randf()
 static var _plume_mesh: CylinderMesh
+static var _burner_mesh: QuadMesh
 static var _mats := {}
 
 static func make(kind_name: String, b: Battle, side: int, name_ := "") -> Ship:
@@ -115,6 +117,8 @@ func _ready() -> void:
 		_plume_mesh.rings = 4
 		_plume_mesh.cap_top = false
 		_plume_mesh.cap_bottom = false
+		_burner_mesh = QuadMesh.new()
+		_burner_mesh.size = Vector2(2, 2)
 	for e in kind.engines:
 		var p := MeshInstance3D.new()
 		p.mesh = _plume_mesh
@@ -126,6 +130,14 @@ func _ready() -> void:
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		body.add_child(p)
 		_plumes.append(p)
+		var mouth := MeshInstance3D.new()
+		mouth.mesh = _burner_mesh
+		mouth.material_override = _mat("burner", BURNER, tint)
+		mouth.scale = Vector3.ONE * r * 1.3
+		mouth.position = e[0] + Vector3(0, 0, 0.12)
+		mouth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		body.add_child(mouth)
+		_plumes.append(mouth)
 	for t in kind.tips:
 		var tr := Trail3D.new()
 		tr.width = 0.14 if self is Player else 0.24

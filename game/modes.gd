@@ -20,17 +20,18 @@ const KINDS := {
 	"hunt": {name = "Giant hunt", what = "Giants, one at a time or all in a row, and one stopwatch.", place = true},
 	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},
 }
-const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run", "well": "Downstream", "orchard": "Under the branches"}
-const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66, "well": 91, "orchard": 104}
+const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run", "well": "Downstream", "orchard": "Under the branches", "comet": "Round the ice"}
+const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66, "well": 91, "orchard": 104, "comet": 117}
 const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "skate": "Skates", "ace": "Aces", "giant": "Giants", "fleet": "Their fleet"}
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8
 const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Giant", "skim": "Stay low", "lamps": "Light the lamps"}
 const LINE_NAMES := ["Daybreak", "Second Helping", "Good Company"]
 const WEEK_PAR := [1.0e9, 320.0, 130.0] # how much you may be hurt
-const GIANTS := {"gunship": "The gunship", "hive": "The hive", "needle": "The needle", "mill": "The sawmill", "all": "All of them"}
-const GIANT_NOTES := {"gunship": "Four shield posts and a lot of guns", "hive": "Six bays, and drones out of every one of them", "needle": "One great beam. Find something to hide behind", "mill": "Six power boxes, and saws all the way round", "all": "One after another, with a breath and an upgrade in between"}
-const HUNT_PAR := {"gunship": [300.0, 210.0, 150.0], "hive": [330.0, 230.0, 165.0], "needle": [330.0, 230.0, 165.0], "mill": [330.0, 230.0, 165.0], "all": [340.0, 245.0, 180.0]} # bronze, silver, gold
+const LATE_GIANTS := {"mill": "everybody", "doorstop": "doorstop"}
+const GIANTS := {"gunship": "The gunship", "hive": "The hive", "needle": "The needle", "mill": "The sawmill", "doorstop": "The doorstop", "all": "All of them"}
+const GIANT_NOTES := {"gunship": "Four shield posts and a lot of guns", "hive": "Six bays, and drones out of every one of them", "needle": "One great beam. Find something to hide behind", "mill": "Six power boxes, and saws all the way round", "doorstop": "Six springs and one great hammer. When it draws back, be somewhere else", "all": "One after another, with a breath and an upgrade in between"}
+const HUNT_PAR := {"gunship": [300.0, 210.0, 150.0], "hive": [330.0, 230.0, 165.0], "needle": [330.0, 230.0, 165.0], "mill": [330.0, 230.0, 165.0], "doorstop": [330.0, 230.0, 165.0], "all": [340.0, 245.0, 180.0]} # bronze, silver, gold
 const SIEGE_PAR := [5.0, 10.0, 16.0]
 const HARE_PAR := [15.0, 32.0, 55.0] # rings
 const PODS_PAR := [12.0, 24.0, 40.0]
@@ -275,7 +276,8 @@ static func leg(kind: String, depth: int, rng: RandomNumberGenerator, world: Wor
 	return [open, {giant = giant_name(rng)}]
 
 static func giant_name(rng: RandomNumberGenerator) -> String:
-	return Gunship.KINDS.keys()[rng.randi() % Gunship.KINDS.size()]
+	var all := _known_giants()
+	return all[rng.randi() % all.size()]
 
 static func giant(rng: RandomNumberGenerator) -> Dictionary:
 	return Gunship.KINDS[giant_name(rng)]
@@ -318,8 +320,12 @@ static func _war(m: Dictionary, rng: RandomNumberGenerator, world: World) -> Arr
 static func hunt_par(g: String) -> Array:
 	return HUNT_PAR[g] if g != "all" else HUNT_PAR.all.map(func(t: float) -> float: return t * _known_giants().size())
 
+## Some giants wait until you have met them in the story.
+static func met(g: String) -> bool:
+	return not LATE_GIANTS.has(g) or LATE_GIANTS[g] in Records.data.known
+
 static func _known_giants() -> Array:
-	return Gunship.KINDS.keys().filter(func(g: String) -> bool: return g != "mill" or "everybody" in Records.data.known)
+	return Gunship.KINDS.keys().filter(met)
 
 ## Every giant there is, or every one that you have met.
 static func _giants(rng: RandomNumberGenerator) -> Array:

@@ -118,7 +118,7 @@ static func look(c: Campaign) -> Array:
 		if 3 in c.trust_levels().values(): got.append("trust")
 		if "goodnight" in c.state.done: got.append("dark")
 		if c.state.done.filter(func(m: String) -> bool: return Campaign.mission(m).get("side", false)).size() >= 10: got.append("side")
-	if Modes.COURSES.keys().all(func(p: String) -> bool: return p == "orchard" or Records.medal("race:" + p) > 0): got.append("racer")
+	if Modes.COURSES.keys().all(func(p: String) -> bool: return World.STORY_PLACES.has(p) or Records.medal("race:" + p) > 0): got.append("racer")
 	if range(Rival.all().size()).all(func(i: int) -> bool: return Records.medal("rung:%d" % i) > 0): got.append("ladder")
 	if Records.medals(3) >= 5: got.append("golds")
 	if Records.data.days.size() >= 5: got.append("days")

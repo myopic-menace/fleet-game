@@ -5,7 +5,7 @@ extends Node3D
 
 const FILE := "res://cards-SPOILERS.json"
 const EACH := 5
-const LATE := {"rings": "across", "clouds": "weather", "well": "nine", "orchard": "orchard"} # places that open once the story has been there
+const LATE := {"rings": "across", "clouds": "weather", "well": "nine", "orchard": "orchard", "comet": "icehome"} # places that open once the story has been there
 const TAKE := 46.0
 const FAR := 1500.0 # as far as the finder reaches
 
@@ -32,14 +32,14 @@ static func count() -> int:
 
 ## Every tin that Juniper and Bo ever left.
 static func all_old() -> bool:
-	return cards().keys().all(func(p: String) -> bool: return p in ["clouds", "well", "orchard"] or found(p).size() >= EACH)
+	return cards().keys().all(func(p: String) -> bool: return p in ["clouds", "well", "orchard", "comet"] or found(p).size() >= EACH)
 
 static func total() -> int:
 	return cards().size() * EACH
 
 ## Places to wander. The last one opens once the story has been there.
 static func places(c: Campaign) -> Array:
-	return (World.all_places() + ["orchard"]).filter(func(p: String) -> bool: return not LATE.has(p) or c != null and LATE[p] in c.state.done or not found(p).is_empty())
+	return (World.all_places() + World.STORY_PLACES.keys()).filter(func(p: String) -> bool: return not LATE.has(p) or c != null and LATE[p] in c.state.done or not found(p).is_empty())
 
 ## Where the tins are: tucked behind the larger rocks, far from each other, and always the same.
 static func spots(world: World) -> Array[Vector3]:

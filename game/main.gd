@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.20.0"
+const VERSION := "0.21.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -40,7 +40,7 @@ var _call: Call
 var sim := Simulator.new()
 var mode := {} # the simulator mode in the air, or nothing
 
-const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven"]
+const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight"]
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -460,7 +460,7 @@ func _ending(which: int) -> void:
 		campaign.save()
 		Sound.sting("win")
 		var lines := [["Missions flown", str(campaign.state.flown)], ["Ships in the hangar", str(campaign.state.ships.size())], ["Crew", ", ".join(campaign.state.people)]]
-		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late.", "Somebody is always on the way.", "It will need watering."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
+		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late.", "Somebody is always on the way.", "It will need watering.", "Take an umbrella."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
 
 func _answer(i: int) -> void:
 	campaign.answer(i)

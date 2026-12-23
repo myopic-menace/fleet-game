@@ -104,3 +104,22 @@ Side jobs: lost, birthday, sister (a letter for every first of May). Tins: Wim's
 the gleaners' lamp.
 
 Later side jobs (0.15): bees (chapter two, Rook's old second in command and a drone carrier), longgun (chapter four, the gun Rook's grandfather helped to build; its lens goes to the gardeners).
+
+## Act seven: October (the Orchard)
+**The truth.** Every lamp on the lane is a seed, and every ring is a slice of a branch. The great trees go to sleep for one winter in
+nine hundred years, and everything that grew there goes dark with them. Linnet is the last gardener. The Auctioneer wants to own the
+last of something. The seeds let go, two hundred new lamps go up, and the player plants one (at home, by the school, or nowhere yet).
+
+## Act eight: the long tail
+**The truth.** Nine hundred and four years ago the Reach was thirsty, and three hundred and twelve people went out to fetch a mountain
+of ice. Everybody forgot that they had asked. They come home steering by a map of the old lamps, and all the lamps have moved. The
+Commodore once signed for a machine that strikes large things until they are small, and nobody ever told it to stop.
+
+**New people.** Ember (seventeen, steers), Hesper (very old, knows the map by heart).
+
+moved, icehome, thaw (rescue; mend the crack), shed (sneak; CHOICE: put the old stars back, or teach them the new ones), stand or teach,
+shoulder (hold; everybody pushes), doorstop (giant), rain (it rains in the canyon). Side jobs: snowball, letters9.
+
+## Forks: side jobs that open by an earlier answer (story_fork)
+Pairs, one for each answer: oldwing or answer, firstwarm or latecore, volunteers or quietword, resign or turncoats, sightseers or
+mayorboat, piano or berth, blankets or rumour. For everybody: dayoff (Rook joins the wing), holiday (Linnet joins the wing).

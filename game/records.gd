@@ -22,9 +22,13 @@ static func open() -> void:
 
 ## Things that only turn up in the simulator once the story has been there. They stay, also for a new game.
 static func know(c: Campaign) -> void:
-	for id: String in ["orchard", "everybody", "planting"]:
+	for id: String in ["orchard", "everybody", "planting", "icehome", "doorstop"]:
 		if c != null and id in c.state.done and not id in data.known:
 			data.known.append(id)
+
+## The places among them, in the order of the story.
+static func late_places() -> Array:
+	return World.STORY_PLACES.keys().filter(func(p: String) -> bool: return World.STORY_PLACES[p] in data.known)
 
 static func save() -> void:
 	var p := folder + "records.json"

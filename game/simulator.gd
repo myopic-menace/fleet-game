@@ -113,8 +113,7 @@ func setup(id: String, at := "go") -> void:
 		ship_notes = ship_notes.map(func(s: String) -> String: return s + ". For another ship: " + Modes.SHIP_KEYS[locked[0]].to_lower())
 	var places: Array = World.all_places() if id in ["race", "skirmish", "hare", "draw"] else World.open_places()
 	Records.know(main.campaign)
-	if "orchard" in Records.data.known:
-		places.append("orchard")
+	places.append_array(Records.late_places())
 	if id == "wander":
 		places = Wander.places(main.campaign)
 	var place: String = pick(id, "place", "home")
@@ -198,7 +197,7 @@ func setup(id: String, at := "go") -> void:
 		go.about = "Bronze within %d flights, silver %d, gold %d. You have %d lives" % (War.PAR + [War.LIVES])
 	elif id == "hunt":
 		var g: String = pick(id, "giant", "gunship")
-		var giants: Array = Modes.GIANTS.keys().filter(func(x: String) -> bool: return x != "mill" or "everybody" in Records.data.known)
+		var giants: Array = Modes.GIANTS.keys().filter(func(x: String) -> bool: return Modes.met(x))
 		turn.call("giant", "Against", giants, giants.map(func(x: String) -> String: return Modes.GIANTS[x]), giants.map(func(x: String) -> String: return Modes.GIANT_NOTES[x]))
 		go.about = "Bronze under %s, silver under %s, gold under %s" % Modes.hunt_par(g).map(func(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60])
 	main.list(k.name, sub, rows, open.bind(id), at)
@@ -674,4 +673,4 @@ func _run_over(won: bool, why: String) -> void:
 	offer(Modes.offers(rng, r.boons, false, false), next, "Flight %d done" % r.leg)
 
 static func places_known() -> Array:
-	return Modes.COURSES.keys().filter(func(c: String) -> bool: return c != "orchard" or "orchard" in Records.data.known)
+	return Modes.COURSES.keys().filter(func(c: String) -> bool: return not World.STORY_PLACES.has(c) or c in Records.late_places())
