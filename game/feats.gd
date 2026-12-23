@@ -23,6 +23,7 @@ const ALL := {
 	"tricks": {name = "Old tricks", what = "Use your ship's own trick 50 times", total = ["tricks", 50], light = "violet"},
 	"big": {name = "Bigger they are", what = "Break 10 cruisers or gunships", total = ["big", 10], paint = "midnight"},
 	"wing": {name = "Nobody left behind", what = "Win 20 flights without losing a wingmate", total = ["safe", 20], paint = "rose"},
+	"trust": {name = "Thick and thin", what = "Earn a wingmate's full trust"},
 	"stars20": {name = "Twenty stars", what = "Earn 20 stars in the story", stars = 20, paint = "lemon"},
 	"stars60": {name = "Sixty stars", what = "Earn 60 stars in the story", stars = 60, light = "green"},
 	"side": {name = "Good neighbour", what = "Do ten side jobs", paint = "moss"},
@@ -40,6 +41,8 @@ const ALL := {
 	"friend": {name = "Good company", what = "Make a friend while just flying", light = "sea"},
 	"ladder": {name = "Top of the wall", what = "Beat everybody on the ladder", light = "chalk"},
 	"dark": {name = "Lights out", what = "Be there on the night when everybody puts out their lamps", paint = "deep"},
+	"peace": {name = "No hard feelings", what = "Turn an old enemy into a friend"},
+	"allpeace": {name = "Everybody round for tea", what = "Make friends with every old enemy"},
 	"photo": {name = "Hold still", what = "Take a picture"},
 }
 
@@ -97,6 +100,9 @@ static func flight(b: Battle, won: bool) -> Array:
 ## Looks at everything that is counted elsewhere. Call after records or the campaign have changed.
 static func look(c: Campaign) -> Array:
 	var got := []
+	var calm := Grudge.all().filter(func(w: Dictionary) -> bool: return Grudge.at_peace(w.name)).size()
+	if calm > 0: got.append("peace")
+	if calm == Grudge.all().size(): got.append("allpeace")
 	for id: String in ALL:
 		var f: Dictionary = ALL[id]
 		if f.has("total") and int(Records.data.totals.get(f.total[0], 0)) >= f.total[1] \
@@ -106,6 +112,7 @@ static func look(c: Campaign) -> Array:
 			got.append(id)
 	if c:
 		if c.ended(): got.append("told")
+		if 3 in c.trust_levels().values(): got.append("trust")
 		if "goodnight" in c.state.done: got.append("dark")
 		if c.state.done.filter(func(m: String) -> bool: return Campaign.mission(m).get("side", false)).size() >= 10: got.append("side")
 	if Modes.COURSES.keys().all(func(p: String) -> bool: return Records.medal("race:" + p) > 0): got.append("racer")

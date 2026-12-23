@@ -113,8 +113,11 @@ func _park() -> void:
 	var crew := campaign.crew()
 	var dark := ShipMaterials.get_material("dark", 22.0, 5.0)
 	for i in crew.size():
-		var n: Node3D = load("res://models/fighter.glb").instantiate()
+		var who: Dictionary = Campaign.WHO.get(crew[i], Campaign.WHO.Ines)
+		var n: Node3D = load("res://models/%s.glb" % Campaign.SHIPS[who.ship].model).instantiate()
 		ShipMaterials.dress(n, 22.0, 5.0)
+		ShipMaterials.paint(n, Campaign.PAINTS[who.paint], 22.0, 5.0)
+		ShipMaterials.light_up(n, who.light)
 		add_child(n)
 		n.position = [Vector3(-18.0, FLOOR + 3.6, -88.0), Vector3(-10.0, FLOOR + 3.6, -106.0)][i]
 		n.rotation.y = [-0.7, -0.9][i]

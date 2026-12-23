@@ -97,6 +97,7 @@ func _ready() -> void:
 			"sim":
 				Records.data.best = {"siege:wave": 11, "hunt": 171.4, "race:reef": 41.2, "race:home": 44.7}
 				Records.data.medal = {"siege": 2, "hunt": 2, "race:reef": 3, "race:home": 1}
+				Records.data.foes = {"Zero": {met = 2, beat = 1, lost = 0, fled = 1, last = "fled"}}
 				m.sim.open()
 			"setup": m.sim.setup(words[1], words[2] if words.size() > 2 else "go")
 			"faces":
@@ -255,6 +256,19 @@ func _ready() -> void:
 				else:
 					m._bay(h, "keeps")
 					h._pose = 1.0
+			"foes":
+				for w: Dictionary in Grudge.all().slice(0, 6):
+					Records.data.foes[w.name] = {met = 2 + w.name.length() % 3, beat = w.name.length() % 4, lost = w.name.length() % 2, fled = 1, last = "fled"}
+				m.sim.foes()
+			"wing": # the hangar with two named wingmates behind you
+				c.state.people = Campaign.WHO.keys()
+				c.state.wing = [words[1], words[2]]
+				c.state.trust = {words[1]: 9, words[2]: 4}
+				m.hangar()
+				await get_tree().process_frame
+				m._bay(m.room, "wing")
+				(m.room as Hangar).camera.look_at_from_position(Vector3(4, -60, -84), Vector3(-15, -65.5, -96))
+				(m.room as Hangar).set_process(false)
 			"anvil":
 				c.state.people.append("Wick")
 				c.state.healing.Tobin = 1

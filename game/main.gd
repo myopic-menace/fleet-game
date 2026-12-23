@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.17.0"
+const VERSION := "0.18.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -63,7 +63,12 @@ func _ready() -> void:
 			_kept.friend = true
 		elif a.begins_with("--mode="): # such as siege, race:reef, daily:2026-12-25, run:fight:5
 			_kept.mode = a.get_slice("=", 1)
+		elif a.begins_with("--grudge="): # who turns up, and how often they were beaten before: Zero:2
+			Grudge.forced = a.get_slice("=", 1).get_slice(":", 0)
+			_kept.beat = int(a.get_slice("=", 1).get_slice(":", 1))
 	Records.open()
+	if _kept.has("beat"):
+		Records.data.foes[Grudge.forced] = {met = 1, beat = _kept.beat, lost = 0, fled = 0, last = "lost" if _kept.beat > 0 else ""}
 	sim.main = self
 	add_child(sim)
 	world = World.new()
@@ -514,7 +519,7 @@ func _bay(h: Hangar, at: String) -> void:
 			h.show_ship()
 			again.call("light")
 		add.call("light", "Engines", "‹ %s ›" % String(Records.data.light).capitalize(), "The colour of your engines, and of every lit edge", lamp.bind(1), lamp)
-	if campaign.state.people.size() > 2:
+	if not campaign.crew().is_empty() and campaign.state.flown > 0:
 		var well := campaign.healthy()
 		var pairs := []
 		for i in well.size():
@@ -530,7 +535,7 @@ func _bay(h: Hangar, at: String) -> void:
 				campaign.state.wing = pairs[wrapi(now + by, 0, pairs.size())]
 				campaign.save()
 			again.call("wing")
-		add.call("wing", "Wing", ("‹ %s ›" if pairs.size() > 1 else "%s") % " and ".join(crew), "Who flies with you", seat.bind(1), seat)
+		add.call("wing", "Wing", ("‹ %s ›" if pairs.size() > 1 else "%s") % " and ".join(crew), campaign.about(crew), seat.bind(1), seat)
 	var things := campaign.keeps()
 	if not things.is_empty():
 		var fresh := campaign.new_keeps()
@@ -602,6 +607,8 @@ func start(from: int, keep := {}) -> void:
 		battle.sortie.plan = Modes.plan(mode, world)
 		battle.add_child(battle.sortie)
 		battle.crew = mode.crew
+		if campaign:
+			battle.trust = campaign.trust_levels()
 		battle.fit = Modes.fit(mode.ship, sim.pages_paint())
 		sim.dress(battle)
 	else:
@@ -612,6 +619,7 @@ func start(from: int, keep := {}) -> void:
 		battle.crew = c.crew()
 		battle.fit = c.fit()
 		battle.bonds = c.bonds()
+		battle.trust = c.trust_levels()
 	elif id != "":
 		battle.sortie = Sortie.new()
 		battle.sortie.battle = battle
@@ -622,6 +630,7 @@ func start(from: int, keep := {}) -> void:
 		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
 		battle.fit = c.fit()
 		battle.bonds = c.bonds()
+		battle.trust = c.trust_levels()
 	if not keep.is_empty():
 		battle.stats = keep.stats
 		battle.carrier_hull = keep.hull
@@ -841,6 +850,8 @@ func _won(_ok: bool) -> void:
 		var shelf := campaign.keeps().size()
 		var got := Campaign.earned(flying, s, hurt)
 		campaign.star(flying, got)
+		var close := campaign.trust_levels()
+		campaign.fly_with(battle.crew, hurt)
 		campaign.finish(flying, hurt)
 		campaign.save()
 		cheer(Feats.look(campaign))
@@ -852,6 +863,9 @@ func _won(_ok: bool) -> void:
 			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
 		if campaign.state.ships.size() > ships:
 			lines.append(["New ship", "The %s is in your hangar" % Campaign.SHIPS[campaign.state.ships[-1]].name])
+		for p: String in battle.crew:
+			if campaign.trust_levels().get(p, 0) > close.get(p, 0):
+				lines.append([p, "Trusts you more " + campaign.dots(p)])
 		if campaign.keeps().size() > shelf:
 			lines.append(["For your shelf", campaign.new_keeps()[-1].name if not campaign.new_keeps().is_empty() else campaign.keeps()[-1].name])
 		for p: String in campaign.state.healing:

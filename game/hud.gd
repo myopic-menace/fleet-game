@@ -309,9 +309,12 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 		for sy in [-1, 1]:
 			var k := q + Vector2(sx, sy) * r
 			draw_polyline(PackedVector2Array([k + Vector2(-sx * r * 0.45, 0), k, k + Vector2(0, -sy * r * 0.45)]), Color(c, a), w, true)
+	if t is Ship and (t as Ship).marked_until > battle.clock:
+		var g := r + 9.0 + sin(battle.clock * 7.0) * 3.0
+		draw_polyline(PackedVector2Array([q + Vector2(0, -g), q + Vector2(g, 0), q + Vector2(0, g), q + Vector2(-g, 0), q + Vector2(0, -g)]), Color(GOLD, 0.95), 2.0, true)
 	if not main:
 		return
-	text(q + Vector2(r + 12, -r + 14), t.label + ("  guarded" if t is Ship and (t as Ship).guarded else ""), 18, c, HORIZONTAL_ALIGNMENT_LEFT, bold)
+	text(q + Vector2(r + 12, -r + 14), t.label + _state(t), 18, c, HORIZONTAL_ALIGNMENT_LEFT, bold)
 	text(q + Vector2(r + 12, -r + 34), "%d m" % int(dist), 17, Color(INK, 0.85))
 	if t.shield_max > 0.0:
 		bar(q + Vector2(-26, r + 9), 52, 3, t.shield / t.shield_max, BLUE)
@@ -330,6 +333,13 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 		for k in 5:
 			pts.append(q + Vector2.from_angle(k * PI / 2 + (0.0 if full else (1.0 - pl.lock) * 1.2)) * g)
 		draw_polyline(pts, dc, 2.6 if full else 1.6, true)
+
+## A word on how it is doing, if there is one.
+func _state(t: Target) -> String:
+	if not t is Ship:
+		return ""
+	var s: Ship = t
+	return "  marked" if s.marked_until > battle.clock else "  jammed" if s.jammed_until > battle.clock else "  guarded" if s.guarded else ""
 
 func _arrow(p: Vector3, c: Color, s: Vector2, mid: Vector2, big: float) -> void:
 	var local := battle.player.camera.global_transform.affine_inverse() * p

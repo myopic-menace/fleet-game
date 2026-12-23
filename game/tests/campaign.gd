@@ -47,6 +47,7 @@ func _init() -> void:
 				check(not c.state.healing.has(p), "nobody hurt flies")
 			var id: String = now.pick_random()
 			seen[id] = true
+			c.fly_with(c.crew(), [])
 			c.finish(id, crew.filter(func(_p: String) -> bool: return randf() < 0.4))
 			var stars := c.star_count()
 			check(c.star(id, [true, false, randf() < 0.5]) == c.star_count() - stars, "stars are counted")
@@ -75,6 +76,18 @@ func _init() -> void:
 	check(h.crew() == ["Tobin"], "Ines still rests")
 	h.finish("haulers")
 	check("Ines" in h.crew(), "Ines is back")
+	# trust grows with flights together, and an older save gets a fair start
+	var t := Campaign.new()
+	check(t.trust_levels().Ines == 0, "nobody trusts you yet")
+	for i in 3:
+		t.fly_with(["Ines", "Tobin"], ["Tobin"])
+	check(t.trust_levels().Ines == 1 and t.trust_levels().Tobin == 0, "only flights home count")
+	t.state.trust = {}
+	t.state.flown = 20
+	t.save(file)
+	check(Campaign.read(file).trust_levels().Tobin == 2, "an older save is not forgotten")
+	for p: String in Campaign.story().wingmates:
+		check(Campaign.WHO.has(p), p + " has something of their own")
 	var all := Campaign.new()
 	all.state.done = Campaign.story().missions.keys()
 	for k: Dictionary in all.all_keeps():

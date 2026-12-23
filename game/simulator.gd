@@ -5,6 +5,10 @@ extends Node
 var main: Node
 var _last := {} # the mode in the air or just flown
 
+## Whoever flies with you in the story flies here too.
+func pair() -> Array:
+	return main.campaign.state.wing if main.campaign and main.campaign.state.wing.size() == 2 else ["Ines", "Tobin"]
+
 func pages_paint() -> String:
 	return main.campaign.state.paint if main.campaign else "white"
 
@@ -27,12 +31,24 @@ func open(at := "siege") -> void:
 	for id: String in Modes.KINDS:
 		var k: Dictionary = Modes.KINDS[id]
 		rows.append({id = id, name = k.name, value = _best(id), about = k.what, act = setup.bind(id)})
+	if not Grudge.known().is_empty():
+		rows.append({id = "foes", name = "Old enemies", value = "%d of %d met" % [Grudge.known().size(), Grudge.all().size()], about = "They remember you. Some of them may even come round.", act = foes})
 	var medals := []
 	for i in [3, 2, 1]:
 		var n := Records.medals(i)
 		if n > 0:
 			medals.append("%d %s" % [n, Records.MEDALS[i].to_lower()])
 	main.list("The simulator", ("Medals: " + ", ".join(medals)) if not medals.is_empty() else "Nothing here is real, except the records.", rows, main.title, at)
+
+## Everybody with a score to settle, and how it stands.
+func foes(at := "") -> void:
+	var rows := []
+	for w: Dictionary in Grudge.known():
+		var line: String = w.says["friend" if Grudge.at_peace(w.name) else {"won": "won", "lost": "lost", "fled": "fled"}.get(Grudge.past(w.name).last, "meet")][0]
+		rows.append({id = w.name, name = w.name, value = "On your side" if Grudge.at_peace(w.name) else "●".repeat(int(Grudge.past(w.name).beat)) + "○".repeat(Grudge.PEACE - int(Grudge.past(w.name).beat)), about = "%s. %s" % [w.about, Grudge.story(w.name)], act = func() -> void: Sound.speak(w.name, line)})
+	main.list("Old enemies", "Beat somebody three times, and they may see things differently. Choose one to hear from them.", rows, func() -> void:
+		Sound.hush()
+		open("foes"), at)
 
 func _best(id: String) -> String:
 	match id:
@@ -155,7 +171,7 @@ func setup(id: String, at := "go") -> void:
 		turn.call("foes", "Against", foes, foes.map(func(f: String) -> String: return Modes.FOES[f]), "Who comes")
 		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
 	if id in ["skirmish", "siege", "guns", "hunt", "line", "pods"]:
-		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], ["Ines and Tobin", "Ines", "Nobody"] if id == "skirmish" else ["Ines and Tobin", "Nobody"], "Who flies with you")
+		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], [" and ".join(pair()), pair()[0], "Nobody"] if id == "skirmish" else [" and ".join(pair()), "Nobody"], "Who flies with you")
 	if id == "wander" and Wander.count() > 0:
 		rows.append({id = "cards", name = "Read the postcards", value = "%d of %d" % [Wander.count(), Wander.total()], about = "Everything you have found so far", act = postcards})
 	if id in ["siege", "guns"]:
@@ -183,7 +199,7 @@ func _go(id: String) -> void:
 		Records.save()
 		war_map()
 		return
-	var m := {id = id, ship = pick(id, "ship", "lark") if id != "guns" else "lark", place = pick(id, "place", "home"), crew = ["Ines", "Tobin"].slice(0, int(pick(id, "wing", 2)))}
+	var m := {id = id, ship = pick(id, "ship", "lark") if id != "guns" else "lark", place = pick(id, "place", "home"), crew = pair().slice(0, int(pick(id, "wing", 2)))}
 	if id in ["race", "wander"]:
 		m.crew = []
 	elif id == "daily":
@@ -253,7 +269,7 @@ func fork() -> void:
 	for i in ways.size():
 		var w: Dictionary = ways[i]
 		rows.append({id = str(i), name = Modes.LEG_KINDS[w.leg], value = World.PLACES[w.place].name, about = "The last one. Get past it and you are home" if ways.size() == 1 else "The carrier is with you" if w.carrier else "Just you and your wing", act = func() -> void:
-			fly({id = "run", leg = w.leg, place = w.place, carrier = w.carrier, seed = w.seed, depth = 1 + int(r.leg), ship = r.ship, crew = ["Ines", "Tobin"]})})
+			fly({id = "run", leg = w.leg, place = w.place, carrier = w.carrier, seed = w.seed, depth = 1 + int(r.leg), ship = r.ship, crew = pair()})})
 	var had := []
 	for b: String in Modes.BOONS:
 		var n: int = r.boons.count(b)
@@ -546,6 +562,8 @@ func over(won: bool, why: String) -> void:
 		lines.append(["Stopped by your gunner", str(s.gunner)])
 	if medal > 0:
 		lines.push_front(["Medal", Records.MEDALS[medal] + ("" if medal <= was or was == 0 else ", up from " + Records.MEDALS[was].to_lower())])
+	if s.has("grudge"):
+		lines.append([s.grudge[0], {"beaten": "Beaten, for now", "peace": "On your side from now on", "fled": "Got away, and will be back", "won": "Beat you, and will never let you forget it", "friend": "Came to help"}[s.grudge[1]]])
 	if ship != "":
 		lines.append(["New ship", "The %s is yours to fly" % Campaign.SHIPS[ship].name])
 	Records.save()

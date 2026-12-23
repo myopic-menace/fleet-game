@@ -59,6 +59,8 @@ var _plumes: Array[MeshInstance3D] = []
 var _shell: MeshInstance3D
 var _flash := 0.0
 var guarded := false # a warden is near
+var marked_until := -1.0 # takes more harm until then
+var jammed_until := -1.0 # its guns are dead until then
 var charge := 0.0 # a lancer about to fire, 0 to 1
 var _line: MeshInstance3D
 var _smoke: GPUParticles3D
@@ -263,7 +265,7 @@ func _show_line() -> void:
 	_line.global_transform = Transform3D(Basis(x * thick, dir * long, x.cross(dir) * thick), from + dir * long * 0.5)
 
 func take_hit(damage: float, at: Vector3, from: Target) -> void:
-	super(damage * (0.25 if guarded else 1.0), at, from)
+	super(damage * (0.25 if guarded else 1.0) * (1.5 if marked_until > battle.clock else 1.0), at, from)
 
 func _shield_flash(at: Vector3) -> void:
 	_flash = 1.0
