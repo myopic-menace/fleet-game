@@ -1,0 +1,322 @@
+class_name Simulator
+extends Node
+## The menus around the simulator's modes: choosing, setting up, picking upgrades, results and records.
+
+var main: Node
+var _last := {} # the mode in the air or just flown
+
+func pages_paint() -> String:
+	return main.campaign.state.paint if main.campaign else "white"
+
+func pick(id: String, key: String, other: Variant) -> Variant:
+	return Records.data.picks.get(id, {}).get(key, other)
+
+func put(id: String, key: String, value: Variant) -> void:
+	if not Records.data.picks.has(id):
+		Records.data.picks[id] = {}
+	Records.data.picks[id][key] = value
+	Records.save()
+
+static func clock(s: float) -> String:
+	return "%d:%04.1f" % [int(s) / 60, fmod(s, 60.0)] if s >= 60.0 else "%.1f s" % s
+
+func open(at := "siege") -> void:
+	main.battle_off()
+	main.show_title_view()
+	var rows := []
+	for id: String in Modes.KINDS:
+		var k: Dictionary = Modes.KINDS[id]
+		rows.append({id = id, name = k.name, value = _best(id), about = k.what, act = setup.bind(id)})
+	var medals := []
+	for i in [3, 2, 1]:
+		var n := Records.medals(i)
+		if n > 0:
+			medals.append("%d %s" % [n, Records.MEDALS[i].to_lower()])
+	main.list("The simulator", ("Medals: " + ", ".join(medals)) if not medals.is_empty() else "Nothing here is real, except the records.", rows, main.title, at)
+
+func _best(id: String) -> String:
+	match id:
+		"siege":
+			var w := int(Records.best("siege:wave"))
+			return "Best: wave %d" % w if w > 0 else ""
+		"run":
+			if not Records.data.run.is_empty():
+				return "Under way"
+			var n := int(Records.best("run:legs"))
+			return "Best: %d of %d" % [n, Modes.LEGS] if n > 0 else ""
+		"race":
+			var n := Modes.COURSES.keys().filter(func(c: String) -> bool: return Records.medal("race:" + c) > 0).size()
+			return "%d of 6 medals" % n if n > 0 else ""
+		"daily":
+			var p := int(Records.data.days.get(Modes.today(), 0))
+			return "Today: %d" % p if p > 0 else "New today"
+		"hunt":
+			var t := Records.best("hunt")
+			return "Best: " + clock(t) if t > 0.0 else ""
+	return ""
+
+## A page of choices for one mode. Left and right change a row.
+func setup(id: String, at := "go") -> void:
+	var k: Dictionary = Modes.KINDS[id]
+	var rows := []
+	var again := func(row: String) -> void: setup(id, row)
+	var turn := func(key: String, words: String, options: Array, names: Array, about: Variant) -> void:
+		var now: Variant = pick(id, key, options[0])
+		var i := maxi(options.find(now), 0)
+		var step := func(by: int) -> void:
+			put(id, key, options[wrapi(i + by, 0, options.size())])
+			again.call(key)
+		rows.append({id = key, name = words, value = ("‹ %s ›" if options.size() > 1 else "%s") % names[i], about = about if about is String else about[i], act = step.bind(1), turn = step})
+	var ships := Modes.ships(main.campaign)
+	var ship_names := ships.map(func(s: String) -> String: return Campaign.SHIPS[s].name)
+	var ship_notes := ships.map(func(s: String) -> String: return Campaign.SHIPS[s].what)
+	var locked := Modes.SHIP_KEYS.keys().filter(func(s: String) -> bool: return not s in ships)
+	if not locked.is_empty():
+		ship_notes = ship_notes.map(func(s: String) -> String: return s + ". For another ship: " + Modes.SHIP_KEYS[locked[0]].to_lower())
+	var places: Array = World.PLACES.keys()
+	var place: String = pick(id, "place", "home")
+	var sub: String = k.what
+	var go := {id = "go", name = "Launch", value = "", about = "", act = func() -> void: _go(id)}
+	if id == "run" and not Records.data.run.is_empty():
+		var r: Dictionary = Records.data.run
+		sub = "You are %d of %d flights along, in the %s, with %d%% hull." % [r.leg, Modes.LEGS, Campaign.SHIPS[r.ship].name, roundi(float(r.hull) * 100.0)]
+		rows = [{id = "go", name = "Go on", value = "", about = "", act = fork}, {id = "drop", name = "Start a new one", value = "", about = "Gives up the one under way", act = func() -> void:
+			Records.data.run = {}
+			Records.save()
+			setup(id)}]
+		main.list(k.name, sub, rows, open.bind(id), at)
+		return
+	rows.append(go)
+	if id == "daily":
+		var d := Modes.daily(Modes.today())
+		main.world.go(d.place)
+		sub = "%s. %s: %s." % [World.PLACES[d.place].name, Modes.TWISTS[d.twist].name, Modes.TWISTS[d.twist].what.to_lower()]
+		go.about = ", then ".join(d.legs.map(func(l: String) -> String: return Modes.LEG_KINDS[l].to_lower())).capitalize().replace(", Then ", ", then ")
+		var p := int(Records.data.days.get(d.date, 0))
+		go.value = "Best %d" % p if p > 0 else ""
+		rows.append({id = "ship", name = "Ship", value = Campaign.SHIPS[d.ship].name, about = "Today everybody flies this one", act = func() -> void: pass})
+	else:
+		turn.call("ship", "Ship", ships, ship_names, ship_notes)
+	if id == "race":
+		var notes := []
+		main.world.go(place)
+		var pars := Modes.pars(Modes.course(place, main.world))
+		for p: String in places:
+			var b := Records.best("race:" + p)
+			notes.append("Gold %s, silver %s, bronze %s.%s" % [clock(pars[2]), clock(pars[1]), clock(pars[0]), " Your best: %s%s" % [clock(b), (", " + Records.MEDALS[Records.medal("race:" + p)].to_lower()) if Records.medal("race:" + p) > 0 else ""] if b > 0.0 else ""])
+		turn.call("place", "Course", places, places.map(func(p: String) -> String: return Modes.COURSES[p]), notes)
+		go.about = notes[places.find(place)]
+	elif k.place:
+		main.world.go(place)
+		turn.call("place", "Place", places, places.map(func(p: String) -> String: return World.PLACES[p].name), "Where to fly")
+	if id == "skirmish":
+		turn.call("foes", "Against", Modes.FOES.keys(), Modes.FOES.values(), "Who comes")
+		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
+	if id in ["skirmish", "siege", "hunt"]:
+		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], ["Ines and Tobin", "Ines", "Nobody"] if id == "skirmish" else ["Ines and Tobin", "Nobody"], "Who flies with you")
+	if id == "siege":
+		go.about = "Bronze for wave %d, silver for %d, gold for %d" % Modes.SIEGE_PAR
+	elif id == "hunt":
+		go.about = "Bronze under %s, silver under %s, gold under %s" % Modes.HUNT_PAR.map(func(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60])
+	main.list(k.name, sub, rows, open.bind(id), at)
+
+func _go(id: String) -> void:
+	if id == "run":
+		Records.data.run = {seed = randi() % 1000000, leg = 0, boons = [], hull = 1.0, carrier = 100.0, points = 0, ship = pick(id, "ship", "lark"), time = 0.0}
+		Records.save()
+		fork()
+		return
+	var m := {id = id, ship = pick(id, "ship", "lark"), place = pick(id, "place", "home"), crew = ["Ines", "Tobin"].slice(0, int(pick(id, "wing", 2)))}
+	if id == "race":
+		m.crew = []
+	elif id == "daily":
+		m.merge(Modes.daily(Modes.today()), true)
+		if m.twist == "alone":
+			m.crew = []
+	elif id == "skirmish":
+		m.foes = pick(id, "foes", "mixed")
+		m.size = pick(id, "size", "few")
+	if not m.ship in Campaign.SHIPS:
+		m.ship = "lark"
+	fly(m)
+
+func fly(m: Dictionary) -> void:
+	if not m.has("seed") or m.id in ["siege", "skirmish"]:
+		m.seed = randi()
+	_last = m
+	main.fly_mode(m)
+
+## Flown once more, with everything drawn again.
+func again() -> void:
+	fly(_last)
+
+# ------------------------------------------------------------------ the run
+
+func fork() -> void:
+	main.battle_off()
+	main.show_title_view()
+	var r: Dictionary = Records.data.run
+	var ways := Modes.fork(r)
+	main.world.go(ways[0].place)
+	var rows := []
+	for i in ways.size():
+		var w: Dictionary = ways[i]
+		rows.append({id = str(i), name = Modes.LEG_KINDS[w.leg], value = World.PLACES[w.place].name, about = "The last one. Get past it and you are home" if ways.size() == 1 else "The carrier is with you" if w.carrier else "Just you and your wing", act = func() -> void:
+			fly({id = "run", leg = w.leg, place = w.place, carrier = w.carrier, seed = w.seed, depth = 1 + int(r.leg), ship = r.ship, crew = ["Ines", "Tobin"]})})
+	var had := []
+	for b: String in Modes.BOONS:
+		var n: int = r.boons.count(b)
+		if n > 0:
+			had.append(Modes.BOONS[b].name + (" x%d" % n if n > 1 else ""))
+	var lines := [["Hull", "%d%%" % roundi(float(r.hull) * 100.0)], ["Upgrades", ", ".join(had) if not had.is_empty() else "None yet"]]
+	main.list("Flight %d of %d" % [int(r.leg) + 1, Modes.LEGS], "Which way?" if ways.size() > 1 else "Only one way left.", rows, open.bind("run"), "0", lines)
+
+## Puts the run's state on the ship when a flight starts.
+func dress(b: Battle) -> void:
+	if b.mode.id != "run":
+		return
+	var r: Dictionary = Records.data.run
+	b.boons = r.boons.duplicate()
+	b.points = int(r.points)
+	b.carrier_hull = float(r.carrier)
+
+func undress(b: Battle) -> void:
+	if b.mode.id == "run":
+		b.player.hull = b.player.hull_max * float(Records.data.run.hull)
+
+# ------------------------------------------------------------------ choosing an upgrade
+
+func offer(options: Array, taken: Callable, head := "Pick an upgrade") -> void:
+	var rows := []
+	for id: String in options:
+		rows.append({id = id, name = Modes.BOONS[id].name, value = "", about = Modes.BOONS[id].what, act = taken.bind(id)})
+	main.list(head, "It adds to what you have.", rows, Callable(), options[0], [], true)
+
+# ------------------------------------------------------------------ how it went
+
+func over(won: bool, why: String) -> void:
+	var b: Battle = main.battle
+	var m := b.mode
+	var s := b.stats
+	Records.data.played = int(Records.data.played) + 1
+	var head := why
+	var lines := []
+	var fresh := false
+	var medal := 0
+	var was := 0
+	var key := ""
+	var ship := ""
+	match m.id:
+		"siege":
+			var held := int(s.get("wave", 1)) - 1
+			var reached := int(s.get("wave", 1))
+			key = "siege"
+			medal = Modes.medal(reached, Modes.SIEGE_PAR, false)
+			fresh = Records.beat("siege:points", b.points)
+			fresh = Records.beat("siege:wave", reached) or fresh
+			lines = [["Waves held", str(held)], ["Points", str(b.points)], ["Best points", str(int(Records.best("siege:points")))]]
+			if reached >= 8 and Records.open_ship("anvil"):
+				ship = "anvil"
+		"race":
+			if won:
+				var pts: Array = b.sortie.plan.steps[0].course
+				var pars := Modes.pars(pts)
+				key = "race:" + m.place
+				medal = Modes.medal(s.course, pars, true)
+				head = "%.2f seconds" % s.course
+				fresh = Records.beat(key, s.course, true)
+				if fresh:
+					Records.data.splits[m.place] = s.splits
+					Records.keep_ghost(m.place, s.path)
+				lines = [["Best", "%.2f" % Records.best(key)]]
+				if medal < 3:
+					lines.append([Records.MEDALS[medal + 1] + " needs", "%.1f" % pars[medal]])
+				if medal > 0 and Records.open_ship("swift"):
+					ship = "swift"
+		"hunt":
+			if won:
+				key = "hunt"
+				medal = Modes.medal(s.time, Modes.HUNT_PAR, true)
+				head = "Down in " + clock(s.time)
+				fresh = Records.beat(key, s.time, true)
+				lines = [["Best", clock(Records.best(key))]]
+				if medal < 3:
+					lines.append([Records.MEDALS[medal + 1] + " needs", clock(Modes.HUNT_PAR[medal])])
+		"daily":
+			if won:
+				b.points += maxi(int(600.0 - s.time) * 5, 0) + int(b.carrier_hull) * 5
+				head = "Patrol flown"
+				if Records.open_ship("hush"):
+					ship = "hush"
+			lines = [["Points", str(b.points)]]
+			if b.points > int(Records.data.days.get(m.date, 0)):
+				Records.data.days[m.date] = b.points
+				fresh = true
+			lines.append(["Best today", str(int(Records.data.days[m.date]))])
+			lines.append(["Days flown", str(Records.data.days.size())])
+		"run":
+			_run_over(won, why)
+			return
+		"skirmish":
+			head = "You won" if won else why
+			lines = [["Points", str(b.points)], ["Time", clock(s.time)]]
+	if key != "":
+		was = Records.medal(key)
+		Records.award(key, medal)
+	if m.id != "race":
+		lines.append(["Ships stopped", str(s.kills)])
+		lines.append(["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))])
+	if medal > 0:
+		lines.push_front(["Medal", Records.MEDALS[medal] + ("" if medal <= was or was == 0 else ", up from " + Records.MEDALS[was].to_lower())])
+	if ship != "":
+		lines.append(["New ship", "The %s is yours to fly" % Campaign.SHIPS[ship].name])
+	Records.save()
+	if fresh:
+		Sound.play("beacon", -3.0, 1.3)
+	main.result(head, "A new record." if fresh else Modes.KINDS[m.id].name, [["Fly again", again], ["Change something", setup.bind(m.id)], ["The simulator", open.bind(m.id)]], lines)
+
+func _run_over(won: bool, why: String) -> void:
+	var b: Battle = main.battle
+	var r: Dictionary = Records.data.run
+	r.points = b.points
+	r.time = float(r.time) + b.stats.time
+	if not won:
+		var fresh := Records.beat("run:legs", int(r.leg))
+		Records.award("run", Modes.medal(int(r.leg), [4, 6, 8], false))
+		fresh = Records.beat("run:points", int(r.points)) or fresh
+		var lines := [["Flights done", "%d of %d" % [r.leg, Modes.LEGS]], ["Points", str(int(r.points))], ["Best", "%d of %d" % [Records.best("run:legs"), Modes.LEGS]]]
+		Records.data.run = {}
+		Records.save()
+		main.result(why, "A new record." if fresh else "So close to home. Or not that close.", [["Set out again", _go.bind("run")], ["Change something", setup.bind("run")], ["The simulator", open.bind("run")]], lines)
+		return
+	r.leg = int(r.leg) + 1
+	r.hull = clampf(b.player.hull / b.player.hull_max, 0.05, 1.0)
+	r.carrier = b.carrier_hull
+	r.boons = b.boons.duplicate()
+	# a second chance that was used is gone
+	while r.boons.count("spare") > b.player.spare:
+		r.boons.erase("spare")
+	if int(r.leg) >= Modes.LEGS:
+		Records.beat("run:legs", Modes.LEGS)
+		Records.beat("run:points", int(r.points))
+		Records.beat("run:time", float(r.time), true)
+		Records.award("run", 3)
+		var lines := [["Medal", "Gold"], ["Points", str(int(r.points))], ["Time in the air", clock(r.time)], ["Best time", clock(Records.best("run:time"))], ["Upgrades", str(r.boons.size())]]
+		Records.data.run = {}
+		Records.save()
+		main.result("Home", "Eight flights, one ship. Nobody can take that one away.", [["Set out again", _go.bind("run")], ["The simulator", open.bind("run")]], lines)
+		return
+	Records.save()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([int(r.seed), int(r.leg), "boon"])
+	var next := func(id: String) -> void:
+		r.boons.append(id)
+		if id == "patch":
+			r.hull = 1.0
+			r.carrier = minf(float(r.carrier) + 50.0, 100.0)
+		elif id == "hull":
+			r.hull = minf(float(r.hull) + 0.4, 1.0)
+		Records.save()
+		Sound.play("beacon", -4.0, 1.25)
+		fork()
+	offer(Modes.offers(rng, r.boons, false, false), next, "Flight %d done" % r.leg)

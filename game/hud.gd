@@ -16,6 +16,7 @@ var hint_left := 0.0
 var _hints_shown := {}
 var _t := 0.0
 var _goal := ""
+var _shown_points := 0.0
 var _goal_fresh := 0.0
 
 func _ready() -> void:
@@ -202,7 +203,7 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 			draw_polyline(PackedVector2Array([k + Vector2(-sx * r * 0.45, 0), k, k + Vector2(0, -sy * r * 0.45)]), Color(c, a), w, true)
 	if not main:
 		return
-	text(q + Vector2(r + 12, -r + 14), t.label, 18, c, HORIZONTAL_ALIGNMENT_LEFT, bold)
+	text(q + Vector2(r + 12, -r + 14), t.label + ("  guarded" if t is Ship and (t as Ship).guarded else ""), 18, c, HORIZONTAL_ALIGNMENT_LEFT, bold)
 	text(q + Vector2(r + 12, -r + 34), "%d m" % int(dist), 17, Color(INK, 0.85))
 	if t.shield_max > 0.0:
 		bar(q + Vector2(-26, r + 9), 52, 3, t.shield / t.shield_max, BLUE)
@@ -246,12 +247,23 @@ func _orders(s: Vector2) -> void:
 		text(Vector2(s.x * 0.5, y), battle.goal, 25, INK.lerp(GOLD, glow), HORIZONTAL_ALIGNMENT_CENTER, bold)
 		if battle.goal_note != "":
 			text(Vector2(s.x * 0.5, y + 28), battle.goal_note, 20, Color(GOLD, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
-	if battle.stage >= Battle.Stage.SCOUTS and battle.stage < Battle.Stage.HOME:
+	if battle.scored():
+		_points()
+	if battle.note_left > 0.0:
+		text(Vector2(s.x * 0.5, s.y * 0.36), battle.note, 30, Color(GOLD if battle.note_good else FOE, minf(battle.note_left * 2.0, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, bold)
+	if World.with_carrier and (battle.mode.is_empty() or battle.mode.id != "race") and battle.stage >= Battle.Stage.SCOUTS and battle.stage < Battle.Stage.HOME:
 		var c := FOE if battle.carrier_alarm > 0.0 and fmod(_t, 0.3) < 0.15 else (BLUE if battle.carrier_hull > 40.0 else FOE)
 		text(Vector2(s.x - 32, 42), "Carrier %d%%" % ceili(battle.carrier_hull), 19, INK, HORIZONTAL_ALIGNMENT_RIGHT)
 		bar(Vector2(s.x - 212, 52), 180, 6, battle.carrier_hull / 100.0, c)
 	if battle.gunship and is_instance_valid(battle.gunship) and battle.gunship.open and battle.gunship.dying < 0.0:
 		bar(Vector2(s.x * 0.5 - 170, 84), 340, 7, battle.gunship.hull / battle.gunship.hull_max, FOE)
+
+func _points() -> void:
+	_shown_points = move_toward(_shown_points, battle.points, maxf((battle.points - _shown_points) * 0.12, 4.0))
+	text(Vector2(32, 46), str(int(_shown_points)), 30, INK, HORIZONTAL_ALIGNMENT_LEFT, bold)
+	if battle.times() > 1:
+		text(Vector2(32, 74), "x%d" % battle.times(), 22, GOLD, HORIZONTAL_ALIGNMENT_LEFT, bold)
+		bar(Vector2(66, 65), 70, 4, battle.combo_left / 7.0, GOLD)
 
 func _radio(s: Vector2) -> void:
 	if battle.radio.is_empty():

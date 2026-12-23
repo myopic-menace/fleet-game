@@ -7,6 +7,8 @@ extends Node
 ##   rescue {pods, seconds, keep}               sneak {path, eyes, alarm}
 ##   hold {seconds, every, waves}               scan {points, lines}
 ##   giant                                      home
+##   gather [waves]: come one after another until all are down
+##   siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
 
@@ -60,6 +62,9 @@ func _step(s: Dictionary) -> void:
 	elif s.has("hold"): await _hold(s.hold)
 	elif s.has("scan"): await _scan(s.scan)
 	elif s.has("giant"): await battle._the_gunship()
+	elif s.has("gather"): await _gather(s.gather)
+	elif s.has("siege"): await _siege(s.siege)
+	elif s.has("course"): await _course(s.course)
 	elif s.has("home"):
 		battle.stage = Battle.Stage.HOME
 		await battle._home()
@@ -73,6 +78,9 @@ func _step(s: Dictionary) -> void:
 
 static func v(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
+
+static func list(p: Vector3) -> Array:
+	return [snappedf(p.x, 0.1), snappedf(p.y, 0.1), snappedf(p.z, 0.1)]
 
 func _wave(w: Dictionary) -> void:
 	battle._arrive(w.get("kind", "raider"), int(w.get("count", 2)), v(w.at), w.get("sharp", 0.4))
@@ -258,6 +266,118 @@ func _hold(h: Dictionary) -> void:
 		battle.goal_note = clock_text(left)
 	if not battle.over:
 		await battle._clear_foes()
+
+## Groups arrive one after another, faster when few are left, until everyone is down.
+func _gather(waves: Array) -> void:
+	var coming := waves.duplicate()
+	var next := 0.0
+	while not battle.over:
+		var here := battle.fighters().size()
+		if not coming.is_empty() and here < 12 and (next <= 0.0 or here < 2):
+			_wave(coming.pop_front())
+			next = 7.0
+		next -= await _tick()
+		here = battle.theirs().size()
+		var later := 0
+		for w: Dictionary in coming:
+			later += int(w.count)
+		battle.goal_note = "%d left" % (here + later)
+		if here == 0 and coming.is_empty():
+			return
+
+## Waves without end. Every other wave you choose an upgrade; every eighth brings a gunship.
+func _siege(s: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = s.seed
+	var n := 1
+	while not battle.over:
+		battle.stats.wave = n
+		battle.goal = "Wave %d" % n
+		battle.goal_note = ""
+		Sound.music("battle")
+		Sound.play("beacon", -4.0, 0.8)
+		if n % 8 == 0:
+			battle.tell("Tobin", "Big one. Big, big one.")
+			await battle._the_gunship()
+		elif n % 8 == 1 and n > 1:
+			battle.tell("Captain Adeyemi", "Still here. Still flying. Here comes the next lot.")
+		if battle.over:
+			return
+		battle.goal = "Wave %d" % n
+		var sharp := clampf(0.22 + n * 0.035, 0.0, 0.95)
+		await _gather(Modes.groups(rng, n, 2.2 + n * 1.35, true, sharp, battle.twist))
+		if battle.over:
+			return
+		battle.points += 100 * n
+		battle.goal = "Wave %d held" % n
+		battle.goal_note = "+%d" % (100 * n)
+		Sound.music("calm")
+		battle.player.darts = mini(battle.player.darts + 3, battle.player.darts_max)
+		battle.player.hull = minf(battle.player.hull + 12.0, battle.player.hull_max)
+		await battle.wait(2.2)
+		if n % 2 == 0 and not battle.over:
+			await battle.offer(Modes.offers(rng, battle.boons, true, battle.wings.is_empty()))
+			await battle.wait(1.2)
+		n += 1
+
+## A race over a fixed course. The clock starts at the first ring; the best run flies along as a ghost.
+func _course(points: Array) -> void:
+	var id: String = battle.mode.place
+	var best: Array = Records.data.splits.get(id, [])
+	var ghost := Ghost.new()
+	ghost.path = Records.ghost(id)
+	battle.add_child(ghost)
+	_things.append(ghost)
+	var kept := PackedFloat32Array()
+	var laps := []
+	var t := 0.0
+	var going := false
+	var beat := 0.0
+	battle.goal = "Fly through the first ring to start"
+	for i in points.size():
+		var p := v(points[i])
+		var before := v(points[i - 1]) if i > 0 else p * 2.0 - v(points[1])
+		var after := v(points[i + 1]) if i + 1 < points.size() else p + (p - before)
+		battle._set_beacon(p, p + (p - before).normalized() + (after - p).normalized())
+		battle._next_beacon(after if i + 1 < points.size() else null, p)
+		var was := battle.player.position
+		while not battle.over:
+			var dt: float = await _tick()
+			var now := battle.player.position
+			if going:
+				t += dt
+				beat -= dt
+				if beat <= 0.0:
+					beat += 0.1
+					var q := battle.player.basis.get_rotation_quaternion()
+					kept.append_array(PackedFloat32Array([now.x, now.y, now.z, q.x, q.y, q.z, q.w]))
+				ghost.show_at(t)
+				battle.goal_note = "%.1f    %d of %d" % [t, i + 1, points.size()]
+			# passing close counts even at speeds that jump over the ring in one step
+			if Geometry3D.get_closest_point_to_segment(p, was, now).distance_to(p) < (60.0 if battle.robot else 31.0):
+				break
+			was = now
+		if battle.over:
+			return
+		if i == 0:
+			going = true
+			battle.goal = "Fly the course"
+			Sound.music("battle")
+		laps.append(snappedf(t, 0.01))
+		battle.player.energy = minf(battle.player.energy + 0.3, 1.0) # every ring gives some boost back
+		if i > 0 and i < best.size():
+			var off := t - float(best[i])
+			battle.flash_note("%s%.2f" % ["+" if off >= 0.0 else "-", absf(off)], off < 0.0)
+			Sound.play("beacon", -6.0, 1.15 if off < 0.0 else 0.9)
+		else:
+			Sound.play("beacon", -6.0)
+	battle.stats.course = snappedf(t, 0.01)
+	battle.stats.splits = laps
+	battle.stats.path = kept
+	battle._next_beacon(null, Vector3.ZERO)
+	battle.goal = "Finished"
+	battle.goal_note = "%.2f" % t
+	await battle.wait(1.6)
 
 ## Things worth a closer look: fly near each and keep it ahead of you for a moment.
 func _scan(s: Dictionary) -> void:

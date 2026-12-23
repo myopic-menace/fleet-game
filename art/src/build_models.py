@@ -237,6 +237,38 @@ def hush():
         p.cyl(D,(s*.5,-.15,-.03),.018,.022,.6,'Y',12); p.box(B,(s*.17,1.19,0),(.18,.02,.03)); p.box(G,(s*.17,1.18,.03),(.22,.02,.012)); p.box(G,(s*.17,1.18,-.03),(.22,.02,.012))
         for k in range(5): p.box(X,(s*(.08+.03*(k%2)),.2+k*.15,.155),(.03,.08,.02))
     finish(p,4,'hush',.004,50)
+def wasp():
+    """a small drone that comes in swarms: an eye between two claws"""
+    p=Part('w'); H,D,G,B=M('raider'),M(dark),M('copper'),M(red)
+    p.loft(H,[(-.8,0,0,.05,.05),(-.6,0,0,.2,.18),(0,0,0,.27,.22),(.5,0,0,.14,.12)],14); p.sph(B,(0,-.74,0),.11,seg=16); p.torus(G,(0,-.6,0),.2,.025,seg=32,ms=8)
+    for s in(1,-1):
+        p.arc(H,(0,.05,0),.62,.05,1,-38 if s>0 else 142,38 if s>0 else 218,w=2.6,seg=24); p.box(H,(s*.4,.05,0),(.35,.16,.05)); p.box(B,(s*.4,-.04,0),(.25,.012,.02))
+        p.loft(D,[(-.75,s*.62,0,.01,.01),(-.3,s*.62,0,.035,.05),(.3,s*.62,0,.03,.04)],10)
+    p.cyl(D,(0,.52,0),.11,.13,.1,'Y',16); p.cyl(B,(0,.56,0),.09,.09,.02,'Y',16)
+    finish(p,4,'wasp',.004)
+def lancer():
+    """a long rifle with a ship around it"""
+    p=Part('q'); H,D,G,B,X=M('raider'),M(dark),M('copper'),M(red),M(greeb); R=random.Random(8)
+    p.loft(H,[(-.9,0,0,.06,.05),(-.4,0,.02,.2,.16),(.6,0,.04,.27,.2),(1.4,0,.02,.18,.13)],14,2.3)
+    p.cyl(D,(0,-1.7,-.06),.045,.06,2.6,'Y',16); p.cyl(G,(0,-2.9,-.06),.075,.075,.25,'Y',16)
+    for y in(-2.4,-1.9,-1.4): p.torus(B,(0,y,-.06),.095,.014,seg=24,ms=6)
+    p.loft(M('canopy'),[(-.55,0,.12,.03,.02),(-.2,0,.2,.1,.06),(.2,0,.23,.09,.05),(.4,0,.22,.02,.02)],14)
+    for a0,a1 in((25,155),(205,335)): p.arc(H,(0,.75,0),.8,.05,.8,a0,a1,w=3); p.arc(B,(0,.75,0),.745,.009,.8,a0+8,a1-8,w=5)
+    for s in(1,-1):
+        p.poly(H,[(s*.2,.2,0),(s*1.05,1.0,-.1),(s*1.05,1.35,-.1),(s*.2,1.2,0)],.05); p.cyl(D,(s*.13,1.48,0),.08,.1,.18,'Y',18); p.cyl(B,(s*.13,1.56,0),.07,.07,.02,'Y',18)
+        for k in range(7): p.box(X,(s*R.uniform(.03,.17),R.uniform(.4,1.2),.23),(.05,R.uniform(.05,.14),.05))
+    finish(p,4.6,'lancer',.005)
+def warden():
+    """a slow shield ship: a glowing core inside a cage"""
+    p=Part('u'); H,D,G,B,X=M('raider'),M(dark),M('copper'),M(red),M(greeb); R=random.Random(15)
+    p.sph(M('glow_shield'),(0,0,0),.42,seg=28); p.loft(H,[(-1.6,0,0,.06,.05),(-1.1,0,0,.36,.26),(-.55,0,0,.5,.4)],16,2.4); p.loft(H,[(.55,0,0,.5,.4),(1.2,0,0,.46,.36),(1.7,0,0,.28,.22)],16,2.4)
+    for k in range(6):
+        a=math.pi/3*k; p.sweep(H,[(.45*math.cos(a),-.6,.38*math.sin(a)),(.72*math.cos(a),0,.6*math.sin(a)),(.45*math.cos(a),.6,.38*math.sin(a))],.12,.08,up=(math.cos(a),0,math.sin(a)))
+    p.torus(G,(0,0,0),.78,.03,.84,ms=8,seg=64); p.torus(H,(0,0,0),1.45,.09,.85,w=1.8,ms=16,seg=80); p.torus(B,(0,0,0),1.34,.015,.85,w=4,ms=8,seg=80)
+    for a in(0,60,120,180,240,300):
+        a=math.radians(a); p.box(H,(1.08*math.cos(a),0,1.08*.85*math.sin(a)),(.62,.16,.07),rot=(0,-a,0))
+    for s in(1,-1): p.cyl(D,(s*.17,1.74,0),.13,.16,.2,'Y',20); p.cyl(B,(s*.17,1.83,0),.12,.12,.02,'Y',20); p.box(X,(s*.3,1.0,.33),(.14,.4,.1)); p.box(B,(s*.25,-1.25,.1),(.02,.25,.02))
+    finish(p,6,'warden',.006)
 def hauler():
     """a cab, a long spine with boxes of cargo, a ring and three engines"""
     p=Part('l'); H,D,G,B,X,A,W_=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm),M(win); R=random.Random(33)
@@ -266,6 +298,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,swift=swift,anvil=anvil,hush=hush,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,swift=swift,anvil=anvil,hush=hush,wasp=wasp,lancer=lancer,warden=warden,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

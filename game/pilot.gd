@@ -56,10 +56,19 @@ func think(dt: float) -> void:
 			var gap := ship.position.distance_to(spot)
 			ship.throttle = clampf(gap / 150.0, 0.25, 1.0)
 			ship.want_boost = gap > 500.0
+			if ship == battle.player and battle.mode.get("id", "") == "race":
+				ship.throttle = 1.0
+				ship.want_boost = ship.ahead().angle_to(spot - ship.position) < 0.2 and gap > 230.0
 			steer(spot, 0.8)
 		else:
 			ship.throttle = 0.5
 			steer(ship.position + ship.ahead() * 300.0, 0.5)
+		return
+	if ship.kind.has("lance"):
+		_lance(dt)
+		return
+	if ship.kind.has("guard"):
+		_guard()
 		return
 	var to := target.global_position - ship.position
 	var dist := to.length()
@@ -78,6 +87,51 @@ func think(dt: float) -> void:
 		break_off(target.global_position)
 	elif ship != battle.player and battle.clock - ship.last_hit < 0.2 and randf() < 0.025 + skill * 0.03:
 		break_off(ship.position + ship.ahead() * 200.0)
+
+## Finds a clear line from far away, holds it for a moment, and fires one heavy shot.
+func _lance(dt: float) -> void:
+	var to := target.global_position - ship.position
+	var dist := to.length()
+	var spot := lead_point(target, ship, 0.9)
+	if dist < 330.0:
+		ship.charge = 0.0
+		break_off(target.global_position)
+		return
+	ship.throttle = 0.9 if dist > 950.0 else 0.25
+	ship.want_boost = dist > 1300.0
+	steer(spot, 1.0)
+	var lined := ship.ahead().angle_to(spot - ship.position) < 0.12 and dist < 1150.0
+	if ship.charge > 0.0:
+		ship.charge += dt / (1.7 - skill * 0.6)
+		if ship.charge < 0.82: # then the line stands still, which is the moment to dodge
+			ship.aim_at = spot + _wander * 0.5
+		if ship.charge >= 1.0:
+			ship.charge = 0.0
+			_timer = randf_range(2.6, 4.2) / battle.level.foe_rate
+			var from := ship.global_transform * (ship.kind.guns[0] as Vector3)
+			battle.bolts.shoot(ship, from, (ship.aim_at - from).normalized(), ship.kind.lance * ship.damage_scale, 2.6)
+			Sound.at("boom", from, -6.0, 1.9)
+		elif not lined and ship.charge < 0.5:
+			ship.charge = 0.0
+	elif lined and _timer <= 0.0:
+		ship.charge = 0.01
+		ship.aim_at = spot
+		if target == battle.player:
+			Sound.play("warn", -9.0, 1.5)
+
+## Stays in the middle of its own side.
+func _guard() -> void:
+	var mid := Vector3.ZERO
+	var n := 0
+	for t in battle.fighters():
+		if t != ship and not (t as Ship).kind.has("guard"):
+			mid += t.position
+			n += 1
+	var goal := mid / n if n > 0 else ship.position + (ship.position - target.global_position).normalized() * 400.0
+	var gap := ship.position.distance_to(goal)
+	ship.throttle = clampf(gap / 160.0, 0.35, 1.0)
+	ship.want_boost = gap > 700.0
+	steer(goal if gap > 60.0 else ship.position + ship.ahead() * 200.0, 0.9)
 
 func break_off(from: Vector3) -> void:
 	mode = BREAK

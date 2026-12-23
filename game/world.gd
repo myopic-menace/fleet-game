@@ -16,7 +16,6 @@ var _rubble: MultiMesh
 
 func _ready() -> void:
 	_sky()
-	_planet()
 	carrier = preload("res://models/carrier.glb").instantiate()
 	ShipMaterials.dress(carrier, 210.0, 34.0, 1.5)
 	add_child(carrier)
@@ -30,13 +29,14 @@ func _ready() -> void:
 			(shape.shape as ConcavePolygonShape3D).backface_collision = true
 			body.add_child(shape)
 			m.add_child(body)
-	_rocks()
+	_settle()
 	Settings.changed.connect(_quality)
 	_quality()
 
 func _sky() -> void:
 	var sky := Sky.new()
 	var m := ShaderMaterial.new()
+	_sky_mat = m
 	m.shader = SKY
 	m.set_shader_parameter("nebula", preload("res://textures/nebula.webp"))
 	m.set_shader_parameter("noise", ShipMaterials.NOISE)
@@ -84,48 +84,163 @@ func _sky() -> void:
 	add_child(rim)
 	rim.look_at_from_position(Vector3(-0.7, -0.1, -0.6), Vector3.ZERO)
 
-func _planet() -> void:
-	var at := Vector3(-9500, -6200, -13000)
+## Every place keeps the blue nebula and turns it, moves the sun, and brings its own planet and rocks.
+## drifts: middle and spread of each cloud of rock. carrier: whether the carrier is there.
+const PLACES := {
+	"home": {name = "The Blue Reach", sun = Vector3(0.62, 0.42, 0.52), turn = Vector2(0, 0), planet = Vector3(-9500, -6200, -13000), radius = 8200.0, spin = Vector3(0.3, 2.1, 0.25), look = "blue", seed = 77, rocks = 170,
+		drifts = [[Vector3(700, 60, -1100), Vector3(750, 300, 800)], [Vector3(-1000, -80, -700), Vector3(600, 350, 900)], [Vector3(300, 250, 1100), Vector3(1100, 350, 500)]]},
+	"reef": {name = "The Reef", sun = Vector3(-0.7, 0.18, -0.55), turn = Vector2(0.31, 0.2), planet = Vector3(16000, 2500, -9000), radius = 4200.0, spin = Vector3(0.1, 0.4, 0.5), look = "sand", seed = 12, rocks = 420, warm = 0.35,
+		drifts = [[Vector3(500, 40, -900), Vector3(900, 420, 900)], [Vector3(-900, 60, -400), Vector3(800, 420, 1000)], [Vector3(200, -60, 900), Vector3(1100, 420, 700)]]},
+	"ice": {name = "The Ice Shelf", sun = Vector3(0.35, 0.75, -0.3), turn = Vector2(0.55, -0.25), planet = Vector3(2000, -11800, -3000), radius = 10400.0, spin = Vector3(1.2, 0.3, 0.0), look = "ice", seed = 31, rocks = 90, tint = Color(0.62, 0.72, 0.8),
+		drifts = [[Vector3(1100, 260, -900), Vector3(700, 240, 700)], [Vector3(-1200, 300, 500), Vector3(700, 200, 800)]]},
+	"dusk": {name = "The Long Dusk", sun = Vector3(-0.3, 0.3, -0.9), turn = Vector2(0.78, 0.35), planet = Vector3(-3200, -5200, -14500), radius = 8800.0, spin = Vector3(0.7, 4.0, 0.2), look = "violet", seed = 5, rocks = 200, violet = 0.55, warm = 0.2,
+		drifts = [[Vector3(900, 150, -900), Vector3(700, 300, 700)], [Vector3(-800, -100, 700), Vector3(900, 300, 600)]]},
+	"quiet": {name = "The Quiet Place", sun = Vector3(0.8, -0.25, 0.3), turn = Vector2(0.17, 0.7), planet = Vector3(9000, 7600, 12500), radius = 6600.0, spin = Vector3(2.2, 1.0, 0.4), look = "slate", seed = 44, rocks = 120, dim = 0.55, wrecks = true,
+		drifts = [[Vector3(-800, 0, -700), Vector3(800, 300, 800)], [Vector3(500, 100, 1000), Vector3(900, 300, 600)]]},
+	"storm": {name = "The Storm Front", sun = Vector3(-0.55, 0.5, 0.6), turn = Vector2(0.42, 0.95), planet = Vector3(-15000, -3000, 9000), radius = 5200.0, spin = Vector3(0.2, 3.1, 0.9), look = "teal", seed = 63, rocks = 150, storm = true, bright = 1.5,
+		drifts = [[Vector3(0, 200, -1200), Vector3(1200, 400, 600)], [Vector3(1100, -100, 500), Vector3(600, 400, 900)]]},
+}
+const LOOKS := { # sea, sea, land, land, cloud, air, cover
+	"blue": [Color(0.006, 0.035, 0.09), Color(0.01, 0.08, 0.15), Color(0.05, 0.06, 0.04), Color(0.16, 0.13, 0.09), Color(0.78, 0.82, 0.88), Color(0.18, 0.46, 1.0), 1.0],
+	"sand": [Color(0.16, 0.08, 0.04), Color(0.3, 0.17, 0.08), Color(0.12, 0.05, 0.03), Color(0.4, 0.24, 0.12), Color(0.85, 0.7, 0.52), Color(1.0, 0.55, 0.28), 0.55],
+	"ice": [Color(0.2, 0.36, 0.48), Color(0.42, 0.58, 0.68), Color(0.5, 0.62, 0.7), Color(0.75, 0.82, 0.88), Color(0.9, 0.94, 0.98), Color(0.35, 0.75, 1.0), 0.6],
+	"violet": [Color(0.03, 0.015, 0.09), Color(0.09, 0.03, 0.16), Color(0.1, 0.05, 0.12), Color(0.24, 0.12, 0.2), Color(0.75, 0.66, 0.85), Color(0.62, 0.35, 1.0), 0.85],
+	"slate": [Color(0.03, 0.035, 0.045), Color(0.07, 0.08, 0.1), Color(0.05, 0.05, 0.05), Color(0.13, 0.12, 0.11), Color(0.4, 0.42, 0.46), Color(0.25, 0.4, 0.6), 0.3],
+	"teal": [Color(0.01, 0.09, 0.09), Color(0.02, 0.2, 0.18), Color(0.03, 0.12, 0.1), Color(0.1, 0.24, 0.18), Color(0.6, 0.88, 0.82), Color(0.15, 0.9, 0.75), 1.3],
+}
+static var with_carrier := true
+var place := "home"
+var sun_dir := SUN
+var _here: Node3D # everything that changes from place to place
+var _sky_mat: ShaderMaterial
+var _bolt := 0.0
+var _bolt_light: OmniLight3D
+
+## Moves everything to another place. Cheap when already there.
+func go(id: String, carrier_there := true) -> void:
+	if carrier_there != with_carrier:
+		with_carrier = carrier_there
+		carrier.visible = carrier_there
+		for b: StaticBody3D in carrier.find_children("*", "StaticBody3D", true, false):
+			b.collision_layer = 1 if carrier_there else 0
+	if id == place and _here:
+		return
+	place = id
+	_settle()
+
+func _settle() -> void:
+	var p: Dictionary = PLACES[place]
+	if _here:
+		_here.queue_free()
+	_here = Node3D.new()
+	add_child(_here)
+	rocks.clear()
+	sun_dir = (p.sun as Vector3).normalized()
+	_sky_mat.set_shader_parameter("sun_dir", sun_dir)
+	_sky_mat.set_shader_parameter("turn", p.turn)
+	_sky_mat.set_shader_parameter("mix_violet", p.get("violet", 0.0))
+	_sky_mat.set_shader_parameter("glow", p.get("dim", p.get("bright", 1.0)))
+	sun.look_at_from_position(sun_dir, Vector3.ZERO, Vector3.UP)
+	sun.light_color = Color(1.0, 0.94, 0.86).lerp(Color(1.0, 0.66, 0.4), p.get("warm", 0.0))
+	sun.light_energy = 2.6 * (0.8 if p.has("dim") else 1.0)
+	_planet(p)
+	_rocks(p)
+	if p.get("wrecks", false):
+		_wrecks()
+	if p.get("storm", false):
+		_bolt_light = OmniLight3D.new()
+		_bolt_light.omni_range = 5200.0
+		_bolt_light.light_color = Color(0.6, 0.85, 1.0)
+		_bolt_light.light_energy = 0.0
+		_here.add_child(_bolt_light)
+	if _rubble:
+		_quality()
+
+func _process(dt: float) -> void:
+	if place == "storm" and is_instance_valid(_bolt_light): # lightning deep in the cloud
+		_bolt -= dt
+		if _bolt <= 0.0:
+			_bolt = randf_range(2.5, 8.0)
+			_bolt_light.position = Vector3(randf_range(-1, 1), randf_range(-0.3, 0.8), randf_range(-1, 1)).normalized() * 3000.0
+			_bolt_light.light_energy = 40.0
+			_sky_mat.set_shader_parameter("glow", 2.6)
+			Sound.at("boom", _bolt_light.position * 0.3, -14.0, 0.5)
+		elif _bolt_light.light_energy > 0.0:
+			_bolt_light.light_energy = maxf(_bolt_light.light_energy - dt * 90.0, 0.0) if randf() < 0.7 else _bolt_light.light_energy
+			_sky_mat.set_shader_parameter("glow", 1.5 + _bolt_light.light_energy * 0.027)
+
+func _planet(p: Dictionary) -> void:
 	var ball := SphereMesh.new()
-	ball.radius = 8200.0
-	ball.height = 16400.0
+	ball.radius = p.radius
+	ball.height = p.radius * 2.0
 	ball.radial_segments = 128
 	ball.rings = 64
+	var c: Array = LOOKS[p.look]
 	for layer in 2:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/planet.gdshader") if layer == 0 else preload("res://shaders/air.gdshader")
+		var v := func(k: Color) -> Vector3: return Vector3(k.r, k.g, k.b)
 		if layer == 0:
 			m.set_shader_parameter("map", preload("res://textures/planet.png"))
-		m.set_shader_parameter("sun_dir", SUN.normalized())
+			for i in 6:
+				m.set_shader_parameter(["sea_a", "sea_b", "land_a", "land_b", "cloud", "air"][i], v.call(c[i]))
+			m.set_shader_parameter("cover", c[6])
+			m.set_shader_parameter("lights", 0.5 if p.look in ["blue", "violet"] else 0.0)
+		else:
+			m.set_shader_parameter("color", v.call(c[5]))
+		m.set_shader_parameter("sun_dir", sun_dir)
 		var n := MeshInstance3D.new()
 		n.mesh = ball
 		n.material_override = m
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.position = at
-		n.rotation = Vector3(0.3, 2.1, 0.25)
+		n.position = p.planet
+		n.rotation = p.spin
 		if layer == 1:
 			n.scale = Vector3.ONE * 1.037
-		add_child(n)
+		_here.add_child(n)
 
-func _rocks() -> void:
+## Old ships, long dead: dark hulks to fly between.
+func _wrecks() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 77
+	rng.seed = 9
+	var spots := [Vector3(-700, 80, -900), Vector3(-1300, 200, -500), Vector3(-900, -120, 700), Vector3(400, 260, 1300), Vector3(900, -100, -1500), Vector3(1500, 150, 400)]
+	for i in spots.size():
+		var n: Node3D = load("res://models/%s.glb" % ["hauler", "gunship", "hauler", "bomber", "gunship", "hauler"][i]).instantiate()
+		var big := 1.0 if i in [1, 4] else 3.0
+		ShipMaterials.dress(n, 40.0, 9.0)
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			var glow := String(m.name).begins_with("glow")
+			m.visible = not glow
+			for k in m.mesh.get_surface_count():
+				m.set_surface_override_material(k, ShipMaterials.wreck())
+		n.position = spots[i] + Vector3(55, 0, 0)
+		n.basis = Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU).scaled(Vector3.ONE * big)
+		_here.add_child(n)
+		rocks.append({at = n.position, r = 60.0})
+
+static var _rock_meshes: Array[Mesh] = []
+
+func _rocks(p: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = p.seed
 	var mat := ShaderMaterial.new()
 	mat.shader = ROCK
 	mat.set_shader_parameter("rock", preload("res://textures/rock.png"))
 	mat.set_shader_parameter("rock_n", preload("res://textures/rock_normal.png"))
-	var meshes: Array[Mesh] = []
-	for i in 5:
-		var s: Node = load("res://models/rock%d.glb" % i).instantiate()
-		meshes.append((s.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
-		s.free()
-	# three drifts of rock ahead of the carrier and to its sides
-	var drifts := [[Vector3(700, 60, -1100), Vector3(750, 300, 800)], [Vector3(-1000, -80, -700), Vector3(600, 350, 900)], [Vector3(300, 250, 1100), Vector3(1100, 350, 500)]]
-	for i in 170:
-		var d: Array = drifts[i % 3]
+	if p.has("tint"):
+		mat.set_shader_parameter("tint", p.tint)
+	var meshes := _rock_meshes
+	if meshes.is_empty():
+		for i in 5:
+			var s: Node = load("res://models/rock%d.glb" % i).instantiate()
+			meshes.append((s.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
+			s.free()
+	var drifts: Array = p.drifts
+	for i in int(p.rocks):
+		var d: Array = drifts[i % drifts.size()]
 		var at: Vector3 = d[0] + Vector3(rng.randfn(), rng.randfn() * 0.8, rng.randfn()) * 0.62 * d[1]
 		var r := 7.0 + 85.0 * pow(rng.randf(), 3.2)
-		if carrier_distance(at) < r + 170.0 or at.length() > 2700.0:
+		if hull_distance(at) < r + 170.0 or at.length() > 2700.0:
 			continue
 		var n := MeshInstance3D.new()
 		n.mesh = meshes[i % 5]
@@ -134,7 +249,7 @@ func _rocks() -> void:
 		n.basis = Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU).scaled(Vector3.ONE * r)
 		if r < 14.0:
 			n.visibility_range_end = 1900.0
-		add_child(n)
+		_here.add_child(n)
 		if r > 10.0:
 			rocks.append({at = at, r = r})
 			var body := StaticBody3D.new()
@@ -142,14 +257,9 @@ func _rocks() -> void:
 			body.position = at
 			body.basis = n.basis.orthonormalized()
 			var cs := CollisionShape3D.new()
-			var hull: ConvexPolygonShape3D = meshes[i % 5].create_convex_shape(true, true)
-			var pts := hull.points
-			for k in pts.size():
-				pts[k] *= r
-			hull.points = pts
-			cs.shape = hull
+			cs.shape = _rock_shape(i % 5, r)
 			body.add_child(cs)
-			add_child(body)
+			_here.add_child(body)
 	# far-off rubble
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -165,8 +275,19 @@ func _rocks() -> void:
 	far.material_override = mat
 	far.lod_bias = 0.25
 	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(far)
+	_here.add_child(far)
 	_rubble = mm
+
+static var _hulls := {}
+static func _rock_shape(which: int, r: float) -> ConvexPolygonShape3D:
+	if not _hulls.has(which):
+		_hulls[which] = (_rock_meshes[which].create_convex_shape(true, true) as ConvexPolygonShape3D).points
+	var pts: PackedVector3Array = _hulls[which].duplicate()
+	for k in pts.size():
+		pts[k] *= r
+	var s := ConvexPolygonShape3D.new()
+	s.points = pts
+	return s
 
 func _quality() -> void:
 	var q := Settings.look()
@@ -178,6 +299,9 @@ func _quality() -> void:
 
 ## Rough distance from a point to the carrier's hull or ring. Negative means inside.
 static func carrier_distance(p: Vector3) -> float:
+	return hull_distance(p) if with_carrier else 100000.0
+
+static func hull_distance(p: Vector3) -> float:
 	var z := clampf(p.z, -380.0, 340.0)
 	var t := clampf((z + 400.0) / 720.0, 0.0, 1.0)
 	var w := 84.0 * pow(t, 0.55)

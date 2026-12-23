@@ -28,6 +28,23 @@ static func get_material(part: String, big: float, small: float, windows := 0.0)
 		_made[key] = _make(part, big, small, windows)
 	return _made[key]
 
+## A see-through line of light.
+static func beam() -> Material:
+	if not _made.has("beam"):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(1.0, 0.1, 0.03, 0.75)
+		_made.beam = m
+	return _made.beam
+
+## Cold, scorched plating for ships that died long ago.
+static func wreck() -> Material:
+	if not _made.has("wreck"):
+		_made.wreck = hull(Color(0.2, 0.21, 0.23), 0.3, 0.7, 40.0, 9.0, 0.7, 0.5, 0.75, 0.0, 0.0)
+	return _made.wreck
+
 ## Gives the plain white plating another colour.
 static func paint(root: Node, c: Color, big: float, small: float) -> void:
 	for m in root.find_children("*", "MeshInstance3D", true, false):
