@@ -31,7 +31,21 @@ func _ready() -> void:
 					m.battle.player.swap_view()
 				RenderingServer.render_loop_enabled = m.battle.clock > words[1].to_float() - 0.6
 			m._robot = false
-			if words.size() > 4 and m.battle: # mission-10-night-5-900: stand 900 m from the big thing and look at it
+			if words[0] == "fly" and words.size() > 3: # fly-3-wander:ice-260: the same for the first animal there, or -j260 for small ones
+				var small := words[3].begins_with("j")
+				for a: Node3D in m.battle.find_children("*", "Node3D", true, false):
+					if a is Jellies if small else a is Drifter:
+						var me: Ship = m.battle.player
+						me.position = a.position + (Vector3(0.7, 0.45, 0.6) if small else a.basis * Vector3(0.75, 0.42, -0.55)).normalized() * float(words[3].trim_prefix("j"))
+						me.look_at(a.position)
+						me.vel = Vector3.ZERO
+						if a is Drifter:
+							a.joy = 0.6
+						me.reset_physics_interpolation()
+						break
+				for i in 5:
+					await get_tree().process_frame
+			if words[0] == "mission" and words.size() > 4 and m.battle: # mission-10-night-5-900: stand 900 m from the big thing and look at it
 				var big: Node3D = m.battle.gunship if m.battle.gunship else m.battle.sortie._pieces.back()
 				var me: Ship = m.battle.player
 				me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4])

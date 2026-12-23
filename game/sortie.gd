@@ -240,6 +240,7 @@ func _step(s: Dictionary) -> void:
 	elif s.has("gather"): await _gather(s.gather)
 	elif s.has("siege"): await _siege(s.siege)
 	elif s.has("course"): await _course(s.course)
+	elif s.has("wander"): await _wander()
 	elif s.has("home"):
 		battle.stage = Battle.Stage.HOME
 		await battle._home()
@@ -591,6 +592,17 @@ func _siege(s: Dictionary) -> void:
 			await battle.offer(Modes.offers(rng, battle.boons, true, battle.wings.is_empty(), battle.player.seat != null))
 			await battle.wait(1.2)
 		n += 1
+
+## Nothing to do but look round. It ends when the player leaves.
+func _wander() -> void:
+	Sound.music("drift")
+	var w := Wander.new()
+	w.battle = battle
+	battle.add_child(w)
+	while not battle.over:
+		await _tick()
+		if battle.robot and w._tins.is_empty():
+			return
 
 ## A race over a fixed course. The clock starts at the first ring; the best run flies along as a ghost.
 func _course(points: Array) -> void:

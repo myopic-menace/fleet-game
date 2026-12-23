@@ -216,6 +216,47 @@ def down():
     save('down', np.tanh(x * np.exp(-t * 15) * np.minimum(t * 900, 1)), .8, False)
 
 
-ALL = dict(race=race, deep=deep, grand=grand, win=win, lose=lose, whiz=whiz, charge=charge, lance=lance, down=down)
+def drift():
+    """For flying without a reason: slow chords, a few bells, a voice now and then."""
+    p = Tape(54, 24)
+    ch = [(38, (57, 62, 66, 73)), (43, (59, 62, 66, 74)), (35, (57, 62, 66, 71)), (40, (59, 62, 67, 71)), (43, (57, 62, 66, 74)), (45, (59, 62, 64, 73))]
+    for i, (root, c) in enumerate(ch):
+        b0 = i * 16
+        p.put(strings(root, 17.5, .2, 4) * .5, b0, wet=.6); p.put(strings(root + 12, 17, .35, 4) * .22, b0, .7, 1, .6)
+        for k, m in enumerate(c):
+            p.put(strings(m, 15, .55, 3.5) * .15, b0 + k * .5, 1 - .22 * k, .34 + .22 * k, .9)
+        for k in range(14):
+            if rng.random() < .55:
+                m = c[rng.integers(4)] + 12 * int(rng.integers(1, 3)); a = .3 + .7 * rng.random()
+                p.put(bell(m, 5) * .11 * a, b0 + k + rng.choice((0, .5)), rng.random() * .7 + .3, rng.random() * .7 + .3, 1.5)
+    for b, m, d in ((8, 78, 5), (13, 76, 3), (16, 74, 9), (40, 81, 4), (44, 78, 4), (48, 79, 8), (72, 74, 4), (76, 78, 3), (79, 76, 9)):
+        p.put(choir(m, d * p.b) * .13, b, .9, 1, 1.3); p.put(strings(m - 12, d * p.b, .8, .8) * .12, b, 1, .8, 1)
+    save('music_drift', p.done(5.0, 3000), .55, True)
+
+
+def song():
+    """Something very large, saying hello."""
+    t = T(5.5); x = np.zeros_like(t)
+    for at, a, b, d, g in ((0, 105, 160, 1.9, 1), (1.7, 160, 118, 1.5, .8), (3.0, 118, 236, 1.6, .9)):
+        u = np.clip((t - at) / d, 0, 1); f = a + (b - a) * u ** 1.6 + 3 * np.sin(2 * np.pi * 4.2 * t)
+        e = np.sin(np.pi * u) ** .8 * g; ph = 2 * np.pi * np.cumsum(f) / SR
+        x += e * (np.sin(ph) + .5 * np.sin(2 * ph) * u + .28 * np.sin(3.01 * ph) + .12 * np.sin(5.02 * ph))
+    t2 = T(2.2); ir = lp(noise(2.2), 1400) * np.exp(-t2 * 2.4); ir /= np.sqrt((ir ** 2).sum())
+    y = np.convolve(x, ir[::1])[:len(x)] if len(x) < 1 else np.fft.irfft(np.fft.rfft(x, 2 * len(x)) * np.fft.rfft(ir, 2 * len(x)))[:len(x)]
+    save('song', (x * .6 + y * 1.1) * np.minimum((5.5 - t) * 3, 1), .8, False)
+
+
+def ping():
+    t = T(.9)
+    save('ping', sum(np.sin(2 * np.pi * f * t) * a * np.exp(-t * d) for f, a, d in ((1318, 1, 7), (1976, .5, 9), (2637, .3, 12))) * np.minimum(t * 300, 1), .6, False)
+
+
+def flare():
+    t = T(3.2); u = t / 3.2
+    x = lp(noise(3.2), 700) * 3 * np.sin(np.pi * np.minimum(u * 1.4, 1)) + np.sin(2 * np.pi * np.cumsum(40 + 70 * u) / SR) * .8 + hp(noise(3.2), 5000) * .12 * u
+    save('flare', np.tanh(x * np.minimum(t * 2, 1) * np.minimum((3.2 - t) * 2, 1)), .8, False)
+
+
+ALL = dict(drift=drift, song=song, ping=ping, flare=flare, race=race, deep=deep, grand=grand, win=win, lose=lose, whiz=whiz, charge=charge, lance=lance, down=down)
 for name in sys.argv[1:] or ALL:
     ALL[name]()

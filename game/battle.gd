@@ -170,7 +170,7 @@ func _twist() -> void:
 		player.kind.damage *= 2.0
 
 func scored() -> bool:
-	return not mode.is_empty() and mode.id != "race"
+	return not mode.is_empty() and not mode.id in ["race", "wander"]
 
 ## Points for a ship brought down. Your own, one soon after another, are worth more and more.
 func _score(worth: int, mine: bool) -> void:

@@ -656,6 +656,10 @@ func photo() -> void:
 
 func leave() -> void:
 	if not mode.is_empty():
+		if mode.id == "wander":
+			if battle and battle.stats.get("friend", false):
+				cheer(Feats.one("friend"))
+			cheer(Feats.look(campaign))
 		sim.open(mode.id)
 	elif flying != "":
 		map()
@@ -687,7 +691,7 @@ func _test_mode(words: String) -> void:
 	var w := words.split(":")
 	var m := {id = w[0], ship = "lark", place = "home", crew = ["Ines", "Tobin"]}
 	match w[0]:
-		"race":
+		"race", "wander":
 			m.place = w[1]
 			m.crew = []
 		"daily":

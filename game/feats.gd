@@ -4,11 +4,11 @@ class_name Feats
 
 const PAINTS := {
 	"ember": Color(0.62, 0.16, 0.05), "moss": Color(0.26, 0.36, 0.17), "rose": Color(0.85, 0.5, 0.56), "plum": Color(0.29, 0.13, 0.32),
-	"lemon": Color(0.9, 0.78, 0.2), "steel": Color(0.36, 0.42, 0.48), "ice": Color(0.62, 0.83, 0.9), "midnight": Color(0.03, 0.045, 0.1), "copper": Color(0.55, 0.27, 0.13),
+	"lemon": Color(0.9, 0.78, 0.2), "steel": Color(0.36, 0.42, 0.48), "ice": Color(0.62, 0.83, 0.9), "midnight": Color(0.03, 0.045, 0.1), "copper": Color(0.55, 0.27, 0.13), "ribbon": Color(0.12, 0.45, 0.5),
 }
 const LIGHTS := {
 	"blue": Color(0.16, 0.55, 1.0), "gold": Color(1.0, 0.62, 0.16), "green": Color(0.2, 1.0, 0.45), "violet": Color(0.62, 0.3, 1.0),
-	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06),
+	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06), "amber": Color(1.0, 0.42, 0.1), "sea": Color(0.1, 0.95, 0.8),
 }
 const ALL := {
 	"home": {name = "Good morning", what = "Come home from a flight"},
@@ -32,6 +32,9 @@ const ALL := {
 	"golds": {name = "All that glitters", what = "Win five gold medals"},
 	"days": {name = "Early riser", what = "Fly the patrol of the day on five different days"},
 	"blue": {name = "Blue again", what = "Win back the Reach", paint = "ice"},
+	"tins": {name = "Somebody was here", what = "Find ten old tins", tins = 10, light = "amber"},
+	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 40, paint = "ribbon"},
+	"friend": {name = "Good company", what = "Make a friend while just flying", light = "sea"},
 	"photo": {name = "Hold still", what = "Take a picture"},
 }
 
@@ -93,6 +96,7 @@ static func look(c: Campaign) -> Array:
 		var f: Dictionary = ALL[id]
 		if f.has("total") and int(Records.data.totals.get(f.total[0], 0)) >= f.total[1] \
 				or f.has("best") and Records.best(f.best[0]) >= f.best[1] \
+				or f.has("tins") and Wander.count() >= f.tins \
 				or f.has("stars") and c and c.star_count() >= f.stars:
 			got.append(id)
 	if c:

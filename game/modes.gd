@@ -8,6 +8,7 @@ const KINDS := {
 	"run": {name = "The long way home", what = "Eight flights in a row on one ship. Choose your route, keep your upgrades, and don't get shot down. Damage stays.", place = false},
 	"war": {name = "Win back the Reach", what = "Twelve places, two fleets, one map. Take one at a time, share out your frigates, and hold what you have.", place = false},
 	"guns": {name = "The gunner's chair", what = "Leave the ship at home and man the carrier's own guns. Four of them, and waves that never end.", place = true},
+	"wander": {name = "Just fly", what = "No enemies and no clock. Somebody hid old tins all over the Reach, a long time ago. See what you find.", place = true},
 	"race": {name = "Ring races", what = "Seven courses against the clock, and against the ghost of your best run.", place = true},
 	"daily": {name = "Patrol of the day", what = "A new mission with a twist every day. Fly it as often as you like; your best score counts.", place = false},
 	"hunt": {name = "Giant hunt", what = "One gunship, one stopwatch.", place = true},
@@ -94,6 +95,9 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 		"guns":
 			p.gunner = true
 			p.steps = [{music = "battle", wait = 1.5, say = ["Captain Adeyemi", "Take the gunner's chair, Lark One. They are coming to us today."]}, {siege = {seed = rng.randi()}}]
+		"wander":
+			p.name = "Just fly"
+			p.steps = [{wander = true}]
 		"race":
 			var pts := course(m.place, world)
 			p.name = COURSES[m.place]

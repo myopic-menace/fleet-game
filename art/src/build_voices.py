@@ -24,6 +24,8 @@ CAST = {
     'Sefa': ({'af_kore': 0.7, 'bf_isabella': 0.3}, 0.98),
     'Pell': ({'af_heart': 0.45, 'am_puck': 0.55}, 1.12),
     'Commodore Aune': ({'bf_emma': 0.8, 'af_sarah': 0.2}, 0.9),
+    'Juniper Vale': ({'bf_isabella': 0.65, 'af_bella': 0.35}, 1.04),
+    'Bo': ({'am_michael': 0.7, 'bm_lewis': 0.3}, 0.98),
     'The Lamplighter': ({'bf_lily': 0.5, 'bm_daniel': 0.5}, 0.76),
 }
 
@@ -56,6 +58,9 @@ def lines():
                 for y in x:
                     walk(y)
     walk(json.load(open(os.path.join(ROOT, 'game/story-SPOILERS.json'))))
+    for place in json.load(open(os.path.join(ROOT, 'game/cards-SPOILERS.json'))).values():
+        for line in place['cards']:
+            found[key(place['who'], line)] = (place['who'], line)
     return found
 
 

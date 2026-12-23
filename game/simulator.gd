@@ -49,6 +49,8 @@ func _best(id: String) -> String:
 				return "Under way"
 			var n := int(Records.best("war"))
 			return "Best: %d flights" % n if n > 0 else ""
+		"wander":
+			return "%d of %d tins" % [Wander.count(), Wander.total()] if Wander.count() > 0 else ""
 		"race":
 			var n := Modes.COURSES.keys().filter(func(c: String) -> bool: return Records.medal("race:" + c) > 0).size()
 			return "%d of %d medals" % [n, Modes.COURSES.size()] if n > 0 else ""
@@ -79,6 +81,8 @@ func setup(id: String, at := "go") -> void:
 	if not locked.is_empty():
 		ship_notes = ship_notes.map(func(s: String) -> String: return s + ". For another ship: " + Modes.SHIP_KEYS[locked[0]].to_lower())
 	var places: Array = World.all_places() if id in ["race", "skirmish"] else World.open_places()
+	if id == "wander":
+		places = Wander.places(main.campaign)
 	var place: String = pick(id, "place", "home")
 	if not place in places:
 		place = "home"
@@ -124,13 +128,19 @@ func setup(id: String, at := "go") -> void:
 		go.about = notes[places.find(place)]
 	elif k.place:
 		main.world.go(place)
-		turn.call("place", "Place", places, places.map(func(p: String) -> String: return World.PLACES[p].name), "Where to fly")
+		var about: Variant = "Where to fly"
+		if id == "wander":
+			about = places.map(func(p: String) -> String: return "%d of %d tins found here" % [Wander.found(p).size(), Wander.EACH])
+			go.about = about[places.find(place)]
+		turn.call("place", "Place", places, places.map(func(p: String) -> String: return World.PLACES[p].name), about)
 	if id == "skirmish":
 		var foes := Modes.FOES.keys().filter(func(f: String) -> bool: return not World.PLACES[place].has("ground") or not f in ["bomber", "giant", "fleet"]) # nothing for them to attack there
 		turn.call("foes", "Against", foes, foes.map(func(f: String) -> String: return Modes.FOES[f]), "Who comes")
 		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
 	if id in ["skirmish", "siege", "guns", "hunt"]:
 		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], ["Ines and Tobin", "Ines", "Nobody"] if id == "skirmish" else ["Ines and Tobin", "Nobody"], "Who flies with you")
+	if id == "wander" and Wander.count() > 0:
+		rows.append({id = "cards", name = "Read the postcards", value = "%d of %d" % [Wander.count(), Wander.total()], about = "Everything you have found so far", act = postcards})
 	if id in ["siege", "guns"]:
 		go.about = "Bronze for wave %d, silver for %d, gold for %d" % (Modes.SIEGE_PAR if id == "siege" else Modes.GUNS_PAR)
 	elif id == "war":
@@ -151,7 +161,7 @@ func _go(id: String) -> void:
 		war_map()
 		return
 	var m := {id = id, ship = pick(id, "ship", "lark") if id != "guns" else "lark", place = pick(id, "place", "home"), crew = ["Ines", "Tobin"].slice(0, int(pick(id, "wing", 2)))}
-	if id == "race":
+	if id in ["race", "wander"]:
 		m.crew = []
 	elif id == "daily":
 		m.merge(Modes.daily(Modes.today()), true)
@@ -175,6 +185,18 @@ func fly(m: Dictionary) -> void:
 ## Flown once more, with everything drawn again.
 func again() -> void:
 	fly(_last)
+
+## Every postcard found so far, to read and hear again.
+func postcards(at := "") -> void:
+	var rows := []
+	for p: String in Wander.cards():
+		var c: Dictionary = Wander.cards()[p]
+		for i in Wander.found(p).size():
+			var words: String = c.cards[i]
+			rows.append({id = p + str(i), name = World.PLACES[p].name, value = "%d of %d" % [i + 1, Wander.EACH], about = words, act = func() -> void: Sound.speak(c.who, words)})
+	main.list("Postcards", "Choose one to hear it.", rows, func() -> void:
+		Sound.hush()
+		setup("wander", "cards"), at)
 
 # ------------------------------------------------------------------ the run
 
