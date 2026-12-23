@@ -45,7 +45,7 @@ func _ready() -> void:
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		var part := String(m.mesh.surface_get_material(0).resource_name)
 		if part in ["skin", "ribbon"]:
-			m.material_override = coat(part == "ribbon")
+			m.material_override = coat(part == "ribbon", false, model == "crane")
 			m.custom_aabb = m.mesh.get_aabb().grow(60.0)
 			_skins.append(m)
 		elif part in ["barnacle", "copper"]:
@@ -59,8 +59,8 @@ func _ready() -> void:
 
 static var _coats := {}
 ## hunter: the small fierce ones have hotter colours.
-static func coat(ribbon: bool, hunter := false) -> ShaderMaterial:
-	var key := [ribbon, hunter]
+static func coat(ribbon: bool, hunter := false, bird := false) -> ShaderMaterial:
+	var key := [ribbon, hunter, bird]
 	if not _coats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = SKIN
@@ -70,6 +70,12 @@ static func coat(ribbon: bool, hunter := false) -> ShaderMaterial:
 			m.set_shader_parameter("wide", 11.0)
 			m.set_shader_parameter("tone_a", Color(1.0, 0.28, 0.1))
 			m.set_shader_parameter("tone_b", Color(1.0, 0.1, 0.45))
+		if bird:
+			m.set_shader_parameter("feathers", 1.0)
+			m.set_shader_parameter("dark_a", Color(0.62, 0.58, 0.6))
+			m.set_shader_parameter("dark_b", Color(0.95, 0.9, 0.84))
+			m.set_shader_parameter("tone_a", Color(1.0, 0.45, 0.12))
+			m.set_shader_parameter("tone_b", Color(1.0, 0.72, 0.3))
 		_coats[key] = m
 	return _coats[key]
 

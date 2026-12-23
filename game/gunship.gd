@@ -14,7 +14,11 @@ const KINDS := {
 	"needle": {model = "needle", name = "The needle", hull = 700.0, post_hull = 110.0, core = 24.0, wide = 120.0, beam = [0, 27.0, -1.4],
 		posts = [[0, 46, 42], [-40, -23, 42], [40, -23, 42], [0, -36, -34], [-31, 18, -34]], guns = [[0, 10.4, -62], [0, 15, 64], [0, -10.2, -59], [0, -14.8, 17], [0, -14.2, 76]],
 		helpers = "raider", label = "", few = 2, say = ["Ines", "That whole ship is one gun. When the red line finds you, get behind a rock. Or hit the lens."], goal = "Break its five shield posts"},
+	"mill": {model = "mill", name = "The sawmill", hull = 1000.0, post_hull = 120.0, core = 34.0, wide = 130.0,
+		posts = [[50, 8, -61], [-50, 8, -61], [0, 41, 48], [31, 4, 60], [-31, 4, 60], [0, -20, 10]], guns = [[13, 14, -46], [-13, 14, -46], [0, 27, 0], [0, 27, 38], [0, -18, -40], [0, -18, 40]],
+		posts_are = "Power box", helpers = "raider", label = "Magpie", few = 3, say = ["Ines", "Six power boxes keep those saws going round. Break all six, and it is only a shed."], goal = "Break its six power boxes"},
 }
+const SAWS := [[56, 4, -61, 34], [-56, 4, -61, 34], [0, 21, -92, 26]] # where they turn, and how large
 
 class Part extends Target:
 	var ship: Gunship
@@ -50,6 +54,7 @@ var _glows: Array[Node3D] = []
 var _lights := 0
 var beam: GreatBeam
 var _brood := 5.0
+var _saws: Array[Node3D] = []
 
 func _ready() -> void:
 	hull = shape.get("hull", hull)
@@ -58,6 +63,8 @@ func _ready() -> void:
 	_size = shape.get("size", 1.0)
 	m.scale = Vector3.ONE * _size
 	ShipMaterials.dress(m, 70.0, 15.0, 1.6)
+	if shape.get("model", "") == "mill":
+		_saws = saws(m)
 	add_child(m)
 	var body := AnimatableBody3D.new()
 	body.sync_to_physics = false
@@ -107,6 +114,20 @@ func _ready() -> void:
 	core.radius = shape.get("core", 26.0)
 	core.hittable = false
 	add_child(core)
+
+## The discs of the mill are pieces of their own, so that they can turn.
+static func saws(on: Node3D) -> Array[Node3D]:
+	var all: Array[Node3D] = []
+	for a: Array in SAWS:
+		var n: Node3D = preload("res://models/saw.glb").instantiate()
+		ShipMaterials.dress(n, 20.0, 6.0)
+		n.position = Vector3(a[0], a[1], a[2])
+		n.scale = Vector3.ONE * float(a[3])
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			m.name = "glow_saw" # only for looks: nothing bumps into it
+		on.add_child(n)
+		all.append(n)
+	return all
 
 ## Where on its circle beside the carrier it should be. Bigger ships keep further away.
 func _beside(a: float) -> Vector3:
@@ -234,6 +255,8 @@ func _physics_process(dt: float) -> void:
 		basis = basis.slerp(b, 1.0 - exp(-0.35 * dt)).orthonormalized()
 	for p in posts + turrets:
 		p.vel = vel
+	for s in _saws:
+		s.rotate_object_local(Vector3.RIGHT, dt * (0.6 if open else 5.0))
 	if beam:
 		beam.lens.vel = vel
 	_launch(dt)

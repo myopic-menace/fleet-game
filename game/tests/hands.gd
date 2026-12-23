@@ -198,6 +198,10 @@ func mouse() -> void:
 func rooms() -> void:
 	m._begin()
 	await frames(12)
+	check(is_instance_valid(m._call) and m.room == null, "a new game opens on its people")
+	for i in Campaign.story().opening.size():
+		await press(JOY_BUTTON_A)
+	await frames(12)
 	check(m.room is FleetMap and get_viewport().gui_get_focus_owner().text == "The morning patrol", "a new game opens the map on its first place")
 	await press(JOY_BUTTON_A)
 	await frames(6)
@@ -255,6 +259,7 @@ func rooms() -> void:
 		m.campaign.finish(id)
 		if m.campaign.state.asked != "":
 			m.campaign.answer(0)
+	check(Campaign.ENDS.size() == Campaign.story().afters.size() + 1, "every ending has a flag of its own")
 	for n in Campaign.ENDS.size():
 		m.map()
 		await frames(12)
@@ -266,6 +271,15 @@ func rooms() -> void:
 	m.map()
 	await frames(12)
 	check(m.room is FleetMap and get_viewport().gui_get_focus_owner() != null, "the map still works when everything is flown")
+	m.captains_log("endstart")
+	await frames(6)
+	await press(JOY_BUTTON_A)
+	await frames(12)
+	check(m.room == null and is_instance_valid(m._call), "the log shows the opening again")
+	m._call._over = true
+	m._call.done.emit()
+	await frames(12)
+	check(m.room is FleetMap and m.menu != null, "and comes back to the log")
 	for u in Campaign.UPGRADES:
 		m.campaign.state.levels[u] = 3
 	for id: String in Campaign.SHIPS:

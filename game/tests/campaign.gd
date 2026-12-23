@@ -18,6 +18,8 @@ func _init() -> void:
 		for r: String in m.get("needs", []):
 			for w in r.split("|"):
 				check(known(w.trim_prefix("!"), story), id + " needs something that exists: " + w)
+		check(m.get("place", "home") != "canyon" or not m.steps.any(func(s: Dictionary) -> bool: return s.has("home")), id + " has no hangar to land in down there")
+		check(m.at[2] > 0.1, id + " is above the table on the map")
 		if m.has("ship"):
 			check(Campaign.SHIPS.has(m.ship), id + " gives a real ship")
 	var seen := {}
@@ -94,6 +96,18 @@ func _init() -> void:
 		check(all.kept(k), k.id + " can be won")
 		check(ResourceLoader.exists("res://models/keeps/%s.glb" % k.id), k.id + " is there to see")
 	check(h.keeps().size() > 0 and h.keeps().size() < all.keeps().size(), "the shelf fills up over time")
+	# the story again, with everything that was won
+	all.state.flags = ["end_seen", "wick_home"]
+	all.state.ships = ["lark", "anvil"]
+	all.star("morning", [true, true, true])
+	check(all.can_go_again() and not h.can_go_again(), "again only after an ending")
+	var second := all.again()
+	second.save(file)
+	second = Campaign.read(file)
+	check(second.state.round == 2 and second.state.done.is_empty() and second.open() == ["morning"], "the second time starts at the start")
+	check(second.state.ships == ["lark", "anvil"] and second.keeps().size() == all.keeps().size() and second.star_count() == 3, "with everything that was won")
+	var told := Campaign.mission("pods").ask.options as Array
+	check(second.said_before(told[1]) and not second.said_before(told[0]) and not "wick_home" in second.state.flags, "and remembers the answers without holding to them")
 	# a broken save falls back to the one before
 	h.save(file)
 	h.save(file)

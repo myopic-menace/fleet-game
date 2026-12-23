@@ -4,6 +4,7 @@ extends Ship
 
 const DARTS := 8
 
+var unarmed := false # the guns do something else, or nothing
 var camera: Camera3D
 var cabin: Node3D
 var seat: GunSeat # set when this is one of the carrier's guns, not a ship
@@ -191,7 +192,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("near_target"):
 		pick(false)
 	elif e.is_action_pressed("dart"):
-		launch_dart()
+		if not unarmed:
+			launch_dart()
 	elif e.is_action_pressed("special"):
 		use_special()
 
@@ -387,7 +389,7 @@ func _sticks(dt: float) -> void:
 	roll = Input.get_axis("roll_left", "roll_right")
 	throttle = clampf(throttle + Input.get_axis("slower", "faster") * dt * 0.9, 0.12, 1.0)
 	want_boost = Input.is_action_pressed("boost")
-	fire = Input.is_action_pressed("fire")
+	fire = not unarmed and Input.is_action_pressed("fire")
 	if want_boost and energy > 0.02:
 		Controls.rumble(0.16, 0.05, 0.1)
 

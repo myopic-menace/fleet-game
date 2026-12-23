@@ -9,7 +9,7 @@ static var data := {}
 static var folder := "user://" # tests use another place
 
 static func fresh() -> Dictionary:
-	return {format = 1, best = {}, medal = {}, splits = {}, ships = ["lark"], picks = {}, run = {}, war = {}, days = {}, played = 0, feats = [], totals = {}, light = "blue", tins = {}, foes = {}}
+	return {format = 1, best = {}, medal = {}, splits = {}, ships = ["lark"], picks = {}, run = {}, war = {}, days = {}, played = 0, feats = [], known = [], totals = {}, light = "blue", tins = {}, foes = {}, own = {}}
 
 static func open() -> void:
 	data = fresh()
@@ -19,6 +19,12 @@ static func open() -> void:
 			if got is Dictionary and int(got.get("format", 0)) == 1:
 				data.merge(got, true)
 				return
+
+## Things that only turn up in the simulator once the story has been there. They stay, also for a new game.
+static func know(c: Campaign) -> void:
+	for id: String in ["orchard", "everybody", "planting"]:
+		if c != null and id in c.state.done and not id in data.known:
+			data.known.append(id)
 
 static func save() -> void:
 	var p := folder + "records.json"

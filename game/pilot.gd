@@ -56,7 +56,7 @@ func think(dt: float) -> void:
 			var gap := ship.position.distance_to(spot)
 			ship.throttle = clampf(gap / 150.0, 0.25, 1.0)
 			ship.want_boost = gap > 500.0
-			if ship == battle.player and battle.mode.get("id", "") == "race":
+			if ship == battle.player and battle.mode.get("id", "") in ["race", "hare", "draw"]:
 				ship.throttle = 1.0
 				ship.want_boost = ship.ahead().angle_to(spot - ship.position) < 0.2 and gap > 230.0
 			steer(spot, 0.8)

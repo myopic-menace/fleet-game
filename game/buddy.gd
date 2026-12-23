@@ -9,6 +9,8 @@ const SAYS := {
 	"Tobin": [["Tobin", "Hey! Over here! I am much more annoying!"], ["Tobin", "Leave my friend alone and chase me!"], ["Tobin", "Look at me! Look at my lovely ship!"], ["Tobin", "They are following me! This was the plan! I think!"], ["Tobin", "I called your mother a rock! Come and get me!"]],
 	"Wick": [["Wick", "Their guns are asleep. Be quick."], ["Wick", "Jamming. A few seconds, no more."], ["Wick", "I know that signal. I helped to write it."], ["Wick", "Quiet, all of you."], ["Wick", "They are clicking, and nothing is coming out."]],
 	"Sefa": [["Sefa", "Hold still. That is better."], ["Sefa", "Have some of mine, dear."], ["Sefa", "You look terrible. Here."], ["Sefa", "Patching you up. Do not wriggle."], ["Sefa", "There. Good as old."]],
+	"Rook": [["Rook", "Allow me."], ["Rook", "Three for that one. No charge."], ["Rook", "I have been wanting to do that all day."], ["Rook", "Stand to one side, Lark One."], ["Rook", "An old trick. It still works."]],
+	"Linnet": [["Linnet", "Here. I had some left over."], ["Linnet", "Catch! It is not a seed this time."], ["Linnet", "You are running dry. Drink something."], ["Linnet", "I packed too much. I always pack too much."], ["Linnet", "Take these. Mind the pointed end."]],
 }
 
 var battle: Battle
@@ -101,6 +103,26 @@ func _do() -> bool:
 			me._shield_flash(me.position + Vector3.UP)
 			battle.fx.shock(me.position, 90.0)
 			Sound.play("beacon", -6.0, 1.3)
+		"Rook":
+			var prey: Target = me.target if me.target != null and is_instance_valid(me.target) and me.target.alive and me.target.team != ship.team else null
+			if prey == null or prey.position.distance_to(ship.position) > 1500.0:
+				return false
+			for i in 3:
+				var m := Missile.new()
+				m.battle = battle
+				m.target = prey
+				m.mine = false
+				m.position = ship.global_transform * Vector3((i - 1) * 3.0, -1.6, -3)
+				m.vel = ship.vel + ship.ahead() * 60.0 + ship.basis.x * (i - 1) * 60.0
+				battle.add_child(m)
+			Sound.at("dart", ship.position, -2.0)
+		"Linnet":
+			if me.darts > me.darts_max / 2 and me.energy > 0.5:
+				return false
+			me.darts = mini(me.darts + 2 + trust / 2, me.darts_max)
+			me.energy = 1.0
+			battle.fx.shock(me.position, 70.0)
+			Sound.play("beacon", -6.0, 1.5)
 	var c: Array = SAYS[who].pick_random()
 	battle.tell(c[0], c[1])
 	battle.stats["help_" + who] = int(battle.stats.get("help_" + who, 0)) + 1

@@ -24,11 +24,13 @@ func _ready() -> void:
 		n.position = Vector3(300, 420, 300)
 		n.scale = Vector3.ONE * (float(p[1]) if p.size() > 1 else 1.0)
 		n.rotation_degrees.y = float(p[2]) if p.size() > 2 else 0.0
+		if p[0] == "mill":
+			Gunship.saws(n)
 		var box := AABB()
 		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 			var part := String(m.mesh.surface_get_material(0).resource_name)
 			if part in ["skin", "ribbon"]:
-				m.material_override = Drifter.coat(part == "ribbon", p[0] == "skate")
+				m.material_override = Drifter.coat(part == "ribbon", p[0] == "skate", p[0] == "crane")
 				m.set_instance_shader_parameter("phase", 0.15)
 				m.set_instance_shader_parameter("joy", 0.5)
 			box = box.merge(m.get_aabb())

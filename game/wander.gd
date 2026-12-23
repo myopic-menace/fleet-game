@@ -5,7 +5,7 @@ extends Node3D
 
 const FILE := "res://cards-SPOILERS.json"
 const EACH := 5
-const LATE := {"rings": "across", "clouds": "weather", "well": "nine"} # places that open once the story has been there
+const LATE := {"rings": "across", "clouds": "weather", "well": "nine", "orchard": "orchard"} # places that open once the story has been there
 const TAKE := 46.0
 const FAR := 1500.0 # as far as the finder reaches
 
@@ -32,14 +32,14 @@ static func count() -> int:
 
 ## Every tin that Juniper and Bo ever left.
 static func all_old() -> bool:
-	return cards().keys().all(func(p: String) -> bool: return p in ["clouds", "well"] or found(p).size() >= EACH)
+	return cards().keys().all(func(p: String) -> bool: return p in ["clouds", "well", "orchard"] or found(p).size() >= EACH)
 
 static func total() -> int:
 	return cards().size() * EACH
 
 ## Places to wander. The last one opens once the story has been there.
 static func places(c: Campaign) -> Array:
-	return World.all_places().filter(func(p: String) -> bool: return not LATE.has(p) or c != null and LATE[p] in c.state.done or not found(p).is_empty())
+	return (World.all_places() + ["orchard"]).filter(func(p: String) -> bool: return not LATE.has(p) or c != null and LATE[p] in c.state.done or not found(p).is_empty())
 
 ## Where the tins are: tucked behind the larger rocks, far from each other, and always the same.
 static func spots(world: World) -> Array[Vector3]:
@@ -119,7 +119,9 @@ func _tin(at: Vector3) -> Node3D:
 
 ## Who else is out here.
 func _life() -> void:
-	var some: Dictionary = {"ice": [[700, 260, -900, 1.0], [780, 300, -820, 0.34], [-900, 420, 300, 1.3]], "storm": [[300, 500, -1100, 1.5]], "dusk": [[-700, 260, -900, 1.1], [-600, 330, -980, 0.9]], "rings": [[-600, 300, 900, 1.2], [900, 220, 500, 0.8], [1000, 260, 420, 0.32]], "home": [[-900, 420, -1300, 1.0]], "clouds": [[-300, -60, -900, 1.3], [-240, -20, -840, 0.4], [700, 60, 500, 1.0], [-900, -420, 700, 3.2, "elder"]]}
+	if battle.world.grove and "planting" in Records.data.known and randf() < 0.5:
+		battle.world.grove.spring()
+	var some: Dictionary = {"ice": [[700, 260, -900, 1.0], [780, 300, -820, 0.34], [-900, 420, 300, 1.3]], "storm": [[300, 500, -1100, 1.5]], "dusk": [[-700, 260, -900, 1.1], [-600, 330, -980, 0.9]], "orchard": [[-250, 420, -1200, 0.6, "crane"], [700, 520, -300, 0.5, "crane"], [820, 560, -380, 0.24, "crane"], [-1100, 460, 200, 0.55, "crane"]], "rings": [[-600, 300, 900, 1.2], [900, 220, 500, 0.8], [1000, 260, 420, 0.32]], "home": [[-900, 420, -1300, 1.0]], "clouds": [[-300, -60, -900, 1.3], [-240, -20, -840, 0.4], [700, 60, 500, 1.0], [-900, -420, 700, 3.2, "elder"]]}
 	for d: Array in some.get(place, []):
 		var one := Drifter.make(battle, Vector3(d[0], d[1], d[2]), d[3], d[4] if d.size() > 4 else "drifter")
 		one.round = 260.0 + 240.0 * float(d[3])

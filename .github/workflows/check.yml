@@ -2,7 +2,7 @@ name: Check
 on:
   pull_request:
 jobs:
-  check:
+  game:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -12,14 +12,12 @@ jobs:
         run: tools/package.sh
       - name: Fly every stage in the built game
         run: tools/play_through.sh build/Fleet/Fleet.x86_64
-      - name: Campaign rules and missions
+      - name: Campaign rules
         run: |
           timeout 100 godot --headless --path game -s res://tests/campaign.gd 2>&1 | tee campaign.log
           grep -q "CAMPAIGN PASSED" campaign.log
           timeout 100 godot --headless --path game -s res://tests/war.gd 2>&1 | tee war.log
           grep -q "WAR PASSED" war.log
-          tools/fly_sorties.sh
-          tools/fly_modes.sh
       - name: Menus, controller, losing and trying again
         run: |
           timeout 300 godot --headless --fixed-fps 60 --path game res://tests/hands.tscn 2>&1 | tee hands.log
@@ -29,3 +27,23 @@ jobs:
           export HOME=$(mktemp -d)
           bash release/install-fleet.sh --native --no-steam "$PWD"/build/Fleet-*-Linux.zip
           test -x "$HOME/Games/Fleet/Fleet.x86_64"
+  missions: # every mission in the story, in three parts at once
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - run: godot --headless --path game --import
+      - run: PART=${{ matrix.part }} tools/fly_sorties.sh
+  modes: # and every way to play outside it
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - run: godot --headless --path game --import
+      - run: tools/fly_modes.sh

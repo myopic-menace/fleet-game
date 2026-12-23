@@ -6,6 +6,7 @@ var battle: Battle
 var target: Target
 var vel := Vector3.ZERO
 var _life := 0.0
+var mine := true # the player fired it
 
 func _ready() -> void:
 	var core := MeshInstance3D.new()
@@ -38,7 +39,7 @@ func _physics_process(dt: float) -> void:
 		dir = dir.slerp(want, 1.0 - exp(-(2.5 + _life * 5.0) * dt)) if dir.dot(want) > -0.99 else want
 		if to.length() < target.radius + pace * dt + 3.0:
 			target.take_hit(95.0, position, battle.player)
-			battle.stats.missile_hits += 1
+			battle.stats.missile_hits += int(mine)
 			_burst()
 			return
 	vel = dir * pace
