@@ -387,6 +387,35 @@ func simulator() -> void:
 			await press(JOY_BUTTON_A)
 			await frames(6)
 	check(Records.data.run.is_empty() and int(Records.best("run:legs")) == Modes.LEGS and Records.medal("run") == 3, "home, after eight")
+	m.sim._go("war") # a war: from the map, won and lost and picked up again, until the last place is taken
+	Records.data.war = War.begin(5, "lark").s # always the same one, so that the test is too
+	m.sim.war_map()
+	await frames(8)
+	var start: int = Records.data.war.own.size()
+	check(m.menu != null and get_viewport().gui_get_focus_owner() is Button, "the war opens on its map")
+	for i in 25:
+		if Records.data.war.is_empty():
+			break
+		await press(JOY_BUTTON_A) # the first place that can be flown to
+		await frames(6)
+		await press(JOY_BUTTON_A) # launch
+		await frames(50)
+		if m.battle == null:
+			check(false, "the war flies")
+			return
+		await _end(i != 1)
+		check(m.menu != null, "after flight %d of the war" % (i + 1))
+		await press(JOY_BUTTON_A) # an upgrade, or back to the map
+		await frames(8)
+		if i == 2:
+			check(int(Records.data.war.turn) == 3 and Records.data.war.own.size() >= start and int(Records.data.war.lives) <= War.LIVES + 1, "three flights in, one lost")
+			m.title()
+			Records.open()
+			m.sim.setup("war")
+			await frames(6)
+			await press(JOY_BUTTON_A)
+			await frames(8)
+	check(Records.data.war.is_empty() and Records.medal("war") >= 1, "the war is won")
 	m.sim._go("daily")
 	await frames(50)
 	m.pause()

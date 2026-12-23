@@ -9,7 +9,7 @@ static var data := {}
 static var folder := "user://" # tests use another place
 
 static func fresh() -> Dictionary:
-	return {format = 1, best = {}, medal = {}, splits = {}, ships = ["lark"], picks = {}, run = {}, days = {}, played = 0}
+	return {format = 1, best = {}, medal = {}, splits = {}, ships = ["lark"], picks = {}, run = {}, war = {}, days = {}, played = 0}
 
 static func open() -> void:
 	data = fresh()

@@ -64,6 +64,19 @@ func _ready() -> void:
 				m.battle.points = 21340
 				m.battle.over = true
 				m.sim.over(false, "Your ship was shot down")
+			"war", "warnode": # the table in the middle of a war
+				var w := War.begin(3, "lark")
+				for id in ["shelf", "narrows", "moor"]:
+					w.done(id, true)
+				w.s.threat = {"narrows": 1}
+				w.post("shelf")
+				w.s.lives = 2
+				Records.data.war = w.s
+				if words[0] == "war":
+					m.sim.war_map()
+				else:
+					m.show_title_view()
+					m.sim._node(w, "narrows")
 			"title": m.title()
 			"map":
 				c.finish("haulers")
@@ -118,6 +131,10 @@ func _ready() -> void:
 				c.finish("haulers")
 				c.finish("pods")
 				m.map()
+			"bay": # the hangar with a named ship
+				c.state.ships.append(words[1])
+				c.state.ship = words[1]
+				m.hangar()
 			"hangar": m.hangar()
 			"anvil":
 				c.state.people.append("Wick")
@@ -133,10 +150,10 @@ func _ready() -> void:
 				var t := c.talk()
 				m.menu.visible = false
 				m._call = Call.open(m.ui, t.lines)
-			"swift", "hush", "tank":
+			"swift", "hush", "tank", "heron", "comet", "arc":
 				for id: String in Campaign.SHIPS:
 					c.state.ships.append(id)
-				c.state.ship = spec[k] if spec[k] != "tank" else "anvil"
+				c.state.ship = {"tank": "anvil", "arc": "comet"}.get(spec[k], spec[k])
 				c.state.paint = "sand" if spec[k] == "swift" else "white"
 				m.launch("haulers")
 				m.battle.player.cockpit = false
@@ -145,6 +162,13 @@ func _ready() -> void:
 					await get_tree().process_frame
 				m.battle.radio.clear()
 				m.battle.player.throttle = 1.0
+				if spec[k] == "arc": # lightning, with company
+					for i in 5:
+						m.battle._arrive("raider", 1, m.battle.player.position + m.battle.player.ahead() * (170.0 + i * 25.0) + Vector3(i * 40 - 80, i * 14 - 10, 0), 0.0)
+					await get_tree().process_frame
+					m.battle.player.free = true
+					m.battle.player.power = 1.0
+					m.battle.player.use_special()
 				m.battle.tell("Raider leader" if spec[k] == "hush" else "Wick", "Testing the radio.")
 			"face", "card":
 				m.start(1)

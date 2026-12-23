@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.6.0"
+const VERSION := "0.7.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -51,6 +51,8 @@ func _ready() -> void:
 			_kept.stage = int(a.get_slice("=", 1))
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
+		elif a.begins_with("--ship="):
+			_kept.ship = a.get_slice("=", 1)
 		elif a.begins_with("--flags="): # pretend these story choices were made
 			_kept.flags = a.get_slice("=", 1).split(",")
 		elif a.begins_with("--mode="): # such as siege, race:reef, daily:2026-12-25, run:fight:5
@@ -191,27 +193,7 @@ func map() -> void:
 	var m := FleetMap.new()
 	m.campaign = campaign
 	_enter(m)
-	menu = Control.new()
-	menu.theme = _theme()
-	ui.add_child(menu)
-	ui.move_child(menu, shade.get_index() + 1)
-	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var low := TextureRect.new() # keeps the words along the bottom readable over the table's rim
-	var g := GradientTexture2D.new()
-	g.gradient = Gradient.new()
-	g.gradient.colors = PackedColorArray([Color(0.004, 0.012, 0.025, 0.0), Color(0.004, 0.012, 0.025, 0.93)])
-	g.gradient.offsets = PackedFloat32Array([0.0, 0.5])
-	g.fill_to = Vector2(0, 1)
-	low.texture = g
-	low.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	low.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu.add_child(low)
-	low.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	low.anchor_top = 1.0
-	low.offset_top = -190
-	menu.add_child(m.pills)
-	m.pills.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	table_screen(m)
 	_back = title
 	_corner(Vector2(40, 26), "Chapter " + ["one", "two", "three"][campaign.chapter() - 1], 34)
 	_corner(Vector2(40, 68), "%d parts" % campaign.state.parts, 20, Hud.GOLD)
@@ -258,7 +240,31 @@ func again() -> void:
 		for i in 3:
 			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.mission(id).get("par", 0)) if i == 2 else ""))
 		rows.append({id = id, name = Campaign.mission(id).name, value = "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = launch.bind(id)})
-	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts." % Campaign.STAR_PARTS, rows, map)
+	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and %d of them bring a new ship." % [Campaign.STAR_PARTS, Campaign.COMET_STARS], rows, map)
+
+## The empty screen over the light table, with its places to press.
+func table_screen(m: FleetMap) -> void:
+	menu = Control.new()
+	menu.theme = _theme()
+	ui.add_child(menu)
+	ui.move_child(menu, shade.get_index() + 1)
+	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var low := TextureRect.new() # keeps the words along the bottom readable over the table's rim
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.colors = PackedColorArray([Color(0.004, 0.012, 0.025, 0.0), Color(0.004, 0.012, 0.025, 0.93)])
+	g.gradient.offsets = PackedFloat32Array([0.0, 0.5])
+	g.fill_to = Vector2(0, 1)
+	low.texture = g
+	low.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	low.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(low)
+	low.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	low.anchor_top = 1.0
+	low.offset_top = -190
+	menu.add_child(m.pills)
+	m.pills.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _corner(at: Vector2, words: String, big: int, c := Color(0.92, 0.97, 1.0)) -> Label:
 	var l := Label.new()
@@ -374,7 +380,7 @@ func _bay(h: Hangar, at: String) -> void:
 	for l: Label in [head, parts, what]:
 		l.reparent(box)
 	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	what.custom_minimum_size.y = 52
+	what.custom_minimum_size.y = 78
 	var rows := {}
 	var again := func(id: String) -> void: _bay(h, id)
 	var add := func(id: String, words: String, value: String, about: String, act: Callable, turn := Callable()) -> void:
@@ -409,7 +415,7 @@ func _bay(h: Hangar, at: String) -> void:
 		h.show_ship()
 		again.call("ship")
 	var this: Dictionary = Campaign.SHIPS[campaign.state.ship]
-	add.call("ship", "Ship", ("‹ %s ›" if ships.size() > 1 else "%s") % this.name, this.what, other.bind(1), other)
+	add.call("ship", "Ship", ("‹ %s ›" if ships.size() > 1 else "%s") % this.name, "%s. %s: %s" % [this.what, Campaign.SPECIALS[this.special].name, Campaign.SPECIALS[this.special].what.to_lower()], other.bind(1), other)
 	for id: String in Campaign.UPGRADES:
 		var u: Dictionary = Campaign.UPGRADES[id]
 		var cost := campaign.price(id)
@@ -472,7 +478,7 @@ func title_menu() -> void:
 
 func _controls() -> Array:
 	var k := Controls.names()
-	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
+	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Your ship's own trick", k.special], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
 
 func brief() -> void:
 	_menu("Lark One", "You fly escort for a carrier. Launch, fly the morning circuit, and bring everyone home.", [["Launch", start.bind(0)], ["Back", title]], title, _controls())
@@ -492,6 +498,8 @@ func start(from: int, keep := {}) -> void:
 	var c := Campaign.new() if _kept.has("sortie") else campaign
 	if _kept.has("sortie"):
 		c.state.flags.append_array(Array(_kept.get("flags", [])))
+		c.state.ships.append(_kept.get("ship", "lark"))
+		c.state.ship = c.state.ships[-1]
 	if not mode.is_empty():
 		world.go(mode.place, mode.get("carrier", true))
 		battle.mode = mode
@@ -598,6 +606,11 @@ func _test_mode(words: String) -> void:
 		"run":
 			Records.data.run = {seed = 1, leg = int(w[2]) - 1, boons = [], hull = 1.0, carrier = 100.0, points = 0, ship = "lark", time = 0.0}
 			m.merge({leg = w[1], depth = int(w[2]), carrier = w[1] in ["hold", "giant"], place = w[3] if w.size() > 3 else "reef"}, true)
+		"war": # war:narrows:4, after so many flights
+			var war := War.begin(3, "lark")
+			war.s.turn = int(w[2]) if w.size() > 2 else 0
+			Records.data.war = war.s
+			m = war.flight(w[1])
 		"skirmish":
 			m.merge({foes = w[1], size = w[2]})
 			m.place = w[3] if w.size() > 3 else "home"

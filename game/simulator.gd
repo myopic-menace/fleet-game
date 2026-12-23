@@ -44,6 +44,11 @@ func _best(id: String) -> String:
 				return "Under way"
 			var n := int(Records.best("run:legs"))
 			return "Best: %d of %d" % [n, Modes.LEGS] if n > 0 else ""
+		"war":
+			if not Records.data.war.is_empty():
+				return "Under way"
+			var n := int(Records.best("war"))
+			return "Best: %d flights" % n if n > 0 else ""
 		"race":
 			var n := Modes.COURSES.keys().filter(func(c: String) -> bool: return Records.medal("race:" + c) > 0).size()
 			return "%d of %d medals" % [n, Modes.COURSES.size()] if n > 0 else ""
@@ -88,6 +93,15 @@ func setup(id: String, at := "go") -> void:
 			setup(id)}]
 		main.list(k.name, sub, rows, open.bind(id), at)
 		return
+	if id == "war" and not Records.data.war.is_empty():
+		var w := War.read(Records.data.war)
+		sub = "You hold %d of %d places after %d flights." % [w.s.own.size(), War.NODES.size(), w.s.turn]
+		rows = [{id = "go", name = "To the map", value = "", about = "", act = war_map}, {id = "drop", name = "Start a new one", value = "", about = "Gives up the one under way", act = func() -> void:
+			Records.data.war = {}
+			Records.save()
+			setup(id)}]
+		main.list(k.name, sub, rows, open.bind(id), at)
+		return
 	rows.append(go)
 	if id == "daily":
 		var d := Modes.daily(Modes.today())
@@ -112,13 +126,15 @@ func setup(id: String, at := "go") -> void:
 		main.world.go(place)
 		turn.call("place", "Place", places, places.map(func(p: String) -> String: return World.PLACES[p].name), "Where to fly")
 	if id == "skirmish":
-		var foes := Modes.FOES.keys().filter(func(f: String) -> bool: return not World.PLACES[place].has("ground") or not f in ["bomber", "giant"]) # nothing for them to attack there
+		var foes := Modes.FOES.keys().filter(func(f: String) -> bool: return not World.PLACES[place].has("ground") or not f in ["bomber", "giant", "fleet"]) # nothing for them to attack there
 		turn.call("foes", "Against", foes, foes.map(func(f: String) -> String: return Modes.FOES[f]), "Who comes")
 		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
 	if id in ["skirmish", "siege", "hunt"]:
 		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], ["Ines and Tobin", "Ines", "Nobody"] if id == "skirmish" else ["Ines and Tobin", "Nobody"], "Who flies with you")
 	if id == "siege":
 		go.about = "Bronze for wave %d, silver for %d, gold for %d" % Modes.SIEGE_PAR
+	elif id == "war":
+		go.about = "Bronze within %d flights, silver %d, gold %d. You have %d lives" % (War.PAR + [War.LIVES])
 	elif id == "hunt":
 		go.about = "Bronze under %s, silver under %s, gold under %s" % Modes.HUNT_PAR.map(func(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60])
 	main.list(k.name, sub, rows, open.bind(id), at)
@@ -128,6 +144,11 @@ func _go(id: String) -> void:
 		Records.data.run = {seed = randi() % 1000000, leg = 0, boons = [], hull = 1.0, carrier = 100.0, points = 0, ship = pick(id, "ship", "lark"), time = 0.0}
 		Records.save()
 		fork()
+		return
+	if id == "war":
+		Records.data.war = War.begin(randi() % 1000000, pick(id, "ship", "lark")).s
+		Records.save()
+		war_map()
 		return
 	var m := {id = id, ship = pick(id, "ship", "lark"), place = pick(id, "place", "home"), crew = ["Ines", "Tobin"].slice(0, int(pick(id, "wing", 2)))}
 	if id == "race":
@@ -139,7 +160,7 @@ func _go(id: String) -> void:
 	elif id == "skirmish":
 		m.foes = pick(id, "foes", "mixed")
 		m.size = pick(id, "size", "few")
-		if World.PLACES[m.place].has("ground") and m.foes in ["bomber", "giant"]:
+		if World.PLACES[m.place].has("ground") and m.foes in ["bomber", "giant", "fleet"]:
 			m.foes = "mixed"
 	if not m.ship in Campaign.SHIPS:
 		m.ship = "lark"
@@ -178,6 +199,10 @@ func fork() -> void:
 
 ## Puts the run's state on the ship when a flight starts.
 func dress(b: Battle) -> void:
+	if b.mode.id == "war":
+		b.boons = Records.data.war.boons.duplicate()
+		b.points = int(Records.data.war.points)
+		return
 	if b.mode.id != "run":
 		return
 	var r: Dictionary = Records.data.run
@@ -188,6 +213,135 @@ func dress(b: Battle) -> void:
 func undress(b: Battle) -> void:
 	if b.mode.id == "run":
 		b.player.hull = b.player.hull_max * float(Records.data.run.hull)
+	elif b.mode.id == "war":
+		b.player.hull = b.player.hull_max * float(Records.data.war.hull)
+
+# ------------------------------------------------------------------ the war
+
+func war_map() -> void:
+	var w := War.read(Records.data.war)
+	var m := WarMap.new()
+	m.war = w
+	main._enter(m)
+	main.table_screen(m)
+	main._back = open.bind("war")
+	main._corner(Vector2(40, 26), "Flight %d" % (int(w.s.turn) + 1), 34)
+	main._corner(Vector2(40, 68), "%d of %d places    %d %s    %d%% hull" % [w.s.own.size(), War.NODES.size(), w.s.lives, "life" if int(w.s.lives) == 1 else "lives", roundi(float(w.s.hull) * 100.0)], 20, Hud.GOLD)
+	var i := 0
+	for n: String in w.s.news:
+		main._corner(Vector2(40, 100 + i * 24), n, 18, Color(0.78, 0.89, 0.97))
+		i += 1
+	var about: Label = main._corner(Vector2(40, 0), "", 21)
+	about.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	about.offset_left = 40
+	about.offset_right = 860
+	about.offset_top = -132
+	about.offset_bottom = -30
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	m.looked.connect(func(id: String) -> void: about.text = _describe(w, id))
+	m.chosen.connect(func(id: String) -> void:
+		Sound.play("click", -8.0)
+		_node(w, id))
+	var back: Button = main._button("The simulator", open.bind("war"))
+	back.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE)
+	back.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	back.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	back.offset_right = -40
+	back.offset_bottom = -30
+	main.menu.add_child(back)
+	(m.first() as Button).grab_focus.call_deferred()
+
+func _describe(w: War, id: String) -> String:
+	var n: Dictionary = War.NODES[id]
+	var words := ""
+	if w.s.threat.has(id):
+		words = "%s: under attack. It falls after %d more %s, unless you defend it or a frigate is posted there." % [n.name, w.s.threat[id], "flight" if int(w.s.threat[id]) == 1 else "flights"]
+	elif w.mine(id):
+		var f := w.posted(id).map(func(x: Dictionary) -> String: return x.name)
+		words = "%s: ours. %s" % [n.name, ("Guarded by the " + " and the ".join(f)) if not f.is_empty() else "Nobody is posted here"]
+	else:
+		words = "%s: %s" % [n.name, War.FIGHTS[w.fight(id)].to_lower()]
+		if w.cruisers(id) > 0:
+			words += ", %d %s" % [w.cruisers(id), "cruiser" if w.cruisers(id) == 1 else "cruisers"]
+		words += ". " + ("Take it, and the Reach is free" if id == War.LAST else ("It holds " + War.GIFTS[w.s.gives[id]]) if w.s.gives.get(id, "") != "" else "It was ours once")
+	return words
+
+## One place on the map: fly there, or post a frigate.
+func _node(w: War, id: String) -> void:
+	var rows := []
+	var keep := func() -> void:
+		Records.data.war = w.s
+		Records.save()
+		_node(w, id)
+	if id in w.targets():
+		rows.append({id = "go", name = "Launch", value = "", about = "", act = func() -> void: fly(w.flight(id))})
+	if w.mine(id):
+		if w.s.frigates.any(func(f: Dictionary) -> bool: return f.at == ""):
+			rows.append({id = "post", name = "Post a frigate here", value = "", about = "It holds this place if they come, but it can not fly with you", act = func() -> void:
+				w.post(id)
+				keep.call()})
+		if not w.posted(id).is_empty():
+			rows.append({id = "recall", name = "Call a frigate back", value = "", about = "It flies with you again", act = func() -> void:
+				w.recall(id)
+				keep.call()})
+	var fleet := []
+	for f: Dictionary in w.s.frigates:
+		fleet.append([f.name, "%d%%, %s" % [roundi(float(f.hull) * 100.0), "with you" if f.at == "" else "at " + War.NODES[f.at].name]])
+	if fleet.is_empty():
+		fleet = [["Frigates", "None left"]]
+	main.list(War.NODES[id].name, _describe(w, id), rows, war_map, "", fleet)
+
+func _war_over(won: bool, why: String) -> void:
+	var b: Battle = main.battle
+	var w := War.read(Records.data.war)
+	var id: String = b.mode.node
+	var hulls := {}
+	for f: Dictionary in b.mode.fleet:
+		hulls[f.name] = 0.0
+	for c in b.capitals:
+		if c.team == 0 and c.alive and hulls.has(c.label):
+			hulls[c.label] = clampf(c.hull / c.hull_max, 0.05, 1.0)
+	w.s.points = b.points
+	w.s.time = float(w.s.time) + b.stats.time
+	w.s.hull = clampf(b.player.hull / b.player.hull_max + 0.25, 0.3, 1.0)
+	var had := w.mine(id)
+	var gift: String = w.s.gives.get(id, "") if won and not w.mine(id) else ""
+	w.done(id, won, hulls)
+	var end := w.outcome()
+	if end != "":
+		var lines := [["Flights", str(w.s.turn)], ["Places held", "%d of %d" % [w.s.own.size(), War.NODES.size()]], ["Points", str(w.s.points)], ["Time in the air", clock(w.s.time)]]
+		var medal := 0
+		var fresh := false
+		if end == "won":
+			medal = maxi(Modes.medal(float(w.s.turn), War.PAR, true), 1)
+			fresh = Records.beat("war", float(w.s.turn), true)
+			Records.award("war", medal)
+			lines.push_front(["Medal", Records.MEDALS[medal]])
+			if medal < 3:
+				lines.append([Records.MEDALS[medal + 1] + " needs", "%d flights" % War.PAR[medal]])
+			if Records.open_ship("comet"):
+				lines.append(["New ship", "The Comet is yours to fly"])
+		Records.data.war = {}
+		Records.save()
+		Sound.sting("win" if end == "won" else "lose")
+		main.result("The Reach is free" if end == "won" else "The Reach is lost", ("A new record." if fresh else "Every light on the map is blue.") if end == "won" else why if int(w.s.lives) <= 0 else "Lark's Rest has fallen.", [["A new war", setup.bind("war")], ["The simulator", open.bind("war")]], lines)
+		return
+	Records.data.war = w.s
+	Records.save()
+	Sound.sting("win" if won else "lose")
+	if gift == "works":
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([w.s.seed, w.s.turn, "works"])
+		var next := func(one: String) -> void:
+			w.s.boons.append(one)
+			Records.data.war = w.s
+			Records.save()
+			Sound.play("beacon", -4.0, 1.25)
+			war_map()
+		offer(Modes.offers(rng, w.s.boons + ["patch", "patch"], false, false), next, War.NODES[id].name + " is ours")
+		return
+	main.result(War.NODES[id].name + ((" is safe" if had else " is ours") if won else (" has fallen" if had else " holds against us")), why if not won else "", [["Back to the map", war_map]], w.s.news.map(func(n: String) -> Array: return ["", n]))
 
 # ------------------------------------------------------------------ choosing an upgrade
 
@@ -247,6 +401,8 @@ func over(won: bool, why: String) -> void:
 				lines = [["Best", clock(Records.best(key))]]
 				if medal < 3:
 					lines.append([Records.MEDALS[medal + 1] + " needs", clock(Modes.HUNT_PAR[medal])])
+				elif Records.open_ship("comet"):
+					ship = "comet"
 		"daily":
 			if won:
 				b.points += maxi(int(600.0 - s.time) * 5, 0) + int(b.carrier_hull) * 5
@@ -261,6 +417,9 @@ func over(won: bool, why: String) -> void:
 			lines.append(["Days flown", str(Records.data.days.size())])
 		"run":
 			_run_over(won, why)
+			return
+		"war":
+			_war_over(won, why)
 			return
 		"skirmish":
 			head = "You won" if won else why
@@ -290,7 +449,10 @@ func _run_over(won: bool, why: String) -> void:
 		var fresh := Records.beat("run:legs", int(r.leg))
 		Records.award("run", Modes.medal(int(r.leg), [4, 6, 8], false))
 		fresh = Records.beat("run:points", int(r.points)) or fresh
+		var opened := int(r.leg) >= 4 and Records.open_ship("heron")
 		var lines := [["Flights done", "%d of %d" % [r.leg, Modes.LEGS]], ["Points", str(int(r.points))], ["Best", "%d of %d" % [Records.best("run:legs"), Modes.LEGS]]]
+		if opened:
+			lines.append(["New ship", "The Heron is yours to fly"])
 		Records.data.run = {}
 		Records.save()
 		Sound.sting("win" if fresh else "lose")
@@ -309,6 +471,8 @@ func _run_over(won: bool, why: String) -> void:
 		Records.beat("run:time", float(r.time), true)
 		Records.award("run", 3)
 		var lines := [["Medal", "Gold"], ["Points", str(int(r.points))], ["Time in the air", clock(r.time)], ["Best time", clock(Records.best("run:time"))], ["Upgrades", str(r.boons.size())]]
+		if Records.open_ship("heron"):
+			lines.append(["New ship", "The Heron is yours to fly"])
 		Records.data.run = {}
 		Records.save()
 		Sound.sting("win")

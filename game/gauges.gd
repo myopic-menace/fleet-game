@@ -2,6 +2,7 @@ class_name Gauges
 ## The three gauges, drawn either along the bottom of the view or on the cockpit's own screens.
 
 const INK := Hud.INK
+const TEAL := Color(0.3, 1.0, 0.8)
 
 static func _text(c: CanvasItem, f: Font, at: Vector2, s: String, size_: int, col: Color, right := false) -> void:
 	if right:
@@ -33,11 +34,14 @@ static func flight(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> void
 	_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % int(p.vel.length()), int(20 * k), INK, true)
 	_bar(c, Rect2(x, y + 23 * k, r.size.x, 6 * k), p.speed / float(p.kind.boost), INK)
 	_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD)
-	_text(c, f, Vector2(x, y + 58 * k), "Darts", int(18 * k), INK)
+	_text(c, f, Vector2(x, y + 53 * k), "Darts", int(18 * k), INK)
 	var step := minf(15 * k, (r.size.x - 56 * k) / p.darts_max)
 	for i in p.darts_max:
-		var at := Vector2(r.end.x - (p.darts_max - i) * step, y + 45 * k)
-		c.draw_rect(Rect2(at, Vector2(step * 0.55, 16 * k)), Hud.GOLD if i < p.darts else Color(0.1, 0.2, 0.3, 0.7))
+		var at := Vector2(r.end.x - (p.darts_max - i) * step, y + 41 * k)
+		c.draw_rect(Rect2(at, Vector2(step * 0.55, 14 * k)), Hud.GOLD if i < p.darts else Color(0.1, 0.2, 0.3, 0.7))
+	# what only this ship can do, filling up
+	var ready := p.power >= 1.0 or p.special_left > 0.0
+	_bar(c, Rect2(x, y + 63 * k, r.size.x, 7 * k), p.power if p.special_left <= 0.0 else 1.0, TEAL if ready else Color(TEAL, 0.45))
 
 static func radar(c: CanvasItem, battle: Battle, mid: Vector2, r: float, back: bool) -> void:
 	var p := battle.player
@@ -53,6 +57,9 @@ static func radar(c: CanvasItem, battle: Battle, mid: Vector2, r: float, back: b
 		dots.append([Vector3(0, 0, z), Color(0.55, 0.8, 1.0, 0.45), 5.0])
 	for w: Ship in battle.wings + battle.guests_flying():
 		dots.append([w.global_position, Hud.BLUE, 3.6])
+	for big in battle.capitals:
+		if big.alive:
+			dots.append([big.global_position, Hud.BLUE if big.team == 0 else Hud.FOE, 6.5])
 	for t in battle.theirs():
 		if t.on_map:
 			dots.append([t.global_position, Color(1.0, 0.68, 0.2) if t is Torpedo else Hud.FOE, 5.0 if t == p.target else 3.6])

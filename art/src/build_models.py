@@ -152,6 +152,51 @@ def gunship():
     p.cyl(G,(0,-7,0),.16,.12,1.4,'Y',16)
     for x,y,z in G_TURRETS: sg=1 if z>0 else -1; p.cyl(G,(x,y,z),.24,.24,.12,'Z',18); p.sph(H,(x,y,z+sg*.06),.18,seg=14)
     finish(p,13,'gunship',.012)
+FRIGATE_T=[(0,-2.6,.62),(0,.2,.82),(0,3.0,.66),(0,-1.6,-.6),(0,2.2,-.72)]
+CRUISER_T=[(.95,-3.2,.42),(-.95,-3.2,.42),(0,-.6,.86),(0,2.6,.86),(0,-.2,-.8),(0,2.6,-.72)]
+def frigate():
+    """one of ours: a slim white ship with a tall ring and two rows of windows"""
+    p=Part('f'); H,W_,D,G,X,A,B=M(hull),M(win),M(dark),M(gold),M(greeb),M(warm),M(blue); R=random.Random(52)
+    prof=[(-5.6+10.2*t,0,.05*math.sin(3*t),.95*(t**.55)*(1-t**6)**.5+.015,.6*(t**.6)*(1-t**5)**.5+.015,2.3) for t in [i/48 for i in range(49)]]
+    p.loft(H,prof,56); p.loft(D,[(y,0,z+h*.9,w*.24,h*.16,2.4) for (y,x,z,w,h,e) in prof[9:41]],24)
+    p.loft(H,[(-1.6,0,.6,.04,.04),(-1.1,0,.72,.26,.16),(.1,0,.78,.34,.2),(1.3,0,.7,.05,.05)],28); 
+    for k in range(-3,4): p.box(A,(k*.065,-1.12+.02*abs(k),.8),(.035,.03,.02))
+    for zf in(.42,.25,-.15):
+        for i in range(74):
+            t=.14+i*.0098; w=.95*(t**.55)*(1-t**6)**.5; h=.6*(t**.6)*(1-t**5)**.5
+            for s in(1,-1):
+                if R.random()<.62: p.box(A,(s*w*(1-abs(zf)**2.3)**(1/2.3),-5.6+10.2*t,.05*math.sin(3*t)+zf*h),(.025,R.choice([.03,.06]),.02))
+    for s in(1,-1):
+        p.sweep(G,[(s*(.95*(t**.55)*(1-t**6)**.5)*.985,-5.6+10.2*t,.02) for t in [.1+.035*i for i in range(24)]],.03,.05)
+        p.loft(H,[(.8,s*1.55,-.1,.05,.05),(1.3,s*1.55,-.1,.26,.24),(4.2,s*1.55,-.1,.28,.26),(5.0,s*1.55,-.1,.2,.2)],24); p.cyl(G,(s*1.55,5.05,-.1),.2,.25,.16,'Y',28); p.cyl(B,(s*1.55,5.14,-.1),.19,.19,.02,'Y',28)
+        p.box(H,(s*1.05,2.6,-.06),(.9,1.5,.12)); p.box(B,(s*1.05,1.83,-.06),(.8,.02,.05)); p.box(X,(s*1.05,2.7,.04),(.5,.6,.1))
+    p.torus(H,(0,1.9,.05),2.5,.2,.86,w=2.4,ms=22,seg=128); p.torus(D,(0,1.9,.05),2.325,.04,.855,w=8,ms=8,seg=128); p.torus(B,(0,1.9,.05),2.285,.018,.855,w=3,ms=8,seg=128)
+    for y in(1.42,2.38): p.torus(G,(0,y,.05),2.5,.07,.86,ms=8,seg=128)
+    for a in(38,142,218,322):
+        a=math.radians(a); c,z=math.cos(a),.86*math.sin(a); p.box(H,(c*1.6,1.9,.05+z*1.6),(1.7,.7,.09),rot=(0,-math.atan2(z,c),0))
+    for k in range(70): y=R.uniform(-2.6,3.4); p.box(R.choice([X,X,D]),(R.uniform(-.2,.2),y,.62+.06*R.random()),(R.choice([.05,.1]),R.choice([.08,.16,.3]),R.uniform(.05,.16)))
+    p.cyl(G,(0,4.62,.0),.42,.52,.2,'Y',36); p.cyl(D,(0,4.7,0),.4,.45,.1,'Y',36,False); p.cyl(B,(0,4.72,0),.38,.38,.02,'Y',36)
+    for x,y,z in FRIGATE_T: s=1 if z>0 else -1; p.cyl(G,(x,y,z),.2,.2,.1,'Z',18); p.sph(H,(x,y,z+s*.05),.15,seg=14); p.cyl(D,(x-.05,y-.2,z+s*.09),.02,.02,.34,'Y',8); p.cyl(D,(x+.05,y-.2,z+s*.09),.02,.02,.34,'Y',8)
+    finish(p,16,'frigate',.008)
+def cruiser():
+    """one of theirs: a dark forked bow, stacked plates and broken rings"""
+    p=Part('z'); H,D,G,B,X,A=M('raider'),M(dark),M('copper'),M(red),M(greeb),M(amber); R=random.Random(63)
+    p.loft(H,[(-2.6,0,0,.5,.3),(-1.6,0,.02,1.0,.6),(1.2,0,.06,1.2,.74),(3.6,0,.04,1.0,.62),(4.8,0,0,.6,.42)],16,2.7)
+    for s in(1,-1):
+        p.loft(H,[(-6.0,s*.95,0,.03,.05),(-5.0,s*1.0,0,.2,.24),(-3.2,s*.95,0,.34,.36),(-1.2,s*.7,0,.42,.42),(.2,s*.6,0,.2,.2)],14,2.4); p.sweep(B,[(s*.8,-5.0,0),(s*.66,-3.4,0),(s*.5,-2.4,0)],.03,.06)
+        p.loft(D,[(-4.6,s*1.0,.22,.04,.04),(-3.2,s*.95,.36,.14,.08),(-1.8,s*.8,.42,.06,.05)],10)
+        p.loft(H,[(1.0,s*1.5,-.2,.08,.08),(1.8,s*1.6,-.2,.34,.3),(4.6,s*1.6,-.2,.36,.32),(5.6,s*1.55,-.2,.26,.24)],16); p.cyl(D,(s*1.55,5.66,-.2),.24,.3,.24,'Y',24); p.cyl(B,(s*1.55,5.79,-.2),.22,.22,.02,'Y',24)
+        for k in range(44):
+            y=-2.2+k*.15
+            if R.random()<.5: p.box(A,(s*(1.21-.03*abs(y-1.2)**1.6),y,.12+R.choice([0,.18])),(.03,.05,.025))
+    for y,rr in((.4,2.5),(2.9,2.1)):
+        for a0,a1 in((-50,50),(130,230)):
+            p.arc(H,(0,y,0),rr,.2,.8,a0,a1,w=2.8,seg=40); p.arc(B,(0,y,0),rr-.21,.02,.8,a0+8,a1-8,w=5,seg=40); p.arc(G,(0,y-.5,0),rr,.06,.8,a0+4,a1-4,seg=40)
+        for s in(1,-1): p.box(H,(s*(rr+.9)*.5,y,0),(rr-.8,.8,.13)); p.box(G,(s*(rr+.9)*.5,y-.42,0),(rr-.8,.04,.06))
+    p.loft(H,[(.2,0,.7,.1,.08),(.7,0,.9,.36,.26),(2.0,0,.9,.4,.28),(2.6,0,.72,.12,.1)],14,2.8); p.box(A,(0,.46,.96),(.4,.03,.05))
+    for k in range(120): y=R.uniform(-1.6,4.2); p.box(R.choice([X,D]),(R.uniform(-.75,.75),y,.56+.1*R.random()),(R.choice([.07,.14,.24]),R.choice([.1,.22,.4]),R.uniform(.06,.22)))
+    for x,y,z in CRUISER_T: s=1 if z>0 else -1; p.cyl(G,(x,y,z),.24,.24,.12,'Z',18); p.sph(H,(x,y,z+s*.06),.18,seg=14); p.cyl(D,(x-.06,y-.24,z+s*.1),.025,.025,.4,'Y',8); p.cyl(D,(x+.06,y-.24,z+s*.1),.025,.025,.4,'Y',8)
+    finish(p,16,'cruiser',.01)
 def node():
     p=Part('n'); H,B=M('copper'),M(blue); p.cyl(M(dark),(0,0,-.3),.7,.5,.5,'Z',20); p.torus(H,(0,0,.0),.6,.08,axis='Z',seg=32,ms=8); p.sph(M('glow_shield'),(0,0,.1),.45,seg=24)
     finish(p,8,'shield_node',.02)
@@ -238,6 +283,38 @@ def hush():
         p.cyl(D,(s*.5,-.15,-.03),.018,.022,.6,'Y',12); p.box(B,(s*.17,1.19,0),(.18,.02,.03)); p.box(G,(s*.17,1.18,.03),(.22,.02,.012)); p.box(G,(s*.17,1.18,-.03),(.22,.02,.012))
         for k in range(5): p.box(X,(s*(.08+.03*(k%2)),.2+k*.15,.155),(.03,.08,.02))
     finish(p,4,'hush',.004,50)
+def heron():
+    """a round, calm hull with a wide ring, and a bright band around its middle"""
+    p=Part('n'); H,D,G,B,X,A,W_=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm),M(win); R=random.Random(31)
+    p.loft(H,[(-1.7+3.1*t,0,0,.4*(t**.5)*(1-t**5)**.5+.01,.27*(t**.52)*(1-t**5)**.5+.01,2.2) for t in [i/36 for i in range(37)]],40)
+    p.loft(M('canopy'),[(-1.35,0,.12,.03,.02),(-1.12,0,.19,.12,.07),(-.8,0,.25,.15,.09),(-.4,0,.27,.1,.06),(-.2,0,.26,.02,.02)],28)
+    p.sweep(G,[(.09,-1.25,.15),(.155,-.85,.225),(.13,-.45,.29),(.04,-.22,.29)],.016,.018,mirror=True)
+    for y,rr in((.02,.425),(.3,.428)): p.torus(G,(0,y,0),rr,.018,.68,ms=8,seg=96)
+    p.torus(B,(0,.16,0),.43,.05,.68,w=2.2,ms=10,seg=96)
+    hoop(p,.9,1.22,.075,.6,3.4)
+    for s in(1,-1):
+        p.poly(H,[(s*.34,.35,0),(s*1.16,.72,.03),(s*1.16,1.12,.03),(s*.34,1.0,0)],.05); p.poly(G,[(s*.5,.62,.035),(s*1.05,.8,.05),(s*1.05,.86,.05),(s*.5,.72,.035)],.03)
+        p.box(B,(s*.8,.57,.02),(.5,.014,.03),rot=(0,0,s*.42))
+        p.loft(H,[(.5,s*.4,0,.04,.04),(.8,s*.4,0,.13,.12),(1.4,s*.4,0,.14,.13),(1.6,s*.4,0,.1,.1)],22); engine(p,s*.4,1.64,0,.13)
+        p.cyl(D,(s*.325,-.75,-.03),.02,.026,.7,'Y',12); p.box(W_,(s*.385,-.35,.02),(.03,.55,.06)); p.box(A,(s*.2,-1.42,.03),(.02,.08,.012))
+        for k in range(9): p.box(X,(s*R.uniform(.03,.2),.42+k*.1,.235-.012*k),(R.choice([.04,.07]),R.uniform(.05,.1),R.uniform(.03,.06)))
+    p.box(H,(0,1.05,.36),(.03,.5,.34),taper=(1,.45)); p.box(B,(0,.82,.36),(.034,.012,.26))
+    finish(p,4,'heron',.005,50)
+def comet():
+    """swept forward like claws, three engines, and a ring in three bright pieces"""
+    p=Part('k'); H,D,G,B,X,A=M(hull),M(dark),M(gold),M(blue),M(greeb),M(warm); R=random.Random(44)
+    p.loft(H,[(-2.2+3.5*t,0,0,.24*(t**.7)*(1-t**6)**.5+.004,.17*(t**.7)*(1-t**6)**.5+.004,2.0) for t in [i/40 for i in range(41)]],32)
+    p.loft(M('canopy'),[(-1.0,0,.06,.02,.02),(-.75,0,.115,.08,.055),(-.4,0,.15,.105,.075),(0,0,.17,.08,.055),(.25,0,.165,.02,.02)],28)
+    p.sweep(G,[(.06,-.92,.085),(.105,-.55,.135),(.1,-.1,.165),(.03,.22,.17)],.014,.016,mirror=True)
+    for k in range(3):
+        a=90+120*k; p.arc(H,(0,.7,0),.78,.045,.8,a-46,a+46,w=3.2); p.arc(D,(0,.66,0),.745,.02,.8,a-44,a+44,w=4); p.arc(B,(0,.7,0),.728,.011,.8,a-40,a+40,w=6)
+    for s in(1,-1):
+        p.poly(H,[(s*.16,.55,0),(s*1.15,-.45,0),(s*1.16,-.2,0),(s*.72,.62,0),(s*.2,1.05,0)],.045); p.poly(G,[(s*.4,.42,.026),(s*1.08,-.3,.026),(s*1.08,-.23,.026),(s*.42,.52,.026)],.012)
+        p.sweep(B,[(s*.24,.4,.0),(s*.7,-.05,.0),(s*1.12,-.49,.0)],.012,.02); p.loft(H,[(-.95,s*1.15,0,.008,.008),(-.45,s*1.15,0,.04,.04),(.1,s*1.15,0,.045,.045),(.35,s*1.15,0,.01,.01)],12)
+        p.cyl(D,(s*.475,-.45,0),.02,.026,.8,'Y',12); p.loft(H,[(.5,s*.375,0,.03,.03),(.75,s*.375,0,.085,.08),(1.15,s*.375,0,.085,.08)],16); engine(p,s*.375,1.24,0,.075)
+        for k in range(7): p.box(X,(s*R.uniform(.03,.1),.35+k*.11,.165-.006*k),(.04,R.uniform(.05,.09),.035))
+    p.cyl(D,(0,-1.2,-.12),.022,.03,.6,'Y',12); engine(p,0,1.42,0,.17); p.box(H,(0,.95,.26),(.022,.5,.32),taper=(1,.35)); p.box(A,(0,-1.75,.05),(.03,.05,.01))
+    finish(p,4,'comet',.004,50)
 def wasp():
     """a small drone that comes in swarms: an eye between two claws"""
     p=Part('w'); H,D,G,B=M('raider'),M(dark),M('copper'),M(red)
@@ -351,6 +428,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,swift=swift,anvil=anvil,hush=hush,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

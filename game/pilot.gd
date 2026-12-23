@@ -83,7 +83,7 @@ func think(dt: float) -> void:
 			_burst = 0.5 + skill * 0.6
 		ship.fire = _burst > 0.0
 		ship.aim_at = lead + _wander * 0.6
-	if dist < 70.0 + target.radius * 2.0 + ship.vel.length() * 0.35:
+	if dist < (250.0 if target is Capital else 70.0 + target.radius * 2.0) + ship.vel.length() * 0.35:
 		break_off(target.global_position)
 	elif ship != battle.player and battle.clock - ship.last_hit < 0.2 and randf() < 0.025 + skill * 0.03:
 		break_off(ship.position + ship.ahead() * 200.0)
@@ -166,6 +166,11 @@ func steer(to: Vector3, hard: float) -> void:
 	if battle.gunship and is_instance_valid(battle.gunship):
 		var off := ship.position + ship.vel * 0.6 - battle.gunship.position
 		var gap := off.length() - float(battle.gunship.shape.get("wide", 105.0))
+		if gap < 90.0:
+			push += off.normalized() * clampf(1.0 - gap / 90.0, 0.0, 1.0)
+	for big: Capital in battle.capitals:
+		var off := ship.position + ship.vel * 0.6 - big.position
+		var gap := off.length() - 95.0
 		if gap < 90.0:
 			push += off.normalized() * clampf(1.0 - gap / 90.0, 0.0, 1.0)
 	if ship.position.length() > 2300.0:

@@ -220,6 +220,38 @@ func sparks(at: Vector3, drift: Vector3) -> void:
 	p.set_meta("drift", drift)
 	p.restart()
 
+## Lightning from one place to another, gone in a moment.
+func bolt(from: Vector3, to: Vector3) -> void:
+	var holder := Node3D.new()
+	add_child(holder)
+	var last := from
+	var long := from.distance_to(to)
+	var parts := clampi(int(long / 22.0), 4, 24)
+	for i in range(1, parts + 1):
+		var next := from.lerp(to, float(i) / parts)
+		if i < parts:
+			next += Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * minf(long * 0.03, 9.0)
+		var m := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 0.55
+		c.bottom_radius = 0.55
+		c.height = last.distance_to(next)
+		c.radial_segments = 5
+		c.rings = 0
+		m.mesh = c
+		m.material_override = ShipMaterials.glow(Color(0.5, 0.85, 1.0), 9.0)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.basis = Basis(Quaternion(Vector3.UP, (next - last).normalized()))
+		m.position = (last + next) * 0.5
+		holder.add_child(m)
+		last = next
+	_flash(to, 26.0, Color(0.5, 0.85, 1.0))
+	var t := create_tween()
+	for i in 3:
+		t.tween_property(holder, "visible", false, 0.0).set_delay(0.05)
+		t.tween_property(holder, "visible", true, 0.0).set_delay(0.03)
+	t.tween_callback(holder.queue_free).set_delay(0.05)
+
 func shield_glint(at: Vector3) -> void:
 	var g := _glints[_pick("g", _glints.size())]
 	g.global_position = at

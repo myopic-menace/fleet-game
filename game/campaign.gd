@@ -20,14 +20,28 @@ const PAINTS := {"white": Color(0.83, 0.86, 0.89), "sky": Color(0.3, 0.55, 0.82)
 const PRICES := [20, 45, 80] # parts for levels one, two and three
 ## Every ship is a shape of the same numbers, so upgrades work on all of them.
 const SHIPS := {
-	"lark": {model = "fighter", name = "Lark", what = "Good at everything", speed = 1.0, turn = 1.0, guns = 1.0, shield = 1.0, hull = 1.0, darts = 8, quiet = 1.0},
-	"swift": {model = "swift", guns_at = [Vector3(1.2, -0.2, -3.0), Vector3(-1.2, -0.2, -3.0)], engines = [[Vector3(2.48, 0, 6.6), 0.34], [Vector3(-2.48, 0, 6.6), 0.34]], tips = [Vector3(2.8, 0, 5.4), Vector3(-2.8, 0, 5.4)],
+	"lark": {model = "fighter", special = "burst", name = "Lark", what = "Good at everything", speed = 1.0, turn = 1.0, guns = 1.0, shield = 1.0, hull = 1.0, darts = 8, quiet = 1.0},
+	"swift": {model = "swift", special = "dash", guns_at = [Vector3(1.2, -0.2, -3.0), Vector3(-1.2, -0.2, -3.0)], engines = [[Vector3(2.48, 0, 6.6), 0.34], [Vector3(-2.48, 0, 6.6), 0.34]], tips = [Vector3(2.8, 0, 5.4), Vector3(-2.8, 0, 5.4)],
 		name = "Swift", what = "Very fast, easily hurt", speed = 1.24, turn = 1.12, guns = 0.85, shield = 0.75, hull = 0.7, darts = 4, quiet = 1.0},
-	"anvil": {model = "anvil", guns_at = [Vector3(2.96, -0.12, -5.0), Vector3(-2.96, -0.68, -5.0), Vector3(2.96, -0.68, -5.0), Vector3(-2.96, -0.12, -5.0)], engines = [[Vector3(1.08, 0, 7.5), 0.78], [Vector3(-1.08, 0, 7.5), 0.78]], tips = [Vector3(4.4, 0, 3.0), Vector3(-4.4, 0, 3.0)],
+	"anvil": {model = "anvil", special = "salvo", guns_at = [Vector3(2.96, -0.12, -5.0), Vector3(-2.96, -0.68, -5.0), Vector3(2.96, -0.68, -5.0), Vector3(-2.96, -0.12, -5.0)], engines = [[Vector3(1.08, 0, 7.5), 0.78], [Vector3(-1.08, 0, 7.5), 0.78]], tips = [Vector3(4.4, 0, 3.0), Vector3(-4.4, 0, 3.0)],
 		name = "Anvil", what = "Slow, tough, and heavily armed", speed = 0.86, turn = 0.8, guns = 1.4, shield = 1.4, hull = 1.6, darts = 12, quiet = 1.3},
-	"hush": {model = "hush", guns_at = [Vector3(2.0, -0.12, -1.9), Vector3(-2.0, -0.12, -1.9)], engines = [[Vector3(0.68, 0, 4.8), 0.36], [Vector3(-0.68, 0, 4.8), 0.36]], tips = [Vector3(4.0, 0, 2.6), Vector3(-4.0, 0, 2.6)],
+	"hush": {model = "hush", special = "veil", guns_at = [Vector3(2.0, -0.12, -1.9), Vector3(-2.0, -0.12, -1.9)], engines = [[Vector3(0.68, 0, 4.8), 0.36], [Vector3(-0.68, 0, 4.8), 0.36]], tips = [Vector3(4.0, 0, 2.6), Vector3(-4.0, 0, 2.6)],
 		name = "Hush", what = "Hard to notice", speed = 1.05, turn = 1.05, guns = 0.95, shield = 0.85, hull = 0.85, darts = 6, quiet = 0.6},
+	"heron": {model = "heron", special = "mend", guns_at = [Vector3(1.3, -0.1, -4.2), Vector3(-1.3, -0.1, -4.2)], engines = [[Vector3(1.6, 0, 6.6), 0.5], [Vector3(-1.6, 0, 6.6), 0.5]], tips = [Vector3(5.0, 0.4, 3.6), Vector3(-5.0, 0.4, 3.6)],
+		name = "Heron", what = "Keeps everyone else flying", speed = 0.94, turn = 0.95, guns = 0.95, shield = 1.5, hull = 1.1, darts = 6, quiet = 1.0},
+	"comet": {model = "comet", special = "arc", guns_at = [Vector3(1.9, 0, -3.4), Vector3(-1.9, 0, -3.4), Vector3(0, -0.5, -5.2)], engines = [[Vector3(0, 0, 6.4), 0.7], [Vector3(1.5, 0, 5.2), 0.3], [Vector3(-1.5, 0, 5.2), 0.3]], tips = [Vector3(4.6, 0, 1.2), Vector3(-4.6, 0, 1.2)],
+		name = "Comet", what = "Sharp, bright, and not at all shy", speed = 1.14, turn = 1.15, guns = 1.2, shield = 0.9, hull = 0.9, darts = 8, quiet = 1.5},
 }
+## Each ship can do one thing the others can not. It fills up again with time, and faster with every kill.
+const SPECIALS := {
+	"burst": {name = "Shield burst", what = "Fills your shield and throws back whoever is near"},
+	"dash": {name = "Dash", what = "A leap forward. Nothing can hurt you on the way"},
+	"salvo": {name = "Broadside", what = "Five seconds of firing twice as fast"},
+	"veil": {name = "Vanish", what = "For seven seconds nobody can find you"},
+	"mend": {name = "Mend", what = "Repairs everyone around you, and a little of yourself"},
+	"arc": {name = "Lightning", what = "Strikes up to five of them at once"},
+}
+const COMET_STARS := 30 # so many stars bring the Comet
 
 static var _story := {}
 
@@ -106,6 +120,8 @@ func star(id: String, got: Array) -> int:
 			fresh_ones += 1
 	state.stars[id] = had
 	state.parts += fresh_ones * STAR_PARTS
+	if star_count() >= COMET_STARS and not "comet" in state.ships:
+		state.ships.append("comet")
 	return fresh_ones
 
 ## Wingmates you have done a favour fly better for it.

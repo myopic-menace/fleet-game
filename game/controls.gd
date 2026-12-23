@@ -2,8 +2,8 @@ class_name Controls
 ## The control list, and the right button names for whatever was touched last.
 
 static var pad := false
-const PAD := {"fire": "RT", "dart": "LT", "boost": "A", "view": "Y", "near_target": "X", "next_target": "B", "look_back": "R3", "steer": "Right stick", "speed": "Left stick up and down", "roll": "Left stick sideways", "orders": "LB", "pause": "Menu"}
-const KEYS := {"fire": "Left click", "dart": "Right click", "boost": "Shift", "view": "V", "near_target": "T", "next_target": "Tab", "look_back": "C", "steer": "Mouse", "speed": "W and S", "roll": "A and D", "orders": "Q", "pause": "Esc"}
+const PAD := {"fire": "RT", "dart": "LT", "boost": "A", "view": "Y", "near_target": "X", "next_target": "B", "look_back": "R3", "special": "RB", "steer": "Right stick", "speed": "Left stick up and down", "roll": "Left stick sideways", "orders": "LB", "pause": "Menu"}
+const KEYS := {"fire": "Left click", "dart": "Right click", "boost": "Shift", "view": "V", "near_target": "T", "next_target": "Tab", "look_back": "C", "special": "E", "steer": "Mouse", "speed": "W and S", "roll": "A and D", "orders": "Q", "pause": "Esc"}
 
 ## Shakes the controller, when one is in use and the setting is on.
 static func rumble(weak: float, strong: float, seconds: float) -> void:
@@ -24,7 +24,8 @@ static func setup() -> void:
 	_add("boost", [_key(KEY_SHIFT), _button(JOY_BUTTON_A), _button(JOY_BUTTON_LEFT_STICK)])
 	_add("orders", [_key(KEY_Q), _button(JOY_BUTTON_LEFT_SHOULDER)])
 	_add("view", [_key(KEY_V), _button(JOY_BUTTON_Y)])
-	_add("near_target", [_key(KEY_T), _button(JOY_BUTTON_X), _button(JOY_BUTTON_RIGHT_SHOULDER)])
+	_add("near_target", [_key(KEY_T), _button(JOY_BUTTON_X)])
+	_add("special", [_key(KEY_E), _button(JOY_BUTTON_RIGHT_SHOULDER)])
 	_add("next_target", [_key(KEY_TAB), _button(JOY_BUTTON_B)])
 	_add("look_back", [_key(KEY_C), _button(JOY_BUTTON_RIGHT_STICK)])
 	_add("steer_left", [_axis(JOY_AXIS_RIGHT_X, -1), _key(KEY_LEFT)], 0.12)
