@@ -2,13 +2,39 @@ class_name Controls
 ## The control list, and the right button names for whatever was touched last.
 
 static var pad := false
+static var pilot := -1 # whose buttons fly the ship: any controller, or just one when a friend has the other
+static var friend := -1
+const SHARED := ["pause", "ui_accept", "ui_cancel"]
 const PAD := {"fire": "RT", "dart": "LT", "boost": "A", "view": "Y", "near_target": "X", "next_target": "B", "look_back": "R3", "special": "RB", "steer": "Right stick", "speed": "Left stick up and down", "roll": "Left stick sideways", "orders": "LB", "pause": "Menu"}
 const KEYS := {"fire": "Left click", "dart": "Right click", "boost": "Shift", "view": "V", "near_target": "T", "next_target": "Tab", "look_back": "C", "special": "E", "steer": "Mouse", "speed": "W and S", "roll": "A and D", "orders": "Q", "pause": "Esc"}
 
 ## Shakes the controller, when one is in use and the setting is on.
 static func rumble(weak: float, strong: float, seconds: float) -> void:
-	if pad and Settings.data.rumble and not Input.get_connected_joypads().is_empty():
-		Input.start_joy_vibration(Input.get_connected_joypads()[0], clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), seconds)
+	var mine := pads().filter(func(i: int) -> bool: return i != friend)
+	if pad and Settings.data.rumble and not mine.is_empty():
+		Input.start_joy_vibration(mine[0], clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), seconds)
+
+## Gives one controller to a friend, so that its buttons no longer fly the ship. -1 takes it back.
+static func share(with: int) -> void:
+	if with == friend:
+		return
+	friend = with
+	pilot = -1
+	if with >= 0:
+		var others := pads().filter(func(i: int) -> bool: return i != with)
+		pilot = others[0] if not others.is_empty() else 99 # nobody has that many
+	for n in InputMap.get_actions():
+		if n in SHARED or n.begins_with("ui_"):
+			continue
+		for e in InputMap.action_get_events(n):
+			if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+				InputMap.action_erase_event(n, e)
+				e.device = pilot
+				InputMap.action_add_event(n, e)
+
+static var pretend: Array[int] = [] # for tests, which have no controllers
+static func pads() -> Array[int]:
+	return pretend if not pretend.is_empty() else Input.get_connected_joypads()
 
 static func names() -> Dictionary:
 	return PAD if pad else KEYS

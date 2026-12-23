@@ -16,6 +16,8 @@ const LEVELS := {
 }
 enum Order {FREE = -1, ATTACK, PROTECT, STAY, BACK}
 const ORDER_NAMES := ["Attack my target", "Protect the carrier", "Stay with me", "Fall back"]
+## The same four ways on the wheel, for the frigates.
+const FLEET_NAMES := ["All guns on my target", "Guard the carrier", "Close up on me", "Pull out and mend"]
 ## Short calls that anyone may make. Each is one of several, so they don't wear thin.
 const CALLS := {
 	"kill": [["Ines", "Got one."], ["Tobin", "Woo! Got him!"], ["Wick", "That one is done."], ["Sefa", "And stay out."]],
@@ -31,6 +33,12 @@ const CALLS := {
 	"order1": [["Ines", "Covering the carrier."], ["Tobin", "On my way."], ["Wick", "Going back to the carrier."], ["Sefa", "Nobody touches that ship."]],
 	"order2": [["Ines", "On your wing."], ["Tobin", "Right beside you, Lark One."], ["Wick", "Close as paint."], ["Sefa", "Right here."]],
 	"order3": [["Ines", "Falling back."], ["Tobin", "Backing off, backing off."], ["Wick", "Pulling back."], ["Sefa", "I am out, for now."]],
+	"fleet-1": [["Captain Brandt", "Frigates, fight as you see fit."], ["Captain Brandt", "Free hand. My favourite order."]],
+	"fleet0": [["Captain Brandt", "All frigates, that one. Together now."], ["Captain Brandt", "Your target is our target, Lark One."]],
+	"fleet1": [["Captain Brandt", "Closing around the carrier. Nothing gets past us."], ["Captain Brandt", "Frigates, make a wall."]],
+	"fleet2": [["Captain Brandt", "Coming to you, Lark One. We are not quick, but we are coming."], ["Captain Brandt", "Frigates, form on the Lark."]],
+	"fleet3": [["Captain Brandt", "Pulling out of the line. Shields first, then plates."], ["Captain Brandt", "Falling back to mend. Keep them busy for us."]],
+	"frigate_low": [["Captain Brandt", "One of ours is burning. Pull us out, or hurry."], ["Captain Brandt", "We cannot take much more of this."]],
 }
 const FOE_NAMES := {"raider": "Raider", "bomber": "Bomber", "ace": "Their leader", "wasp": "Drone", "lancer": "Lancer", "pike": "Pike", "warden": "Warden", "skate": "Skate"}
 ## What each is worth in the scored modes.
@@ -86,6 +94,7 @@ var note_good := true
 var note_left := 0.0
 
 var order := Order.FREE
+var fleet_order := Order.FREE
 var _said := {} # when each kind of call was last heard
 var _last_call := ""
 var _back_time := 0.0
@@ -573,6 +582,16 @@ func give_order(which: int) -> void:
 				c.mode = Pilot.HUNT
 				c._rethink = 0.0
 	call_out("order%d" % which, 0.0)
+
+## The same for the frigates.
+func give_fleet_order(which: int) -> void:
+	if over or which == fleet_order and which == Order.FREE:
+		return
+	fleet_order = which as Order
+	call_out("fleet%d" % which, 0.0)
+
+func frigates() -> Array[Capital]:
+	return capitals.filter(func(c: Capital) -> bool: return c.team == 0 and c.alive)
 
 ## A short call over the radio, unless someone is already talking or the same kind was heard lately.
 func call_out(kind: String, every: float) -> void:

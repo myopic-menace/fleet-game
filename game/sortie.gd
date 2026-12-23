@@ -13,6 +13,7 @@ extends Node
 ##   friends {kind, count, at, label}: others who fly on our side       come {scene piece}: something arrives
 ##   skim [points], alarm: stay below the canyon rim, or be seen
 ##   go {place, start, face, scene}: a flash, and we are somewhere else
+##   refit share: our large ships get that much hull back, and full shields    boon seed: an upgrade to choose
 ##   mines {at, spread, count}: old mines, asleep until somebody comes close
 ##   flares {every, burn}: a sun that burns whatever it can see, now and then ("every": 0 calms it)
 ##   beast {name, at, size, round}: a large animal    follow {name, path}: fly beside it to the end of its way
@@ -251,12 +252,24 @@ func _step(s: Dictionary) -> void:
 		for n in _pieces:
 			if is_instance_valid(n) and n.get_meta("model", "") == s.look:
 				_look = n
+	if s.has("refit"):
+		for c in battle.frigates():
+			c.shield = c.shield_max
+			c.hull = minf(c.hull + c.hull_max * float(s.refit), c.hull_max)
+		battle.player.hull = minf(battle.player.hull + 30.0, battle.player.hull_max)
+		battle.player.darts = battle.player.darts_max
+		battle.carrier_hull = minf(battle.carrier_hull + 12.0, 100.0)
 	if s.has("dark"):
 		_dark(s.dark)
 	if s.has("wave"):
 		_wave(s.wave)
 	if s.has("wait"):
 		await battle.wait(s.wait)
+	if s.has("boon") and not battle.over:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(s.boon)
+		await battle.offer(Modes.offers(rng, battle.boons, true, battle.wings.is_empty(), false))
+		await battle.wait(1.0)
 	if s.has("clear"):
 		await battle._clear_foes(int(s.clear))
 	if s.has("beacons"): await _beacons(s)
@@ -670,7 +683,7 @@ func _moves(s: Dictionary, already := false) -> void:
 ## How fast the watchers become sure, per second.
 static func heard(p: Player, eyes: Array[Vector3]) -> float:
 	var loud := clampf(p.speed / 125.0, 0.25, 2.2) * float(p.fit.get("quiet", 1.0)) * (0.0 if p.unseen() else 1.0)
-	if p.fire:
+	if p.firing():
 		loud += 1.5
 	var most := 0.0
 	for e in eyes:

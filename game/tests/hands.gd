@@ -304,6 +304,74 @@ func _row(words: String) -> void:
 			return
 	check(false, "a row called " + words)
 
+## Two controllers: the second one works the turret, and only the turret.
+func friend() -> void:
+	Controls.pretend = [0, 1]
+	Settings.data.friend = 1
+	m.sim._go("siege")
+	await frames(60)
+	var p: Player = m.battle.player
+	check(p.friend != null and p.friend.device == 1 and Controls.pilot == 0, "a friend sits down with the second controller")
+	for i in 200:
+		if not p.free:
+			await frames(5)
+	var before := p.basis
+	await pad(1, JOY_AXIS_RIGHT_X, 1.0)
+	await pad(1, JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await frames(40)
+	check(p.friend.spot.x > 0.3 and p.friend.fire and not p.fire, "it aims and fires the turret")
+	check((before.inverse() * -p.basis.z).x < 0.05, "and does not steer")
+	check(m.battle.stats.shots == 0, "nor count as the pilot's shots")
+	await pad(1, JOY_AXIS_RIGHT_X, 0.0)
+	await pad(1, JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	before = p.basis
+	await pad(0, JOY_AXIS_RIGHT_X, 1.0)
+	await frames(40)
+	await pad(0, JOY_AXIS_RIGHT_X, 0.0)
+	check((before.inverse() * -p.basis.z).x > 0.2, "the first controller still flies")
+	p.shield = 20.0
+	await pad(1, JOY_AXIS_TRIGGER_LEFT, 1.0)
+	await frames(3)
+	check(p.shield > 50.0 and p.friend.patch < 0.1, "and the gunner patches the shield")
+	await pad(1, JOY_AXIS_TRIGGER_LEFT, 0.0)
+	m.pause()
+	Settings.data.friend = 0
+	m.resume()
+	await frames(3)
+	check(p.friend == null and Controls.friend == -1, "turned off while flying")
+	await pad(0, JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await frames(10)
+	check(p.fire, "and the pilot has everything back")
+	await pad(0, JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	Controls.pretend = []
+	# the wheel speaks to the frigates as well
+	m.sim._go("line")
+	await frames(60)
+	p = m.battle.player
+	for i in 200:
+		if not p.free:
+			await frames(5)
+	check(m.battle.frigates().size() == 3, "three frigates turn up")
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = JOY_BUTTON_LEFT_SHOULDER
+		e.pressed = down
+		if not down:
+			await press(JOY_BUTTON_RIGHT_SHOULDER)
+			await press(JOY_BUTTON_DPAD_RIGHT)
+			check(p.to_fleet and p.power >= 1.0, "RB turns the wheel to them, and not the ship's own trick")
+		Input.parse_input_event(e)
+		await frames(4)
+	check(m.battle.fleet_order == Battle.Order.PROTECT and m.battle.order == Battle.Order.FREE, "they guard the carrier, and the Larks still fly free")
+
+func pad(which: int, a: JoyAxis, v: float) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.device = which
+	e.axis = a
+	e.axis_value = v
+	Input.parse_input_event(e)
+	await frames(2)
+
 func simulator() -> void:
 	Records.open()
 	m.title()
@@ -446,6 +514,7 @@ func simulator() -> void:
 				break
 			await frames(1)
 		check(m.menu != null and Records.medal("rung:0") == [0, 3][i], "a duel is " + ["lost", "won"][i])
+	await friend()
 	m.sim._go("daily")
 	await frames(50)
 	m.pause()

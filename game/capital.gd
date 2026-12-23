@@ -21,6 +21,7 @@ var _boom := 0.0
 var _think := 0.0
 var _smoke: GPUParticles3D
 var _turn := 1.0
+var _warned := false
 
 static func make(what: String, b: Battle, side: int, name_ := "") -> Capital:
 	var c := Capital.new()
@@ -66,6 +67,10 @@ func body_hit(damage: float, at: Vector3, by: Target, mine: bool, side: int) -> 
 		battle.hit_mark = 1.0
 	take_hit(damage, at, by)
 
+## Pulled out of the line, all power goes to the shields.
+func take_hit(damage: float, at: Vector3, from: Target) -> void:
+	super(damage * (0.4 if team == 0 and battle.fleet_order == Battle.Order.BACK else 1.0), at, from)
+
 func _shield_flash(at: Vector3) -> void:
 	battle.fx.shield_glint(at)
 
@@ -87,17 +92,38 @@ func _physics_process(dt: float) -> void:
 		for c in battle.capitals:
 			if c.alive and c.team != team and (foe == null or c.position.distance_to(position) < foe.position.distance_to(position)):
 				foe = c
+	var task := battle.fleet_order if team == 0 else Battle.Order.FREE
+	var mark: Target = battle.player.target if task == Battle.Order.ATTACK and is_instance_valid(battle.player.target) and battle.player.target.alive else null
+	if mark is Capital:
+		foe = mark
+	if team == 0 and not _warned and hull < hull_max * 0.35:
+		_warned = true
+		battle.call_out("frigate_low", 20.0)
 	# a broadside: sail across the line to the other ship, closing in while far
 	var way := -basis.z
 	if foe and is_instance_valid(foe):
 		var to := foe.position - position
 		var flank := to.cross(Vector3.UP).normalized() * _turn
 		way = to.normalized().lerp(flank, clampf(1.6 - to.length() / 620.0, 0.0, 1.0))
+	elif mark:
+		var to := mark.global_position - position
+		way = to.normalized().lerp(to.cross(Vector3.UP).normalized() * _turn, clampf(1.6 - to.length() / 480.0, 0.0, 1.0))
 	elif team == 1 and World.with_carrier: # nobody its own size left: on to the carrier
 		var flank := position.cross(Vector3.UP).normalized() * _turn
 		way = (-position.normalized()).lerp(flank, clampf(1.7 - position.length() / 560.0, 0.0, 1.0))
 	elif position.length() > 1100.0:
 		way = -position.normalized()
+	var hurry := 1.0
+	var spot: Variant = _station(task)
+	if spot != null: # where it was told to be comes before any broadside
+		var to: Vector3 = (spot as Vector3) - position
+		hurry = clampf(to.length() / 260.0, 1.0, 3.2)
+		way = way.normalized().lerp(to.normalized(), clampf(to.length() / 300.0, 0.0, 1.0))
+	elif mark and mark.global_position.distance_to(position) > 620.0:
+		hurry = 2.6
+	if task == Battle.Order.BACK and battle.clock - last_hit > 3.0:
+		shield = minf(shield + 16.0 * dt, shield_max)
+		hull = minf(hull + 9.0 * dt, maxf(hull, hull_max * 0.9))
 	way += battle.world.avoid(position, way * 220.0, 190.0) * 1.5
 	for c in battle.capitals:
 		if c != self and c.position.distance_to(position) < 230.0:
@@ -105,14 +131,33 @@ func _physics_process(dt: float) -> void:
 	way.y = clampf(way.y, -0.25, 0.25)
 	if way.length() > 0.05:
 		basis = basis.slerp(Basis.looking_at(way.normalized(), Vector3.UP), 1.0 - exp(-0.16 * dt)).orthonormalized()
-	vel = vel.lerp(-basis.z * float(kind.speed), 1.0 - exp(-0.5 * dt))
+	vel = vel.lerp(-basis.z * float(kind.speed) * hurry, 1.0 - exp(-0.5 * dt))
 	position += vel * dt
 	if hull < hull_max * 0.45 and _smoke == null:
 		_smoke = battle.fx.smoke(self, 2.2)
 	_guns(dt)
 
+## Where an order wants it, or nothing. Frigates share the places out among themselves.
+func _station(task: Battle.Order) -> Variant:
+	var i := battle.frigates().find(self)
+	match task:
+		Battle.Order.PROTECT:
+			if World.with_carrier:
+				var a := i * TAU / 3.0 + battle.clock * 0.02
+				return Vector3(cos(a) * 560.0, 60.0 + 30.0 * i, sin(a) * 640.0)
+		Battle.Order.STAY:
+			return battle.player.position + Vector3(260.0 * (1 if i % 2 else -1), -70.0 - 40.0 * i, 160.0 * i - 120.0)
+		Battle.Order.BACK:
+			var from := Vector3.ZERO
+			for c in battle.capitals:
+				if c.alive and c.team != team:
+					from += (position - c.position).normalized()
+			var away := from.normalized() if from.length() > 0.1 else Vector3.BACK
+			return away * 1500.0 + Vector3(0, 80.0 * i, 0) + away.cross(Vector3.UP) * 300.0 * i
+	return null
+
 func _guns(dt: float) -> void:
-	var rate: float = battle.level.foe_rate if team == 1 else 1.0
+	var rate: float = battle.level.foe_rate if team == 1 else (1.5 if battle.fleet_order == Battle.Order.PROTECT else 1.0) # a wall of small shots
 	for i in _cool.size():
 		_cool[i] -= dt
 		if _cool[i] > 0.0:
@@ -120,7 +165,10 @@ func _guns(dt: float) -> void:
 		var from := global_transform * (kind.guns[i] as Vector3)
 		var up := global_basis.y * signf(kind.guns[i].y)
 		var aim: Target = null
-		if i % 2 == 0 and foe and is_instance_valid(foe) and foe.alive and foe.position.distance_to(position) < FAR:
+		var mark: Target = battle.player.target if team == 0 and battle.fleet_order == Battle.Order.ATTACK and is_instance_valid(battle.player.target) else null
+		if mark and mark.alive and mark.hittable and mark.global_position.distance_to(from) < (FAR if mark is Capital or not mark is Ship else NEAR) and up.dot((mark.global_position - from).normalized()) > -0.15:
+			aim = mark
+		elif i % 2 == 0 and foe and is_instance_valid(foe) and foe.alive and foe.position.distance_to(position) < FAR:
 			aim = foe
 		elif i % 2 == 0 and foe == null and team == 1 and World.with_carrier and position.length() < 1000.0:
 			var spot := battle.ring_point(randi())
@@ -133,6 +181,8 @@ func _guns(dt: float) -> void:
 				if not t.alive or not t.hittable or t is Player and (t as Player).unseen():
 					continue
 				var d := t.global_position.distance_to(from)
+				if t is Torpedo:
+					d *= 0.5
 				if d < best and up.dot((t.global_position - from).normalized()) > -0.15:
 					best = d
 					aim = t
@@ -144,7 +194,7 @@ func _guns(dt: float) -> void:
 		var gap := from.distance_to(aim.global_position)
 		var miss := Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * (9.0 if large else 13.0)
 		var to := aim.global_position + aim.vel * (gap / Bolts.SPEED) * 0.88 + miss
-		var strong := 24.0 if large else 8.0
+		var strong := (24.0 if large else 8.0) * (1.6 if mark and aim == mark else 1.0) # all of them on one
 		if team == 1 and not large:
 			strong *= battle.level.foe_damage
 		battle.bolts.shoot(self, from + up * 3.0, (to - from).normalized(), strong, 2.4 if large else 1.8)

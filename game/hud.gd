@@ -56,12 +56,14 @@ func _teach() -> void:
 		return
 	var k := Controls.names()
 	var tips := [
+		["friend", "Your gunner: a stick to aim    RT to fire    LT to patch the shield", battle.player.friend != null],
 		["seat", "%s to go to another gun    %s to fire" % [k.view, k.fire], battle.player.seat != null],
 		["steer", "%s to steer    %s to change speed" % [k.steer, k.speed], battle.stage == Battle.Stage.PATROL],
 		["boost", "Hold %s to boost    %s to roll" % [k.boost, k.roll], battle.stage == Battle.Stage.PATROL and _hints_shown.has("steer")],
 		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
 		["fire", "%s to fire    %s to target what is ahead of you" % [k.fire, k.near_target], battle.stage == Battle.Stage.SCOUTS and not battle.theirs().is_empty()],
 		["orders", "Hold %s to give your wingmates an order" % k.orders, battle.stage == Battle.Stage.WAVE and _hints_shown.has("fire")],
+		["fleet", "Hold %s, then press %s, to give the frigates an order" % [k.orders, k.special], not battle.frigates().is_empty() and not battle.theirs().is_empty()],
 		["special", "%s: %s. It fills up again" % [k.special, Campaign.SPECIALS[battle.player.special].name.to_lower()], not battle.fighters().is_empty() and battle.player.power >= 1.0 and battle.player.shield < battle.player.shield_max * 0.8],
 		["dart", "%s to launch a dart once the diamond closes" % k.dart, battle.stage == Battle.Stage.WAVE and battle.player.lock >= 1.0],
 	]
@@ -116,6 +118,8 @@ func _draw() -> void:
 		_wheel(pl, mid)
 	elif battle.order != Battle.Order.FREE and pl.free and not pl.out:
 		text(Vector2(34, s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130), "Larks: " + Battle.ORDER_NAMES[battle.order].to_lower(), 18, BLUE)
+	if battle.fleet_order != Battle.Order.FREE and pl.free and not pl.out and not pl.choosing and not battle.frigates().is_empty():
+		text(Vector2(34, (s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130) - 26), "Frigates: " + Battle.FLEET_NAMES[battle.fleet_order].to_lower(), 18, BLUE)
 	if hint_left > 0.0:
 		var a := minf(hint_left, 1.0)
 		var w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
@@ -140,6 +144,14 @@ func _card(s: Vector2) -> void:
 func _wheel(pl: Player, mid: Vector2) -> void:
 	draw_circle(mid, 74, Color(0.015, 0.05, 0.1, 0.72), true, -1.0, true)
 	draw_arc(mid, 74, 0, TAU, 72, Color(BLUE, 0.7), 2.0, true)
+	var words: Array = Battle.FLEET_NAMES if pl.to_fleet else Battle.ORDER_NAMES
+	if not battle.frigates().is_empty(): # two groups to speak to
+		var half := 92.0
+		var top := mid.y - 205.0
+		draw_style_box(_pill(0.8), Rect2(mid.x - half * 2, top - 22, half * 4, 42))
+		text(Vector2(mid.x - half, top + 6), "Larks", 20, INK if pl.to_fleet else GOLD, HORIZONTAL_ALIGNMENT_CENTER, font if pl.to_fleet else bold)
+		text(Vector2(mid.x + half, top + 6), "Frigates", 20, GOLD if pl.to_fleet else INK, HORIZONTAL_ALIGNMENT_CENTER, bold if pl.to_fleet else font)
+		text(Vector2(mid.x, top + 5), "‹ %s ›" % Controls.names().special, 16, Color(BLUE, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
 	text(mid + Vector2(0, -2), "Fight", 18, GOLD if pl.choice < 0 else Color(INK, 0.6), HORIZONTAL_ALIGNMENT_CENTER)
 	text(mid + Vector2(0, 19), "freely", 18, GOLD if pl.choice < 0 else Color(INK, 0.6), HORIZONTAL_ALIGNMENT_CENTER)
 	for k in 4:
@@ -147,10 +159,10 @@ func _wheel(pl: Player, mid: Vector2) -> void:
 		var d := Vector2.from_angle(k * PI / 2 - PI / 2)
 		draw_colored_polygon(PackedVector2Array([mid + d * 68, mid + d * 52 + d.orthogonal() * 9, mid + d * 52 - d.orthogonal() * 9]), GOLD if on else Color(BLUE, 0.8))
 		var f := bold if on else font
-		var wide := f.get_string_size(Battle.ORDER_NAMES[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		var wide := f.get_string_size(words[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		var at := mid + Vector2(d.x * (104 + wide * 0.5), d.y * 112)
 		draw_style_box(_pill(0.8), Rect2(at.x - wide * 0.5 - 18, at.y - 20, wide + 36, 40))
-		text(at + Vector2(0, 8), Battle.ORDER_NAMES[k], 22, GOLD if on else INK, HORIZONTAL_ALIGNMENT_CENTER, f)
+		text(at + Vector2(0, 8), words[k], 22, GOLD if on else INK, HORIZONTAL_ALIGNMENT_CENTER, f)
 
 func _pill(a: float) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
@@ -198,6 +210,23 @@ func _cracks(s: Vector2, much: float) -> void:
 			draw_polyline(pts, Color(0.75, 0.9, 1.0, 0.34), 1.6, true)
 			draw_polyline(pts, Color(0.75, 0.9, 1.0, 0.08), 6.0, true)
 
+## The second person's pointer, with their shield patch filling up around it.
+func _gunner(f: Friend, s: Vector2) -> void:
+	var at := s * 0.5 + f.spot * s.y * 0.5
+	var c := GOLD
+	var r := 17.0 if f.on else 21.0
+	draw_arc(at, r, 0, TAU, 40, Color(0, 0.02, 0.05, 0.4), 4.0, true)
+	draw_arc(at, r, 0, TAU, 40, Color(c, 0.3), 2.0, true)
+	draw_arc(at, r, -PI / 2, -PI / 2 + TAU * f.patch, 40, Color(c, 0.95), 2.4, true)
+	for k in 3:
+		var d := Vector2.from_angle(k * TAU / 3.0 + PI / 2)
+		draw_line(at + d * (r - 7.0), at + d * (r + 5.0), Color(c, 0.95), 2.4, true)
+	draw_circle(at, 2.2, c)
+	if f.hit > 0.0:
+		for k in 4:
+			var d := Vector2.from_angle(k * PI / 2 + PI / 4)
+			draw_line(at + d * 7, at + d * (11 + 7 * f.hit), Color(1, 1, 1, f.hit), 2.6, true)
+
 func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 	var now := pl.get_global_transform_interpolated()
 	var nose: Variant = _spot(now.origin - now.basis.z * 700.0)
@@ -222,6 +251,8 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			var c := n + pl.cursor * 90.0
 			draw_line(n + pl.cursor.normalized() * 24, c, Color(BLUE, 0.35), 1.5, true)
 			draw_arc(c, 5, 0, TAU, 16, Color(BLUE, 0.9), 1.8, true)
+	if pl.friend and pl.friend.at_work():
+		_gunner(pl.friend, s)
 	for t in battle.theirs():
 		if not t.on_map and t != pl.target:
 			continue
@@ -321,7 +352,7 @@ func _orders(s: Vector2) -> void:
 		text(Vector2(s.x * 0.5, s.y * 0.6), "Hidden in cloud" if battle.player.unseen() else "They heard you fire", 20, Color(INK if battle.player.unseen() else FOE, 0.85), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	if battle.scored():
 		_points()
-	if battle.note_left > 0.0:
+	if battle.note_left > 0.0 and not battle.player.choosing:
 		text(Vector2(s.x * 0.5, s.y * 0.36), battle.note, 30, Color(GOLD if battle.note_good else FOE, minf(battle.note_left * 2.0, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	if World.with_carrier and (battle.mode.is_empty() or not battle.mode.id in ["race", "wander", "ladder"]) and battle.stage >= Battle.Stage.SCOUTS and battle.stage < Battle.Stage.HOME:
 		var c := FOE if battle.carrier_alarm > 0.0 and fmod(_t, 0.3) < 0.15 else (BLUE if battle.carrier_hull > 40.0 else FOE)

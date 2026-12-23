@@ -26,6 +26,7 @@ const PEOPLE := {
 	"Professor Quill": {skin = Color(0.74, 0.58, 0.46), hair = Color(0.24, 0.22, 0.25), cut = "short", suit = Color(0.1, 0.1, 0.16), trim = Color(0.6, 0.6, 1), wall = Color(0.07, 0.07, 0.14), wears = ["glasses", "moustache"]},
 	"Miss Ottoline": {skin = Color(0.94, 0.82, 0.76), hair = Color(0.72, 0.2, 0.14), cut = "tied", suit = Color(0.92, 0.9, 0.86), trim = Color(1, 0.3, 0.45), wall = Color(0.16, 0.07, 0.09), wears = ["earrings"]},
 	"Nobody": {suit = Color(0.3, 0.3, 0.33), trim = Color(0.95, 0.95, 1), wall = Color(0.07, 0.07, 0.08), mask = true},
+	"Captain Brandt": {skin = Color(0.5, 0.33, 0.25), hair = Color(0.82, 0.82, 0.85), cut = "short", suit = Color(0.1, 0.18, 0.36), trim = Color(0.95, 0.8, 0.45), wall = Color(0.05, 0.09, 0.16), wears = ["earrings"]},
 	"Magnus the Enormous": {skin = Color(0.86, 0.6, 0.5), hair = Color(0.85, 0.35, 0.12), cut = "messy", suit = Color(0.7, 0.12, 0.08), trim = Color(1, 0.75, 0.2), wall = Color(0.18, 0.05, 0.04), beard = true, wears = ["moustache"]},
 	"Raider leader": {mask = true, suit = Color(0.17, 0.15, 0.17), trim = Color(1.0, 0.3, 0.14), wall = Color(0.14, 0.05, 0.05)},
 }
