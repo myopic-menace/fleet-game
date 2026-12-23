@@ -30,10 +30,16 @@ static func flight(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> void
 	var k := r.size.y / 74.0
 	var x := r.position.x
 	var y := r.position.y
-	_text(c, f, Vector2(x, y + 16 * k), "Speed", int(18 * k), INK)
-	_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % int(p.vel.length()), int(20 * k), INK, true)
-	_bar(c, Rect2(x, y + 23 * k, r.size.x, 6 * k), p.speed / float(p.kind.boost), INK)
-	_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD)
+	if p.seat: # which of the carrier's guns work
+		_text(c, f, Vector2(x, y + 16 * k), GunSeat.SEATS[p.seat.seat].name, int(18 * k), INK)
+		for i in 4:
+			var wide := r.size.x / 4.0
+			_bar(c, Rect2(x + i * wide, y + 26 * k, wide - 6 * k, 8 * k), 1.0 - maxf(p.seat.broken[i], 0.0) / GunSeat.MEND, Hud.GOLD if i == p.seat.seat else Color(INK, 0.6) if p.seat.broken[i] <= 0.0 else Hud.FOE)
+	else:
+		_text(c, f, Vector2(x, y + 16 * k), "Speed", int(18 * k), INK)
+		_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % int(p.vel.length()), int(20 * k), INK, true)
+		_bar(c, Rect2(x, y + 23 * k, r.size.x, 6 * k), p.speed / float(p.kind.boost), INK)
+		_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD)
 	_text(c, f, Vector2(x, y + 53 * k), "Darts", int(18 * k), INK)
 	var step := minf(15 * k, (r.size.x - 56 * k) / p.darts_max)
 	for i in p.darts_max:

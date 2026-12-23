@@ -138,9 +138,60 @@ func title() -> void:
 	var items: Array = [["Continue", map]] if saved else []
 	campaign = saved
 	items.append(["New game", _new_game])
-	items.append_array([["The simulator", sim.open], ["Fly the morning patrol", brief], ["Settings", settings.bind(title_menu)], ["Quit", get_tree().quit]])
+	items.append_array([["The simulator", sim.open], ["Fly the morning patrol", brief], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Quit", get_tree().quit]])
 	_menu("Fleet", _so_far(), items, Callable())
 	_note("Version " + VERSION)
+
+## Everything there is to earn, what it brings, and how far along it is.
+func badges() -> void:
+	var rows := []
+	for id: String in Feats.ALL:
+		var f: Dictionary = Feats.ALL[id]
+		var gift := Feats.reward(id)
+		rows.append({id = id, name = f.name, value = "●" if Feats.has(id) else Feats.progress(id) if Feats.progress(id) != "" else "○", about = f.what + (". Brings: " + gift if gift != "" else ""), act = func() -> void: Sound.play("tick", -8.0)})
+	list("Badges", "%d of %d earned. Paints and engine colours wait in the hangar." % [Records.data.feats.size(), Feats.ALL.size()], rows, title)
+
+var _news := [] # badges still to be shown
+var _news_box: Label
+
+## Shows new badges one after another at the top of the screen.
+func cheer(ids: Array) -> void:
+	_news.append_array(ids)
+	if _news_box == null and not _news.is_empty():
+		_next_news()
+
+func _next_news() -> void:
+	if _news.is_empty():
+		return
+	var id: String = _news.pop_front()
+	var gift := Feats.reward(id)
+	var l := Label.new()
+	l.theme = _theme()
+	l.text = "Badge: %s" % Feats.ALL[id].name + ("    New: %s" % gift.to_lower() if gift != "" else "")
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_color", Hud.GOLD)
+	var glass := StyleBoxFlat.new()
+	glass.bg_color = Color(0.012, 0.04, 0.08, 0.9)
+	glass.set_corner_radius_all(12)
+	glass.set_content_margin_all(12)
+	glass.content_margin_left = 22
+	glass.content_margin_right = 22
+	l.add_theme_stylebox_override("normal", glass)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
+	l.position.y = 22
+	l.modulate.a = 0.0
+	_news_box = l
+	Sound.play("beacon", -6.0, 1.3)
+	var t := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	t.tween_property(l, "modulate:a", 1.0, 0.3)
+	t.tween_interval(3.4)
+	t.tween_property(l, "modulate:a", 0.0, 0.4)
+	t.tween_callback(func() -> void:
+		l.queue_free()
+		_news_box = null
+		_next_news())
 
 func _so_far() -> String:
 	if campaign == null:
@@ -438,13 +489,21 @@ func _bay(h: Hangar, at: String) -> void:
 			else:
 				Sound.play("deny", -8.0)
 				what.text = "Fully fitted already" if cost < 0 else "You need %d more parts" % (cost - int(campaign.state.parts)))
-	var paints: Array = Campaign.PAINTS.keys()
+	var paints: Array = Feats.paints().keys()
 	var brush := func(by: int) -> void:
 		campaign.state.paint = paints[wrapi(paints.find(campaign.state.paint) + by, 0, paints.size())]
 		campaign.save()
 		h.show_ship()
 		again.call("paint")
 	add.call("paint", "Paint", "‹ %s ›" % String(campaign.state.paint).capitalize(), "The colour of your ship", brush.bind(1), brush)
+	var lights := Feats.lights()
+	if lights.size() > 1:
+		var lamp := func(by: int) -> void:
+			Records.data.light = lights[wrapi(lights.find(Records.data.light) + by, 0, lights.size())]
+			Records.save()
+			h.show_ship()
+			again.call("light")
+		add.call("light", "Engines", "‹ %s ›" % String(Records.data.light).capitalize(), "The colour of your engines, and of every lit edge", lamp.bind(1), lamp)
 	if campaign.state.people.size() > 2:
 		var well := campaign.healthy()
 		var pairs := []
@@ -584,6 +643,7 @@ func photo() -> void:
 	p.world = world
 	p.theme = _theme()
 	add_child(p)
+	p.taken.connect(func() -> void: cheer(Feats.one("photo")))
 	p.done.connect(func() -> void:
 		p.queue_free()
 		battle.player.camera.current = true
@@ -670,8 +730,10 @@ func _lost(why: String) -> void:
 		else:
 			get_tree().quit(2)
 		return
+	cheer(Feats.flight(battle, false) if not mode.is_empty() else [])
 	if not mode.is_empty():
 		sim.over(false, why)
+		cheer(Feats.look(campaign))
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
@@ -685,13 +747,16 @@ func _won(_ok: bool) -> void:
 		if _robot:
 			_robot_mode(true)
 		else:
+			cheer(Feats.flight(battle, true))
 			sim.over(true, "")
+			cheer(Feats.look(campaign))
 		return
 	if _robot:
 		print("ROBOT WON ", s, " carrier ", battle.carrier_hull)
 		if get_parent() == get_tree().root:
 			get_tree().quit()
 		return
+	cheer(Feats.flight(battle, true))
 	_fade(0.75, 1.2)
 	Sound.sting("win")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -713,6 +778,7 @@ func _won(_ok: bool) -> void:
 		campaign.star(flying, got)
 		campaign.finish(flying, hurt)
 		campaign.save()
+		cheer(Feats.look(campaign))
 		lines = [["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found", str(campaign.state.parts - had)]]
 		for i in 3:
 			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])

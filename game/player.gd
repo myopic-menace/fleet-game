@@ -6,6 +6,7 @@ const DARTS := 8
 
 var camera: Camera3D
 var cabin: Node3D
+var seat: GunSeat # set when this is one of the carrier's guns, not a ship
 var cockpit := true
 var target: Target
 var lock := 0.0
@@ -64,8 +65,12 @@ func fit_out(f: Dictionary) -> void:
 	boost_share = 1.0 / float(f.boost)
 	special = f.get("special", "burst")
 
+func _light() -> Color:
+	return Feats.light()
+
 func _ready() -> void:
 	super()
+	ShipMaterials.light_up(body, Feats.light())
 	if fit.has("color"):
 		ShipMaterials.paint(body, fit.color, kind.panels[0], kind.panels[1])
 	regen_wait = 3.5
@@ -135,10 +140,13 @@ func screens() -> Array[MeshInstance3D]:
 	return found
 
 func _show_view() -> void:
-	cabin.visible = cockpit
-	body.visible = not cockpit
+	cabin.visible = cockpit and seat == null
+	body.visible = not cockpit and seat == null
 
 func swap_view() -> void:
+	if seat:
+		seat.next_seat()
+		return
 	cockpit = not cockpit
 	Settings.data.cockpit = cockpit
 	Settings.save()
@@ -148,6 +156,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if choosing:
 			_push = (_push + e.relative * 0.012).limit_length(1.0)
+			return
+		if seat:
+			seat.move += Vector2(e.relative.x, -e.relative.y)
 			return
 		cursor += e.relative * 0.0032 * float(Settings.data.mouse)
 		cursor = cursor.limit_length(1.0)
@@ -178,6 +189,7 @@ func use_special() -> void:
 		Sound.play("deny", -10.0)
 		return
 	power = 0.0
+	battle.stats.tricks = int(battle.stats.get("tricks", 0)) + 1
 	battle.flash_note(Campaign.SPECIALS[special].name, true)
 	Controls.rumble(0.5, 0.7, 0.3)
 	match special:
@@ -301,7 +313,7 @@ func _physics_process(dt: float) -> void:
 	if out or gliding:
 		stick = Vector2.ZERO
 		return
-	if free:
+	if free and seat == null:
 		if robot:
 			_robot(dt)
 		else:
@@ -309,6 +321,9 @@ func _physics_process(dt: float) -> void:
 	_dart_cool -= dt
 	_specials(dt)
 	_aim(dt)
+	if seat:
+		seat.man(dt)
+		return
 	var before := position
 	fly(dt)
 	_bump(before)
@@ -448,6 +463,9 @@ func take_hit(damage: float, at: Vector3, from: Target) -> void:
 		Sound.play("alarm", -8.0)
 
 func _die(_from: Target) -> void:
+	if seat and seat.lost():
+		alive = true
+		return
 	choosing = false
 	out = true
 	fire = false
@@ -469,6 +487,9 @@ func _process(dt: float) -> void:
 	super(dt)
 	hurt_glow = maxf(hurt_glow - dt * 1.4, 0.0)
 	_shake = maxf(_shake - dt * 1.7, 0.0)
+	if seat and not out:
+		seat.look(dt)
+		return
 	var now := get_global_transform_interpolated()
 	_behind = lerpf(_behind, 1.0 if free and not robot and Input.is_action_pressed("look_back") else 0.0, 1.0 - exp(-14.0 * dt))
 	var goal_fov := (68.0 if cockpit else 62.0) + clampf((speed - kind.speed) / (kind.boost - kind.speed), 0.0, 1.0) * 14.0

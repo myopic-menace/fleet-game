@@ -263,7 +263,7 @@ func fit() -> Dictionary:
 	f.shield *= 1.0 + UPGRADES.shield.adds * level("shield")
 	f.hull *= 1.0 + UPGRADES.hull.adds * level("hull")
 	f.darts += UPGRADES.darts.adds * level("darts")
-	f.color = PAINTS[state.paint]
+	f.color = Feats.paint(state.paint)
 	return f
 
 # ------------------------------------------------------------------ keeping it
@@ -301,7 +301,7 @@ func _tidy() -> void:
 	state.ships = state.ships.filter(func(s: String) -> bool: return SHIPS.has(s))
 	if not state.ship in state.ships:
 		state.ship = "lark"
-	if not PAINTS.has(state.paint):
+	if not PAINTS.has(state.paint) and not Feats.PAINTS.has(state.paint):
 		state.paint = "white"
 	if state.asked != "" and not story().missions.get(state.asked, {}).has("ask"):
 		state.asked = ""

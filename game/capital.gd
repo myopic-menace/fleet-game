@@ -71,6 +71,8 @@ func _shield_flash(at: Vector3) -> void:
 
 func _die(_from: Target) -> void:
 	dying = 0.0
+	if team == 1:
+		battle.stats.big = int(battle.stats.get("big", 0)) + 1
 	if _smoke == null:
 		_smoke = battle.fx.smoke(self, 3.0)
 

@@ -78,11 +78,15 @@ func setup(kind_name: String, b: Battle, side: int, name_ := "") -> void:
 	shield_max = shield
 	speed = kind.speed * 0.6
 
+## The colour of its engines.
+func _light() -> Color:
+	return ShipMaterials.BLUE if team == 0 else Color(1.0, 0.22, 0.05)
+
 func _ready() -> void:
 	body = load("res://models/%s.glb" % kind.model).instantiate()
 	ShipMaterials.dress(body, kind.panels[0], kind.panels[1])
 	add_child(body)
-	var tint := ShipMaterials.BLUE if team == 0 else Color(1.0, 0.22, 0.05)
+	var tint := _light()
 	if _plume_mesh == null:
 		_plume_mesh = CylinderMesh.new()
 		_plume_mesh.top_radius = 0.12

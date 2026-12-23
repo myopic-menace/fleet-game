@@ -49,6 +49,7 @@ func _teach() -> void:
 		return
 	var k := Controls.names()
 	var tips := [
+		["seat", "%s to go to another gun    %s to fire" % [k.view, k.fire], battle.player.seat != null],
 		["steer", "%s to steer    %s to change speed" % [k.steer, k.speed], battle.stage == Battle.Stage.PATROL],
 		["boost", "Hold %s to boost    %s to roll" % [k.boost, k.roll], battle.stage == Battle.Stage.PATROL and _hints_shown.has("steer")],
 		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
@@ -99,14 +100,14 @@ func _draw() -> void:
 		_edges(pl, s)
 		if not pl.gliding:
 			_marks(pl, s, mid)
-		if not pl.cockpit:
+		if not pl.cockpit or pl.seat:
 			_gauges(pl, s)
 	_orders(s)
 	_radio(s)
 	if pl.choosing:
 		_wheel(pl, mid)
 	elif battle.order != Battle.Order.FREE and pl.free and not pl.out:
-		text(Vector2(34, s.y * 0.5 if pl.cockpit else s.y - 130), "Larks: " + Battle.ORDER_NAMES[battle.order].to_lower(), 18, BLUE)
+		text(Vector2(34, s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130), "Larks: " + Battle.ORDER_NAMES[battle.order].to_lower(), 18, BLUE)
 	if hint_left > 0.0:
 		var a := minf(hint_left, 1.0)
 		var w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
@@ -145,7 +146,7 @@ func _edges(pl: Player, s: Vector2) -> void:
 		d = d.normalized() if d.length() > 0.2 else Vector2.DOWN
 		var c := Color(0.3, 0.65, 1.0) if pl.shield > 0.0 else Color(1.0, 0.2, 0.1)
 		draw_arc(s * 0.5, s.y * 0.3, d.angle() - 0.42, d.angle() + 0.42, 24, Color(c, pl.hurt_glow * 0.85), 7.0, true)
-	if pl.cockpit and pl.hull < pl.hull_max * 0.6:
+	if pl.cockpit and not pl.seat and pl.hull < pl.hull_max * 0.6:
 		_cracks(s, 1.0 - pl.hull / (pl.hull_max * 0.6))
 	if pl.hull < 35.0:
 		var a := (0.5 + 0.5 * sin(_t * 6.0)) * 0.22
@@ -288,7 +289,7 @@ func _orders(s: Vector2) -> void:
 	if battle.goal != "":
 		var y := 46.0
 		var glow := _goal_fresh / 3.0
-		if battle.player.cockpit: # the canopy frame runs behind these words
+		if battle.player.cockpit and not battle.player.seat: # the canopy frame runs behind these words
 			var wide := maxf(bold.get_string_size(battle.goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x, font.get_string_size(battle.goal_note, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x) + 44
 			draw_style_box(_pill(0.5), Rect2(s.x * 0.5 - wide * 0.5, y - 29, wide, 68 if battle.goal_note != "" else 42))
 		text(Vector2(s.x * 0.5, y), battle.goal, 25, INK.lerp(GOLD, glow), HORIZONTAL_ALIGNMENT_CENTER, bold)
@@ -334,7 +335,7 @@ func _radio(s: Vector2) -> void:
 		wide = maxf(wide, font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x)
 	var head := 27.0 if r.who != "" else 0.0
 	draw_style_box(_pill(0.5 * a), Rect2(s.x * 0.5 - wide * 0.5 - 24, y - 26, wide + 48, 18 + head + rows.size() * 27))
-	if Faces.known(r.who) and not battle.player.cockpit: # from outside, a small card beside the words
+	if Faces.known(r.who) and not battle.player.cockpit and not battle.player.seat: # from outside, a small card beside the words
 		var box := Rect2(s.x * 0.5 - wide * 0.5 - 24 - 104, y - 26, 94, 94)
 		draw_rect(box.grow(2), Color(FOE if r.who == "Raider leader" else BLUE, 0.7 * a))
 		if a > 0.6:

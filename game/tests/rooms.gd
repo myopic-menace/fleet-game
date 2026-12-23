@@ -92,6 +92,17 @@ func _ready() -> void:
 				ph._yaw = m.battle.player.rotation.y + PI + 0.8
 				ph._tilt = 0.0
 				ph.blur()
+			"badges":
+				Records.data.feats = ["home", "busy", "busier", "tricks", "told", "blue"]
+				Records.data.totals = {kills = 731, big = 6, safe = 12, tricks = 61}
+				m.badges()
+				m.cheer(["busier"])
+			"lit": # a ship in other colours
+				Records.data.feats = Feats.ALL.keys()
+				Records.data.light = words[1]
+				c.state.paint = words[2]
+				c.finish("haulers")
+				m.hangar()
 			"jobs":
 				for i in 9:
 					c.finish(c.open()[0])

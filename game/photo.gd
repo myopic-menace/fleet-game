@@ -3,6 +3,7 @@ extends Node3D
 ## Everything stands still, and the camera is yours. Opened from the pause menu.
 
 signal done
+signal taken
 
 const LOOKS := {
 	"As it is": {},
@@ -208,4 +209,5 @@ func take() -> void:
 	_busy = false
 	_flash.color.a = 0.8
 	Sound.play("tick", 0.0, 1.4)
+	taken.emit()
 	_say("The picture could not be saved" if bad else "Saved in Pictures, in the folder Fleet")
