@@ -314,8 +314,50 @@ def telescope():
     p.cyl(W,(0,2.1,.95),.45,.45,.1,'Z',24); p.cyl(S,(0,2.1,1.04),.42,.4,.1,'Z',24); [post(p,W,(*[v*.7 for v in C(TAU_*k/3,.4)][:1],2.1+C(TAU_*k/3,.4)[1]*.7,.9),(C(TAU_*k/3,.55)[0],2.1+C(TAU_*k/3,.55)[1],0),.07) for k in range(3)]
     p.box(M(hull),(1.2,1.4,.12),(.7,.5,.06),rot=(0,0,.4)); p.cyl(T('2f5d8a'),(1.75,1.7,.2),.13,.16,.3,'Z',18)
     put(p,16,'telescope')
+def pier():
+    p=Part('p'); W,D,H,S,A,G,B=T('8a6a4c'),T('4a3626'),M(hull),M('sail'),M(warm),M('copper'),T('2f5d8a'); R=random.Random(9)
+    for x in(-2.6,0,2.6): # legs, crossed
+        for y in range(-4,6,2): post(p,D,(x,y,-4.2),(x,y,0),.26)
+    for y in range(-4,6,2): [post(p,D,(a,y,-2.6),(a+2.6,y,-.3),.1) for a in(-2.6,0)]
+    for x in(-2.6,2.6): [post(p,D,(x,y,-.4),(x,y+2,-2.4),.1) for y in range(-4,4,2)]; p.box(D,(x,.6,-.1),(.22,10.4,.24))
+    for k in range(52):
+        y=-4.6+k*.21
+        if y>5.2 and R.random()<.45: continue # where it broke off
+        p.box(W,(R.uniform(-.05,.05),y,.08),(6.1,.185,.09),rot=(0,0,R.uniform(-.012,.012)))
+    for x in(-2.95,2.95):
+        for k in range(10): p.box(H,(x,-4.5+k,.62),(.1,.1,1.05))
+        p.box(H,(x,.0,1.14),(.14,9.2,.08)); p.box(H,(x,0,.66),(.06,9.2,.06))
+    for k in range(6): p.box(H,(-2.9+k*1.16,-4.6,.62),(.1,.1,1.05))
+    p.box(H,(0,-4.6,1.14),(5.9,.14,.08))
+    for i in range(8): p.cyl(H if i%2 else T('a83a2a'),(1.1,1.7,.55+i*.62),1.15-.075*i,1.075-.075*i,.62,'Z',28) # the slide tower
+    p.cyl(B,(1.1,1.7,5.75),.85,.05,1.0,'Z',28); p.sph(G,(1.1,1.7,6.3),.12,seg=14); p.torus(H,(1.1,1.7,5.1),.72,.04,axis='Z',seg=32,ms=6)
+    q=[]
+    for i in range(61): a=-1.2+i*TAU_*2.4/60; f=i/60; r=.86+f*.72; q.append((1.1+math.cos(a)*r,1.7+math.sin(a)*r,4.75-4.45*f))
+    p.sweep(M('gold'),q,.42,.07); p.sweep(T('a83a2a'),[(1.1+(x-1.1)*(1+.24/math.hypot(x-1.1,y-1.7)),1.7+(y-1.7)*(1+.24/math.hypot(x-1.1,y-1.7)),z+.1) for x,y,z in q],.05,.2)
+    p.box(B,(-1.6,-1.2,1.05),(1.5,1.3,1.9)); p.box(S,(-1.6,-1.2,2.1),(1.9,1.7,.16)); p.cyl(S,(-1.6,-1.2,2.4),.95,.06,.5,'Z',4); p.box(A,(-1.6,-1.87,1.3),(.95,.04,.75)); p.box(H,(-1.6,-1.98,.88),(1.15,.3,.07)); p.box(H,(-1.25,-1.91,1.35),(.42,.02,.2)) # back in five minutes
+    p.cyl(G,(1.5,-3.7,.7),.14,.1,1.2,'Z',16); p.cyl(G,(1.5,-3.85,1.5),.2,.15,.75,'Y',20); p.box(G,(1.5,-3.6,1.24),(.24,.3,.2))
+    p.box(M('gold'),(-1.4,3.3,.5),(1.7,.5,.07)); p.box(M('gold'),(-1.4,3.55,.85),(1.7,.07,.32)); [p.box(D,(x,3.35,.3),(.07,.45,.38)) for x in(-2.1,-.7)]
+    for k in range(4): # lamps on strings from post to post
+        for s_ in(1,-1):
+            y=-4.4+k*2.9; post(p,D,(s_*2.95,y,.1),(s_*2.95,y,2.9),.09); p.sph(A,(s_*2.95,y,3.0),.15,seg=14)
+            if k<3: g=[(s_*2.95,y+2.9*t/10,2.85-.5*math.sin(math.pi*t/10)) for t in range(11)]; p.sweep(D,g,.025,.025); [p.sph(A,(x,yy,z-.07),.055,seg=8) for x,yy,z in g[1:-1:2]]
+    put(p,9,'pier')
+def duck():
+    p=Part('d'); Y,O,K,W,N,G=T('f0b41c'),T('d9621e'),M(dark),M(hull),T('1f3352'),M('gold')
+    b=p.bm(Y); q=bmesh.ops.create_uvsphere(b,u_segments=64,v_segments=40,radius=1)
+    for v in q['verts']: # a body that turns up at the tail
+        x,y,z=v.co; k=max(y,0); v.co=Vector((x*1.75*(1-.45*k*k),y*2.35,z*(1.2 if z>0 else .95)+k**3*1.35))
+    p.sph(Y,(0,-1.25,1.95),1.12,(1,1,.98),48); p.cyl(Y,(0,-1.12,1.1),1.12,.86,.7,'Z',40,False)
+    for s in(1,-1):
+        b=p.bm(Y); q=bmesh.ops.create_uvsphere(b,u_segments=36,v_segments=20,radius=1)
+        for v in q['verts']: x,y,z=v.co; k=max(y,0); v.co=Vector((s*(1.62-.35*k)+x*.3,.35+y*1.3,.28+z*.62*(1-.4*k)+k*k*.62))
+        p.sph(K,(s*.46,-2.16,2.3),.17,(1,.6,1.2),20); p.sph(W,(s*.5,-2.27,2.37),.055,seg=10)
+    p.sph(O,(0,-2.42,1.86),.5,(1.05,.95,.2),32); p.sph(O,(0,-2.3,1.7),.42,(1,.8,.17),32)
+    p.cyl(W,(0,-1.2,3.08),.74,.86,.36,'Z',36); p.cyl(W,(0,-1.2,3.3),.9,.8,.12,'Z',36); p.cyl(N,(0,-1.2,2.94),.76,.76,.2,'Z',36); p.sph(K,(0,-1.75,2.86),.62,(1,.62,.07),28); p.cyl(G,(0,-1.98,3.06),.15,.15,.05,'Y',20) # the captain
+    p.torus(T('a83a2a'),(0,-1.18,1.22),.98,.13,axis='Z',seg=48,ms=10); p.sph(G,(0,-2.2,1.12),.2,seg=20)
+    put(p,17,'duck')
 if __name__=='__main__':
     want=sys.argv[1:]
-    for f in(lighthouse,busstop,anchor,table,organ,snowman,sundial,theatre,bell,library,kite,forks,carousel,bones,rowboat,windmill,chair,lanterns,clock,hourglass,birdhouse,wateringcan,signpost,telescope):
+    for f in(lighthouse,busstop,anchor,table,organ,snowman,sundial,theatre,bell,library,kite,forks,carousel,bones,rowboat,windmill,chair,lanterns,clock,hourglass,birdhouse,wateringcan,signpost,telescope,pier,duck):
         if want and f.__name__ not in want: continue
         clear(); f()

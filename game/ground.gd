@@ -22,20 +22,42 @@ static func _river(a: float) -> Vector3:
 
 func _ready() -> void:
 	for i in 360:
-		canyon.append(_river(i * TAU / 360.0))
-	if not _made.has("h"):
-		_make()
-	heights = _made.h
+		canyon.append(route(i * TAU / 360.0))
+	var made := shape_of_it()
+	heights = made.h
 	mat.shader = preload("res://shaders/ground.gdshader")
 	mat.set_shader_parameter("rock", preload("res://textures/rock.png"))
 	mat.set_shader_parameter("rock_n", preload("res://textures/rock_normal.png"))
 	mat.set_shader_parameter("noise", ShipMaterials.NOISE)
 	mat.set_shader_parameter("water", WATER)
-	for m: ArrayMesh in _made.meshes:
+	for m: ArrayMesh in made.meshes:
 		var n := MeshInstance3D.new()
 		n.mesh = m
 		n.material_override = mat
 		add_child(n)
+	_fill()
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	cs.shape = made.shape
+	cs.scale = Vector3(STEP, STEP, STEP) # the same each way: a stretched shape gives wrong hits
+	body.add_child(cs)
+	add_child(body)
+	_boulders(mat)
+	_make_spray()
+
+## The way that races and visitors follow round the place, as an angle all the way round.
+func route(a: float) -> Vector3:
+	return _river(a)
+
+## Heights, meshes and what can be hit.
+func shape_of_it() -> Dictionary:
+	if not _made.has("h"):
+		_make()
+	return _made
+
+## The water.
+func _fill() -> void:
 	var water := MeshInstance3D.new()
 	var p := PlaneMesh.new()
 	p.size = Vector2(26000, 26000)
@@ -47,15 +69,6 @@ func _ready() -> void:
 	water.material_override = w
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
-	var body := StaticBody3D.new()
-	body.collision_layer = 1
-	var cs := CollisionShape3D.new()
-	cs.shape = _made.shape
-	cs.scale = Vector3(STEP, STEP, STEP) # the same each way: a stretched shape gives wrong hits
-	body.add_child(cs)
-	add_child(body)
-	_boulders(mat)
-	_make_spray()
 
 static func _make() -> void:
 	var broad := FastNoiseLite.new()

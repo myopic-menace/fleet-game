@@ -127,6 +127,7 @@ const PLACES := {
 	"nowhere": {name = "Nowhere yet", sun = Vector3(0.5, 0.3, -0.7), turn = Vector2(0.62, 0.62), planet = Vector3(21000, 6000, -16000), radius = 1500.0, spin = Vector3(0.3, 1.0, 0.2), look = "slate", seed = 141, rocks = 14, dim = 0.6, hidden = true, alone = true,
 		drifts = [[Vector3(0, 0, 0), Vector3(1600, 300, 1600)]]},
 	"canyon": {name = "Canyon World", sun = Vector3(0.75, 0.42, -0.5), turn = Vector2(0.66, -0.1), warm = 0.45, ground = true, haze = Color(0.3, 0.42, 0.62)},
+	"ocean": {name = "The Long Water", sun = Vector3(-0.52, 0.17, -0.84), turn = Vector2(0.12, -0.2), warm = 0.62, ground = true, ocean = true, haze = Color(0.5, 0.42, 0.46)},
 	"shaft": {name = "Inside", sun = Vector3(0.2, 0.9, 0.3), turn = Vector2(0, 0), shaft = true, hidden = true}, # only used by the story
 }
 const LOOKS := { # sea, sea, land, land, cloud, air, cover
@@ -283,8 +284,13 @@ func _settle() -> void:
 		env.fog_sky_affect = 0.0
 		env.fog_aerial_perspective = 0.35
 		env.fog_sun_scatter = 0.25
-		ground = Ground.new()
-		ground.mat.set_shader_parameter("green", 1.0 if changed.get("green", false) else 0.0)
+		ground = Ocean.new() if p.has("ocean") else Ground.new()
+		sun.shadow_bias = 0.35 if p.has("ocean") else 0.1 # low light grazes the cliffs
+		if p.has("ocean"):
+			(ground as Ocean).sun_dir = sun_dir
+			env.fog_density = 0.00013
+		else:
+			ground.mat.set_shader_parameter("green", 1.0 if changed.get("green", false) else 0.0)
 		_here.add_child(ground)
 		return
 	if p.has("shaft"):

@@ -34,5 +34,8 @@
  {"id": "wateringcan", "name": "The Watering Can", "lines": [["Ines", "It is still dripping."], ["Tobin", "Trees this size, you would need a proper can. I am only surprised that there is one."]]}],
 "comet": [
  {"id": "signpost", "name": "The Signpost", "lines": [["Tobin", "It has seven arms, and one of them says, home."], ["Ines", "Which way does it point?"], ["Tobin", "It turns. I think it is still making up its mind."]]},
- {"id": "telescope", "name": "The Stargazer", "lines": [["Ines", "A telescope, a stool and a cup. Somebody came here just to look."], ["Tobin", "What is it aimed at?"], ["Ines", "Us, right now. Wave."]]}]
+ {"id": "telescope", "name": "The Stargazer", "lines": [["Ines", "A telescope, a stool and a cup. Somebody came here just to look."], ["Tobin", "What is it aimed at?"], ["Ines", "Us, right now. Wave."]]}],
+"ocean": [
+ {"id": "pier", "name": "The End of the Pier", "up": 23, "aside": 125, "lines": [["Ines", "A pier. With no shore at either end of it."], ["Tobin", "The ticket booth says back in five minutes. I can wait."]]},
+ {"id": "duck", "name": "The Admiral", "up": 15, "aside": -115, "lines": [["Tobin", "That is a duck. That is a very large duck."], ["Ines", "It is wearing a hat. It outranks us."], ["Tobin", "I have already saluted."]]}]
 }

@@ -21,8 +21,8 @@ const KINDS := {
 	"hunt": {name = "Giant hunt", what = "Giants, one at a time or all in a row, and one stopwatch.", place = true},
 	"skirmish": {name = "Free battle", what = "Choose who comes, how many, and where.", place = true},
 }
-const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run", "well": "Downstream", "orchard": "Under the branches", "comet": "Round the ice"}
-const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66, "well": 91, "orchard": 104, "comet": 117}
+const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run", "ocean": "Low tide", "well": "Downstream", "orchard": "Under the branches", "comet": "Round the ice"}
+const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66, "ocean": 83, "well": 91, "orchard": 104, "comet": 117}
 const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "skate": "Skates", "ace": "Aces", "giant": "Giants", "fleet": "Their fleet"}
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8
@@ -254,7 +254,9 @@ static func leg(kind: String, depth: int, rng: RandomNumberGenerator, world: Wor
 			return [open, {music = "battle", goal = "Light the lamps", lamps = path(rng, world, 6 + depth / 3, 420.0, 640.0), waves = waves}, {goal = "Drive off the rest", clear = 0}]
 		"skim":
 			var way := along(world, rng.randi() % 360, 12 + depth / 2, 11, 38.0)
-			return [open, {goal = "Follow the canyon, below the rim", skim = way, alarm = {count = 3 + depth / 3, at = [0, 500, 0], sharp = sharp}}, {music = "battle", goal = "Drive them off", gather = groups(rng, depth, 1.5 + depth * 0.6, false, sharp, twist)}]
+			if world.place == "ocean":
+				open.say = _one(rng, [["Captain Adeyemi", "Stay low over the water, below the cliffs, and nobody will see you."], ["Tobin", "Low and fast. Try not to swallow any of it."]])
+			return [open, {goal = "Follow the canyon, below the rim" if world.place != "ocean" else "Stay low, between the islands", skim = way, alarm = {count = 3 + depth / 3, at = [0, 500, 0], sharp = sharp}}, {music = "battle", goal = "Drive them off", gather = groups(rng, depth, 1.5 + depth * 0.6, false, sharp, twist)}]
 		"rescue":
 			var pods := path(rng, world, 5, 420.0, 700.0)
 			return [open, {goal = "Pick up the pods", rescue = {pods = pods, seconds = 72.0 - depth * 1.5, keep = 3}}, {music = "battle", goal = "Drive them off", gather = groups(rng, depth, 2.0 + depth * 0.7, carrier, sharp, twist)}]
@@ -555,7 +557,7 @@ static func fork(run: Dictionary) -> Array:
 	while found.size() < 2:
 		var w := {leg = pool[rng.randi() % pool.size()], place = places[rng.randi() % places.size()], seed = rng.randi()}
 		if w.leg == "skim":
-			w.place = "canyon"
+			w.place = ["canyon", "ocean"][rng.randi() % 2]
 		w.carrier = w.leg in ["hold", "giant"]
 		if found.is_empty() or (w.leg != found[0].leg and w.place != found[0].place):
 			found.append(w)
