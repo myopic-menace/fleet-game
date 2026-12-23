@@ -64,6 +64,19 @@ func _ready() -> void:
 				m.battle.points = 21340
 				m.battle.over = true
 				m.sim.over(false, "Your ship was shot down")
+			"war", "warnode": # the table in the middle of a war
+				var w := War.begin(3, "lark")
+				for id in ["shelf", "narrows", "moor"]:
+					w.done(id, true)
+				w.s.threat = {"narrows": 1}
+				w.post("shelf")
+				w.s.lives = 2
+				Records.data.war = w.s
+				if words[0] == "war":
+					m.sim.war_map()
+				else:
+					m.show_title_view()
+					m.sim._node(w, "narrows")
 			"title": m.title()
 			"map":
 				c.finish("haulers")

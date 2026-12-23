@@ -48,6 +48,8 @@ func _physics_process(dt: float) -> void:
 	look_at_from_position(position, position + vel, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
 	if hit and hit.collider.has_meta("gunship"):
 		(hit.collider.get_meta("gunship") as Gunship).body_hit(95.0, position, battle.player, true)
+	if hit and hit.collider.has_meta("capital"):
+		(hit.collider.get_meta("capital") as Capital).body_hit(95.0, position, battle.player, true, 0)
 	if hit or _life > 7.0:
 		_burst()
 

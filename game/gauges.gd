@@ -57,6 +57,9 @@ static func radar(c: CanvasItem, battle: Battle, mid: Vector2, r: float, back: b
 		dots.append([Vector3(0, 0, z), Color(0.55, 0.8, 1.0, 0.45), 5.0])
 	for w: Ship in battle.wings + battle.guests_flying():
 		dots.append([w.global_position, Hud.BLUE, 3.6])
+	for big in battle.capitals:
+		if big.alive:
+			dots.append([big.global_position, Hud.BLUE if big.team == 0 else Hud.FOE, 6.5])
 	for t in battle.theirs():
 		if t.on_map:
 			dots.append([t.global_position, Color(1.0, 0.68, 0.2) if t is Torpedo else Hud.FOE, 5.0 if t == p.target else 3.6])

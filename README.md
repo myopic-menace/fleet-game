@@ -18,7 +18,9 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 
 **Campaign:** `game/campaign.gd` holds the rules, `game/sortie.gd` flies missions written as steps in `game/story-SPOILERS.json`. Try one with `--sortie=NAME` (and `--flags=a,b` for choices made earlier). The steps are explained at the top of `sortie.gd`; `ground.gd` is the canyon and `shaft.gd` the inside of something large. `fleet_map.gd` and `hangar.gd` are the rooms between missions, `call.gd` and `faces.gd` the people. A portrait saved as `game/faces/<name>.webp` replaces a drawn face. Pictures of the rooms: `tests/rooms.tscn`. Tests: `tests/campaign.gd` and `tools/fly_sorties.sh`.
 
-**Simulator:** `game/modes.gd` turns a choice into a mission, `simulator.gd` holds its menus, `records.gd` what is saved. The places are in `world.gd` (`PLACES`), with pictures from `tests/places.tscn`. Fly one with `--mode=siege`, `race:reef`, `run:fight:5`, `skirmish:wasp:many:dusk` or `daily:2026-12-25`; `tools/fly_modes.sh` lets the robot fly them.
+**Simulator:** `game/modes.gd` turns a choice into a mission, `simulator.gd` holds its menus, `records.gd` what is saved. The places are in `world.gd` (`PLACES`), with pictures from `tests/places.tscn`. Fly one with `--mode=siege`, `race:reef`, `run:fight:5`, `skirmish:wasp:many:dusk`, `war:narrows:4` or `daily:2026-12-25`; `tools/fly_modes.sh` lets the robot fly them.
+
+**War:** `game/war.gd` holds the rules of winning back the Reach (no pictures in it, so `tests/war.gd` can play hundreds of wars), `war_map.gd` draws it on the light table. Large ships are `capital.gd`.
 
 **Useful arguments** (after `--`): `--stage=N` starts at a stage, `--look=deck|high|ultra`, `--level=easy|normal|hard`, `--robot` lets the robot fly.
 

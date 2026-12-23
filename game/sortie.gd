@@ -9,6 +9,7 @@ extends Node
 ##   giant                                      home
 ##   gather [waves]: come one after another until all are down
 ##   through [points]: fly along inside           lamps [points]: like beacons, but each stays lit
+##   ships [{kind: frigate or cruiser, count, at, label}]: large ones, ours or theirs
 ##   friends {kind, count, at, label}: others who fly on our side       come {scene piece}: something arrives
 ##   skim [points], alarm: stay below the canyon rim, or be seen
 ##   siege {seed}: waves without end            course [points]: a race against the clock and a ghost
@@ -54,6 +55,9 @@ func fly() -> void:
 		if campaign == null or campaign.allows(before.get("if", [])):
 			if before.has("friends"):
 				_friends(before.friends)
+			for big: Dictionary in before.get("ships", []):
+				if big.kind == "frigate":
+					battle.muster(big.kind, int(big.get("count", 1)), v(big.at), big.get("label", ""))
 			if before.has("come"):
 				_piece(before.come)
 	while at < plan.steps.size() and not battle.over:
@@ -151,6 +155,8 @@ func _step(s: Dictionary) -> void:
 		Sound.music(s.music)
 	if s.has("friends"):
 		_friends(s.friends)
+	for big: Dictionary in s.get("ships", []):
+		battle.muster(big.kind, int(big.get("count", 1)), v(big.at), big.get("label", ""), float(big.get("strength", 1.0)))
 	if s.has("come"):
 		await _come(s.come)
 	if s.has("wave"):

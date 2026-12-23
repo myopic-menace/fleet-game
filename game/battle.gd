@@ -34,7 +34,7 @@ const CALLS := {
 }
 const FOE_NAMES := {"raider": "Raider", "bomber": "Bomber", "ace": "Their leader", "wasp": "Drone", "lancer": "Lancer", "warden": "Warden"}
 ## What each is worth in the scored modes.
-const WORTH := {"raider": 100, "wasp": 40, "bomber": 220, "lancer": 180, "warden": 240, "ace": 500}
+const WORTH := {"cruiser": 900, "raider": 100, "wasp": 40, "bomber": 220, "lancer": 180, "warden": 240, "ace": 500}
 const HANGAR := Vector3(0, -56, -40)
 
 var world: World
@@ -68,6 +68,7 @@ var crew := ["Ines", "Tobin"] # who flies along
 var bonds: Array = [] # those among them who fly better, for a favour done
 var fit := {} # the player's ship and upgrades, from Campaign.fit()
 var creep := false # the test robot should fly quietly
+var capitals: Array[Capital] = [] # frigates and cruisers, both sides
 var guests: Array[Ship] = [] # haulers under our care
 var gone: Array[String] = [] # wingmates shot down for good this mission
 
@@ -532,6 +533,28 @@ func _arrive(kind: String, count: int, at: Vector3, sharp: float, called := "") 
 	Sound.at("jump", at, 2.0, 1.4)
 	Sound.play("warn", -12.0)
 
+## Large ships drop in, side by side. Frigates are ours, cruisers are theirs.
+func muster(kind: String, count: int, at: Vector3, called := "", strength := 1.0) -> Array[Capital]:
+	var side := 0 if kind == "frigate" else 1
+	var found: Array[Capital] = []
+	for i in count:
+		var c := Capital.make(kind, self, side, called if called == "" or count == 1 else "%s %d" % [called, i + 1])
+		c.position = at + Vector3((i - (count - 1) * 0.5) * 300.0, i * 45.0 - 20.0, (i % 2) * 130.0)
+		c.hull *= strength
+		add_child(c)
+		var to := Vector3(0, c.position.y, 0) - c.position
+		c.look_at(c.position + (to if to.length() > 10.0 else Vector3.FORWARD))
+		c.vel = -c.basis.z * 700.0 # still braking from the jump
+		c.reset_physics_interpolation()
+		if side == 1:
+			c.died.connect(_foe_down)
+		targets.append(c)
+		capitals.append(c)
+		found.append(c)
+		fx.shock(c.position, 330.0)
+	Sound.at("jump", at, 6.0, 0.8)
+	return found
+
 ## Up, right, down, left on the wheel, or -1 for letting go in the middle.
 func give_order(which: int) -> void:
 	if over or which == order and which == Order.FREE:
@@ -571,6 +594,8 @@ func _foe_down(t: Target) -> void:
 		call_out("player_kill" if t.last_from == player else "kill", 14.0)
 	if t is Ship:
 		_score(WORTH.get((t as Ship).title, 100), t.last_from == player)
+	if t is Capital:
+		_score(WORTH.cruiser, t.last_from == player)
 	if t is Ship and t.last_from == player and player.chain > 0:
 		fx.shock(t.position, 110.0)
 		for o in theirs():
@@ -697,7 +722,11 @@ func pick_target(s: Ship) -> Target:
 					on_player += 1
 		if player.alive and player.free and not player.unseen() and on_player < level.hunters + (3 if s.kind.has("drone") else 0):
 			return player
-		var others := guests_flying()
+		var others: Array[Target] = []
+		others.assign(guests_flying())
+		for big in capitals:
+			if big.alive and big.team == 0 and _rng.randf() < 0.5:
+				others.append(big)
 		if not others.is_empty() and (wings.is_empty() or _rng.randf() < 0.65):
 			return others.pick_random()
 		return wings.pick_random() if not wings.is_empty() else (player if player.alive and not player.unseen() else null)
@@ -715,6 +744,7 @@ func pick_target(s: Ship) -> Target:
 			if t is Torpedo: gap -= 700.0
 			elif t is Gunship.Part: gap += 0.0 if (t as Gunship.Part).post else 900.0
 			elif t is Gunship.Core: gap -= 200.0
+			elif t is Capital: gap += 350.0
 		elif order == Order.PROTECT and (t is Ship or t is Torpedo):
 			gap = World.carrier_distance(t.global_position) - (900.0 if t is Torpedo else 0.0)
 		elif not (t is Ship):

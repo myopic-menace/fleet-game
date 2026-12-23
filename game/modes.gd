@@ -6,6 +6,7 @@ extends RefCounted
 const KINDS := {
 	"siege": {name = "Last stand", what = "Waves that never end. Guard the carrier, and pick an upgrade every other wave.", place = true},
 	"run": {name = "The long way home", what = "Eight flights in a row on one ship. Choose your route, keep your upgrades, and don't get shot down. Damage stays.", place = false},
+	"war": {name = "Win back the Reach", what = "Twelve places, two fleets, one map. Take one at a time, share out your frigates, and hold what you have.", place = false},
 	"race": {name = "Ring races", what = "Seven courses against the clock, and against the ghost of your best run.", place = true},
 	"daily": {name = "Patrol of the day", what = "A new mission with a twist every day. Fly it as often as you like; your best score counts.", place = false},
 	"hunt": {name = "Giant hunt", what = "One gunship, one stopwatch.", place = true},
@@ -13,7 +14,7 @@ const KINDS := {
 }
 const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "canyon": "Canyon run"}
 const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "canyon": 66}
-const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "ace": "Aces", "giant": "A gunship"}
+const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "ace": "Aces", "giant": "A gunship", "fleet": "Their fleet"}
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8
 const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Gunship", "skim": "Stay low"}
@@ -104,6 +105,9 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 			for i in m.legs.size():
 				p.steps.append_array(leg(m.legs[i], 2 + i * 2, rng, world, world.ground == null, m.twist))
 			p.steps.append({music = "calm", wait = 2.0})
+		"war":
+			p.name = War.NODES[m.node].name
+			p.steps = _war(m, rng, world)
 		"run":
 			p.name = LEG_KINDS[m.leg]
 			p.steps = leg(m.leg, int(m.depth), rng, world, m.carrier, "none")
@@ -119,6 +123,8 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 				break
 	return p
 
+const FLEET := [["Captain Adeyemi", "All ships, form on the Larks. Here comes their line."], ["Captain Adeyemi", "Frigates, turn your sides to them. Larks, keep the small ones busy."]]
+const TAKEN := [["Captain Adeyemi", "That is ours again. Put a light on it."], ["Ines", "One more back on the map."], ["Captain Adeyemi", "Well flown, all of you. Mark it blue."]]
 const WELL := [["Ines", "That is that one behind us."], ["Tobin", "Still in one piece. Both pieces."], ["Ines", "Clean work. On to the next."], ["Tobin", "One closer to home."]]
 const INTRO := {
 	"fight": [["Captain Adeyemi", "Hostiles ahead. Clear the way."], ["Ines", "Company. Let us introduce ourselves."]],
@@ -180,12 +186,48 @@ static func _one_kind(rng: RandomNumberGenerator, depth: int) -> String:
 	var r := rng.randf()
 	return "lancer" if depth > 4 and r < 0.25 else ("wasp" if r < 0.45 else "raider")
 
+## A flight in the war: the usual kinds, with large ships on both sides.
+static func _war(m: Dictionary, rng: RandomNumberGenerator, world: World) -> Array:
+	var depth := int(m.depth)
+	var sharp := clampf(0.28 + depth * 0.055, 0.2, 0.95)
+	var ours := []
+	for i in m.fleet.size():
+		var f: Dictionary = m.fleet[i]
+		ours.append({kind = "frigate", at = [420 - i * 420, 120 + i * 40, -480 - i * 90], label = f.name, strength = f.hull})
+	var theirs := [{kind = "cruiser", count = int(m.cruisers), at = [250, 160, -1750]}] if int(m.cruisers) > 0 else []
+	var steps := []
+	match m.leg:
+		"clash":
+			steps = [{ships = ours, say = _one(rng, FLEET), wait = 4.0},
+				{music = "grand", goal = "Break their fleet", ships = theirs, gather = groups(rng, depth, 1.5 + depth * 0.8, true, sharp)}]
+		"siege":
+			steps = [{ships = ours, say = ["Captain Adeyemi", "This is their door. All ships, knock."], wait = 4.0},
+				{music = "grand", goal = "Break their guard", ships = theirs, gather = groups(rng, depth, 5.0, true, sharp)},
+				{say = ["Ines", "That was the guard. Now the big one."], wait = 3.0}, {giant = true}]
+		"hold":
+			steps = leg("hold", depth, rng, world, true, "none")
+			steps[0].ships = ours
+			steps[1].ships = theirs
+			steps.append({goal = "Drive them off", clear = 0})
+		_:
+			steps = leg(m.leg, depth, rng, world, m.carrier, "none")
+			steps[0].ships = ours
+	for s: Dictionary in steps: # nothing is flown twice in a war
+		s.erase("check")
+	steps.append({music = "calm", say = _one(rng, TAKEN), wait = 4.0})
+	return steps
+
 static func _skirmish(m: Dictionary, rng: RandomNumberGenerator) -> Array:
 	var depth: int = {"few": 2, "many": 5, "lots": 9}[m.size]
 	var steps: Array = [{music = "battle", wait = 1.0}]
 	if m.foes == "giant":
 		for i in {"few": 1, "many": 2, "lots": 3}[m.size]:
 			steps.append({giant = true})
+		return steps
+	if m.foes == "fleet": # frigates on our side against as many cruisers and one more
+		var n: int = {"few": 1, "many": 2, "lots": 3}[m.size]
+		steps = [{ships = [{kind = "frigate", count = n, at = [420, 120, -500], label = "Frigate"}], say = _one(rng, FLEET), wait = 4.0},
+			{music = "grand", goal = "Break their fleet", ships = [{kind = "cruiser", count = n + (1 if n > 1 else 0), at = [250, 160, -1750]}], gather = groups(rng, depth, 2.0 + n * 2.4, false, 0.5)}]
 		return steps
 	if m.foes == "mixed":
 		steps.append({goal = "Clear the area", gather = groups(rng, 9, 5.0 + depth * 2.6, not World.PLACES[m.place].has("ground"), 0.5, "none")})

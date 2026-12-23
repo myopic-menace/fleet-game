@@ -71,7 +71,9 @@ func _physics_process(dt: float) -> void:
 			gone = true
 			battle.fx.sparks(wall.position + wall.normal * 0.5, Vector3.ZERO)
 			var owner_: Node = wall.collider
-			if owner_.has_meta("gunship") and b.team == 0:
+			if owner_.has_meta("capital"):
+				(owner_.get_meta("capital") as Capital).body_hit(b.damage, wall.position, by, b.mine, b.team)
+			elif owner_.has_meta("gunship") and b.team == 0:
 				(owner_.get_meta("gunship") as Gunship).body_hit(b.damage, wall.position, by, b.mine)
 			elif b.team == 1 and owner_.get_parent() is MeshInstance3D:
 				battle.carrier_hit(b.damage * 0.02, wall.position, true)

@@ -213,6 +213,15 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			draw_colored_polygon(PackedVector2Array([q + Vector2(-6, -8), q + Vector2(6, -8), q]), Color(BLUE, 0.85))
 			if pl.position.distance_to(w.position) < 420.0:
 				text(q + Vector2(0, -14), w.label, 16, Color(BLUE, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
+	for c in battle.capitals:
+		if c.team == 0 and c.alive:
+			var p: Variant = _spot(where(c) + pl.camera.global_basis.y * 48.0)
+			if p != null:
+				var q: Vector2 = p
+				draw_colored_polygon(PackedVector2Array([q + Vector2(-8, -10), q + Vector2(8, -10), q]), Color(BLUE, 0.9))
+				if pl.position.distance_to(c.position) < 1300.0:
+					text(q + Vector2(0, -22), c.label, 16, Color(BLUE, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+					bar(q + Vector2(-26, -17), 52, 3, c.hull / c.hull_max, BLUE)
 	if pl.target and is_instance_valid(pl.target):
 		_bracket(pl, pl.target, s, mid, true)
 	if battle.goal_point != null:
