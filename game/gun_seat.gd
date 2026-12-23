@@ -117,7 +117,7 @@ func man(dt: float) -> void:
 	if p.free and p.robot:
 		way = _robot()
 	elif p.free:
-		var pad := Vector2(Input.get_axis("steer_left", "steer_right"), Input.get_axis("steer_down", "steer_up")).limit_length(1.0)
+		var pad := Input.get_vector("steer_left", "steer_right", "steer_down", "steer_up")
 		pad *= pad.length() * float(Settings.data.stick)
 		if Settings.data.invert_y:
 			pad.y = -pad.y

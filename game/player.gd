@@ -379,8 +379,7 @@ func _sticks(dt: float) -> void:
 		roll = 0.0
 		fire = false
 		return
-	var pad := Vector2(Input.get_axis("steer_left", "steer_right"), Input.get_axis("steer_down", "steer_up"))
-	pad = pad.limit_length(1.0)
+	var pad := Input.get_vector("steer_left", "steer_right", "steer_down", "steer_up")
 	pad *= pad.length() * float(Settings.data.stick) # gentle near the middle
 	var s := pad + Vector2(cursor.x, -cursor.y)
 	if Settings.data.invert_y:

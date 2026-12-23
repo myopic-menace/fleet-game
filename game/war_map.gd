@@ -45,6 +45,8 @@ func _places() -> void:
 			b.focus_entered.connect(func() -> void: looked.emit(id))
 			b.mouse_entered.connect(b.grab_focus)
 			b.set_meta("id", id)
+			b.add_theme_color_override("font_outline_color", Color(0.0, 0.01, 0.025, 0.85))
+			b.add_theme_constant_override("outline_size", 8)
 			pills.add_child(b)
 			_names.append({node = b, at = at})
 		else:
@@ -52,6 +54,8 @@ func _places() -> void:
 			l.text = War.NODES[id].name
 			l.add_theme_font_size_override("font_size", 18)
 			l.add_theme_color_override("font_color", Color(1.0, 0.62, 0.5, 0.75))
+			l.add_theme_color_override("font_outline_color", Color(0.0, 0.01, 0.025, 0.85)) # the lines of the map run behind it
+			l.add_theme_constant_override("outline_size", 8)
 			pills.add_child(l)
 			_names.append({node = l, at = at})
 	_carrier = preload("res://models/carrier.glb").instantiate()

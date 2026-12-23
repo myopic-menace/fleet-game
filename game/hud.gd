@@ -294,7 +294,7 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 		if p != null:
 			var q: Vector2 = p
 			draw_colored_polygon(PackedVector2Array([q + Vector2(-6, -8), q + Vector2(6, -8), q]), Color(BLUE, 0.85))
-			if pl.position.distance_to(w.position) < 420.0:
+			if pl.position.distance_to(w.position) < 420.0 and not _on_dash(pl, q, s):
 				text(q + Vector2(0, -14), w.label, 19, Color(BLUE, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
 	for c in battle.capitals:
 		if c.team == 0 and c.alive:
@@ -302,7 +302,7 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			if p != null:
 				var q: Vector2 = p
 				draw_colored_polygon(PackedVector2Array([q + Vector2(-8, -10), q + Vector2(8, -10), q]), Color(BLUE, 0.9))
-				if pl.position.distance_to(c.position) < 1300.0:
+				if pl.position.distance_to(c.position) < 1300.0 and not _on_dash(pl, q, s):
 					text(q + Vector2(0, -22), c.label, 19, Color(BLUE, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
 					bar(q + Vector2(-26, -17), 52, 3, c.hull / c.hull_max, BLUE)
 	if pl.target and is_instance_valid(pl.target):
@@ -320,6 +320,10 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			text(q + Vector2(0, 30), e.words, 19, c, HORIZONTAL_ALIGNMENT_CENTER)
 	if battle.goal_point != null:
 		_pointer(battle.goal_point, GOLD, s, mid, "%d m" % int(pl.position.distance_to(battle.goal_point)))
+
+## Names stay off the cockpit's own screens.
+func _on_dash(pl: Player, q: Vector2, s: Vector2) -> bool:
+	return pl.cockpit and pl.seat == null and q.y > s.y * 0.72
 
 func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> void:
 	var c := Color(1.0, 0.66, 0.2) if t is Torpedo else FOE

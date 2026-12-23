@@ -28,4 +28,6 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 
 **Useful arguments** (after `--`): `--stage=N` starts at a stage, `--look=deck|high|ultra`, `--level=easy|normal|hard`, `--robot` lets the robot fly.
 
+**Speed:** `tests/speed.tscn` times the processor through a flight without a picture, and `tests/cost.tscn` counts what the graphics card is given (`--at=20,40c`; add `--gpu-profile` before the scene to see each pass). Copies in a MultiMesh are never simplified with distance, so give them a mesh with few faces: `rock_far.glb` comes from `art/src/build_far_rock.py`. Change the sky's brightness with `World.set_glow()`, because every change to the sky's own material makes its reflections anew.
+
 **Release:** raise the version in `game/project.godot` and `game/main.gd`, add `docs/changelog/<version>.md`, and merge to main. The Release workflow publishes it once per version.

@@ -130,8 +130,29 @@ func _slept() -> bool:
 func _fade(to: float, time: float) -> void:
 	create_tween().tween_property(shade, "color:a", to, time)
 
+const REST := 5.0
+var _idle := 0.0 # seconds since anything was touched
+
+## A page that nobody touches is drawn thirty times a second, which saves battery and keeps the fan quiet. Never in flight.
+func _resting() -> bool:
+	return menu != null and not is_instance_valid(_call) and _idle > REST
+
+## With a controller in the hands there is no pointer, and none lies hidden over a button. In flight the touchscreen fires no guns.
+func _point() -> void:
+	var held := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if Input.emulate_mouse_from_touch == held:
+		Input.emulate_mouse_from_touch = not held
+	var want := Input.MOUSE_MODE_HIDDEN if Controls.pad else Input.MOUSE_MODE_VISIBLE
+	if not held and Input.mouse_mode != want:
+		Input.mouse_mode = want
+		if Controls.pad:
+			Input.warp_mouse(Vector2(get_window().size) - Vector2(2, 2))
+
 func _process(dt: float) -> void:
 	_t += dt
+	_idle = 0.0 if Controls.held() else _idle + dt
+	Engine.max_fps = 30 if _resting() else 0
+	_point()
 	if Disk.trouble != _worried:
 		_worry(Disk.trouble)
 	if _slept():
@@ -147,10 +168,10 @@ func _process(dt: float) -> void:
 func _input(e: InputEvent) -> void:
 	if Controls.friend >= 0 and menu == null and e.device == Controls.friend and (e is InputEventJoypadButton or e is InputEventJoypadMotion):
 		pass # not the pilot's
-	elif e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4):
-		Controls.pad = true
-	elif e is InputEventKey or e is InputEventMouseButton or (e is InputEventMouseMotion and e.relative.length() > 6.0):
-		Controls.pad = false
+	else:
+		Controls.notice(e)
+	if not e is InputEventJoypadMotion or absf(e.axis_value) > 0.2:
+		_idle = 0.0
 	if menu and menu.has_meta("pad") and menu.get_meta("pad") != Controls.pad: # the names of the buttons follow whatever is in the hands
 		_name_buttons()
 	if e.is_action_pressed("pause"):
@@ -964,6 +985,7 @@ func _end_battle() -> void:
 
 func pause() -> void:
 	get_tree().paused = true
+	Controls.calm()
 	Sound.hold(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
@@ -1409,7 +1431,7 @@ func settings(back: Callable) -> void:
 	var first: Button = null
 	for f in FIELDS:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(500, 34)
+		b.custom_minimum_size = Vector2(500, 33)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.text = f[1]
 		var v := Label.new()
@@ -1439,12 +1461,12 @@ func settings(back: Callable) -> void:
 		box.add_child(b)
 		if first == null:
 			first = b
-	box.add_child(_gap(8))
+	box.add_child(_gap(2))
 	var done := Button.new()
 	done.text = "Back"
 	done.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	done.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	done.custom_minimum_size = Vector2(320, 48)
+	done.custom_minimum_size = Vector2(320, 40)
 	done.pressed.connect(back)
 	done.mouse_entered.connect(done.grab_focus)
 	box.add_child(done)

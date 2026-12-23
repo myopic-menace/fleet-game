@@ -63,6 +63,7 @@ func save() -> void:
 
 func apply() -> void:
 	var q := look()
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	auto_scale = 1.0
 	_no_help = false
 	var v := get_viewport()
@@ -76,22 +77,32 @@ func apply() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if data.vsync else DisplayServer.VSYNC_DISABLED)
 	changed.emit()
 
+## The longest a frame may take: sixty a second, or whatever the screen shows if that is less, with a little to spare.
+static func longest(refresh: float) -> float:
+	return 1.1 / (minf(refresh, 60.0) if refresh > 20.0 else 60.0)
+
+## Whether the graphics card is what makes frames late. Under the Deck's own frame limit frames are long and the card has
+## time left, so the picture stays as sharp as it is. card is 0 where it can't be measured.
+static func too_much(delta: float, card: float, goal: float) -> bool:
+	return delta > goal and (card <= 0.0 or card > delta * 0.8)
+
 ## Keeps play smooth: when frames run long for a few seconds, draw fewer pixels, and win them back slowly.
 ## If fewer pixels did not help (a frame cap, or a busy processor), the full picture comes back and stays.
 func _process(delta: float) -> void:
 	if not data.smooth or _no_help or get_tree().paused or DisplayServer.get_name() == "headless":
 		return
-	if delta > 0.25: # a hitch while loading says nothing about the graphics card
+	if delta > 0.25 or Engine.max_fps > 0: # a hitch while loading, or a rest, says nothing about the graphics card
 		return
 	_average = lerpf(_average, delta, 0.02)
-	var goal := 1.0 / (45.0 if data.look == "deck" else 55.0)
-	if delta > goal:
+	var goal := longest(DisplayServer.screen_get_refresh_rate())
+	var card := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()) * 0.001
+	if too_much(delta, card, goal):
 		_slow += delta
 		_fast = 0.0
 	else:
-		_fast += delta
+		_fast = _fast + delta if card < goal * 0.7 else 0.0 # only when there is room for more
 		_slow = maxf(_slow - delta * 0.5, 0.0)
-	if _slow > 2.5 and auto_scale > 0.66:
+	if _slow > 1.5 and auto_scale > 0.66:
 		_slow = 0.0
 		if auto_scale == 1.0:
 			_before = _average
