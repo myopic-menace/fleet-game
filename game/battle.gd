@@ -94,6 +94,8 @@ var _warned := {}
 
 const TURRETS := [Vector3(0, 21, -248), Vector3(0, 26, -176), Vector3(-41, 26, -60), Vector3(41, 26, -60), Vector3(-49, 27, 144), Vector3(49, 27, 144), Vector3(-33, -11, -184), Vector3(33, -11, -184), Vector3(-42, -19, 80), Vector3(42, -19, 80)]
 
+var _giant_there := false
+
 func _ready() -> void:
 	level = LEVELS[Settings.data.level]
 	torpedo_damage = level.torpedo
@@ -344,10 +346,10 @@ func _the_gunship(shape := {}) -> void:
 	gunship = Gunship.new()
 	gunship.battle = self
 	gunship.shape = shape
-	var spot := Vector3(-620, 90, -260)
+	add_child(gunship)
+	var spot := gunship._beside(0.0)
 	gunship.position = spot + Vector3(-7000, 400, -2500)
 	gunship.set_physics_process(false)
-	add_child(gunship)
 	gunship.look_at(spot)
 	Sound.at("jump", spot, 8.0)
 	var tw := create_tween()
@@ -360,11 +362,12 @@ func _the_gunship(shape := {}) -> void:
 	if not own:
 		say("Ines", "A gunship. Its shield comes from those four glowing posts. Break them first.")
 	var kind: String = shape.get("helpers", "raider")
-	_arrive(kind, 2 if not own else 5, Vector3(-1500, 200, -900), 0.4, shape.get("label", ""))
+	_arrive(kind, 2 if not own else 4, Vector3(-1500, 200, -900), 0.4, shape.get("label", ""))
 	var fresh := 24.0
-	while is_instance_valid(gunship) and not over:
+	_giant_there = true
+	while _giant_there and is_instance_valid(gunship) and not over:
 		await get_tree().physics_frame
-		if not is_instance_valid(gunship):
+		if not _giant_there or not is_instance_valid(gunship):
 			break
 		if not gunship.open:
 			goal_note = "%d left" % gunship.posts_left()
@@ -372,9 +375,9 @@ func _the_gunship(shape := {}) -> void:
 			goal_note = "%d%%" % ceili(maxf(gunship.hull, 0.0) / gunship.hull_max * 100.0)
 		fresh -= get_physics_process_delta_time()
 		if fresh <= 0.0 and gunship.dying < 0.0:
-			fresh = 26.0
+			fresh = 26.0 if not own else 44.0
 			if fighters().size() < 2:
-				_arrive(kind, 2 if not own else 5, Vector3(-1300, 300, -1100), 0.4, shape.get("label", ""))
+				_arrive(kind, 2 if not own else 4, Vector3(-1300, 300, -1100), 0.4, shape.get("label", ""))
 		if gunship.open and gunship.dying < 0.0 and _flak <= 0.02 and randf() < 0.5:
 			gunship.hurt(4.0, gunship.position + Vector3(randf_range(-20, 20), 10, randf_range(-60, 60)))
 	gunship = null
@@ -390,12 +393,30 @@ func gunship_open() -> void:
 func gunship_dying() -> void:
 	goal = "Get clear!"
 	goal_note = ""
-	say("Ines", "It's coming apart. Pull away, pull away!")
+	if gunship.shape.get("sleeps", false):
+		goal = ""
+		_let_go()
+	else:
+		say("Ines", "It's coming apart. Pull away, pull away!")
 	for t in theirs():
 		if t is Gunship.Part:
 			t.alive = false
 
+## The small ones stop too.
+func _let_go() -> void:
+	Sound.music("deep")
+	for f: Ship in fighters():
+		if f.title != "ace":
+			for c in f.get_children():
+				if c is Pilot:
+					c.queue_free()
+			f.hittable = false
+			f.on_map = false
+			f.vel = Vector3.ZERO
+			targets.erase(f)
+
 func gunship_gone() -> void:
+	_giant_there = false
 	stats.kills += 1
 	_score(1500, true)
 	targets = _living(0) + _living(1, true)

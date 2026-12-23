@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.4.0"
+const VERSION := "0.5.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -51,6 +51,8 @@ func _ready() -> void:
 			_kept.stage = int(a.get_slice("=", 1))
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
+		elif a.begins_with("--flags="): # pretend these story choices were made
+			_kept.flags = a.get_slice("=", 1).split(",")
 		elif a.begins_with("--mode="): # such as siege, race:reef, daily:2026-12-25, run:fight:5
 			_kept.mode = a.get_slice("=", 1)
 	Records.open()
@@ -473,6 +475,8 @@ func start(from: int, keep := {}) -> void:
 	battle.stage = from as Battle.Stage
 	var id: String = _kept.get("sortie", flying)
 	var c := Campaign.new() if _kept.has("sortie") else campaign
+	if _kept.has("sortie"):
+		c.state.flags.append_array(Array(_kept.get("flags", [])))
 	if not mode.is_empty():
 		world.go(mode.place, mode.get("carrier", true))
 		battle.mode = mode

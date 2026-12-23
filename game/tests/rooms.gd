@@ -16,9 +16,13 @@ func _ready() -> void:
 			c.finish(id)
 		c.state.parts = 65
 		var words := spec[k].split("-") # fly-reef-12c-race:reef: a mode, after so many seconds, c for cockpit
-		if words[0] == "fly":
+		if words[0] in ["fly", "mission"]: # mission-40-battery-3: the same for the story, from step 3
 			m._robot = true
-			m._test_mode(words[2])
+			if words[0] == "fly":
+				m._test_mode(words[2])
+			else:
+				m.flying = words[2]
+				m.start(0, {step = int(words[3]), stats = {kills = 0, shots = 0, hits = 0, missiles = 0, missile_hits = 0, torpedoes = 0, time = 0.0, retries = 0, hurt = 0.0}, hull = 100.0} if words.size() > 3 else {})
 			RenderingServer.render_loop_enabled = false
 			var inside := words[1].ends_with("c")
 			while m.battle and m.battle.clock < words[1].to_float() and not m.battle.over:
@@ -27,6 +31,15 @@ func _ready() -> void:
 					m.battle.player.swap_view()
 				RenderingServer.render_loop_enabled = m.battle.clock > words[1].to_float() - 0.6
 			m._robot = false
+			if words.size() > 4 and m.battle: # mission-10-night-5-900: stand 900 m from the big thing and look at it
+				var big: Node3D = m.battle.gunship if m.battle.gunship else m.battle.sortie._pieces.back()
+				var me: Ship = m.battle.player
+				me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4])
+				me.look_at(big.position)
+				me.vel = Vector3.ZERO
+				me.reset_physics_interpolation()
+				for i in 5:
+					await get_tree().process_frame
 		match words[0]:
 			"sim":
 				Records.data.best = {"siege:wave": 11, "hunt": 171.4, "race:reef": 41.2, "race:home": 44.7}
@@ -55,6 +68,25 @@ func _ready() -> void:
 			"map":
 				c.finish("haulers")
 				m.map()
+			"two", "three", "end", "ending", "credits": # later chapters, and how it all ends
+				c.state.flags.append_array(["core_given", "wick_stayed", "told_all", "keep"])
+				for i in {"two": 10, "three": 14}.get(words[0], 40):
+					if not c.open().is_empty():
+						c.finish(c.open()[0])
+					if c.state.asked != "":
+						c.answer(1 if c.state.asked == "inside" else 0)
+				if words[0] in ["two", "three"]:
+					m.map()
+				elif words[0] == "end":
+					c.state.flags.append("end_seen")
+					m.map()
+				else:
+					m._ending()
+					if words[0] == "credits":
+						m._call.lines = [["Ines", "."]]
+						m._call._over = true
+						m._call.done.emit()
+						m._call.queue_free()
 			"new": 
 				m.campaign = Campaign.new()
 				m.map()

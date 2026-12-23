@@ -49,6 +49,13 @@ func fly() -> void:
 	for piece: Dictionary in plan.get("scene", []):
 		if campaign == null or campaign.allows(piece.get("if", [])):
 			_piece(piece)
+	for i in at: # starting again part way: whoever had come is still here
+		var before: Dictionary = plan.steps[i]
+		if campaign == null or campaign.allows(before.get("if", [])):
+			if before.has("friends"):
+				_friends(before.friends)
+			if before.has("come"):
+				_piece(before.come)
 	while at < plan.steps.size() and not battle.over:
 		var s: Dictionary = plan.steps[at]
 		if campaign == null or campaign.allows(s.get("if", [])):
@@ -218,7 +225,7 @@ func _beacons(s: Dictionary) -> void:
 
 ## Haulers cross from one end of a path to the other while raiders try to stop them.
 func _escort(e: Dictionary) -> void:
-	var path: Array = e.path
+	var path: Array = e.path.map(func(p: Array) -> Array: return list(_clear_of_rocks(v(p))))
 	var keep := int(e.get("keep", 1))
 	var count := int(e.get("count", 3))
 	var home := 0
@@ -246,7 +253,7 @@ func _escort(e: Dictionary) -> void:
 			var to: Vector3 = v(path[leg]) + (h.get_meta("off") as Vector3)
 			_haul(h, to, dt)
 			mid += h.position
-			if h.position.distance_to(to) < 160.0: # room to spare, in case a rock is in the way
+			if h.position.distance_to(to) < 170.0: # room to spare, in case a rock is in the way
 				if leg + 1 < path.size():
 					h.set_meta("leg", leg + 1)
 				else:
@@ -264,8 +271,28 @@ func _escort(e: Dictionary) -> void:
 			break
 	battle.guests.assign(battle.guests.filter(func(g: Variant) -> bool: return is_instance_valid(g) and g.title != "hauler"))
 
+## The same place, moved up until a wide ship fits past the rocks there.
+func _clear_of_rocks(p: Vector3) -> Vector3:
+	for i in 30:
+		if battle.world.rocks.all(func(r: Dictionary) -> bool: return p.distance_to(r.at) > float(r.r) + 190.0):
+			break
+		p.y += 40.0
+	return p
+
 func _haul(h: Ship, to: Vector3, dt: float) -> void:
 	var dir := (to - h.position).normalized()
+	# Going round in circles? Then climb over whatever is in the way.
+	var far := h.position.distance_to(to)
+	if to != h.get_meta("to", Vector3.INF) or far < float(h.get_meta("best", INF)) - 5.0:
+		h.set_meta("to", to)
+		h.set_meta("best", far)
+		h.set_meta("late", 0.0)
+	h.set_meta("late", float(h.get_meta("late")) + dt)
+	if float(h.get_meta("late")) > 5.0:
+		dir = (dir + Vector3.UP * 1.6).normalized()
+	if float(h.get_meta("late")) > 11.0:
+		h.set_meta("late", 0.0)
+		h.set_meta("best", far)
 	dir = (dir + battle.world.avoid(h.position, dir * 260.0, 150.0) * 1.6).normalized() # slow ships look far ahead for rocks
 	h.basis = h.basis.slerp(Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT), 1.0 - exp(-0.8 * dt)).orthonormalized()
 	h.throttle = 0.9

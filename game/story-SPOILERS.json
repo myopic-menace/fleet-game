@@ -1665,9 +1665,11 @@
      "giant": {
       "model": "colossus",
       "name": "The Lamplighter",
-      "hull": 2300,
-      "core": 48,
-      "wide": 250,
+      "hull": 1500,
+      "size": 1.7,
+      "sleeps": true,
+      "core": 80,
+      "wide": 400,
       "posts": [
        [113, 37, -76],
        [-113, 37, -76],
