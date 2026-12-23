@@ -15,7 +15,6 @@ extends Node
 ##   go {place, start, face, scene}: a flash, and we are somewhere else
 ##   refit share: our large ships get that much hull back, and full shields    boon seed: an upgrade to choose
 ##   rope [points]: a long chain with lights on it    above days: a clock for everybody at home, on its way to this many
-##   pitch, beside say: how high the voice comes over
 ##   mines {at, spread, count}: old mines, asleep until somebody comes close
 ##   flares {every, burn}: a sun that burns whatever it can see, now and then ("every": 0 calms it)
 ##   beast {name, at, size, round}: a large animal    follow {name, path}: fly beside it to the end of its way
@@ -367,7 +366,7 @@ func _step(s: Dictionary) -> void:
 		battle.goal = s.goal
 		battle.goal_note = ""
 	if s.has("say"):
-		battle.tell(s.say[0], s.say[1], s.get("pitch", 1.0))
+		battle.tell(s.say[0], s.say[1])
 	if s.has("music"):
 		Sound.music(s.music)
 	if s.has("friends"):

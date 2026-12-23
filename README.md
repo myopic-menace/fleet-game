@@ -7,14 +7,13 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 | `game/` | The Godot project |
 | `game/tests/` | Pictures and licence helpers, left out of the exported game |
 | `art/src/` | Scripts that build every model, texture and sound. Nothing is drawn by hand |
-| `art/voice/` | Short radio calls to speak, and the list of real recordings |
 | `release/` | Installer, Steam artwork, the zip's README |
 | `tools/play_through.sh` | A robot pilot flies every stage without a picture |
 | `tools/package.sh` | Builds the Linux zip |
 
 **Art:** needs Python 3.13 with `bpy`, `numpy` and `pillow`. Run `python art/src/build_models.py [names]`, `build_textures.py`, `build_audio.py` or `build_music.py`.
 
-**Voices:** `build_voices.py` speaks every `say("Name", "words")` line and every line in `art/voice/`. `add_recordings.py` swaps in a real recording. Files with SPOILERS in the name hold story lines the owner has not heard yet: never quote them in pull requests, releases or messages.
+**Words:** nobody speaks out loud. Lines are read, on the radio or on a call, and `Battle.reading_time()` says how long they stay. Up to 0.30 there were recorded voices; the clips and the script that made them are in the git history. Files with SPOILERS in the name hold story lines the owner has not heard yet: never quote them in pull requests, releases or messages.
 
 **Campaign:** `game/campaign.gd` holds the rules, `game/sortie.gd` flies missions written as steps in `game/story-SPOILERS.json`. Try one with `--sortie=NAME` (and `--flags=a,b` for choices made earlier). The steps are explained at the top of `sortie.gd`; `ground.gd` is the canyon and `shaft.gd` the inside of something large. `fleet_map.gd` and `hangar.gd` are the rooms between missions, `call.gd` and `faces.gd` the people. A portrait saved as `game/faces/<name>.webp` replaces a drawn face. Ways to play that only one mission has are in `game/plays/`, one file each, with what a step needs written at the top; `MORE=--clumsy tools/fly_sorties.sh NAMES` makes the robot do them wrong. Pictures of the rooms: `tests/rooms.tscn`. Tests: `tests/campaign.tscn` and `tools/fly_sorties.sh`. The checks on GitHub fly only a fifth of the missions each time, so fly them all before opening a pull request.
 

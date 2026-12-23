@@ -14,7 +14,7 @@ signal changed
 
 var data := {
 	look = "", level = "normal", words = 1.0, invert_y = false, cockpit = true, aim_help = true, shake = true, rumble = true,
-	stick = 1.0, mouse = 1.0, friend = 0, volume = 0.8, music = 0.6, voices = 1.0, vsync = true, smooth = true, best = 0.0,
+	stick = 1.0, mouse = 1.0, friend = 0, volume = 0.8, music = 0.6, vsync = true, smooth = true, best = 0.0,
 }
 var auto_scale := 1.0
 var _slow := 0.0

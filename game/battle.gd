@@ -644,7 +644,7 @@ func small_talk() -> void:
 	if over or not radio.is_empty() or not theirs().is_empty():
 		return
 	for c: Array in Chatter.small_talk(_on_air):
-		radio.append({who = c[0], line = c[1], pitch = 1.0, left = 2.4 + c[1].length() * 0.052, new = true, spoken = false, chat = true})
+		radio.append({who = c[0], line = c[1], left = reading_time(c[1]), new = true, chat = true})
 	_said.talk = clock
 
 ## Whatever was still to be said can wait.
@@ -747,9 +747,13 @@ func say(who: String, line: String) -> void:
 	tell(who, line)
 
 ## Radio from anyone, wherever they are.
-func tell(who: String, line: String, pitch := 1.0) -> void:
+func tell(who: String, line: String) -> void:
 	_hush()
-	radio.append({who = who, line = line, pitch = pitch, left = 2.4 + line.length() * 0.052, new = true, spoken = false})
+	radio.append({who = who, line = line, left = reading_time(line), new = true})
+
+## How many seconds a line stays up: enough to read it with half an eye on the fight.
+static func reading_time(line: String) -> float:
+	return 2.4 + line.length() * 0.052
 
 func ray(a: Vector3, b: Vector3) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
@@ -1008,11 +1012,7 @@ func _process(dt: float) -> void:
 		if r.new:
 			r.new = false
 			Sound.play("radio", -14.0)
-			var long := Sound.speak(r.who, r.line, r.pitch)
-			if long > 0.0:
-				r.left = long + 0.55
-				r.spoken = true
-		# hurry along when silent lines are waiting
-		r.left -= dt / maxf(Engine.time_scale, 0.01) * (1.5 if radio.size() > 2 and not r.spoken else 1.0)
+		# hurry along a little when more lines are waiting
+		r.left -= dt / maxf(Engine.time_scale, 0.01) * (1.25 if radio.size() > 2 else 1.0)
 		if r.left <= 0.0:
 			radio.pop_front()

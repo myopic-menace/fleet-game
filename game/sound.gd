@@ -18,8 +18,6 @@ var _rain: AudioStreamPlayer
 var _burn: AudioStreamPlayer
 var _tunes := {}
 var _sting: AudioStreamPlayer
-var _voice: AudioStreamPlayer
-var _duck := 0.0
 var _mood := ""
 var _burning := false
 ## Test runs fly many times faster than life. Godot's sound mixer frees volume settings after two frames, and
@@ -30,7 +28,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	for n in NAMES:
 		_clips[n] = load("res://audio/%s.wav" % n)
-	for b in ["Music", "Effects", "Voices"]:
+	for b in ["Music", "Effects"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
 	var lim := AudioEffectHardLimiter.new()
@@ -49,9 +47,6 @@ func _ready() -> void:
 		p.attenuation_filter_cutoff_hz = 9000.0
 		add_child(p)
 		_far.append(p)
-	_voice = AudioStreamPlayer.new()
-	_voice.bus = "Voices"
-	add_child(_voice)
 	_engine = _loop("engine", "Effects")
 	_burn = _loop("burn", "Effects")
 	_rain = _loop("rain", "Effects")
@@ -76,7 +71,6 @@ func _loop(n: String, bus: String) -> AudioStreamPlayer:
 func _levels() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Settings.data.volume, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(Settings.data.music, 0.0001)))
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Voices"), linear_to_db(maxf(Settings.data.voices, 0.0001)))
 
 func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	if _mute:
@@ -87,26 +81,6 @@ func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	p.volume_db = db
 	p.pitch_scale = pitch
 	p.play()
-
-## Speaks a line if there is a recording of it. Returns its length in seconds, or 0.
-func speak(who: String, line: String, pitch := 1.0) -> float:
-	var path := "res://voices/%s.ogg" % (who + "|" + line).md5_text().substr(0, 12)
-	if who == "" or not ResourceLoader.exists(path):
-		return 0.0
-	if _mute:
-		return (load(path) as AudioStream).get_length()
-	_voice.stream_paused = false
-	_voice.pitch_scale = pitch
-	_voice.stream = load(path)
-	_voice.play()
-	return _voice.stream.get_length() / pitch
-
-## Somebody stops in the middle of a word while the flight is paused, and then goes on.
-func hold(on: bool) -> void:
-	_voice.stream_paused = on
-
-func hush() -> void:
-	_voice.stop()
 
 func at(n: String, where: Vector3, db := 0.0, pitch := 1.0) -> void:
 	if _mute:
@@ -147,7 +121,6 @@ func rain(much: float) -> void:
 func quiet() -> void:
 	_rain.stop()
 	_engine.stop()
-	_voice.stop()
 	_burn.stop()
 
 func music(mood: String) -> void:
@@ -184,11 +157,6 @@ func sting(n: String) -> void:
 	_sting.play()
 
 func _process(dt: float) -> void:
-	_voice.stream_paused = get_tree().paused
-	# the music and the engine step back while someone talks
-	_duck = move_toward(_duck, 1.0 if _voice.playing and not get_tree().paused else 0.0, dt * 4.0)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(Settings.data.music, 0.0001)) - 7.0 * _duck)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Effects"), -4.0 * _duck)
 	for m: String in _tunes:
 		var p: AudioStreamPlayer = _tunes[m]
 		var on := m == _mood
