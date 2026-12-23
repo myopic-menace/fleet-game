@@ -7,7 +7,7 @@ instance uniform vec3 hit = vec3(0.0, 0.0, 1.0);
 varying vec3 o;
 void vertex() { o = normalize(VERTEX); }
 void fragment() {
-	float rim = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.5);
+	float rim = pow(max(1.0 - abs(dot(NORMAL, VIEW)), 0.0), 2.5);
 	float d = distance(normalize(o), normalize(hit + vec3(0.0001)));
 	float spot = smoothstep(1.3, 0.0, d);
 	float wave = smoothstep(0.16, 0.0, abs(d - (1.0 - power) * 2.2));

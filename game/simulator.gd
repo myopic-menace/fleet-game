@@ -63,6 +63,9 @@ func _best(id: String) -> String:
 		"daily":
 			var p := int(Records.data.days.get(Modes.today(), 0))
 			return "Today: %d" % p if p > 0 else "New today"
+		"week":
+			var p := int(Records.best("week:%d" % Modes.this_week()))
+			return "This week: %d" % p if p > 0 else "New this week"
 		"hunt":
 			var t := Records.best("hunt")
 			return "Best: " + clock(t) if t > 0.0 else ""
@@ -116,14 +119,16 @@ func setup(id: String, at := "go") -> void:
 		main.list(k.name, sub, rows, open.bind(id), at)
 		return
 	rows.append(go)
-	if id == "daily":
-		var d := Modes.daily(Modes.today())
+	if id in ["daily", "week"]:
+		var d := Modes.daily(Modes.today()) if id == "daily" else Modes.weekly(Modes.this_week())
 		main.world.go(d.place)
-		sub = "%s. %s: %s." % [World.PLACES[d.place].name, Modes.TWISTS[d.twist].name, Modes.TWISTS[d.twist].what.to_lower()]
+		sub = World.PLACES[d.place].name + "."
+		for t: String in d.twist.split("+"):
+			sub += " %s: %s." % [Modes.TWISTS[t].name, Modes.TWISTS[t].what.to_lower()]
 		go.about = ", then ".join(d.legs.map(func(l: String) -> String: return Modes.LEG_KINDS[l].to_lower())).capitalize().replace(", Then ", ", then ")
-		var p := int(Records.data.days.get(d.date, 0))
+		var p := int(Records.data.days.get(d.date, 0)) if id == "daily" else int(Records.best("week:%d" % d.week))
 		go.value = "Best %d" % p if p > 0 else ""
-		rows.append({id = "ship", name = "Ship", value = Campaign.SHIPS[d.ship].name, about = "Today everybody flies this one", act = func() -> void: pass})
+		rows.append({id = "ship", name = "Ship", value = Campaign.SHIPS[d.ship].name, about = "Everybody flies this one", act = func() -> void: pass})
 	elif id != "guns":
 		turn.call("ship", "Ship", ships, ship_names, ship_notes)
 	if id == "race":
@@ -176,13 +181,15 @@ func _go(id: String) -> void:
 		m.crew = []
 	elif id == "daily":
 		m.merge(Modes.daily(Modes.today()), true)
-		if m.twist == "alone":
-			m.crew = []
+	elif id == "week":
+		m.merge(Modes.weekly(Modes.this_week()), true)
 	elif id == "skirmish":
 		m.foes = pick(id, "foes", "mixed")
 		m.size = pick(id, "size", "few")
 		if World.PLACES[m.place].has("ground") and m.foes in ["bomber", "giant", "fleet"]:
 			m.foes = "mixed"
+	if "alone" in m.get("twist", ""):
+		m.crew = []
 	if not m.ship in Campaign.SHIPS:
 		m.ship = "lark"
 	fly(m)
@@ -490,6 +497,16 @@ func over(won: bool, why: String) -> void:
 				fresh = true
 			lines.append(["Best today", str(int(Records.data.days[m.date]))])
 			lines.append(["Days flown", str(Records.data.days.size())])
+		"week":
+			key = "week:%d" % m.week
+			if won:
+				b.points += maxi(int(1200.0 - s.time) * 5, 0) + int(b.carrier_hull) * 5
+				head = "The big patrol, flown"
+				medal = Modes.medal(s.hurt, Modes.WEEK_PAR, true)
+			fresh = Records.beat(key, b.points)
+			lines = [["Points", str(b.points)], ["Best this week", str(int(Records.best(key)))], ["Damage taken", str(roundi(s.hurt))]]
+			if won and medal < 3:
+				lines.append([Records.MEDALS[medal + 1] + " needs", "Under %d" % Modes.WEEK_PAR[medal]])
 		"run":
 			_run_over(won, why)
 			return

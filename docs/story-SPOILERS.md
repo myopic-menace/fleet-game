@@ -15,6 +15,8 @@ leader; dry, tired, keeps their word). Wick (raider pilot, joins if spared). Sef
 The Lamplighter (only ever greets, asks and apologises).
 
 ## Act one: lights out
+
+(Second pass, 0.15: battery also lights the convoy in; haulers ends with a bomber; pods looks for a sixth pod, the cook; boneyard follows lights that go out one by one; lantern now shows the station and looks in at its windows; ring brings in pods from both sides, and then the Lamplighter stands there in the dark.)
 1. morning: the first mission.
 2. battery (race): carry a battery to a dark beacon before a convoy enters the reef. Gives the Swift.
 3. haulers (escort): raiders strip cores, leave crews. Rook offers a trade over the radio.

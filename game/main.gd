@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.14.0"
+const VERSION := "0.15.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -728,6 +728,12 @@ func _test_mode(words: String) -> void:
 			m.crew = []
 		"daily":
 			m.merge(Modes.daily(w[1]), true)
+			if w.size() > 2: # daily:2026-12-25:mined
+				m.twist = w[2]
+		"week":
+			m.merge(Modes.weekly(int(w[1])), true)
+			if w.size() > 2:
+				m.twist = w[2]
 		"run":
 			Records.data.run = {seed = 1, leg = int(w[2]) - 1, boons = [], hull = 1.0, carrier = 100.0, points = 0, ship = "lark", time = 0.0}
 			m.merge({leg = w[1], depth = int(w[2]), carrier = w[1] in ["hold", "giant"], place = w[3] if w.size() > 3 else "reef"}, true)

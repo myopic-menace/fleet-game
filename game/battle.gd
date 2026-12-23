@@ -85,7 +85,7 @@ var gone: Array[String] = [] # wingmates shot down for good this mission
 # the simulator
 var mode := {} # which mode and how it is set up, or empty in the story
 var boons: Array = [] # upgrades picked up so far
-var twist := "none"
+var twist := "none" # or two of them, with a + between
 var points := 0
 var combo := 0
 var combo_left := 0.0
@@ -169,18 +169,25 @@ func _ready() -> void:
 
 ## The trick of the day.
 func _twist() -> void:
-	match twist:
-		"glass": level = level.merged({hurt = level.hurt * 2.0}, true)
-		"darts":
-			player.darts_max = 24
-			player.darts = 24
-			player.kind.damage *= 0.5
-			player.lock_time = 0.6
-		"quick":
-			player.kind.speed *= 1.2
-			player.kind.boost *= 1.2
-	if twist == "glass":
-		player.kind.damage *= 2.0
+	for t in twist.split("+"):
+		match t:
+			"glass":
+				level = level.merged({hurt = level.hurt * 2.0}, true)
+				player.kind.damage *= 2.0
+			"darts":
+				player.darts_max = 24
+				player.darts = 24
+				player.kind.damage *= 0.5
+				player.lock_time = 0.6
+			"quick":
+				player.kind.speed *= 1.2
+				player.kind.boost *= 1.2
+			"salvage": player.leech += 2
+			"bare":
+				player.shield_max *= 0.3
+				player.shield = player.shield_max
+				player.hull_max *= 2.0
+				player.hull = player.hull_max
 
 func scored() -> bool:
 	return not mode.is_empty() and not mode.id in ["race", "wander", "ladder"]
@@ -533,7 +540,7 @@ func _arrive(kind: String, count: int, at: Vector3, sharp: float, called := "") 
 			spot.y = maxf(spot.y, world.ground.height(spot) + 140.0)
 		s.position = spot
 		s.damage_scale = level.foe_damage
-		if twist == "quick":
+		if "quick" in twist:
 			s.kind = s.kind.duplicate()
 			s.kind.speed *= 1.2
 			s.kind.boost *= 1.2
