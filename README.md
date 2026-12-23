@@ -22,6 +22,8 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 
 **War:** `game/war.gd` holds the rules of winning back the Reach (no pictures in it, so `tests/war.gd` can play hundreds of wars), `war_map.gd` draws it on the light table. Large ships are `capital.gd`.
 
+**Extras:** `feats.gd` is the badges and what they bring, `photo.gd` the photo mode, `gun_seat.gd` the carrier's guns (`"gunner": true` on a mission seats the player there).
+
 **Useful arguments** (after `--`): `--stage=N` starts at a stage, `--look=deck|high|ultra`, `--level=easy|normal|hard`, `--robot` lets the robot fly.
 
 **Release:** raise the version in `game/project.godot` and `game/main.gd`, add `docs/changelog/<version>.md`, and merge to main. The Release workflow publishes it once per version.

@@ -1,11 +1,12 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.8.0"
+const VERSION := "0.9.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
 	["cockpit", "Start in", [true, false], ["Cockpit", "Outside view"]],
+	["words", "Words in flight", [1.0, 1.15, 1.3], ["Normal", "Larger", "Largest"]],
 	["aim_help", "Aim help", [true, false], ["On", "Off"]],
 	["invert_y", "Flip up and down", [false, true], ["Off", "On"]],
 	["stick", "Stick speed", [0.6, 0.8, 1.0, 1.25, 1.5], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
@@ -610,6 +611,10 @@ func start(from: int, keep := {}) -> void:
 	CockpitScreens.fit(battle)
 	hud = Hud.new()
 	hud.battle = battle
+	if battle.sortie and keep.is_empty():
+		hud.card = battle.sortie.plan.name
+		var there: String = mode.place if not mode.is_empty() else Campaign.mission(id).get("place", "home")
+		hud.card_note = World.PLACES[there].name if there != "shaft" else ""
 	hud.set_process(DisplayServer.get_name() != "headless") # nothing to draw on in the test runs
 	hud.draws = hud.is_processing()
 	ui.add_child(hud)

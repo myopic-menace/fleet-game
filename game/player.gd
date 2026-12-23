@@ -41,6 +41,7 @@ var _fov := 65.0
 var _sticky := 0.0
 var _hum := 0.0
 var _behind := 0.0
+var _glide := 0.0
 
 ## Makes this the ship and upgrades chosen in the hangar. Empty means the plain fighter.
 func fit_out(f: Dictionary) -> void:
@@ -477,6 +478,19 @@ func _die(_from: Target) -> void:
 	cockpit = false
 	battle.player_down()
 
+func _landing(now: Transform3D) -> void:
+	_glide += get_process_delta_time()
+	cabin.visible = false
+	body.visible = true
+	var me := now.origin
+	if _glide < 3.4:
+		var from := Vector3(64, -34, -455).lerp(Vector3(52, -30, -430), _glide / 3.4)
+		camera.fov = 46.0
+		camera.look_at_from_position(from, me + Vector3(0, 1, 0))
+	else:
+		camera.fov = 50.0
+		camera.look_at_from_position(Vector3(-11, -56, -13), me + Vector3(1.5, 0.5, 0))
+
 func jolt(much: float) -> void:
 	if much > 0.25:
 		Controls.rumble(much * 0.5, much, 0.18 + much * 0.3)
@@ -507,6 +521,8 @@ func _process(dt: float) -> void:
 		var rear := _look * Basis(Vector3.UP, _behind * PI)
 		var back := 21.0 + clampf(speed / kind.boost, 0.0, 1.0) * 5.0
 		camera.global_transform = Transform3D(rear * Basis.from_euler(Vector3(-0.045 + jig.x * 0.012, jig.y * 0.012, 0)), now.origin + rear * Vector3(_sway.x * 1.6, 5.6 + _sway.y * 1.2, back) + jig * 0.2)
+	if gliding and not out: # the carrier brings us in: a picture from outside, then one from inside the bay
+		_landing(now)
 	battle.fx.dust(camera.global_position, vel)
 	_hum = lerpf(_hum, clampf(speed / kind.boost, 0.0, 1.0), 1.0 - exp(-5.0 * dt))
 	Sound.engine(_hum if not out else 0.0, boosting)

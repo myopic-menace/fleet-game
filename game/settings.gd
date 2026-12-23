@@ -13,7 +13,7 @@ const LEVELS := {"easy": "Relaxed", "normal": "Normal", "hard": "Hard"}
 signal changed
 
 var data := {
-	look = "", level = "normal", invert_y = false, cockpit = true, aim_help = true, shake = true, rumble = true,
+	look = "", level = "normal", words = 1.0, invert_y = false, cockpit = true, aim_help = true, shake = true, rumble = true,
 	stick = 1.0, mouse = 1.0, volume = 0.8, music = 0.6, voices = 1.0, vsync = true, smooth = true, best = 0.0,
 }
 var auto_scale := 1.0

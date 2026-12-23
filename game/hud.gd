@@ -15,6 +15,8 @@ var hint := ""
 var hint_left := 0.0
 var _hints_shown := {}
 var _t := 0.0
+var card := ""
+var card_note := ""
 var _goal := ""
 var _shown_points := 0.0
 var _glass := []
@@ -36,6 +38,11 @@ static func face(weight: int) -> Font:
 
 func _process(dt: float) -> void:
 	_t += dt
+	var k: float = Settings.data.words
+	if scale.x != k or not (size * k).is_equal_approx(get_viewport_rect().size): # everything grows together
+		set_anchors_preset(PRESET_TOP_LEFT)
+		scale = Vector2.ONE * k
+		size = get_viewport_rect().size / k
 	if battle.goal != _goal:
 		_goal = battle.goal
 		_goal_fresh = 3.0
@@ -100,9 +107,10 @@ func _draw() -> void:
 		_edges(pl, s)
 		if not pl.gliding:
 			_marks(pl, s, mid)
-		if not pl.cockpit or pl.seat:
+		if (not pl.cockpit or pl.seat) and not pl.gliding:
 			_gauges(pl, s)
 	_orders(s)
+	_card(s)
 	_radio(s)
 	if pl.choosing:
 		_wheel(pl, mid)
@@ -116,6 +124,18 @@ func _draw() -> void:
 		text(Vector2(mid.x, y), hint, 21, Color(INK, a), HORIZONTAL_ALIGNMENT_CENTER)
 	if battle.stray_time > 0.0:
 		text(Vector2(mid.x, s.y * 0.3), "Too far out. Turning you back", 24, FOE, HORIZONTAL_ALIGNMENT_CENTER, bold)
+
+## The name of the mission, for its first few seconds.
+func _card(s: Vector2) -> void:
+	var t := _t - 0.9
+	if card == "" or t < 0.0 or t > 5.2:
+		return
+	var a := clampf(t / 0.7, 0.0, 1.0) * clampf((5.2 - t) / 0.9, 0.0, 1.0)
+	var at := Vector2(74, s.y * 0.66)
+	var wide := bold.get_string_size(card, HORIZONTAL_ALIGNMENT_LEFT, -1, 52).x
+	draw_rect(Rect2(at + Vector2(0, 16), Vector2(wide * (1.0 - pow(1.0 - clampf(t / 1.3, 0.0, 1.0), 3.0)), 2.0)), Color(BLUE, a))
+	text(at + Vector2((1.0 - clampf(t / 0.7, 0.0, 1.0)) * -14.0, 0), card, 52, Color(INK, a), HORIZONTAL_ALIGNMENT_LEFT, bold)
+	text(at + Vector2(1, 46), card_note, 22, Color(GOLD, a))
 
 func _wheel(pl: Player, mid: Vector2) -> void:
 	draw_circle(mid, 74, Color(0.015, 0.05, 0.1, 0.72), true, -1.0, true)
