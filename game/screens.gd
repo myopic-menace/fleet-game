@@ -7,7 +7,9 @@ class Panel_ extends Control:
 	var which := 0
 	var font: Font
 	var bold: Font
-	func _process(_dt: float) -> void:
+	var _t := 0.0
+	func _process(dt: float) -> void:
+		_t += dt
 		queue_redraw()
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.006, 0.028, 0.055))
@@ -15,7 +17,13 @@ class Panel_ extends Control:
 			return
 		match which: # screen_0 is on the pilot's right
 			2: Gauges.shields(self, battle.player, Rect2(74, 24, size.x - 100, size.y - 76), font, bold)
-			1: Gauges.radar(self, battle, size * 0.5, size.y * 0.45, false)
+			1:
+				var r: Dictionary = battle.radio[0] if not battle.radio.is_empty() else {}
+				if not r.is_empty() and Faces.known(r.who):
+					Faces.call_screen(self, Rect2(Vector2.ZERO, size), r.who, _t, Faces.voice(), bold, 24)
+					Gauges.radar(self, battle, Vector2(52, 52), 42.0, true) # still there, small
+				else:
+					Gauges.radar(self, battle, size * 0.5, size.y * 0.45, false)
 			0: Gauges.flight(self, battle.player, Rect2(26, 24, size.x - 100, size.y - 76), font, bold)
 
 static func fit(battle: Battle) -> void:

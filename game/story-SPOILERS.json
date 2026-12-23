@@ -1,65 +1,459 @@
 {
-"wingmates": ["Ines", "Tobin", "Wick", "Sefa"],
-"ends": ["ring"],
-"missions": {
-"morning": {"name": "The morning patrol", "kind": "patrol", "first": true, "parts": 20},
-"battery": {"name": "Lights out", "kind": "race", "needs": ["morning"], "parts": 15, "ship": "swift",
- "about": "A beacon has gone dark, and a convoy is due through the rocks.",
- "steps": [
-  {"say": ["Captain Adeyemi", "Beacon Nine has gone dark, and a convoy is an hour out. You are carrying its new battery."], "wait": 6},
-  {"say": ["Tobin", "So we are the post. Fast post."], "goal": "Carry the battery through the rocks", "beacons": [[500, 60, -700], [900, 120, -1100], [1250, 40, -700], [1300, -60, -100], [900, 80, 500], [350, 160, 900], [-300, 60, 1000]], "seconds": 32, "back": 6},
-  {"say": ["Ines", "Battery is in. And, there it goes. Light."], "wait": 5, "check": true},
-  {"say": ["Tobin", "It was not broken. Somebody switched it off. Neatly."], "wait": 5},
-  {"music": "battle", "goal": "Stop the raiders at the beacon", "say": ["Ines", "Raiders, coming for the beacon!"], "wave": {"count": 3, "at": [-1500, 200, 1300], "sharp": 0.35}, "clear": 0},
-  {"music": "calm", "say": ["Captain Adeyemi", "The convoy sees the light. Come home, Larks."], "wait": 3},
-  {"home": true}]},
-"haulers": {"name": "Three slow ships", "kind": "escort", "needs": ["battery"], "parts": 20,
- "about": "Haulers need company across the open stretch.",
- "steps": [
-  {"say": ["Captain Adeyemi", "Three haulers, no guns, one long crossing. Stay close to them."], "wait": 5},
-  {"music": "battle", "goal": "Protect the haulers", "say": ["Ines", "They will go for the haulers first. Put yourself in between."],
-   "escort": {"count": 3, "keep": 1, "path": [[-900, 120, -1500], [100, 200, -1000], [1300, 160, -900], [1900, 200, 200]],
-    "waves": [{"when": 8, "count": 2, "at": [600, 400, -2300], "sharp": 0.35}, {"when": 26, "count": 3, "at": [1900, 300, -1700], "sharp": 0.4}, {"when": 46, "count": 2, "at": [2400, 100, -300], "sharp": 0.45}]}},
-  {"check": true, "say": ["Raider leader", "Lark One. We take the cores and leave the crews. Count them, if you like. We always leave the crews."], "wait": 8},
-  {"say": ["Tobin", "He is right, you know. I counted."], "goal": "Drive off the last raiders", "clear": 0},
-  {"music": "calm", "wait": 2}, {"home": true}]},
-"pods": {"name": "Every last pod", "kind": "rescue", "needs": ["haulers"], "parts": 20,
- "about": "A hauler broke up in the rocks. Its crew has little air.",
- "steps": [
-  {"say": ["Captain Adeyemi", "Five pods in the rocks, and their air is short. Fly close and the hold will take them."], "wait": 5},
-  {"goal": "Pick up the pods", "rescue": {"seconds": 75, "keep": 3, "pods": [[600, 40, -800], [1000, 160, -1250], [300, 220, -1500], [-600, 60, -1000], [-1100, 160, -500]]}},
-  {"check": true, "say": ["Ines", "One of these pods is not ours. Raider markings. They are asking, very politely, if there is tea."], "wait": 8},
-  {"music": "battle", "goal": "Cover the way home", "wave": {"count": 3, "at": [-1700, 200, -1300], "sharp": 0.45}, "clear": 0},
-  {"music": "calm", "wait": 2}, {"home": true}],
- "ask": {"say": ["Captain Adeyemi", "Our guest is called Wick, and flies for the raiders. What do we do with them, Lark One?"],
-  "options": [{"name": "Ask Wick to stay", "people": "Wick", "flags": "wick_stayed"}, {"name": "Send Wick home with a message", "flags": "wick_home", "parts": 15}]}},
-"boneyard": {"name": "The quiet place", "kind": "explore", "needs": ["haulers"], "parts": 20, "ship": "hush",
- "about": "Old wrecks drift behind the planet. Someone has been busy there.",
- "steps": [
-  {"say": ["Captain Adeyemi", "Nobody has flown out here in years. Look closely, and touch nothing."], "wait": 5},
-  {"goal": "Look at the wrecks", "scan": {"points": [[-700, 80, -900], [-1300, 200, -500], [-900, -120, 700], [400, 260, 1300]],
-    "lines": [["Ines", "Cut in half. Clean edges, no burns. A cutter did this, not a gun."], ["Tobin", "The screws are sorted. By size. Who does that?"], ["Ines", "This one still had power. They only take the ones with power."], ["Tobin", "I would like to go home now, please."]]}},
-  {"check": true, "say": ["Ines", "Something is moving out there. Slow, and very big. It is gone."], "wait": 6},
-  {"home": true}]},
-"lantern": {"name": "Where they go", "kind": "sneak", "needs": ["pods", "boneyard"], "parts": 25,
- "about": "Follow the raiders home without being noticed.",
- "steps": [
-  {"say": ["Captain Adeyemi", "Follow them home. Fly slowly near the red watchers, and keep your guns cold."], "wait": 6},
-  {"goal": "Slip past the watchers", "sneak": {"path": [[500, 120, -900], [1000, 200, -1300], [1500, 120, -700], [1500, 100, 200], [900, 160, 900]],
-    "eyes": [[650, 100, -1350], [1500, 330, -1200], [1250, 60, -250], [1500, -120, 700]], "alarm": {"count": 4, "at": [1700, 300, 1200], "sharp": 0.45}}},
-  {"check": true, "goal": "", "say": ["Ines", "That is not a base. Those are windows. There is washing on a line."], "wait": 7},
-  {"say": ["Raider leader", "Four thousand people, Lark One, and a heart that stops this winter. Now you know what the cores are for."], "wait": 9},
-  {"if": ["wick_stayed"], "say": ["Captain Adeyemi", "Wick told me I would not believe it. Wick was right."], "wait": 5},
-  {"home": true}],
- "ask": {"say": ["Captain Adeyemi", "We carry one spare core. Regulations say I report this place and wait. I am asking you instead."],
-  "options": [{"name": "Give them the core", "flags": "core_given"}, {"name": "Report it and wait", "flags": "core_kept", "parts": 30}]}},
-"ring": {"name": "Hold the ring", "kind": "hold", "needs": ["lantern"], "parts": 30,
- "about": "Everyone in the Reach is suddenly running the same way: toward us.",
- "steps": [
-  {"say": ["Captain Adeyemi", "Every outer beacon went dark at once. Raiders inbound, all of them. They are not attacking. They are fleeing."], "wait": 8},
-  {"if": ["core_given"], "say": ["Raider leader", "Lark One, I can not stop my youngest pilots panicking. Pods only, please. I will count."], "wait": 7},
-  {"if": ["core_kept"], "say": ["Raider leader", "You had a core to spare, Lark One. Now everybody is out of patience."], "wait": 7},
-  {"music": "battle", "goal": "Hold the ring", "hold": {"seconds": 80, "every": 16, "most": 6, "waves": [{"count": 3, "at": [1500, 200, -900], "sharp": 0.45}, {"kind": "bomber", "count": 2, "at": [-1600, 100, 200], "sharp": 0.4}, {"count": 2, "at": [200, 600, 1500], "sharp": 0.5}]}},
-  {"check": true, "music": "calm", "say": ["Ines", "Look behind them. The stars are going out, one at a time. Something is standing in front of them."], "wait": 8},
-  {"home": true}]}
-}}
+ "wingmates": [
+  "Ines",
+  "Tobin",
+  "Wick",
+  "Sefa"
+ ],
+ "ends": [
+  "ring"
+ ],
+ "missions": {
+  "morning": {
+   "name": "The morning patrol",
+   "kind": "patrol",
+   "first": true,
+   "parts": 20,
+   "at": [-3.1, 1.6, 0.7],
+   "about": "Fly escort for the carrier, and bring everyone home."
+  },
+  "battery": {
+   "name": "Lights out",
+   "kind": "race",
+   "needs": [
+    "morning"
+   ],
+   "parts": 15,
+   "ship": "swift",
+   "about": "A beacon has gone dark, and a convoy is due through the rocks.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Beacon Nine has gone dark, and a convoy is an hour out. You are carrying its new battery."],
+     "wait": 6
+    },
+    {
+     "say": ["Tobin", "So we are the post. Fast post."],
+     "goal": "Carry the battery through the rocks",
+     "beacons": [
+      [500, 60, -700],
+      [900, 120, -1100],
+      [1250, 40, -700],
+      [1300, -60, -100],
+      [900, 80, 500],
+      [350, 160, 900],
+      [-300, 60, 1000]
+     ],
+     "seconds": 32,
+     "back": 6
+    },
+    {
+     "say": ["Ines", "Battery is in. And, there it goes. Light."],
+     "wait": 5,
+     "check": true
+    },
+    {
+     "say": ["Tobin", "It was not broken. Somebody switched it off. Neatly."],
+     "wait": 5
+    },
+    {
+     "music": "battle",
+     "goal": "Stop the raiders at the beacon",
+     "say": ["Ines", "Raiders, coming for the beacon!"],
+     "wave": {
+      "count": 3,
+      "at": [-1500, 200, 1300],
+      "sharp": 0.35
+     },
+     "clear": 0
+    },
+    {
+     "music": "calm",
+     "say": ["Captain Adeyemi", "The convoy sees the light. Come home, Larks."],
+     "wait": 3
+    },
+    {
+     "home": true
+    }
+   ],
+   "at": [-2.0, -1.1, 1.1]
+  },
+  "haulers": {
+   "name": "Three slow ships",
+   "kind": "escort",
+   "needs": [
+    "battery"
+   ],
+   "parts": 20,
+   "about": "Haulers need company across the open stretch.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Three haulers, no guns, one long crossing. Stay close to them."],
+     "wait": 5
+    },
+    {
+     "music": "battle",
+     "goal": "Protect the haulers",
+     "say": ["Ines", "They will go for the haulers first. Put yourself in between."],
+     "escort": {
+      "count": 3,
+      "keep": 1,
+      "path": [
+       [-900, 120, -1500],
+       [100, 200, -1000],
+       [1300, 160, -900],
+       [1900, 200, 200]
+      ],
+      "waves": [
+       {
+        "when": 8,
+        "count": 2,
+        "at": [600, 400, -2300],
+        "sharp": 0.35
+       },
+       {
+        "when": 26,
+        "count": 3,
+        "at": [1900, 300, -1700],
+        "sharp": 0.4
+       },
+       {
+        "when": 46,
+        "count": 2,
+        "at": [2400, 100, -300],
+        "sharp": 0.45
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "say": ["Raider leader", "Lark One. We take the cores and leave the crews. Count them, if you like. We always leave the crews."],
+     "wait": 8
+    },
+    {
+     "say": ["Tobin", "He is right, you know. I counted."],
+     "goal": "Drive off the last raiders",
+     "clear": 0
+    },
+    {
+     "music": "calm",
+     "wait": 2
+    },
+    {
+     "home": true
+    }
+   ],
+   "at": [0.1, 1.2, 0.6]
+  },
+  "pods": {
+   "name": "Every last pod",
+   "kind": "rescue",
+   "needs": [
+    "haulers"
+   ],
+   "parts": 20,
+   "about": "A hauler broke up in the rocks. Its crew has little air.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Five pods in the rocks, and their air is short. Fly close and the hold will take them."],
+     "wait": 5
+    },
+    {
+     "goal": "Pick up the pods",
+     "rescue": {
+      "seconds": 75,
+      "keep": 3,
+      "pods": [
+       [600, 40, -800],
+       [1000, 160, -1250],
+       [300, 220, -1500],
+       [-600, 60, -1000],
+       [-1100, 160, -500]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "say": ["Ines", "One of these pods is not ours. Raider markings. They are asking, very politely, if there is tea."],
+     "wait": 8
+    },
+    {
+     "music": "battle",
+     "goal": "Cover the way home",
+     "wave": {
+      "count": 3,
+      "at": [-1700, 200, -1300],
+      "sharp": 0.45
+     },
+     "clear": 0
+    },
+    {
+     "music": "calm",
+     "wait": 2
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Captain Adeyemi", "Our guest is called Wick, and flies for the raiders. What do we do with them, Lark One?"],
+    "options": [
+     {
+      "name": "Ask Wick to stay",
+      "people": "Wick",
+      "flags": "wick_stayed"
+     },
+     {
+      "name": "Send Wick home with a message",
+      "flags": "wick_home",
+      "parts": 15
+     }
+    ]
+   },
+   "at": [2.0, 2.0, 0.8]
+  },
+  "boneyard": {
+   "name": "The quiet place",
+   "kind": "explore",
+   "needs": [
+    "haulers"
+   ],
+   "parts": 20,
+   "ship": "hush",
+   "about": "Old wrecks drift behind the planet. Someone has been busy there.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Nobody has flown out here in years. Look closely, and touch nothing."],
+     "wait": 5
+    },
+    {
+     "goal": "Look at the wrecks",
+     "scan": {
+      "points": [
+       [-700, 80, -900],
+       [-1300, 200, -500],
+       [-900, -120, 700],
+       [400, 260, 1300]
+      ],
+      "lines": [
+       ["Ines", "Cut in half. Clean edges, no burns. A cutter did this, not a gun."],
+       ["Tobin", "The screws are sorted. By size. Who does that?"],
+       ["Ines", "This one still had power. They only take the ones with power."],
+       ["Tobin", "I would like to go home now, please."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "say": ["Ines", "Something is moving out there. Slow, and very big. It is gone."],
+     "wait": 6
+    },
+    {
+     "home": true
+    }
+   ],
+   "at": [0.6, -2.6, 1.5]
+  },
+  "lantern": {
+   "name": "Where they go",
+   "kind": "sneak",
+   "needs": ["pods", "boneyard"],
+   "parts": 25,
+   "about": "Follow the raiders home without being noticed.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Follow them home. Fly slowly near the red watchers, and keep your guns cold."],
+     "wait": 6
+    },
+    {
+     "goal": "Slip past the watchers",
+     "sneak": {
+      "path": [
+       [500, 120, -900],
+       [1000, 200, -1300],
+       [1500, 120, -700],
+       [1500, 100, 200],
+       [900, 160, 900]
+      ],
+      "eyes": [
+       [650, 100, -1350],
+       [1500, 330, -1200],
+       [1250, 60, -250],
+       [1500, -120, 700]
+      ],
+      "alarm": {
+       "count": 4,
+       "at": [1700, 300, 1200],
+       "sharp": 0.45
+      }
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "say": ["Ines", "That is not a base. Those are windows. There is washing on a line."],
+     "wait": 7
+    },
+    {
+     "say": ["Raider leader", "Four thousand people, Lark One, and a heart that stops this winter. Now you know what the cores are for."],
+     "wait": 9
+    },
+    {
+     "if": [
+      "wick_stayed"
+     ],
+     "say": ["Captain Adeyemi", "Wick told me I would not believe it. Wick was right."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Captain Adeyemi", "We carry one spare core. Regulations say I report this place and wait. I am asking you instead."],
+    "options": [
+     {
+      "name": "Give them the core",
+      "flags": "core_given"
+     },
+     {
+      "name": "Report it and wait",
+      "flags": "core_kept",
+      "parts": 30
+     }
+    ]
+   },
+   "at": [2.7, -0.4, 0.9]
+  },
+  "ring": {
+   "name": "Hold the ring",
+   "kind": "hold",
+   "needs": [
+    "lantern"
+   ],
+   "parts": 30,
+   "about": "Everyone in the Reach is suddenly running the same way: toward us.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Every outer beacon went dark at once. Raiders inbound, all of them. They are not attacking. They are fleeing."],
+     "wait": 8
+    },
+    {
+     "if": [
+      "core_given"
+     ],
+     "say": ["Raider leader", "Lark One, I can not stop my youngest pilots panicking. Pods only, please. I will count."],
+     "wait": 7
+    },
+    {
+     "if": [
+      "core_kept"
+     ],
+     "say": ["Raider leader", "You had a core to spare, Lark One. Now everybody is out of patience."],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "goal": "Hold the ring",
+     "hold": {
+      "seconds": 80,
+      "every": 16,
+      "most": 6,
+      "waves": [
+       {
+        "count": 3,
+        "at": [1500, 200, -900],
+        "sharp": 0.45
+       },
+       {
+        "kind": "bomber",
+        "count": 2,
+        "at": [-1600, 100, 200],
+        "sharp": 0.4
+       },
+       {
+        "count": 2,
+        "at": [200, 600, 1500],
+        "sharp": 0.5
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "say": ["Ines", "Look behind them. The stars are going out, one at a time. Something is standing in front of them."],
+     "wait": 8
+    },
+    {
+     "home": true
+    }
+   ],
+   "at": [3.4, -2.7, 1.5]
+  }
+ },
+ "talks": {
+  "tea": {
+   "who": "Tobin",
+   "needs": [
+    "morning"
+   ],
+   "lines": [
+    ["Tobin", "First real fight, and we all came home. I made tea. It is terrible. Drink it anyway."],
+    ["Tobin", "You know what I keep thinking? They never shot at a single pod."]
+   ]
+  },
+  "screws": {
+   "who": "Ines",
+   "needs": ["battery", "!haulers"],
+   "lines": [
+    ["Ines", "I took that dead beacon's old battery apart. Full charge. Every wire folded back, like somebody meant to return for it."],
+    ["Ines", "Raiders do not fold wires."]
+   ]
+  },
+  "count": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "haulers"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "Twenty years I have flown this lane, Lark One. I used to know every light on it by name."],
+    ["Captain Adeyemi", "Get some rest. That is not an order. It is only good advice."]
+   ]
+  },
+  "cousin": {
+   "who": "Tobin",
+   "needs": [
+    "boneyard"
+   ],
+   "lines": [
+    ["Tobin", "I have a cousin out here somewhere. Stopped writing two winters ago. The letters just come back."],
+    ["Tobin", "Anyway. New ship! Can I sit in it? Only sit."]
+   ]
+  },
+  "proof": {
+   "who": "Ines",
+   "needs": ["lantern", "core_given"],
+   "lines": [
+    ["Ines", "That was their winter you handed over. I will fly with you anywhere, you know that?"]
+   ]
+  },
+  "wait": {
+   "who": "Ines",
+   "needs": ["lantern", "core_kept"],
+   "lines": [
+    ["Ines", "Rules exist for good reasons. I keep telling myself the reasons."]
+   ]
+  },
+  "after": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "ring"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "Something stood in front of the stars today. I have asked every ship we know. Nobody has a name for it."],
+    ["Captain Adeyemi", "So we will go and ask it ourselves. Soon. Well flown, Lark One."]
+   ]
+  }
+ }
+}

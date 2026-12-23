@@ -9,8 +9,8 @@ const KINDS := {
 		guns = [Vector3(2.64, -0.1, -2.4), Vector3(-2.64, -0.1, -2.4)], rate = 0.2, damage = 6.0, engines = [[Vector3(0.53, 0, 5.3), 0.36], [Vector3(-0.53, 0, 5.3), 0.36]], tips = [Vector3(4.2, 0, 3.4), Vector3(-4.2, 0, 3.4)]},
 	"ace": {model = "raider", panels = [22.0, 5.0], radius = 8.0, hull = 110.0, shield = 110.0, speed = 130.0, boost = 250.0, turn = Vector3(1.35, 1.1, 2.6), grip = 2.6,
 		guns = [Vector3(2.64, -0.1, -2.4), Vector3(-2.64, -0.1, -2.4)], rate = 0.15, damage = 7.0, engines = [[Vector3(0.53, 0, 5.3), 0.42], [Vector3(-0.53, 0, 5.3), 0.42]], tips = [Vector3(4.2, 0, 3.4), Vector3(-4.2, 0, 3.4)]},
-	"hauler": {model = "bomber", panels = [30.0, 7.0], radius = 13.0, hull = 220.0, shield = 120.0, speed = 48.0, boost = 60.0, turn = Vector3(0.4, 0.4, 0.8), grip = 1.4,
-		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.2, 0, 10.4), 0.6], [Vector3(-1.2, 0, 10.4), 0.6]], tips = []},
+	"hauler": {model = "hauler", panels = [30.0, 7.0], radius = 14.0, hull = 220.0, shield = 120.0, speed = 48.0, boost = 60.0, turn = Vector3(0.4, 0.4, 0.8), grip = 1.4,
+		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.62, 0.3, 15.4), 0.9], [Vector3(-1.62, 0.3, 15.4), 0.9]], tips = []},
 	"bomber": {model = "bomber", panels = [30.0, 7.0], radius = 12.0, hull = 130.0, shield = 50.0, speed = 72.0, boost = 110.0, turn = Vector3(0.6, 0.55, 1.2), grip = 1.6,
 		guns = [], rate = 1.0, damage = 0.0, engines = [[Vector3(1.2, 0, 10.4), 0.6], [Vector3(-1.2, 0, 10.4), 0.6]], tips = [Vector3(6.6, 0, 6.0), Vector3(-6.6, 0, 6.0)]},
 }

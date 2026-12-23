@@ -1,0 +1,162 @@
+class_name FleetMap
+extends Node3D
+## The light table on the bridge: places as lights above it, routes between them, and space behind.
+
+signal chosen(id: String)
+signal looked(id: String)
+
+const KINDS := {"patrol": "Patrol", "race": "Race", "escort": "Escort", "rescue": "Rescue", "explore": "Explore", "sneak": "Sneak", "hold": "Hold the line", "giant": "Take on a giant", "skim": "Skim a planet"}
+const EYE := Vector3(0, 4.3, 7.4)
+
+var campaign: Campaign
+var camera: Camera3D
+var pills := Control.new() # one button per place that can be flown now
+var _names: Array[Dictionary] = [] # {node, at, below}
+var _carrier: Node3D
+var _t := 0.0
+
+func _ready() -> void:
+	# far out toward the planet, turned so that it hangs at the upper left
+	var planet := Vector3(-9500, -6200, -13000).normalized()
+	position = planet * 3300.0 + Vector3(0, 500, 0)
+	basis = Basis(Quaternion(Vector3(-0.62, 0.2, -0.86).normalized(), planet))
+	camera = Camera3D.new()
+	camera.fov = 50.0
+	camera.near = 0.05
+	camera.far = 40000.0
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(camera)
+	camera.look_at_from_position(global_transform * EYE, global_transform * Vector3(0, 0.1, -0.5), global_basis.y)
+	_table()
+	_places()
+	camera.current = true
+	pills.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pills.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _exit_tree() -> void:
+	if is_instance_valid(pills) and not pills.is_inside_tree():
+		pills.free()
+
+func _mesh(m: Mesh, mat: Material, at := Vector3.ZERO) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.mesh = m
+	n.material_override = mat
+	n.position = at
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
+	return n
+
+func _flat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	if c.a < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m
+
+func _table() -> void:
+	var top := BoxMesh.new()
+	top.size = Vector3(17, 0.3, 10.6)
+	_mesh(top, _flat(Color(0.006, 0.014, 0.028)), Vector3(0, -0.16, -0.2))
+	var edge := BoxMesh.new()
+	edge.size = Vector3(17.04, 0.03, 10.64)
+	_mesh(edge, _flat(Color(0.1, 0.075, 0.04)), Vector3(0, -0.03, -0.2)).scale = Vector3(1, 1, 1)
+	_mesh(top, _flat(Color(0.005, 0.012, 0.025)), Vector3(0, -0.145, -0.2)).scale = Vector3(0.995, 1, 0.99)
+	for i in 4:
+		var ring := TorusMesh.new()
+		var r: float = [4.75, 3.4, 2.2, 1.05][i]
+		var thick := 0.045 if i == 0 else 0.011
+		ring.inner_radius = r - thick
+		ring.outer_radius = r + thick
+		ring.rings = 128
+		ring.ring_segments = 6
+		_mesh(ring, ShipMaterials.glow(Color(0.2, 0.6, 1.0), 2.6 if i == 0 else 0.7), Vector3(0, 0.02, -0.2))
+
+func _line(a: Vector3, b: Vector3, r: float, mat: Material) -> void:
+	var c := CylinderMesh.new()
+	c.top_radius = r
+	c.bottom_radius = r
+	c.height = a.distance_to(b)
+	c.radial_segments = 6
+	c.rings = 1
+	var n := _mesh(c, mat, (a + b) * 0.5)
+	n.basis = Basis(Quaternion(Vector3.UP, (b - a).normalized()))
+
+static func spot(id: String) -> Vector3:
+	var a: Array = Campaign.mission(id).at
+	return Vector3(a[0], a[2], a[1])
+
+## Only places already flown or open now are shown, so the map never tells what comes later.
+func _places() -> void:
+	var open := campaign.open()
+	var blue := ShipMaterials.glow(Color(0.35, 0.75, 1.0), 1.8)
+	var gold := ShipMaterials.glow(Color(1.0, 0.66, 0.25), 2.6)
+	var thin := ShipMaterials.glow(Color(0.25, 0.6, 1.0), 0.7)
+	var route := ShipMaterials.glow(Color(0.4, 0.75, 1.0), 0.9)
+	var last := ""
+	for id: String in Campaign.story().missions:
+		var now := id in open
+		if not now and not id in campaign.state.done:
+			continue
+		var at := spot(id)
+		var ball := SphereMesh.new()
+		ball.radius = 0.13 if now else 0.075
+		ball.height = ball.radius * 2.0
+		_mesh(ball, gold if now else blue, at)
+		_line(Vector3(at.x, 0, at.z), at, 0.007, thin)
+		for r: String in Campaign.mission(id).get("needs", []):
+			if r in campaign.state.done:
+				_line(spot(r), at, 0.011, route)
+		if now:
+			var b := Button.new()
+			b.text = Campaign.mission(id).name
+			b.pressed.connect(func() -> void: chosen.emit(id))
+			b.focus_entered.connect(func() -> void: looked.emit(id))
+			b.mouse_entered.connect(b.grab_focus)
+			b.set_meta("id", id)
+			pills.add_child(b)
+			_names.append({node = b, at = at})
+		else:
+			var l := Label.new()
+			l.text = Campaign.mission(id).name
+			l.add_theme_font_size_override("font_size", 16)
+			l.add_theme_color_override("font_color", Color(0.62, 0.8, 0.94, 0.8))
+			pills.add_child(l)
+			_names.append({node = l, at = at})
+	for id: String in campaign.state.done:
+		last = id
+	_carrier = preload("res://models/carrier.glb").instantiate()
+	for m: MeshInstance3D in _carrier.find_children("*", "MeshInstance3D", true, false):
+		m.material_override = ShipMaterials.glow(Color(0.3, 0.68, 1.0), 0.55)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_carrier.scale = Vector3.ONE * 0.0013
+	add_child(_carrier)
+	_carrier.position = (spot(last) if last != "" else Vector3(-3.9, 0.5, 2.6)) + Vector3(-0.1, 0.42, 0.25)
+	_carrier.rotation = Vector3(0.0, -1.1, 0.0)
+
+func _process(dt: float) -> void:
+	_t += dt
+	_carrier.position.y += cos(_t * 0.9) * 0.02 * dt
+	if not is_instance_valid(pills) or not pills.is_inside_tree(): # a briefing covers the map
+		return
+	var room := pills.size
+	var taken: Array[Rect2] = []
+	for n in _names:
+		var c: Control = n.node
+		var q := camera.unproject_position(global_transform * (n.at as Vector3)) * room / get_viewport().get_visible_rect().size
+		c.reset_size()
+		var r := Rect2(q + Vector2(-c.size.x * 0.5, 16), c.size)
+		if c is Button: # places to fly sit above their light, places flown below
+			r.position.y = q.y - 22 - c.size.y
+		r.position = r.position.clamp(Vector2(16, 96), room - c.size - Vector2(16, 170))
+		for other in taken:
+			if r.intersects(other.grow(4)):
+				r.position.y = other.end.y + 6
+		taken.append(r)
+		c.position = r.position
+
+func first() -> Button:
+	for n in _names:
+		if n.node is Button:
+			return n.node
+	return null
