@@ -245,6 +245,8 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 					bar(q + Vector2(-26, -17), 52, 3, c.hull / c.hull_max, BLUE)
 	if pl.target and is_instance_valid(pl.target):
 		_bracket(pl, pl.target, s, mid, true)
+	if battle.shade_point != null:
+		_pointer(battle.shade_point, BLUE, s, mid, "Shade  %d m" % int(pl.position.distance_to(battle.shade_point)))
 	if battle.goal_point != null:
 		_pointer(battle.goal_point, GOLD, s, mid, "%d m" % int(pl.position.distance_to(battle.goal_point)))
 

@@ -246,6 +246,17 @@ def gate():
     for k in range(3): # a keeper's house, built on later
         p.box([H,D,H][k],(RR*math.cos(1.2)*1.09,-.4+k*.45,RR*math.sin(1.2)*1.09),(1.0,.4,.8+.2*k),rot=(0,-1.2,0))
     finish(p,30,'gate',.012)
+def mine():
+    """an old sleeping thing: a ball in a cage of spikes, with one tired light band"""
+    p=Part('m'); H,D,G,B,X=M('raider'),M(dark),M('copper'),M(red),M(greeb); R=random.Random(6)
+    p.sph(H,(0,0,0),.8,seg=36); p.torus(B,(0,0,0),.81,.03,seg=64,ms=8); p.torus(G,(0,.16,0),.79,.05,seg=64,ms=8); p.torus(G,(0,-.16,0),.79,.05,seg=64,ms=8)
+    for k in range(14):
+        z=1-2*(k+.5)/14; a=k*2.39996; r=(1-z*z)**.5; d=(r*math.cos(a),z,r*math.sin(a))
+        if abs(z)<.2: continue
+        p.sweep(D,[tuple(c*.74 for c in d),tuple(c*1.12 for c in d)],.09,.09); p.sweep(G,[tuple(c*1.1 for c in d),tuple(c*1.36 for c in d)],.035,.035)
+    for k in range(30):
+        a=R.random()*TAU_; z=R.uniform(-.7,.7); r=(.64-z*z)**.5 if z*z<.64 else 0; p.box(X,(r*math.cos(a),z,r*math.sin(a)),(.12,.1,.12))
+    finish(p,4.6,'mine',.01)
 def drifter():
     """something that lives out here: wide slow wings, a long tail, ribbons behind. The shader moves it."""
     p=Part('w'); b=p.bm(M('skin')); W,NS,NC=6.4,72,26
@@ -513,6 +524,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,drifter=drifter,jelly=jelly,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

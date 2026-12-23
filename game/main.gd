@@ -236,6 +236,8 @@ func _leave_room() -> void:
 
 func map() -> void:
 	flying = ""
+	if Wander.count() >= Wander.total() and not "all_cards" in campaign.state.flags:
+		campaign.state.flags.append("all_cards")
 	if campaign.state.asked != "":
 		_ask()
 		return
