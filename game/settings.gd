@@ -59,7 +59,8 @@ func save() -> void:
 	var f := ConfigFile.new()
 	for k in data:
 		f.set_value("s", k, data[k])
-	f.save(PATH)
+	if f.save(PATH + ".new") == OK: # whole, or not at all
+		DirAccess.rename_absolute(PATH + ".new", PATH)
 
 func apply() -> void:
 	var q := look()

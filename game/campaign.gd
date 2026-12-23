@@ -64,7 +64,7 @@ static func story() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
-		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = [], place = {}}
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = [], place = {}, fleet = {}, along = [], carrier = {}}
 
 static func mission(id: String) -> Dictionary:
 	return story().missions[id]
@@ -101,7 +101,7 @@ func left_over() -> Array[String]:
 ## The same story from the start, for whoever has seen an ending: the ships and what is in them stay, and the answers are open again.
 func again() -> Campaign:
 	var c := Campaign.new()
-	for key: String in ["parts", "levels", "ships", "ship", "paint", "stars", "trust"]:
+	for key: String in ["parts", "levels", "ships", "ship", "paint", "stars", "trust", "fleet", "along", "carrier"]:
 		c.state[key] = state[key].duplicate() if state[key] is Array or state[key] is Dictionary else state[key]
 	c.state.round = int(state.round) + 1
 	c.state.before = state.flags.duplicate()
@@ -301,6 +301,11 @@ func _give(from: Dictionary) -> void:
 		for one: String in (what if what is Array else [what]):
 			if not one in state[kind[1]]:
 				state[kind[1]].append(one)
+	if from.has("frigate"):
+		if state.fleet.has(from.frigate): # paid for already: the parts come back
+			state.parts += Yard.SHIPS[from.frigate].price
+		else:
+			Yard.take(self, from.frigate)
 
 ## Something the crew would like to say in the hangar, or nothing.
 func talk() -> Dictionary:
@@ -415,7 +420,7 @@ func _tidy() -> void:
 		for k: String in p.stats:
 			if p.stats[k] is float and not k in ["time", "hurt", "course"]:
 				p.stats[k] = int(p.stats[k])
-	for box in [state.levels, state.healing, state.trust]:
+	for box in [state.levels, state.healing, state.trust, state.fleet, state.carrier]:
 		for k in box:
 			box[k] = int(box[k])
 	state.ships = state.ships.filter(func(s: String) -> bool: return SHIPS.has(s))

@@ -15,6 +15,9 @@ const FAR := 1150.0 # and for ships their own size
 var kind := {}
 var title := ""
 var dying := -1.0
+var own := "" # which of the player's own it is
+var rate := 1.0
+var mends := 0.0
 var foe: Capital
 var _cool: Array[float] = []
 var _boom := 0.0
@@ -136,6 +139,10 @@ func _physics_process(dt: float) -> void:
 	if hull < hull_max * 0.45 and _smoke == null:
 		_smoke = battle.fx.smoke(self, 2.2)
 	_guns(dt)
+	if mends > 0.0:
+		for s: Ship in [battle.player] + battle.wings:
+			if is_instance_valid(s) and s.alive and s.position.distance_to(position) < Yard.NEAR:
+				s.shield = minf(s.shield + mends * dt, s.shield_max)
 
 ## Where an order wants it, or nothing. Frigates share the places out among themselves.
 func _station(task: Battle.Order) -> Variant:
@@ -157,7 +164,7 @@ func _station(task: Battle.Order) -> Variant:
 	return null
 
 func _guns(dt: float) -> void:
-	var rate: float = battle.level.foe_rate if team == 1 else (1.5 if battle.fleet_order == Battle.Order.PROTECT else 1.0) # a wall of small shots
+	var quick: float = rate * (battle.level.foe_rate if team == 1 else (1.5 if battle.fleet_order == Battle.Order.PROTECT else 1.0)) # a wall of small shots
 	for i in _cool.size():
 		_cool[i] -= dt
 		if _cool[i] > 0.0:
@@ -173,7 +180,7 @@ func _guns(dt: float) -> void:
 		elif i % 2 == 0 and foe == null and team == 1 and World.with_carrier and position.length() < 1000.0:
 			var spot := battle.ring_point(randi())
 			battle.bolts.shoot(self, from + up * 3.0, (spot - from).normalized(), 12.0, 2.4)
-			_cool[i] = randf_range(2.0, 3.4) / rate
+			_cool[i] = randf_range(2.0, 3.4) / quick
 			continue
 		else:
 			var best := NEAR
@@ -190,7 +197,7 @@ func _guns(dt: float) -> void:
 			_cool[i] = randf_range(0.3, 0.7)
 			continue
 		var large := aim is Capital
-		_cool[i] = randf_range(1.5, 2.6) / rate
+		_cool[i] = randf_range(1.5, 2.6) / quick
 		var gap := from.distance_to(aim.global_position)
 		var miss := Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * (9.0 if large else 13.0)
 		var to := aim.global_position + aim.vel * (gap / Bolts.SPEED) * 0.88 + miss

@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.23.0"
+const VERSION := "0.24.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -637,6 +637,8 @@ func _bay(h: Hangar, at: String) -> void:
 				campaign.save()
 			again.call("wing")
 		add.call("wing", "Wing", ("‹ %s ›" if pairs.size() > 1 else "%s") % " and ".join(crew), campaign.about(crew), seat.bind(1), seat)
+	if Yard.open(campaign):
+		add.call("fleet", "Your fleet", "%d of %d" % [campaign.state.fleet.size(), Yard.SHIPS.size()], "Frigates that come along to the largest battles, and work on the carrier", fleet_page)
 	var things := campaign.keeps()
 	if not things.is_empty():
 		var fresh := campaign.new_keeps()
@@ -669,8 +671,45 @@ func _bay(h: Hangar, at: String) -> void:
 		box.add_child(l)
 	box.add_child(_gap(6))
 	add.call("map", "To the map", "", "Turn your ship with the right stick, or drag it", map)
+	if rows.size() > 11: # everything stays on the screen
+		for b: Button in rows.values():
+			b.custom_minimum_size.y = 37
 	parts.text = "%d parts" % campaign.state.parts
 	(rows.get(at, rows.ship) as Button).grab_focus.call_deferred()
+
+## The frigates, and what the carrier can be fitted with.
+func fleet_page(at := "plain") -> void:
+	var rows := []
+	for id: String in Yard.SHIPS.keys() + Yard.CARRIER.keys():
+		var ship := Yard.SHIPS.has(id)
+		var x: Dictionary = Yard.SHIPS[id] if ship else Yard.CARRIER[id]
+		var cost := Yard.price(campaign, id)
+		var n := int(campaign.state.carrier.get(id, 0))
+		var value := "%d parts" % cost if cost >= 0 else "Best"
+		if not ship:
+			value = "●".repeat(n) + "○".repeat(Yard.PRICES.size() - n) + "   " + value
+		elif cost < 0:
+			value = Yard.rest(campaign, id) if Yard.rest(campaign, id) != "" else "Comes along" if id in campaign.state.along else "Stays home"
+		rows.append({id = id, name = x.name, value = value, about = x.what + ".", act = func() -> void:
+			if ship and cost < 0:
+				Yard.ask_along(campaign, id)
+				Sound.play("click", -8.0)
+			elif Yard.buy(campaign, id):
+				Sound.play("beacon", -6.0, 1.2)
+				cheer(Feats.look(campaign))
+			else:
+				Sound.play("deny", -8.0)
+				if cost >= 0:
+					(menu.find_child("note", true, false) as Label).text = "You need %d more parts" % (cost - int(campaign.state.parts))
+				return
+			campaign.save()
+			fleet_page(id)})
+	var page := list("Your fleet", "%d parts. Two frigates can come along to the larger battles. Against a giant, everybody comes." % campaign.state.parts, rows, func() -> void:
+		if room is Hangar:
+			_bay(room, "fleet")
+		else:
+			hangar(), at)
+	page.get_meta("note").name = "note"
 
 func title_menu() -> void:
 	title()
@@ -696,7 +735,11 @@ func start(from: int, keep := {}) -> void:
 	var id: String = _kept.get("sortie", flying)
 	var c := Campaign.new() if _kept.has("sortie") else campaign
 	if _kept.has("sortie"):
-		c.state.flags.append_array(Array(_kept.get("flags", [])))
+		for f: String in _kept.get("flags", []):
+			if f.begins_with("fleet_"):
+				Yard.take(c, f.trim_prefix("fleet_"))
+			else:
+				c.state.flags.append(f)
 		c.state.ships.append(_kept.get("ship", "lark"))
 		c.state.ship = c.state.ships[-1]
 	if not mode.is_empty():
@@ -733,6 +776,9 @@ func start(from: int, keep := {}) -> void:
 		battle.fit = c.fit()
 		battle.bonds = c.bonds()
 		battle.trust = c.trust_levels()
+	if mode.is_empty():
+		battle.plating = 1.0 + Yard.CARRIER.plating.adds * int(c.state.carrier.get("plating", 0)) if c else 1.0
+		battle.gunners = 1.0 + Yard.CARRIER.gunners.adds * int(c.state.carrier.get("gunners", 0)) if c else 1.0
 	if not keep.is_empty():
 		battle.stats.merge(keep.stats, true)
 		battle.carrier_hull = keep.hull
@@ -943,7 +989,12 @@ func _lost(why: String) -> void:
 		campaign.state.place.stats.retries = battle.stats.retries + 1
 		campaign.save()
 	var from := "from the beginning" if _step() == 0 else "from the checkpoint, " + _part(flying, _step()).to_lower()
-	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from], [["Try again", retry], ["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
+	var ways := [["Try again", retry]]
+	if battle.stats.retries >= 1 and Settings.data.level != "easy": # the second time down
+		ways.append(["Try again, a little easier", func() -> void:
+			Settings.put("level", "normal" if Settings.data.level == "hard" else "easy")
+			retry()])
+	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from], ways + [["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
 
 func _won(_ok: bool) -> void:
 	var s := battle.stats
@@ -985,6 +1036,7 @@ func _won(_ok: bool) -> void:
 		campaign.fly_with(battle.crew, hurt)
 		campaign.finish(flying, hurt)
 		campaign.drop_place(flying)
+		Yard.after(campaign, battle.sunk)
 		campaign.save()
 		cheer(Feats.look(campaign))
 		var gunner := int(s.get("gunner", 0))
@@ -1007,6 +1059,8 @@ func _won(_ok: bool) -> void:
 			lines.append(["For your shelf", campaign.new_keeps()[-1].name if not campaign.new_keeps().is_empty() else campaign.keeps()[-1].name])
 		for p: String in campaign.state.healing:
 			lines.append([p, _rest(p)])
+		for id: String in battle.sunk:
+			lines.append([Yard.SHIPS[id].name, Yard.rest(campaign, id)])
 		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
 		return
 	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["The simulator", sim.open.bind("patrol")], ["Main menu", title]], Callable(), lines)

@@ -49,6 +49,7 @@ var _pieces: Array[Node3D] = []
 var _beasts := {}
 var _ropes: Array[Node3D] = []
 var _look: Node3D
+var _joined := false
 var _solid: Array[Dictionary] = []
 
 func begin_at(step: int) -> void:
@@ -60,6 +61,14 @@ func checkpoint() -> int:
 		if plan.steps[i].get("check", false):
 			return i
 	return 0
+
+## What kind of thing is being done right now, for the tips.
+func task() -> String:
+	if at < plan.steps.size() and (campaign == null or campaign.allows(plan.steps[at].get("if", []))):
+		for kind: String in ["sneak", "rescue", "scan", "escort", "skim", "lamps", "beacons", "giant"]:
+			if plan.steps[at].has(kind):
+				return kind
+	return ""
 
 ## Which part of the mission begins at this step, and how many parts there are.
 static func part(steps: Array, step: int) -> Array:
@@ -336,7 +345,15 @@ func _arrive_at(g: Dictionary) -> void:
 			s.basis = p.basis
 			s.reset_physics_interpolation()
 
+## The player's own frigates come to the battles that are large enough.
+func _join(s: Dictionary) -> void:
+	if _joined or campaign == null or not plan.get("fleet", false) or not (s.has("gather") or s.has("hold") or s.has("giant") or s.has("escort")):
+		return
+	_joined = true
+	battle.join(Yard.coming(campaign, plan.steps.any(func(x: Dictionary) -> bool: return x.has("giant"))))
+
 func _step(s: Dictionary) -> void:
+	_join(s)
 	if s.get("check", false) and at > 0:
 		battle._supply()
 	if s.has("go"):
@@ -1137,7 +1154,7 @@ func _scan(s: Dictionary) -> void:
 	Sound.music("deep")
 	for i in points.size():
 		var p := v(points[i])
-		var mark := _lamp(p, Color(0.35, 0.8, 1.0), 5.0)
+		var mark := _lamp(p, Color(0.2, 0.55, 0.75), 3.2)
 		_things.append(mark)
 		battle.goal_point = p
 		var much := 0.0

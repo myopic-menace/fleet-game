@@ -141,6 +141,7 @@ func _ready() -> void:
 	m.battle.carrier_hit(500.0, Vector3.ZERO)
 	await frames(260)
 	check(m.battle.carrier_hull == 0.0 and m.menu != null, "losing the carrier shows the retry menu")
+	check(m.menu.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Try again, a little easier"), "the second time, with an easier way")
 	await press(JOY_BUTTON_A)
 	await frames(30)
 	check(m.battle.carrier_hull >= 70.0, "the carrier is patched up for the retry")
@@ -301,6 +302,10 @@ func halfway() -> void:
 	m.launch("pods")
 	await frames(30)
 	check(m.campaign.place().is_empty(), "nothing is kept before the first checkpoint")
+	for i in 100:
+		if not Records.data.taught.has("rescue"):
+			await frames(10)
+	check(Records.data.taught.get("rescue", 0) == 1 and m.hud._hints_shown.has("rescue"), "the first rescue explains itself")
 	var steps: Array = Campaign.mission("pods").steps
 	var at: int = range(1, steps.size()).filter(func(i: int) -> bool: return steps[i].get("check", false))[0]
 	m.battle.sortie.at = at

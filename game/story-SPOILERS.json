@@ -842,6 +842,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Some of the raiders wanted Hollow Station for themselves. Lark One stood in the door. There is a picture of the ship on a school wall now."],
+   "fleet": true,
    "done": "Hollow Station still stands. Its people are still in it.",
    "par": 300
   },
@@ -973,6 +974,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Two hundred bags of post delivered. Some of it is twenty years late. You could hear them opening it on every channel."],
+   "fleet": true,
    "done": "The flour, the medicine and the post have all been delivered.",
    "par": 230
   },
@@ -1144,6 +1146,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We went out for a hauler and came home with Captain Sefa. She has already reorganised the galley. Nobody dared to stop her."],
+   "fleet": true,
    "done": "Captain Sefa and the hauler's crew are safe aboard.",
    "par": 190
   },
@@ -1233,6 +1236,7 @@
    ],
    "hushed": true,
    "log": ["Captain Adeyemi", "Four wrecks, and a piece of an old greeting in each. Ines has learned it by heart. She says it under her breath when she thinks that nobody is listening."],
+   "fleet": true,
    "done": "The pieces of the word are home, and Ines is learning them by heart.",
    "par": 250
   },
@@ -1549,6 +1553,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The children are out. All of them, and the fish. I counted the haulers through myself, and then I counted them again."],
+   "fleet": true,
    "done": "The haulers got away, with the children aboard.",
    "par": 260
   },
@@ -1759,6 +1764,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "It came for the station, and everybody whom we have ever helped was standing in the way. At the end it opened its door. Somebody has to go in."],
+   "fleet": true,
    "done": "The line held. Everybody behind it is still here.",
    "par": 300
   },
@@ -2032,6 +2038,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Nine lamps lit, and the first hauler through. Onions. The keeper wrote it in the book."],
+   "fleet": true,
    "done": "All nine beacons are lit. The lane is open.",
    "par": 330
   },
@@ -2154,6 +2161,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "People came to sell the keeper for parts. They have gone away again. I have put its name on the duty list, between Ines and the cook."],
+   "fleet": true,
    "done": "The keeper is safe, and nobody sold any of it.",
    "par": 480
   },
@@ -2243,6 +2251,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We did what it asked. It thanked us. I have sat here for an hour, and I can not think of anything else to put down."],
+   "fleet": true,
    "done": "It was asked for kindly, and it was done kindly.",
    "par": 400
   },
@@ -2886,6 +2895,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The Long Patience is out of the storm. Sefa kissed the hull. She has a cold mouth now, and she says that it was worth it."],
+   "fleet": true,
    "done": "The Long Patience is home after all these years.",
    "par": 220
   },
@@ -4015,6 +4025,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "They came to break the ring. We stood in front of it. Then they needed help, and we stopped standing, and went and got them."],
+   "fleet": true,
    "done": "The ring still stands, and it is still open.",
    "par": 380
   },
@@ -4201,6 +4212,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "Every pod is in. The Commodore is in my mess with a cup of something that Tobin calls tea. She has not complained. That is how I know that she is brave."],
+   "fleet": true,
    "done": "They were pulled out of the cold, and given tea.",
    "par": 250
   },
@@ -4382,6 +4394,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We went through. There were lamps along the far side, put out for visitors, a hundred and fifty years ago. Lark One lit them. We said sorry that we were late."],
+   "fleet": true,
    "done": "You flew through the ring, and lit the way for everybody after you.",
    "par": 400
   },
@@ -5283,6 +5296,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The survey crew are back, a little pink on one side. So is Tobin. I have ordered him to turn round more often."],
+   "fleet": true,
    "done": "The survey crew is safe aboard, and the station held.",
    "par": 240
   },
@@ -5384,6 +5398,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We held an umbrella over four haulers of ice, and now it is raining in a garden that has never had rain. I did not have that on my list for today."],
+   "fleet": true,
    "done": "The ice got to the gardens.",
    "par": 200
   },
@@ -5913,6 +5928,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Sixty small ships, one market, and not one stall lost. I bought a spoon. Everybody bought a spoon. We have a great many spoons."],
+   "fleet": true,
    "done": "The market is still open. Not one stall was lost.",
    "par": 260
   },
@@ -6166,6 +6182,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We hung up every lamp in the Reach, and it stopped for each of them. Eleven hours. I have never been so glad of a kitchen light."],
+   "fleet": true,
    "done": "The lamps bought everybody eleven hours.",
    "par": 230
   },
@@ -7136,6 +7153,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We stopped all of them but one. One is a very small number, until you hear it go off."],
+   "fleet": true,
    "done": "The thunder barge is stopped, but one crate got past.",
    "par": 290
   },
@@ -7439,6 +7457,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "The town was sinking, and something put its back underneath. All of them did. I have no word for it. I have asked Juniper. She is thinking."],
+   "fleet": true,
    "done": "Perch is still in the sky, and everybody who fell was caught.",
    "par": 300
   },
@@ -8374,6 +8393,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "We answered her. She thinks that it has been nine days. The first thing that she asked was, how are the children?"],
+   "fleet": true,
    "done": "Somebody has answered, after a hundred and fifty years.",
    "par": 170
   },
@@ -8647,6 +8667,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Nine hundred miles of chain, borrowed from everybody, and it is holding. There is a man with a small hammer who would like to sell it. No."],
+   "fleet": true,
    "done": "The haulers delivered every link, and the chain is holding.",
    "par": 210
   },
@@ -9026,6 +9047,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The man with the hammer has withdrawn. Moss had some words for him. I have written them on a separate page."],
+   "fleet": true,
    "done": "The chain held. The hammer did not.",
    "par": 450
   },
@@ -9804,6 +9826,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "One used drone carrier, broken up for parts. One used drone, asleep in the fruit bowl. I am told that his name is Biscuit."],
+   "fleet": true,
    "done": "The haulers got clear, and the bees have calmed down.",
    "par": 420
   },
@@ -9903,6 +9926,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "A very old gun woke up, and it has been put to sleep. Rook is going to grow tomatoes with it. I have asked for a jar of the chutney."],
+   "fleet": true,
    "done": "The long gun is quiet. It is going to hold up tomatoes.",
    "par": 480
   },
@@ -10040,6 +10064,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "The lamps are fading, and there was a bird asleep on one of them. It left a leaf behind. I had forgotten the smell. I was six."],
+   "fleet": true,
    "done": "You followed the bird, and brought back the first clue.",
    "par": 260
   },
@@ -11238,6 +11263,7 @@
     ]
    },
    "log": ["Captain Adeyemi", "They all came. I had a list ready of the ones who might. I have torn it up. I never want to make another list."],
+   "fleet": true,
    "done": "The Orchard held until the seeds let go.",
    "par": 480
   },
@@ -12605,6 +12631,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Fifty ships for dinner. I went down and told the kitchen myself. They have asked me not to do that again."],
+   "fleet": true,
    "done": "The crews are out of the ice, and on their way home.",
    "par": 480
   },
@@ -13360,6 +13387,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "I kept something from the lane, and Tobin let it out. One of us was in the wrong, and it was not the one who usually is."],
+   "fleet": true,
    "done": "Everybody has now heard it from the captain.",
    "par": 220
   },
@@ -13742,6 +13770,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Tobin counted the new lamps, and there was one too many. It was as long as a town, and it asked us where we had put the stars."],
+   "fleet": true,
    "done": "You found out that one of the lamps is somebody's home.",
    "par": 166
   },
@@ -13891,6 +13920,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "We sent three hundred and twelve people out for water, nine hundred years ago, and then we forgot. They did not. I do not know what one says. I have asked the cook to make a cake."],
+   "fleet": true,
    "done": "The machines are off the ice, and you have met the people inside.",
    "par": 255
   },
@@ -14314,6 +14344,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Tonight we were all stars. I held up my reading lamp for five hours. I would not have changed places with anybody."],
+   "fleet": true,
    "done": "Every ship stood where its lamp was, and the ice turned.",
    "par": 182
   },
@@ -14626,6 +14657,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Everything with an engine put its nose against a mountain and pushed. It moved. I would like to say that I was not surprised."],
+   "fleet": true,
    "done": "You all pushed, and the mountain turned.",
    "par": 242
   },
@@ -14736,6 +14768,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "It was told to stop anything large, and nobody ever told it anything else. We stopped it. Aune stood at the window until it was quite dark."],
+   "fleet": true,
    "done": "The Doorstop is broken, and the people in the ice are safe.",
    "par": 218
   },
@@ -15053,6 +15086,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Pell has begun knocking on doors. Pell has done forty. Pell has been given tea forty times."],
+   "fleet": true,
    "done": "Nine hundred years of post has been caught, and will be delivered.",
    "par": 133
   },
@@ -15928,9 +15962,279 @@
     }
    ],
    "log": ["Captain Adeyemi", "Linnet has asked me for a shed. I have asked how large. She said: how large are they?"],
+   "fleet": true,
    "at": [-1.76, 0.4, 0.9],
    "done": "Linnet's new orchard is planted.",
    "par": 199
+  },
+  "yard": {
+   "side": true,
+   "parts": 30,
+   "name": "Never been late",
+   "kind": "hold",
+   "chapter": 2,
+   "place": "reef",
+   "needs": [
+    "clouds"
+   ],
+   "frigate": "plain",
+   "about": "Four old frigates have been drifting in the Reef for thirty years. Captain Brandt thinks that one of them might still start.",
+   "scene": [
+    {
+     "model": "frigate",
+     "at": [900, 60, -900],
+     "turn": 35,
+     "size": 1,
+     "balls": [
+      [0, 0, -40, 24],
+      [0, 0, 0, 24],
+      [0, 0, 40, 24]
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "Lark One, this is Captain Brandt. She used to command four frigates. Then she had nobody to fly them, and no parts to mend them with."],
+     "wait": 8
+    },
+    {
+     "say": ["Captain Brandt", "They are not wrecks. They are resting. The one in front is Plain Sailing. In twenty years she was never late once, and I would like to keep it that way."],
+     "wait": 9
+    },
+    {
+     "say": ["Tobin", "She has been here for thirty years. Is that not quite late?"],
+     "wait": 4
+    },
+    {
+     "say": ["Captain Brandt", "She is waiting for me. That makes me the late one."],
+     "wait": 4.5
+    },
+    {
+     "goal": "Look her over",
+     "scan": {
+      "points": [
+       [860, 120, -780],
+       [960, 20, -1010]
+      ],
+      "lines": [
+       ["Ines", "The plating is sound. Somebody has left a note on the door. It says: back in a minute."],
+       ["Captain Brandt", "I wrote that."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "Wake her engines, one by one",
+     "music": "leaves",
+     "beacons": [
+      [820, 40, -1000],
+      [1010, 90, -960],
+      [1000, 50, -790],
+      [850, 110, -840]
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "deep",
+     "say": ["Captain Brandt", "There. Do you hear that? That is the kettle. The kettle comes on first. The engines take a little longer."],
+     "wait": 7.5
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "So do the scrap boats, but they are here now. They saw the lights come on."],
+     "goal": "Hold them off while she warms up",
+     "hold": {
+      "seconds": 60,
+      "every": 14,
+      "most": 8,
+      "waves": [
+       {
+        "kind": "raider",
+        "count": 4,
+        "at": [1900, 400, -300],
+        "sharp": 0.45,
+        "label": "Scrap boat"
+       },
+       {
+        "kind": "raider",
+        "count": 3,
+        "at": [-300, 300, -1900],
+        "sharp": 0.48,
+        "label": "Scrap boat"
+       },
+       {
+        "kind": "bomber",
+        "count": 1,
+        "at": [1700, 500, -1700],
+        "sharp": 0.42
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "music": "rise",
+     "goal": "",
+     "move": {
+      "model": "frigate",
+      "by": [-620, 40, 560],
+      "seconds": 16
+     },
+     "say": ["Captain Brandt", "Plain Sailing, under her own power! Thirty years, and she started on the second try!"],
+     "wait": 8
+    },
+    {
+     "say": ["Tobin", "I am clapping. You can not hear it, because of the gloves."],
+     "wait": 4
+    },
+    {
+     "say": ["Captain Brandt", "There are three more of them out here, Lark One. If you have any parts to spare, I will have them flying. And then I will have them flying next to you."],
+     "wait": 9
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Captain Brandt has a ship again. The door had a note on it, in her own writing. She has kept the note."],
+   "at": [-3.08, 0.2, 0.7],
+   "done": "Plain Sailing flies again, and Captain Brandt has a ship.",
+   "par": 215
+  },
+  "allofus": {
+   "side": true,
+   "parts": 90,
+   "name": "All of us, at once",
+   "kind": "giant",
+   "chapter": 4,
+   "place": "quiet",
+   "needs": [
+    "fleet_plain",
+    "fleet_kettle",
+    "fleet_sorry",
+    "fleet_night"
+   ],
+   "about": "Captain Brandt has four frigates again, and somebody has heard about it. For once, we are the large ones.",
+   "steps": [
+    {
+     "say": ["Captain Brandt", "All four of them, in one line. I have not seen that since I was a lieutenant. Excuse me. I have something in my eye. It is a frigate."],
+     "wait": 8
+    },
+    {
+     "say": ["Ines", "Captain, five cruisers, coming in two lines. They have been buying up everything that the raiders used to steal. They want to know why it has stopped."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Captain Adeyemi", "Then we had better tell them. Lark One, you have the fleet. All of it. Tell them where to stand."],
+     "wait": 6
+    },
+    {
+     "music": "battle",
+     "goal": "Break the first line",
+     "ships": [
+      {
+       "kind": "cruiser",
+       "count": 2,
+       "at": [1500, 140, -1500],
+       "label": "Buyer"
+      }
+     ],
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 5,
+       "at": [1300, 500, -1700],
+       "sharp": 0.55
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-1500, 300, -900],
+       "sharp": 0.55,
+       "label": "Buyer's guard"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "refit": 0.45,
+     "goal": "",
+     "music": "calm",
+     "say": ["Captain Brandt", "So Sorry has just apologised to a cruiser. In writing. Patch her up, everybody, there is another line behind this one."],
+     "wait": 8
+    },
+    {
+     "music": "battle",
+     "goal": "Break the second line",
+     "ships": [
+      {
+       "kind": "cruiser",
+       "count": 3,
+       "at": [-1600, 200, -1400],
+       "label": "Buyer"
+      }
+     ],
+     "gather": [
+      {
+       "kind": "lancer",
+       "count": 3,
+       "at": [-1700, 500, -900],
+       "sharp": 0.55
+      },
+      {
+       "kind": "raider",
+       "count": 5,
+       "at": [-300, 600, -1900],
+       "sharp": 0.6
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [-1900, 300, 300],
+       "sharp": 0.5
+      }
+     ]
+    },
+    {
+     "check": true,
+     "refit": 0.45,
+     "goal": "",
+     "music": "deep",
+     "say": ["Tobin", "Kettle On is handing out biscuits between the lines. I went past twice. I went past three times."],
+     "wait": 7
+    },
+    {
+     "say": ["Ines", "One more. It is their flagship. It has a price tag on it."],
+     "wait": 4.5
+    },
+    {
+     "music": "battle",
+     "giant": true
+    },
+    {
+     "check": true,
+     "music": "rise",
+     "goal": "",
+     "say": ["Captain Brandt", "Fleet, this is Brandt. Hold the line there for a moment, please. No reason. I would just like to look at it."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Captain Adeyemi", "It is a good fleet, Captain."],
+     "wait": 3
+    },
+    {
+     "say": ["Captain Brandt", "It is not mine, Captain. Look who they are all facing."],
+     "wait": 5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "Four frigates, in one line, and every one of them was looking at Lark One. I did not mention it. It was a very good moment, and I did not want to scare it off."],
+   "fleet": true,
+   "at": [2.86, -0.6, 0.9],
+   "done": "Four frigates in one line, and nobody is buying anything.",
+   "par": 400
   }
  },
  "talks": {
@@ -17079,6 +17383,42 @@
    ],
    "lines": [
     ["Linnet", "I have got a shed! It has a shelf in it! I have nothing to put on the shelf yet. I just go in and look at it."]
+   ]
+  },
+  "yardopen": {
+   "who": "Captain Brandt",
+   "needs": [
+    "yard"
+   ],
+   "lines": [
+    ["Captain Brandt", "Three more hulls, Lark One, and a list as long as my arm. Bring me spare parts, and I will bring you a fleet. It is under Your fleet, on the board there."]
+   ]
+  },
+  "kettleon": {
+   "who": "Captain Brandt",
+   "needs": [
+    "fleet_kettle"
+   ],
+   "lines": [
+    ["Captain Brandt", "Kettle On is not a warship, whatever it says on her papers. She is a kitchen with engines. If you are hurt, get close to her. You will be mended, and you will be fed, and you will not get a choice about either."]
+   ]
+  },
+  "sosorry": {
+   "who": "Tobin",
+   "needs": [
+    "fleet_sorry"
+   ],
+   "lines": [
+    ["Tobin", "I looked in at So Sorry. They have a whole drawer of little cards, and all of the cards say sorry. They fire one out with every tenth shot. I am not making that up."]
+   ]
+  },
+  "nightlight": {
+   "who": "Ines",
+   "needs": [
+    "fleet_night"
+   ],
+   "lines": [
+    ["Ines", "Night Light has two hundred lamps on her, and they never turn off a single one. I asked them if they were not afraid. They said: somebody out there might be."]
    ]
   }
  },

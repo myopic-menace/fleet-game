@@ -53,11 +53,26 @@ func _process(dt: float) -> void:
 	_teach()
 	queue_redraw()
 
+const TAUGHT := 2 # flights with the same tip, and then it is known
+
+func _known(tip: String) -> bool:
+	return battle.sortie != null and int(Records.data.get("taught", {}).get(tip, 0)) >= TAUGHT
+
 func _teach() -> void:
 	if hint_left > 0.0 or not battle.player.free or battle.robot or battle.over:
 		return
 	var k := Controls.names()
+	var story: bool = battle.sortie != null and battle.mode.is_empty()
+	var step := battle.sortie.task() if story else ""
 	var tips := [
+		["sneak", "Fly slowly, and hold your fire: the faster you go, the louder you are", step == "sneak"],
+		["rescue", "Fly close to a pod to take it aboard. The marker shows the one with the least air", step == "rescue"],
+		["scan", "Come close to the light, slow down, and keep it in front of you", step == "scan"],
+		["escort", "Stay near them, and stop the ones that are shooting at them first", step == "escort"],
+		["skim", "Stay low, between the walls. Anything above the rim can be seen", step == "skim"],
+		["lamps", "Fly through each marker", step in ["lamps", "beacons"]],
+		["giant", "%s to target what is ahead of you: its guns, its shield posts, its engines" % k.near_target, step == "giant"],
+		["wings", "Hold %s to give your wingmates an order. Try: protect the carrier" % k.orders, story and battle.wings.size() > 0 and battle.theirs().size() > 2],
 		["friend", "Your gunner: a stick to aim    RT to fire    LT to patch the shield", battle.player.friend != null],
 		["seat", "%s to go to another gun    %s to fire" % [k.view, k.fire], battle.player.seat != null],
 		["steer", "%s to steer    %s to change speed" % [k.steer, k.speed], battle.stage == Battle.Stage.PATROL],
@@ -68,11 +83,14 @@ func _teach() -> void:
 		["stream", "The bright streams carry you along, and fill your boost", battle.world.well != null],
 		["fleet", "Hold %s, then press %s, to give the frigates an order" % [k.orders, k.special], not battle.frigates().is_empty() and not battle.theirs().is_empty()],
 		["special", "%s: %s. It fills up again" % [k.special, Campaign.SPECIALS[battle.player.special].name.to_lower()], not battle.fighters().is_empty() and battle.player.power >= 1.0 and battle.player.shield < battle.player.shield_max * 0.8],
-		["dart", "%s to launch a dart once the diamond closes" % k.dart, battle.stage == Battle.Stage.WAVE and battle.player.lock >= 1.0],
+		["dart", "%s to launch a dart once the diamond closes" % k.dart, (battle.stage == Battle.Stage.WAVE or story) and battle.player.lock >= 1.0],
 	]
 	for t in tips:
-		if t[2] and not _hints_shown.has(t[0]):
+		if t[2] and not _hints_shown.has(t[0]) and not _known(t[0]):
 			_hints_shown[t[0]] = true
+			if battle.sortie and Records.data.has("taught"):
+				Records.data.taught[t[0]] = int(Records.data.taught.get(t[0], 0)) + 1
+				Records.save()
 			hint = t[1]
 			hint_left = 7.5
 			return
