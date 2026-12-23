@@ -422,6 +422,30 @@ func simulator() -> void:
 	m.badges()
 	await frames(6)
 	check(m.menu != null and m.menu.find_children("*", "Button", true, false).size() == Feats.ALL.size() + 1, "every badge has a line")
+	m.sim.setup("wander")
+	m.sim._go("wander")
+	await frames(60)
+	var w: Wander = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Wander)[0]
+	m.battle.player.position = w._tins[0].at + Vector3(0, 30, 0)
+	await frames(6)
+	check(Wander.count() == 1 and not m.battle.radio.is_empty(), "a tin is found, and its card is read out")
+	m.pause()
+	m.leave()
+	m.sim.postcards()
+	check(m.menu.find_children("*", "Button", true, false).size() == 2, "the card can be read again")
+	for i in 2: # a duel lost, then won
+		m.sim._next_rung(0, "lark")
+		await frames(320)
+		if i == 0:
+			m.battle.player.take_hit(5000.0, Vector3.ZERO, null)
+		else:
+			for f in m.battle.theirs():
+				f.take_hit(5000.0, f.position, m.battle.player)
+		for k in 1600:
+			if m.menu != null:
+				break
+			await frames(1)
+		check(m.menu != null and Records.medal("rung:0") == [0, 3][i], "a duel is " + ["lost", "won"][i])
 	m.sim._go("daily")
 	await frames(50)
 	m.pause()

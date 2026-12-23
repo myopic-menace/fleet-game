@@ -24,6 +24,8 @@ func _init() -> void:
 	for run in 300:
 		seed(run)
 		var c := Campaign.new()
+		if run % 3 == 0:
+			c.state.flags.append("all_cards")
 		var steps := 0
 		while not c.ended() or not c.open().is_empty():
 			steps += 1
@@ -83,5 +85,6 @@ func _init() -> void:
 	print("CAMPAIGN PASSED" if bad == 0 else "CAMPAIGN FAILED %d" % bad)
 	quit(bad)
 
+## "all_cards" comes from finding every tin, not from the story.
 func known(w: String, story: Dictionary) -> bool:
-	return story.missions.has(w) or JSON.stringify(story).contains('"flags":"%s"' % w)
+	return w == "all_cards" or story.missions.has(w) or JSON.stringify(story).contains('"flags":"%s"' % w)

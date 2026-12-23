@@ -4106,7 +4106,7 @@
    "side": true,
    "parts": 20,
    "name": "Somebody else's garden",
-   "kind": "race",
+   "kind": "explore",
    "chapter": 1,
    "place": "reef",
    "needs": [
@@ -4189,7 +4189,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 190
   },
   "shy": {
    "side": true,
@@ -4340,7 +4341,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 330
   },
   "sunburn": {
    "side": true,
@@ -4437,7 +4439,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 240
   },
   "parasol": {
    "side": true,
@@ -4535,7 +4538,8 @@
     {
      "home": true
     }
-   ]
+   ],
+   "par": 200
   },
   "tea": {
    "side": true,
@@ -4670,7 +4674,8 @@
      "say": ["Ines", "Captain, I am going to need a minute. I have something in my eye. Both of them."],
      "wait": 6.5
     }
-   ]
+   ],
+   "par": 210
   }
  },
  "talks": {

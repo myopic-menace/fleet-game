@@ -60,6 +60,23 @@ func _ready() -> void:
 				Records.data.medal = {"siege": 2, "hunt": 2, "race:reef": 3, "race:home": 1}
 				m.sim.open()
 			"setup": m.sim.setup(words[1], words[2] if words.size() > 2 else "go")
+			"faces":
+				m._close()
+				var wall := Control.new()
+				wall.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				wall.draw.connect(func() -> void:
+					var i := 0
+					for w: String in Faces.PEOPLE:
+						Faces.call_screen(wall, Rect2(20 + (i % 6) * 208, 20 + (i / 6) * 192, 200, 184), w, 1.0 + i * 0.3, 0.5 * (i % 2), m.get_theme_default_font() if m is Control else ThemeDB.fallback_font, 14)
+						i += 1)
+				m.ui.add_child(wall)
+			"tins":
+				Records.data.tins = {"home": [0, 1, 2, 3, 4], "reef": [2, 0], "ice": [1]}
+				m.sim.postcards()
+			"ladder":
+				for i in int(words[1]):
+					Records.data.medal["rung:%d" % i] = 1 + i % 3
+				m.sim.setup("ladder")
 			"fork":
 				Records.data.run = {seed = 5, leg = 3, boons = ["guns", "twin", "guns"], hull = 0.62, carrier = 100.0, points = 4100, ship = "lark", time = 300.0}
 				m.sim.fork()
