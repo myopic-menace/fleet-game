@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.18.0"
+const VERSION := "0.19.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
