@@ -1,9 +1,13 @@
 extends Node
-## All sound: quick effects, sounds out in space, the engine, and music that crosses between calm and battle.
+## All sound: quick effects, sounds out in space, the engine, and music that changes with what is going on.
 
 const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "zap"]
-## Loudness of each piece of music. Calm and battle share their bars, so they run together and cross over in step.
-const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "sea": -5.0, "well": -6.0, "rise": -5.0, "grand": -7.0}
+## Loudness of each piece of music. They are set so that all of them sound equally loud.
+const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "sea": -5.0, "well": -6.0, "rise": -5.0, "grand": -7.0,
+	"theme": -4.0, "tea": -3.0, "calm2": -6.0, "calm3": -6.5, "battle2": -5.3, "battle3": -5.1, "battle4": -7.0, "battle5": -6.2, "race2": -7.8, "deep2": -3.0, "grand2": -5.4}
+## Moods with several tunes take turns, so that no two flights in a row sound the same.
+const TURNS := {"calm": ["calm", "calm2", "calm3"], "battle": ["battle", "battle2", "battle3", "battle5", "battle4"], "race": ["race", "race2"], "deep": ["deep", "deep2"], "grand": ["grand", "grand2"]}
+var _turn := {}
 var _clips := {}
 var _flat: Array[AudioStreamPlayer] = []
 var _far: Array[AudioStreamPlayer3D] = []
@@ -49,8 +53,8 @@ func _ready() -> void:
 	add_child(_voice)
 	_engine = _loop("engine", "Effects")
 	_burn = _loop("burn", "Effects")
-	for m: String in MOODS:
-		_tunes[m] = _loop("music_" + m, "Music")
+	for m: String in TURNS:
+		_turn[m] = randi() % TURNS[m].size()
 	_sting = AudioStreamPlayer.new()
 	_sting.bus = "Music"
 	add_child(_sting)
@@ -130,13 +134,26 @@ func quiet() -> void:
 func music(mood: String) -> void:
 	if _mute:
 		return
-	_mood = mood
-	if mood in ["calm", "battle"]:
-		if not _tunes.calm.playing:
-			_tunes.calm.play()
-			_tunes.battle.play()
-	elif mood != "" and (not _tunes[mood].playing or _tunes[mood].volume_db < -45.0):
-		_tunes[mood].play()
+	_mood = _pick(mood)
+	if _mood == "":
+		return
+	if not _tunes.has(_mood):
+		_tunes[_mood] = _loop("music_" + _mood, "Music")
+	if not _tunes[_mood].playing or _tunes[_mood].volume_db < -45.0:
+		_tunes[_mood].play()
+
+## The next tune for a mood. One that can still be heard goes on instead.
+func _pick(mood: String) -> String:
+	if not TURNS.has(mood):
+		return mood
+	var all: Array = TURNS[mood]
+	if _mood in all:
+		return _mood
+	for m: String in all:
+		if _tunes.has(m) and _tunes[m].playing and _tunes[m].volume_db > -45.0:
+			return m
+	_turn[mood] = (_turn[mood] + 1) % all.size()
+	return all[_turn[mood]]
 
 ## A short piece for winning or losing. The music makes room for it.
 func sting(n: String) -> void:
@@ -153,11 +170,11 @@ func _process(dt: float) -> void:
 	_duck = move_toward(_duck, 1.0 if _voice.playing and not get_tree().paused else 0.0, dt * 4.0)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(Settings.data.music, 0.0001)) - 7.0 * _duck)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Effects"), -4.0 * _duck)
-	for m: String in MOODS:
+	for m: String in _tunes:
 		var p: AudioStreamPlayer = _tunes[m]
 		var on := m == _mood
 		p.volume_db = move_toward(p.volume_db, MOODS[m] if on else -60.0, dt * (60.0 if on and p.volume_db < -30.0 else 24.0 if on else 16.0))
-		if not on and p.volume_db <= -59.0 and p.playing and not m in ["calm", "battle"]:
+		if not on and p.volume_db <= -59.0 and p.playing:
 			p.stop()
 	if get_tree().paused:
 		_engine.volume_db = -60.0

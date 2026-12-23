@@ -242,6 +242,19 @@ func _ready() -> void:
 				c.state.ship = words[1]
 				m.hangar()
 			"hangar": m.hangar()
+			"keep": # the shelf, everything won, looking at one of them, or at all of them
+				c.state.done = Campaign.story().missions.keys()
+				m._keep = c.keeps().filter(func(k: Dictionary) -> bool: return k.id == words[1] or words[1] == "all")[0]
+				var h := Hangar.new()
+				h.campaign = c
+				m._enter(h)
+				if words[1] == "all":
+					m._close()
+					h.set_process(false)
+					h.camera.look_at_from_position(Hangar.SHELF + Vector3(14, 0, -8), Hangar.SHELF + Vector3(0, -0.8, -8))
+				else:
+					m._bay(h, "keeps")
+					h._pose = 1.0
 			"anvil":
 				c.state.people.append("Wick")
 				c.state.healing.Tobin = 1
