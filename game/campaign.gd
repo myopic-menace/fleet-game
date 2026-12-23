@@ -84,6 +84,10 @@ func open() -> Array[String]:
 				found.append(id)
 	return found
 
+## Side jobs from earlier chapters that nobody has done yet.
+func left_over() -> Array[String]:
+	return open().filter(func(id: String) -> bool: return int(mission(id).get("chapter", 1)) < chapter())
+
 ## Which chapter the map shows: the newest one reached.
 func chapter() -> int:
 	var c := 1
@@ -129,15 +133,25 @@ func bonds() -> Array:
 	return state.people.filter(func(p: String) -> bool: return "bond_" + p.to_lower() in state.flags)
 
 ## What is said at the very end, put together from what you decided on the way.
-func ending() -> Array:
+func ending(which := 0) -> Array:
 	var lines := []
-	for part: Dictionary in story().get("endings", []):
+	for part: Dictionary in (story().endings if which == 0 else story().afters[which - 1].lines):
 		if allows(part.get("if", [])):
 			lines.append_array(part.lines)
 	return lines
 
+const ENDS := ["end_seen", "far_seen"] # flags kept once an ending has been watched
+## The ending that is due now, or -1.
+func next_ending() -> int:
+	if state.asked != "":
+		return -1
+	for i in ENDS.size():
+		if not ENDS[i] in state.flags and allows(story().ends if i == 0 else story().afters[i - 1].ends):
+			return i
+	return -1
+
 func ended() -> bool:
-	return state.asked == "" and allows(story().ends)
+	return state.asked == "" and allows(story().afters[-1].ends)
 
 # ------------------------------------------------------------------ people
 

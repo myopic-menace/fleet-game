@@ -164,9 +164,9 @@ func _fall_asleep() -> void:
 		battle.gunship_gone()
 
 func _physics_process(dt: float) -> void:
-	# a slow circle beside the carrier
-	_angle += dt * 0.022
-	var want := _beside(_angle)
+	# slowly round the front of the carrier and back again, never through it
+	_angle += dt * 0.014
+	var want := _beside(PI * 0.5 * (1.0 - cos(_angle)))
 	vel = vel.lerp((want - position).limit_length(28.0), 1.0 - exp(-0.8 * dt))
 	if dying < 0.0:
 		position += vel * dt

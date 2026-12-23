@@ -9,6 +9,9 @@ const KINDS := {
 		guns = [Vector3(2.64, -0.1, -2.4), Vector3(-2.64, -0.1, -2.4)], rate = 0.2, damage = 6.0, engines = [[Vector3(0.53, 0, 5.3), 0.36], [Vector3(-0.53, 0, 5.3), 0.36]], tips = [Vector3(4.2, 0, 3.4), Vector3(-4.2, 0, 3.4)]},
 	"ace": {model = "raider", panels = [22.0, 5.0], radius = 8.0, hull = 110.0, shield = 110.0, speed = 130.0, boost = 250.0, turn = Vector3(1.35, 1.1, 2.6), grip = 2.6,
 		guns = [Vector3(2.64, -0.1, -2.4), Vector3(-2.64, -0.1, -2.4)], rate = 0.15, damage = 7.0, engines = [[Vector3(0.53, 0, 5.3), 0.42], [Vector3(-0.53, 0, 5.3), 0.42]], tips = [Vector3(4.2, 0, 3.4), Vector3(-4.2, 0, 3.4)]},
+	# a patrol fighter from far off: quicker than a raider and better shielded, but easily hurt under that
+	"pike": {model = "pike", panels = [22.0, 5.0], radius = 7.5, hull = 34.0, shield = 48.0, speed = 122.0, boost = 235.0, turn = Vector3(1.25, 1.05, 2.4), grip = 2.6,
+		guns = [Vector3(4.3, 0, -7.0), Vector3(-4.3, 0, -7.0)], rate = 0.19, damage = 6.0, engines = [[Vector3(0, 0, 5.9), 0.5]], tips = [Vector3(0, 3.8, 3.4), Vector3(0, -3.6, 3.4)]},
 	# a drone: weak alone, trouble in a swarm
 	"wasp": {model = "wasp", panels = [16.0, 4.0], radius = 6.0, hull = 14.0, shield = 0.0, speed = 128.0, boost = 235.0, turn = Vector3(1.7, 1.5, 3.0), grip = 3.2, drone = true,
 		guns = [Vector3(0, -0.2, -3.4)], rate = 0.3, damage = 3.5, engines = [[Vector3(0, 0, 2.3), 0.34]], tips = [Vector3(2.5, 0, 1.2), Vector3(-2.5, 0, 1.2)]},

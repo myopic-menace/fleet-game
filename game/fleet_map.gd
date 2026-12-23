@@ -95,10 +95,10 @@ func _places() -> void:
 	var thin := ShipMaterials.glow(Color(0.25, 0.6, 1.0), 0.7)
 	var route := ShipMaterials.glow(Color(0.4, 0.75, 1.0), 0.9)
 	var last := ""
-	for id: String in Campaign.story().missions:
+	for id: String in open + campaign.state.done: # places to fly first, so that their names get the best spots
 		var now := id in open
 		var side: bool = Campaign.mission(id).get("side", false)
-		if not now and not id in campaign.state.done or not (now and side) and int(Campaign.mission(id).get("chapter", 1)) != campaign.chapter():
+		if int(Campaign.mission(id).get("chapter", 1)) != campaign.chapter(): # side jobs left from before are on a list of their own
 			continue
 		var at := spot(id)
 		var ball := SphereMesh.new()
@@ -158,9 +158,12 @@ func _process(dt: float) -> void:
 		if c is Button: # places to fly sit above their light, places flown below
 			r.position.y = q.y - 22 - c.size.y
 		r.position = r.position.clamp(Vector2(16, 96), room - c.size - Vector2(16, 170))
-		for other in taken:
-			if r.intersects(other.grow(4)):
-				r.position.y = other.end.y + 6
+		for tries in 6: # move out of the way of names already placed, by the shortest way
+			var hit := taken.filter(func(o: Rect2) -> bool: return r.intersects(o.grow(3)))
+			if hit.is_empty():
+				break
+			var o: Rect2 = hit[0]
+			r.position.y = o.end.y + 5 if c is Label or r.get_center().y > o.get_center().y else o.position.y - r.size.y - 5
 		taken.append(r)
 		c.position = r.position
 

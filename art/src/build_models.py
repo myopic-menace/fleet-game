@@ -197,6 +197,55 @@ def cruiser():
     for k in range(120): y=R.uniform(-1.6,4.2); p.box(R.choice([X,D]),(R.uniform(-.75,.75),y,.56+.1*R.random()),(R.choice([.07,.14,.24]),R.choice([.1,.22,.4]),R.uniform(.06,.22)))
     for x,y,z in CRUISER_T: s=1 if z>0 else -1; p.cyl(G,(x,y,z),.24,.24,.12,'Z',18); p.sph(H,(x,y,z+s*.06),.18,seg=14); p.cyl(D,(x-.06,y-.24,z+s*.1),.025,.025,.4,'Y',8); p.cyl(D,(x+.06,y-.24,z+s*.1),.025,.025,.4,'Y',8)
     finish(p,16,'cruiser',.01)
+def pike():
+    """a patrol fighter from far off: pale, narrow, one long spine and a ring round its middle"""
+    p=Part('q'); H,D,G,B,X=M(hull),M(dark),M('copper'),M(red),M(greeb); R=random.Random(27)
+    p.loft(H,[(-2.5,0,0,.015,.015),(-1.6,0,0,.1,.08),(-.5,0,.02,.19,.17),(.5,0,.03,.22,.19),(1.2,0,.01,.15,.13)],14,2.3)
+    p.loft(M('canopy'),[(-1.15,0,.06,.015,.02),(-.7,0,.14,.08,.07),(-.2,0,.19,.09,.06),(.1,0,.19,.02,.02)],14)
+    p.torus(H,(0,.25,0),.92,.05,w=2.6,seg=72,ms=12); p.torus(D,(0,.25,0),.86,.018,w=5,seg=72,ms=8); p.torus(B,(0,.12,0),.92,.014,seg=72,ms=6)
+    for a in(0,math.pi): p.poly(H,[(.17,-.1,0),(.92,.12,0),(.92,.42,0),(.17,.7,0)] if a==0 else [(-.17,-.1,0),(-.92,.12,0),(-.92,.42,0),(-.17,.7,0)],.05,False)
+    p.box(H,(0,.4,.52),(.05,.55,.72)); p.box(H,(0,.4,-.5),(.05,.45,.7))
+    for s in(1,-1):
+        p.loft(H,[(-1.15,s*.98,0,.02,.02),(-.6,s*.98,0,.07,.07),(.7,s*.98,0,.09,.08),(1.0,s*.98,0,.05,.05)],14); p.cyl(G,(s*.98,-1.3,0),.018,.022,.6,'Y',10)
+        p.box(B,(s*1.07,.1,0),(.012,.55,.02)); p.box(D,(s*.1,.5,.2),(.06,.7,.05))
+    p.cyl(D,(0,1.25,0),.13,.16,.18,'Y',24); p.cyl(B,(0,1.33,0),.115,.115,.02,'Y',24)
+    for k in range(18): p.box(X,(R.uniform(-.12,.12),R.uniform(.2,1.0),.19),(.04,R.uniform(.04,.12),.04))
+    finish(p,4.4,'pike',.005)
+def bolt():
+    """a machine that holds a door shut: a heavy drum, six arms like a hand, and one red eye"""
+    p=Part('y'); H,D,G,B,X,A=M('raider'),M(dark),M('copper'),M(red),M(greeb),M(amber); R=random.Random(91)
+    p.sph(B,(0,-1.55,0),.5,seg=40); p.torus(G,(0,-1.7,0),.72,.09,seg=72,ms=10); p.torus(H,(0,-1.45,0),1.0,.2,seg=72,ms=14)
+    p.loft(H,[(-1.5,0,0,.95,.95),(-.9,0,0,1.35,1.35),(.9,0,0,1.45,1.45),(1.5,0,0,1.1,1.1),(3.4,0,0,.7,.7),(4.0,0,0,.42,.42)],48)
+    for y in(-.7,-.1,.5): p.torus(G,(0,y,0),1.45,.05,seg=96,ms=8); p.torus(B,(0,y+.28,0),1.44,.022,seg=96,ms=6)
+    for k in range(6):
+        a=TAU_*k/6+math.pi/2; c,z=math.cos(a),math.sin(a)
+        p.sweep(H,[(1.2*c,.6,1.2*z),(2.6*c,.9,2.6*z),(3.5*c,.1,3.5*z),(3.6*c,-1.6,3.6*z),(3.0*c,-3.2,3.0*z),(2.2*c,-4.2,2.2*z)],.34,.42,up=(c,0,z)); p.sweep(B,[(3.36*c,0,3.36*z),(3.42*c,-1.6,3.42*z),(2.84*c,-3.1,2.84*z)],.05,.07,up=(c,0,z))
+        p.sweep(D,[(1.3*c,-.4,1.3*z),(2.5*c,-.2,2.5*z),(3.4*c,-1.0,3.4*z)],.1,.12,up=(c,0,z)); p.box(G,(3.62*c,-.4,3.62*z),(.5,.7,.7),rot=(0,-a,0)); p.box(X,(2.55*c,1.05,2.55*z),(.6,.5,.4),rot=(0,-a,0))
+        p.cyl(D,(.55*c,4.1,.55*z),.17,.22,.5,'Y',18); p.cyl(B,(.55*c,4.36,.55*z),.15,.15,.02,'Y',18)
+    for k in range(260):
+        a=R.random()*TAU_; y=R.uniform(-.85,3.2); r=1.4 if y<.95 else 1.45-.32*(y-.95)
+        p.box(R.choice([X,D,X,G]),(r*math.cos(a),y,r*math.sin(a)),(R.uniform(.05,.2),R.uniform(.08,.45),R.uniform(.08,.3)),rot=(0,-a,0))
+    finish(p,26,'bolt',.012)
+def gate():
+    """a doorway for ships: a ring as wide as a town, in eight great pieces, old and still lit"""
+    p=Part('u'); H,W_,D,G,X,A,B=M(hull),M(win),M(dark),M('copper'),M(greeb),M(amber),M(blue); R=random.Random(88); RR=10.0
+    for k in range(8):
+        a0,a1=k*45+2.5,k*45+42.5
+        p.arc(H,(0,0,0),RR,.62,1,a0,a1,w=1.5,seg=28); p.arc(D,(0,0,0),RR-.55,.1,1,a0+2,a1-2,w=6,seg=28); p.arc(B,(0,0,0),RR-.67,.03,1,a0+4,a1-4,w=6,seg=28)
+        for y in(-.78,.78): p.arc(G,(0,y,0),RR+.22,.08,1,a0+1,a1-1,w=1.4,seg=28)
+        p.arc(H,(0,0,0),RR+.95,.26,1,a0+9,a1-9,w=1.2,seg=20)
+        a=math.radians(k*45); c,z=math.cos(a),math.sin(a) # the joints
+        p.box(D,(RR*c,0,RR*z),(1.5,1.5,.5),rot=(0,-a,0)); p.box(G,((RR+.9)*c,0,(RR+.9)*z),(.5,2.1,.9),rot=(0,-a,0)); p.box(H,((RR+1.5)*c,0,(RR+1.5)*z),(1.0,1.2,.6),rot=(0,-a,0))
+        p.sweep(H,[((RR+1.7)*c,0,(RR+1.7)*z),((RR+3.2)*c,0,(RR+3.2)*z)],.12,.12); p.sph(A,((RR+3.35)*c,0,(RR+3.35)*z),.16,seg=18)
+        for y in(-1,1): p.sweep(H,[((RR-.4)*c,y*.75,(RR-.4)*z),((RR+.1)*c,y*1.5,(RR+.1)*z),((RR+1.5)*c,y*1.1,(RR+1.5)*z)],.14,.2)
+    for k in range(430): # windows and boxes along the outside
+        a=R.random()*TAU_
+        if abs((math.degrees(a)+22.5)%45-22.5)<5: continue
+        y=R.uniform(-.7,.7); r=RR+.62+.0*y; kind=R.random()
+        p.box(A if kind<.5 else R.choice([X,H,D,W_]),(r*math.cos(a),y,r*math.sin(a)),(.05,.12,.06) if kind<.5 else (R.uniform(.06,.22),R.uniform(.1,.5),R.uniform(.1,.4)),rot=(0,-a,0))
+    for k in range(3): # a keeper's house, built on later
+        p.box([H,D,H][k],(RR*math.cos(1.2)*1.09,-.4+k*.45,RR*math.sin(1.2)*1.09),(1.0,.4,.8+.2*k),rot=(0,-1.2,0))
+    finish(p,30,'gate',.012)
 def node():
     p=Part('n'); H,B=M('copper'),M(blue); p.cyl(M(dark),(0,0,-.3),.7,.5,.5,'Z',20); p.torus(H,(0,0,.0),.6,.08,axis='Z',seg=32,ms=8); p.sph(M('glow_shield'),(0,0,.1),.45,seg=24)
     finish(p,8,'shield_node',.02)
@@ -428,6 +477,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()
