@@ -257,6 +257,50 @@ def flare():
     save('flare', np.tanh(x * np.minimum(t * 2, 1) * np.minimum((3.2 - t) * 2, 1)), .8, False)
 
 
-ALL = dict(drift=drift, song=song, ping=ping, flare=flare, race=race, deep=deep, grand=grand, win=win, lose=lose, whiz=whiz, charge=charge, lance=lance, down=down)
+def zap():
+    t = T(.35)
+    x = np.sin(2 * np.pi * np.cumsum(90 + 1500 * np.abs(np.sin(2 * np.pi * 31 * t)) * np.exp(-t * 6)) / SR) + hp(noise(.35), 2500) * (rng.random(len(t)) > .6) * .9
+    save('zap', np.tanh(x * 1.5 * np.exp(-t * 9) * np.minimum(t * 900, 1)), .8, False)
+
+
+def sea():
+    """Over the clouds: a slow swing in three, low strings that breathe, and a tune that wants to be hummed."""
+    p = Tape(66, 24)
+    ch = [(41, (60, 65, 69, 72)), (38, (62, 65, 69, 74)), (46, (58, 65, 70, 74)), (36, (60, 64, 67, 72)), (41, (60, 65, 69, 72)), (34, (58, 62, 65, 70)), (43, (58, 62, 67, 70)), (36, (58, 64, 67, 70))]
+    for i, (root, c) in enumerate(ch):
+        b0 = i * 12
+        for k in range(4): # one breath to the bar
+            p.put(strings(root, 3.4, .3, .9) * (.42 if k % 2 == 0 else .26), b0 + k * 3, wet=.7)
+        p.put(strings(root + 12, 12.5, .3, 3) * .2, b0, .6, 1, .7)
+        for k, m in enumerate(c): p.put(strings(m, 11.5, .5, 2.5) * .13, b0 + k * .25, 1 - .2 * k, .4 + .2 * k, .9)
+        for k in range(8):
+            m = c[(k * 3) % 4] + 12; p.put(bell(m, 3) * .07 * (.6 + .4 * rng.random()), b0 + k * 1.5, .4 + .5 * (k % 2), .9 - .5 * (k % 2), 1.3)
+    tune = ((12, 72, 3), (15, 77, 4.5), (19.5, 76, 1.5), (21, 74, 3), (24, 70, 4.5), (28.5, 72, 1.5), (30, 74, 6), (36, 72, 3), (39, 67, 6), (48, 72, 3), (51, 77, 4.5), (55.5, 79, 1.5), (57, 81, 3), (60, 82, 4.5), (64.5, 81, 1.5), (66, 77, 6), (72, 79, 3), (75, 74, 3), (78, 70, 6), (84, 72, 9))
+    for b, m, d in tune:
+        p.put(choir(m, d * p.b * 1.05) * .15, b, .9, 1, 1.3); p.put(strings(m - 12, d * p.b * 1.05, .8, .5) * .13, b, 1, .8, 1)
+    save('music_sea', p.done(5.0, 3400), .55, True)
+
+
+def rise():
+    """Help comes from below. Starts as one held note, and ends with everybody."""
+    p = Tape(76, 28)
+    ch = [(38, (62, 66, 69)), (38, (62, 66, 69)), (43, (62, 67, 71)), (45, (61, 64, 69)), (47, (62, 66, 71)), (43, (62, 67, 71)), (38, (62, 66, 69)), (45, (64, 69, 73)), (43, (62, 67, 71)), (45, (61, 64, 69)), (42, (61, 66, 69)), (47, (62, 66, 71)), (43, (62, 67, 71)), (45, (64, 69, 73))]
+    for i, (root, c) in enumerate(ch):
+        b0 = i * 8; g = .35 + .65 * min(1, i / 5)
+        p.put(strings(root, 7.2, .4, 1.2) * .55 * g, b0, wet=.6); p.put(strings(root - 12, 7.2, .25, 1.5) * .4 * g, b0, wet=.4)
+        for k, m in enumerate(c):
+            p.put(strings(m, 7, .7, 1.4) * .2 * g, b0, 1 - .2 * k, .5 + .2 * k, .9); p.put(choir(m + (12 if i > 7 else 0), 7) * .1 * g, b0, .7, .7, 1.2)
+            if i > 3: p.put(brass(m - 12, 6.6, .5 + .4 * g) * .12 * g, b0, .6 + .2 * k, 1 - .2 * k, .7)
+        for k in range(16):
+            m = c[k % 3] + 12 * (1 + (k // 3) % 2); p.put(bell(m, 2.5) * .06 * g, b0 + k * .5, rng.random() * .6 + .4, rng.random() * .6 + .4, 1.2)
+        if i > 1:
+            for q, a in ((0, 1), (3, .5), (4, .8), (6, .5), (7, .6)): p.put(taiko() * .34 * a * g, b0 + q, wet=.5)
+    for b, m, d in ((16, 74, 4), (20, 78, 4), (24, 76, 6), (30, 74, 2), (32, 78, 4), (36, 81, 4), (40, 79, 6), (46, 78, 2), (48, 78, 4), (52, 74, 4), (56, 76, 8), (64, 79, 4), (68, 83, 4), (72, 81, 6), (78, 79, 2), (80, 78, 4), (84, 81, 4), (88, 86, 8), (96, 83, 4), (100, 79, 4), (104, 81, 8)):
+        g = min(1, .5 + b / 90); p.put(strings(m, d * p.b, 1.0, .4) * .2 * g, b, 1, .85, .9); p.put(choir(m, d * p.b) * .15 * g, b, .85, 1, 1.2)
+        if b >= 48: p.put(brass(m - 12, d * p.b, .8) * .16 * g, b, .8, .8, .8)
+    save('music_rise', p.done(4.0, 5200), .6, True)
+
+
+ALL = dict(sea=sea, rise=rise, zap=zap, drift=drift, song=song, ping=ping, flare=flare, race=race, deep=deep, grand=grand, win=win, lose=lose, whiz=whiz, charge=charge, lance=lance, down=down)
 for name in sys.argv[1:] or ALL:
     ALL[name]()

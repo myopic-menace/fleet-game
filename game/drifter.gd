@@ -11,6 +11,7 @@ const REACH := 96.0 # half its width at size 1
 
 var battle: Battle
 var size := 1.0
+var model := "drifter" # or "elder", far larger and with more wings
 var home := Vector3.ZERO
 var round := 420.0 # how wide it circles
 var path: Array[Vector3] = []
@@ -28,24 +29,27 @@ var _song := randf_range(2.0, 9.0)
 var _was_glad := false
 var _skins: Array[GeometryInstance3D] = []
 
-static func make(b: Battle, at: Vector3, big := 1.0) -> Drifter:
+static func make(b: Battle, at: Vector3, big := 1.0, which := "drifter") -> Drifter:
 	var d := Drifter.new()
 	d.battle = b
 	d.size = big
+	d.model = which
 	d.home = at
 	d.position = at
 	return d
 
 func _ready() -> void:
-	var n: Node3D = preload("res://models/drifter.glb").instantiate()
+	var n: Node3D = load("res://models/%s.glb" % model).instantiate()
 	n.scale = Vector3.ONE * size
 	add_child(n)
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		var part := String(m.mesh.surface_get_material(0).resource_name)
 		if part in ["skin", "ribbon"]:
 			m.material_override = coat(part == "ribbon")
-			m.custom_aabb = m.mesh.get_aabb().grow(45.0)
+			m.custom_aabb = m.mesh.get_aabb().grow(60.0)
 			_skins.append(m)
+		elif part in ["barnacle", "copper"]:
+			m.material_override = ShipMaterials.get_material(part, 20, 5)
 		else:
 			m.material_override = ShipMaterials.glow(Color(1.0, 0.82, 0.55), 2.0)
 	if path.is_empty() and not lead:
@@ -54,14 +58,20 @@ func _ready() -> void:
 	reset_physics_interpolation()
 
 static var _coats := {}
-static func coat(ribbon: bool) -> ShaderMaterial:
-	if not _coats.has(ribbon):
+## hunter: the small fierce ones have hotter colours.
+static func coat(ribbon: bool, hunter := false) -> ShaderMaterial:
+	var key := [ribbon, hunter]
+	if not _coats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = SKIN
 		m.set_shader_parameter("noise", ShipMaterials.NOISE)
 		m.set_shader_parameter("ribbon", ribbon)
-		_coats[ribbon] = m
-	return _coats[ribbon]
+		if hunter:
+			m.set_shader_parameter("wide", 11.0)
+			m.set_shader_parameter("tone_a", Color(1.0, 0.28, 0.1))
+			m.set_shader_parameter("tone_b", Color(1.0, 0.1, 0.45))
+		_coats[key] = m
+	return _coats[key]
 
 func _physics_process(dt: float) -> void:
 	var p := battle.player
@@ -105,6 +115,8 @@ func _physics_process(dt: float) -> void:
 		_turn = lerpf(_turn, clampf(side * 1.6, -1.0, 1.0), 1.0 - exp(-1.4 * dt))
 		var flat := ahead.slerp(way, 1.0 - exp(-(0.55 if not lead else 1.3) * dt)).normalized()
 		basis = Basis.looking_at(flat, Vector3.UP.rotated(flat, -_turn * 0.55))
+	if size > 2.0:
+		_make_room(p, dt)
 	_speed = lerpf(_speed, fast, 1.0 - exp(-0.8 * dt))
 	position -= basis.z * _speed * dt
 	_phase += dt * (0.10 + _speed * 0.0022) / sqrt(size)
@@ -118,3 +130,13 @@ func _physics_process(dt: float) -> void:
 
 func sing(pitch := 1.0) -> void:
 	Sound.at("song", position, 7.0, pitch * randf_range(0.94, 1.06) * (1.0 if size > 0.6 else 1.55))
+
+## The largest ones are solid enough to matter: whoever comes too close is eased away from that long back.
+func _make_room(p: Player, dt: float) -> void:
+	var l := basis.inverse() * (p.position - position)
+	var k := 13.7 * size
+	var c := Vector3(0, 0.1 * k, clampf(l.z, -7.4 * k, 8.0 * k))
+	var thick := k * lerpf(2.0, 0.6, clampf((c.z / k - 1.0) / 7.0, 0.0, 1.0)) + 14.0
+	var off := l - c
+	if off.length() < thick:
+		p.position += basis * off.normalized() * minf((thick - off.length()) * 6.0, 260.0) * dt

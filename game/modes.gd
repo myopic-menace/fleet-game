@@ -17,7 +17,7 @@ const KINDS := {
 }
 const COURSES := {"home": "Around the carrier", "reef": "Needle's eye", "ice": "Over the ice", "dusk": "Into the sun", "quiet": "Between the wrecks", "storm": "Lightning run", "rings": "Grand tour", "clouds": "Over the clouds", "canyon": "Canyon run"}
 const SEEDS := {"home": 4, "reef": 11, "ice": 23, "dusk": 31, "quiet": 47, "storm": 58, "rings": 72, "clouds": 39, "canyon": 66}
-const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "ace": "Aces", "giant": "A gunship", "fleet": "Their fleet"}
+const FOES := {"mixed": "Everything", "raider": "Raiders", "wasp": "Drones", "bomber": "Bombers", "lancer": "Lancers", "pike": "Pikes", "skate": "Skates", "ace": "Aces", "giant": "A gunship", "fleet": "Their fleet"}
 const SIZES := {"few": "A few", "many": "Many", "lots": "Far too many"}
 const LEGS := 8
 const LEG_KINDS := {"fight": "Fight", "race": "Race", "rescue": "Rescue", "sneak": "Sneak", "escort": "Escort", "hold": "Hold the line", "giant": "Gunship", "skim": "Stay low"}
@@ -251,8 +251,8 @@ static func _skirmish(m: Dictionary, rng: RandomNumberGenerator) -> Array:
 	if m.foes == "mixed":
 		steps.append({goal = "Clear the area", gather = groups(rng, 9, 5.0 + depth * 2.6, not World.PLACES[m.place].has("ground"), 0.5, "none")})
 		return steps
-	var many: int = {"raider": [4, 9, 18], "wasp": [10, 24, 44], "bomber": [2, 5, 9], "lancer": [2, 5, 9], "pike": [3, 8, 15], "ace": [1, 2, 4]}[m.foes][["few", "many", "lots"].find(m.size)]
-	var each: int = {"raider": 3, "wasp": 6, "bomber": 2, "lancer": 2, "pike": 3, "ace": 1}[m.foes]
+	var many: int = {"raider": [4, 9, 18], "wasp": [10, 24, 44], "bomber": [2, 5, 9], "lancer": [2, 5, 9], "pike": [3, 8, 15], "skate": [6, 14, 26], "ace": [1, 2, 4]}[m.foes][["few", "many", "lots"].find(m.size)]
+	var each: int = {"raider": 3, "wasp": 6, "bomber": 2, "lancer": 2, "pike": 3, "skate": 5, "ace": 1}[m.foes]
 	var found := []
 	while many > 0:
 		found.append(_group(rng, m.foes, mini(each, many), 0.5))

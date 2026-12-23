@@ -26,6 +26,8 @@ CAST = {
     'Commodore Aune': ({'bf_emma': 0.8, 'af_sarah': 0.2}, 0.9),
     'Juniper Vale': ({'bf_isabella': 0.65, 'af_bella': 0.35}, 1.04),
     'Bo': ({'am_michael': 0.7, 'bm_lewis': 0.3}, 0.98),
+    'Halla': ({'af_kore': 0.35, 'af_aoede': 0.65}, 1.08),
+    'Mayor Strand': ({'bm_daniel': 0.45, 'bf_emma': 0.55}, 0.92),
     'Marlow': ({'bf_alice': 0.5, 'af_nova': 0.5}, 0.98),
     'Crumb': ({'am_liam': 0.7, 'am_puck': 0.3}, 1.18),
     'Gran Tulip': ({'bf_lily': 0.6, 'bf_emma': 0.4}, 0.86),

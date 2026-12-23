@@ -18,6 +18,11 @@ extends Node
 ##   beast {name, at, size, round}: a large animal    follow {name, path}: fly beside it to the end of its way
 ##   lead {name, path, waves}: it follows you from place to place, if you are gentle
 ##   dark seconds: something stands in front of the sun for a while
+##   move {model, by, seconds}: a piece of the scene drifts        come_up {name, to, seconds}: a beast moves to a new home
+##   boom [x, y, z]: something goes off, far down    storm: thunder for the rest of the mission
+##   "chase": true beside beacons: a skate with something in its tail flies ahead
+##   look name: the marker points at a beast or a piece of the scene while the step lasts
+##   "out" beside lamps: they are burning already, and go out one by one
 ##   "waves" beside beacons or lamps: who turns up on the way, {when: seconds} each
 ##   siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
@@ -37,6 +42,7 @@ var at := 0 # the step being flown
 var _things: Array[Node3D] = []
 var _pieces: Array[Node3D] = []
 var _beasts := {}
+var _look: Node3D
 var _solid: Array[Dictionary] = []
 
 func begin_at(step: int) -> void:
@@ -66,6 +72,7 @@ func fly() -> void:
 		var before: Dictionary = plan.steps[i]
 		if campaign == null or campaign.allows(before.get("if", [])):
 			_weather(before)
+			_moves(before, true)
 			for k: String in ["follow", "lead"]: # and where it had got to
 				if before.has(k):
 					_beasts[before[k].name].home = v(before[k].path[-1])
@@ -198,6 +205,9 @@ func _arrive_at(g: Dictionary) -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	_pieces.clear()
+	for b: Drifter in _beasts.values(): # they stay behind
+		b.queue_free()
+	_beasts.clear()
 	_solid.clear() # the old place's rocks go with it
 	battle.world.go(g.place, true)
 	_places(plan) # points along a canyon can be worked out now
@@ -235,6 +245,12 @@ func _step(s: Dictionary) -> void:
 	if s.has("come"):
 		await _come(s.come)
 	_weather(s)
+	_moves(s)
+	if s.has("look"):
+		_look = _beasts.get(s.look)
+		for n in _pieces:
+			if is_instance_valid(n) and n.get_meta("model", "") == s.look:
+				_look = n
 	if s.has("dark"):
 		_dark(s.dark)
 	if s.has("wave"):
@@ -263,6 +279,9 @@ func _step(s: Dictionary) -> void:
 	elif s.has("home"):
 		battle.stage = Battle.Stage.HOME
 		await battle._home()
+	if _look != null:
+		_look = null
+		battle.goal_point = null
 	for t in _things:
 		if is_instance_valid(t):
 			t.queue_free()
@@ -291,6 +310,10 @@ func _later(s: Dictionary) -> void:
 				x.at = list(p.position + p.basis * v(w.at))
 				_wave(x))
 
+func _physics_process(_dt: float) -> void:
+	if is_instance_valid(_look):
+		battle.goal_point = _look.position
+
 func _tick() -> float:
 	await battle.get_tree().physics_frame
 	return battle.get_physics_process_delta_time()
@@ -310,11 +333,15 @@ func _beacons(s: Dictionary) -> void:
 	if race:
 		Sound.music("race")
 	_later(s)
+	var thief := _thief() if s.get("chase", false) else null
 	for i in path.size():
 		var p := v(path[i])
 		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - (v(path[i - 1]) if i > 0 else battle.player.position)))
 		while not _near(p, 42.0) and not battle.over:
-			left -= await _tick()
+			var dt: float = await _tick()
+			left -= dt
+			if thief:
+				_flee_along(thief, p, v(path[i + 1]) if i + 1 < path.size() else p * 1.4, dt)
 			battle.goal_note = "%d of %d" % [i + 1, path.size()] + ("    " + clock_text(left) if race else "")
 			if race and left <= 0.0:
 				battle._fail("Out of time")
@@ -323,15 +350,51 @@ func _beacons(s: Dictionary) -> void:
 		left += s.get("back", 0.0)
 		Sound.play("beacon", -6.0)
 
+## One skate that will not give it back.
+func _thief() -> Node3D:
+	var n: Node3D = preload("res://models/skate.glb").instantiate()
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var part := String(m.mesh.surface_get_material(0).resource_name)
+		if part in ["skin", "ribbon"]:
+			m.material_override = Drifter.coat(part == "ribbon", true)
+			m.custom_aabb = m.mesh.get_aabb().grow(6.0)
+	for side: float in [-1.0, 1.0]:
+		var leg := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(2.0, 0.8, 9.0)
+		leg.mesh = b
+		leg.material_override = ShipMaterials.get_material("sail", 20, 5)
+		leg.position = Vector3(side * 1.4, -1.6, 15.0)
+		leg.rotation.y = side * 0.09
+		n.add_child(leg)
+	battle.add_child(n)
+	_things.append(n)
+	n.position = battle.player.position + battle.player.ahead() * 160.0
+	n.reset_physics_interpolation()
+	return n
+
+func _flee_along(n: Node3D, p: Vector3, next: Vector3, dt: float) -> void:
+	var me := battle.player.position
+	var want := p + (next - p).normalized() * 60.0 if me.distance_to(p) < 260.0 else me + (p - me).normalized() * 240.0
+	want += Vector3(0, sin(battle.clock * 2.3) * 14.0, 0)
+	var way := want - n.position
+	n.position += way * (1.0 - exp(-1.7 * dt))
+	if way.length() > 4.0:
+		n.basis = n.basis.slerp(Basis.looking_at(way.normalized(), Vector3.UP if absf(way.normalized().y) < 0.95 else Vector3.RIGHT), 1.0 - exp(-4.0 * dt)).orthonormalized()
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if m.material_override is ShaderMaterial and m.custom_aabb.size != Vector3.ZERO:
+			m.set_instance_shader_parameter("phase", battle.clock * 1.8)
+
 ## Haulers cross from one end of a path to the other while raiders try to stop them.
 func _escort(e: Dictionary) -> void:
 	var path: Array = e.path.map(func(p: Array) -> Array: return list(_clear_of_rocks(v(p))))
 	var keep := int(e.get("keep", 1))
 	var count := int(e.get("count", 3))
+	var kind: String = e.get("kind", "hauler")
 	var home := 0
 	var waves: Array = e.get("waves", []).duplicate(true)
 	for i in count:
-		var h := Ship.make("hauler", battle, 0, e.get("label", "Hauler"))
+		var h := Ship.make(kind, battle, 0, e.get("label", "Hauler"))
 		h.position = v(path[0]) + Vector3((i - (count - 1) * 0.5) * 75.0, (i % 2) * 30.0, i * 60.0)
 		h.set_meta("leg", 1)
 		h.set_meta("off", h.position - v(path[0]))
@@ -346,7 +409,7 @@ func _escort(e: Dictionary) -> void:
 		t += dt
 		while not waves.is_empty() and t >= float(waves[0].when):
 			_wave(waves.pop_front())
-		var flying := battle.guests_flying().filter(func(g: Ship) -> bool: return g.title == "hauler")
+		var flying := battle.guests_flying().filter(func(g: Ship) -> bool: return g.title == kind)
 		var mid := Vector3.ZERO
 		for h: Ship in flying:
 			var leg: int = h.get_meta("leg")
@@ -367,9 +430,9 @@ func _escort(e: Dictionary) -> void:
 		if flying.size() + home < keep:
 			battle._fail("Too many haulers were lost" if count > 1 else "The %s was lost" % String(e.get("label", "Hauler")).to_lower())
 			return
-		if battle.guests_flying().filter(func(g: Ship) -> bool: return g.title == "hauler").is_empty():
+		if battle.guests_flying().filter(func(g: Ship) -> bool: return g.title == kind).is_empty():
 			break
-	battle.guests.assign(battle.guests.filter(func(g: Variant) -> bool: return is_instance_valid(g) and g.title != "hauler"))
+	battle.guests.assign(battle.guests.filter(func(g: Variant) -> bool: return is_instance_valid(g) and g.title != kind))
 
 ## The same place, moved up until a wide ship fits past the rocks there.
 func _clear_of_rocks(p: Vector3) -> Vector3:
@@ -524,6 +587,11 @@ func _lamps(s: Dictionary) -> void:
 	var path: Array = s.lamps
 	var lines: Array = s.get("lines", [])
 	_later(s)
+	var out: bool = s.get("out", false)
+	var lit: Array[Node3D] = []
+	if out:
+		for x: Array in path:
+			lit.append(_big_lamp(v(x) + Vector3(0, 46, 0)))
 	for i in path.size():
 		var p := v(path[i])
 		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - v(path[maxi(i - 1, 0)])) + Vector3(0, 0, 0.1))
@@ -532,17 +600,72 @@ func _lamps(s: Dictionary) -> void:
 			battle.goal_note = "%d of %d" % [i, path.size()]
 		if battle.over:
 			return
-		var up := p + Vector3(0, 46, 0)
-		var lamp := _lamp(up, Color(1.0, 0.66, 0.3), 9.0)
-		var l := OmniLight3D.new()
-		l.light_color = Color(1.0, 0.7, 0.4)
-		l.light_energy = 12.0
-		l.omni_range = 520.0
-		lamp.add_child(l)
-		battle.fx.shock(up, 240.0)
-		Sound.play("beacon", -3.0, 0.8 + i * 0.06)
+		if out:
+			var dying := lit[i]
+			var t := battle.create_tween()
+			t.tween_property(dying, "scale", Vector3.ONE * 0.02, 1.4).set_trans(Tween.TRANS_QUAD)
+			t.parallel().tween_property(dying.get_child(0), "light_energy", 0.0, 1.4)
+			t.tween_callback(dying.queue_free)
+			Sound.play("beacon", -3.0, 0.8 - i * 0.05)
+			var w := battle.world
+			var sky := battle.create_tween() # and the night gets deeper each time
+			sky.tween_method(func(k: float) -> void: w._sky_mat.set_shader_parameter("glow", k), w._sky_mat.get_shader_parameter("glow"), float(w._sky_mat.get_shader_parameter("glow")) * 0.86, 1.5)
+			sky.parallel().tween_property(w.sun, "light_energy", w.sun.light_energy * 0.8, 1.5)
+			sky.parallel().tween_property(w.env, "ambient_light_energy", w.env.ambient_light_energy * 0.86, 1.5)
+		else:
+			_big_lamp(p + Vector3(0, 46, 0))
+			battle.fx.shock(p + Vector3(0, 46, 0), 240.0)
+			Sound.play("beacon", -3.0, 0.8 + i * 0.06)
 		if i < lines.size():
 			battle.tell(lines[i][0], lines[i][1])
+
+func _big_lamp(at_: Vector3) -> Node3D:
+	var lamp := _lamp(at_, Color(1.0, 0.66, 0.3), 9.0)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.7, 0.4)
+	l.light_energy = 12.0
+	l.omni_range = 520.0
+	lamp.add_child(l)
+	return lamp
+
+## Large things that change their place while everybody watches. At once, when starting again after it.
+func _moves(s: Dictionary, already := false) -> void:
+	if s.has("move"):
+		for n in _pieces:
+			if is_instance_valid(n) and n.get_meta("model", "") == s.move.model:
+				var by := v(s.move.by)
+				var near_: Array[Dictionary] = []
+				for r in _solid:
+					if (r.at as Vector3).distance_to(n.position) < 420.0:
+						near_.append(r)
+				if already:
+					n.position += by
+				else:
+					battle.create_tween().tween_property(n, "position", by, s.move.seconds).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				for r in near_:
+					r.at += by * (1.0 if already else 0.5)
+	if s.has("come_up"):
+		for c: Dictionary in (s.come_up if s.come_up is Array else [s.come_up]):
+			var b: Drifter = _beasts[c.name]
+			if already:
+				b.home = v(c.to)
+			else:
+				battle.create_tween().tween_property(b, "home", v(c.to), c.seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				b.joy = 0.6
+				b.sing(0.45)
+			if already:
+				b.position = b.home
+	if s.has("storm") and battle.world.sea:
+		battle.world.sea.wild = true
+	if s.has("boom") and not already:
+		var where := v(s.boom)
+		if battle.world.sea:
+			battle.world.sea.flash(where, 30.0)
+		Sound.play("boom", 2.0, 0.5)
+		battle.get_tree().create_timer(1.2, false).timeout.connect(func() -> void:
+			if is_instance_valid(battle):
+				battle.shake(0.9)
+				Sound.play("boom", 6.0, 0.35))
 
 ## How fast the watchers become sure, per second.
 static func heard(p: Player, eyes: Array[Vector3]) -> float:
@@ -641,7 +764,7 @@ func _weather(s: Dictionary) -> void:
 			f.burn = s.flares.get("burn", 4.5)
 			battle.add_child(f)
 	for b: Dictionary in (s.beast if s.get("beast") is Array else [s.beast] if s.has("beast") else []):
-		var d := Drifter.make(battle, v(b.at), b.get("size", 1.0))
+		var d := Drifter.make(battle, v(b.at), b.get("size", 1.0), b.get("model", "drifter"))
 		d.round = b.get("round", 400.0)
 		battle.add_child(d)
 		_beasts[b.name] = d

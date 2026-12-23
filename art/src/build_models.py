@@ -293,6 +293,114 @@ def jelly():
     for k in range(9):
         a=TAU_*k/9; r=.86 if k%3 else .4; p.sweep(M('ribbon'),[(r*math.cos(a)*(1-j*.03),.1+j*.42,r*math.sin(a)*(1-j*.03)) for j in range(10)],.05,.02)
     finish(p,6,'jelly',0,80)
+def _wing(b,root,W,sweep,cord,fat,NS=40,NC=16,dip=.55,side=1,lift=0.):
+    """one soft wing, closed at the edge. root: (x,y,z) where it leaves the body"""
+    def at(s,c,up):
+        lead=root[1]+sweep*s**1.3; k=cord*(1-s**1.6)**.7+.06; prof=(c**.5)*(1-c)**.9*2.0
+        return (side*(root[0]+s*W),lead+k*c,root[2]+fat*(1-s)**.8*prof*(1. if up else -.7)+dip*s**2+lift*s)
+    g={}
+    for up in(True,False):
+        for i in range(NS+1):
+            for j in range(NC+1):
+                e=j in(0,NC) or i==NS; k=(i,j,up or e)
+                if k not in g: g[k]=b.verts.new(at(i/NS,(j/NC)**1.3,True if e else up))
+    for up in(True,False):
+        for i in range(NS):
+            for j in range(NC):
+                q=[]
+                for x,y in((i,j),(i+1,j),(i+1,j+1),(i,j+1)):
+                    v=g[(x,y,up or y in(0,NC) or x==NS)]
+                    if v not in q: q.append(v)
+                try: b.faces.new(q if up else q[::-1])
+                except ValueError: pass
+def elder():
+    """the largest thing that lives out here: a long back, three pairs of wings, and old metal grown into its skin"""
+    p=Part('e'); m=M('skin'); b=p.bm(m); R=random.Random(12)
+    prof=[(-8.2,.05,.04,-.1),(-8.0,.7,.42,-.1),(-7.4,1.25,.78,-.05),(-6.2,1.75,1.12,.05),(-4.4,2.05,1.42,.15),(-2,2.15,1.6,.2),(.6,1.95,1.5,.18),(3.2,1.5,1.2,.1),(6,.95,.82,0),(8.6,.5,.48,-.05),(11,.24,.26,-.05),(12.4,.12,.12,0)]
+    secs=[]
+    for i in range(len(prof)-1):
+        for k in range(5):
+            t=k/5; u=t*t*(3-2*t); a,c=prof[i],prof[i+1]; secs.append((a[0]+(c[0]-a[0])*t,0,a[3]+(c[3]-a[3])*u,a[1]+(c[1]-a[1])*u,a[2]+(c[2]-a[2])*u))
+    p.loft(m,secs,56,2.2)
+    for s in(1,-1):
+        _wing(b,(1.5,-4.4,.1),5.5,3.4,4.0,.55,side=s); _wing(b,(1.3,.9,.05),3.3,2.6,2.5,.36,side=s,dip=.35); _wing(b,(.6,4.8,0),2.0,1.9,1.6,.22,side=s,dip=.2); _wing(b,(.05,10.6,0),3.0,2.4,1.9,.16,side=s,dip=-.2)
+        for k in range(3): p.sph(M(warm),(s*(1.33+k*.24),-6.9+k*.62,.42+k*.06),.1-.02*k,seg=18) # eyes
+        for k in range(6): p.sweep(M('ribbon'),[(s*(.35+k*.27),-6.6+j*.75+k*.25,-.95-.12*j+.018*j*j-.1*k) for j in range(12)],.1,.02)
+        for k in range(4): p.sweep(M('ribbon'),[(s*(2.8+k*1.05),-1.0+k*.8+j*.5,.15+.1*k) for j in range(10)],.1,.018)
+    p.sweep(m,[(0,y,z) for y,z in((-3.6,1.6),(-2.6,2.1),(-1.4,2.35),(-.4,2.3),(.6,1.95),(1.4,1.6))],.12,.5) # a low fin
+    for k in range(11): p.sweep(m,[(x,-7.3+1.0*abs(x)*.12+k*.0,-.72-.05*k) for x in(-1.0+k*.05,0,1.0-k*.05)],.05,.03)
+    for k in range(120): # what has grown on, or been carried off
+        y=R.uniform(-5.5,3.5); i=min(range(len(secs)),key=lambda q:abs(secs[q][0]-y)); _,_,z,w,h=secs[i]; a=R.uniform(.35,2.8)
+        q=(w*.99*math.cos(a),y,z+h*.99*math.sin(a)); p.sph(M('barnacle'),q,R.uniform(.03,.12),seg=8)
+    for x,y in((.55,-3.2),(-.8,-1.2),(.3,1.6)):
+        i=min(range(len(secs)),key=lambda q:abs(secs[q][0]-y)); _,_,z,w,h=secs[i]; zz=z+h*(1-(abs(x)/w)**2.2)**(1/2.2)
+        p.cyl(M('copper'),(x,y,zz+.05),.1,.13,.26,'Z',16); p.sph(M(warm),(x,y,zz+.24),.07,seg=14) # old lamps
+    finish(p,13.7,'elder',0,80)
+def skate():
+    """a small hunter of the high clouds: all edge, a whip of a tail and two hot eyes"""
+    p=Part('s'); m=M('skin'); b=p.bm(m)
+    p.loft(m,[(-1.5,0,0,.03,.02),(-1.2,0,0,.2,.11),(-.5,0,.03,.34,.2),(.4,0,.02,.26,.16),(1.1,0,0,.1,.08),(2.0,0,0,.035,.03),(3.4,0,0,.01,.01)],20)
+    for s in(1,-1):
+        _wing(b,(.15,-1.15,0),2.05,1.7,1.9,.13,NS=26,NC=12,side=s,dip=.28); p.sph(M(red),(s*.17,-1.12,.09),.045,seg=12)
+        p.sweep(m,[(s*.16,-1.35,0),(s*.3,-1.85,-.05),(s*.2,-2.15,-.1)],.05,.03); p.sweep(M('ribbon'),[(s*.12,1.0+j*.28,0) for j in range(8)],.05,.012)
+    finish(p,5.0,'skate',0,80)
+def harvester():
+    """gathers gas from the clouds: a barge under a striped bag, with four long mouths hanging down"""
+    p=Part('h'); H,D,G,B,X,A,W_=M(hull),M(dark),M('copper'),M(blue),M(greeb),M(warm),M(win); R=random.Random(52)
+    p.loft(H,[(-3.0,0,1.75,.06,.05),(-2.7,0,1.75,.55,.42),(-1.8,0,1.78,.98,.74),(-.4,0,1.8,1.16,.86),(1.0,0,1.78,1.05,.78),(2.2,0,1.75,.62,.46),(2.8,0,1.75,.12,.1)],40)
+    for y,r in((-2.2,.83),(-1.2,1.1),(-.2,1.17),(.8,1.09),(1.7,.84)): p.torus(G,(0,y,1.78),r*1.0,.045,seg=64,ms=8)
+    p.loft(H,[(-2.5,0,0,.08,.1),(-2.2,0,0,.42,.3),(-1.2,0,0,.62,.36),(1.4,0,0,.62,.36),(2.0,0,0,.5,.3),(2.3,0,0,.3,.2)],28,3)
+    p.loft(M('canopy'),[(-2.4,0,.12,.05,.03),(-2.2,0,.24,.26,.12),(-1.8,0,.34,.3,.12),(-1.6,0,.4,.05,.02)],24)
+    for s in(1,-1):
+        for y in(-1.6,-.4,.8,1.7): p.sweep(D,[(s*.5,y,.2),(s*.62,y,.7),(s*.7,y,1.15)],.03,.03)
+        for y in(-1.0,.9):
+            p.sweep(G,[(s*.5,y,-.1),(s*.95,y,-.35),(s*1.05,y,-.9),(s*1.05,y,-1.5)],.13,.13); p.cyl(H,(s*1.05,y,-1.85),.42,.15,.7,'Z',32); p.torus(B,(s*1.05,y,-2.2),.42,.02,axis='Z',seg=48,ms=6); p.torus(G,(s*1.05,y,-1.6),.24,.03,axis='Z',seg=40,ms=6)
+        for k in range(12):
+            if R.random()<.75: p.box(A,(s*.625,-1.6+k*.27,.08),(.02,.1,.07))
+        engine(p,s*.3,2.3,0,.15); p.box(W_,(s*.3,.3,.42),(.3,1.4,.2))
+    for k in range(40): p.box(R.choice([X,D,G]),(R.uniform(-.5,.5),R.uniform(-1.4,1.9),.36),(R.uniform(.05,.2),R.uniform(.05,.3),R.uniform(.05,.18)))
+    finish(p,6.5,'harvester',.006,50)
+def perch():
+    """a town that floats: three decks of small houses under five great bags of gas"""
+    p=Part('t'); H,D,G,B,X,A,W_=M(hull),M(dark),M('copper'),M(blue),M(greeb),M(warm),M(win); R=random.Random(64)
+    for z,r in((-.0,5.0),(.95,3.3),(1.9,1.9)):
+        p.cyl(H,(0,0,z),r,r*.93,.32,'Z',72); p.torus(G,(0,0,z+.16),r,.06,axis='Z',seg=120,ms=8); p.torus(A,(0,0,z-.02),r*1.003,.018,axis='Z',seg=120,ms=6); p.torus(D,(0,0,z+.42),r*.985,.012,axis='Z',seg=120,ms=6)
+        for k in range(int(r*14)): a=TAU_*k/int(r*14); p.box(D,(r*.985*math.cos(a),r*.985*math.sin(a),z+.3),(.02,.02,.26))
+    p.cyl(H,(0,0,-1.0),2.4,.5,1.7,'Z',48); p.cyl(G,(0,0,-1.95),.5,.35,.25,'Z',32)
+    def house(x,y,z,a,big=1.):
+        w,l,h=R.uniform(.2,.42)*big,R.uniform(.25,.5)*big,R.uniform(.25,.75)*big; m=R.choice([H,H,W_,X,G])
+        p.box(m,(x,y,z+h/2),(w,l,h),rot=(0,0,a)); p.box(R.choice([D,G,D]),(x,y,z+h+.03),(w*1.1,l*1.1,.06),rot=(0,0,a)); c,s=math.cos(a),math.sin(a)
+        for k in range(int(h/.14)):
+            for sx in(1,-1):
+                if R.random()<.62: q=R.uniform(-l*.34,l*.34); p.box(A,(x+c*sx*w*.505-s*q,y+s*sx*w*.505+c*q,z+.1+k*.14),(.012,.06,.055),rot=(0,0,a))
+            if R.random()<.6: q=R.uniform(-w*.3,w*.3); sy=R.choice([1,-1]); p.box(A,(x+c*q-s*sy*l*.505,y+s*q+c*sy*l*.505,z+.1+k*.14),(.055,.012,.055),rot=(0,0,a))
+    for z,r0,r1,n in((.16,3.45,4.75,92),(1.11,2.05,3.1,52),(2.06,.5,1.6,24)):
+        for k in range(n): a=R.random()*TAU_; r=R.uniform(r0,r1); house(r*math.cos(a),r*math.sin(a),z,a+R.choice([0,0,.2]),1.0 if z<2 else 1.15)
+    p.cyl(H,(0,0,3.1),.32,.22,2.2,'Z',24); p.torus(G,(0,0,3.6),.5,.05,axis='Z',seg=40,ms=8); p.sph(A,(0,0,4.35),.24,seg=24); p.box(D,(0,0,4.7),(.02,.02,.6))
+    for k in range(5): # the bags, on long lines
+        a=TAU_*k/5+.3; c,s=math.cos(a),math.sin(a); x,y,z=4.6*c,4.6*s,5.6+.5*(k%2)
+        prof=[(-1.9,.06),(-1.7,.5),(-1.1,1.15),(-.2,1.62),(.6,1.6),(1.2,1.2),(1.6,.62),(1.75,.06)]
+        for (z0,r0),(z1,r1) in zip(prof,prof[1:]): p.cyl(H if k%2 else M('sail'),(x,y,z+(z0+z1)/2),r0,r1,z1-z0,'Z',48)
+        for q in(-1.1,-.2,.6,1.2): rr=dict(prof)[q]; p.torus(G,(x,y,z+q),rr,.035,axis='Z',seg=72,ms=6)
+        p.torus(B,(x,y,z-1.75),.42,.03,axis='Z',seg=40,ms=6)
+        for j in range(6): t=TAU_*j/6; p.sweep(D,[(x+.45*math.cos(t),y+.45*math.sin(t),z-1.7),(4.75*math.cos(a+(j-2.5)*.1),4.75*math.sin(a+(j-2.5)*.1),.2)],.016,.016)
+    for k in range(6): # landing arms, and long mouths underneath
+        a=TAU_*k/6; c,s=math.cos(a),math.sin(a); p.sweep(H,[(4.8*c,4.8*s,-.1),(6.4*c,6.4*s,-.15)],.16,.07); p.cyl(H,(6.7*c,6.7*s,-.12),.55,.5,.1,'Z',32); p.torus(B,(6.7*c,6.7*s,-.06),.45,.015,axis='Z',seg=48,ms=6)
+        p.sweep(G,[(1.7*math.cos(a+.5),1.7*math.sin(a+.5),-1.2),(2.0*math.cos(a+.5),2.0*math.sin(a+.5),-2.4),(2.0*math.cos(a+.5),2.0*math.sin(a+.5),-4.2)],.09,.09); p.cyl(H,(2.0*math.cos(a+.5),2.0*math.sin(a+.5),-4.4),.4,.12,.5,'Z',28); p.torus(B,(2.0*math.cos(a+.5),2.0*math.sin(a+.5),-4.65),.4,.02,axis='Z',seg=40,ms=6)
+    for k in range(9): # washing lines, of course
+        a=R.random()*TAU_; r=R.uniform(3.6,4.4); x,y=r*math.cos(a),r*math.sin(a)
+        for j in range(7): p.box(M(R.choice(['copper','sail','gold','hull'])),(x+j*.09,y+j*.03,.95-.02*abs(j-3)),(.06,.01,R.uniform(.09,.15)))
+    finish(p,40,'perch',.008)
+def balloon():
+    """a small balloon with a basket, for measuring the weather"""
+    p=Part('b'); S,G,D=M('sail'),M('copper'),M(dark); prof=[(-1.0,.04),(-.8,.35),(-.3,.8),(.2,1.0),(.6,.92),(.9,.55),(1.02,.05)]
+    for (z0,r0),(z1,r1) in zip(prof,prof[1:]): p.cyl(S,(0,0,3+(z0+z1)/2),r0,r1,z1-z0,'Z',40)
+    for q,r in((-.3,.8),(.2,1.0),(.6,.92)): p.torus(G,(0,0,3+q),r,.02,axis='Z',seg=56,ms=6)
+    for x in(-.24,.24):
+        for y in(-.24,.24): p.sweep(D,[(x*.3,y*.3,2.05),(x,y,.35)],.012,.012); p.box(G,(x,y,.17),(.05,.05,.4))
+    for k in range(5): p.box(M('gold'),(0,.24,.02+k*.075),(.5,.03,.05)); p.box(M('gold'),(0,-.24,.02+k*.075),(.5,.03,.05)); p.box(M('gold'),(.24,0,.02+k*.075),(.03,.5,.05)); p.box(M('gold'),(-.24,0,.02+k*.075),(.03,.5,.05))
+    p.box(D,(0,0,-.03),(.5,.5,.04)); p.sph(M(warm),(0,0,.62),.05,seg=14)
+    finish(p,9,'balloon',.004)
 def node():
     p=Part('n'); H,B=M('copper'),M(blue); p.cyl(M(dark),(0,0,-.3),.7,.5,.5,'Z',20); p.torus(H,(0,0,.0),.6,.08,axis='Z',seg=32,ms=8); p.sph(M('glow_shield'),(0,0,.1),.45,seg=24)
     finish(p,8,'shield_node',.02)
@@ -524,6 +632,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,harvester=harvester,perch=perch,balloon=balloon,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

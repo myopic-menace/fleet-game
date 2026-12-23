@@ -66,7 +66,7 @@ void fragment() {
 			float len = max(18.0, t * near_step);
 			float above = p.y - crest(p.xz);
 			if (above > 0.0) { // open air: go on as far as is safe
-				leap = max(len, above * 1.1); was = above;
+				leap = max(len, above * 0.85); was = above;
 				t += leap;
 				continue;
 			}

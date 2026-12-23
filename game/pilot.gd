@@ -67,6 +67,9 @@ func think(dt: float) -> void:
 	if ship.kind.has("lance"):
 		_lance(dt)
 		return
+	if ship.kind.has("sting"):
+		_sting()
+		return
 	if ship.kind.has("guard"):
 		_guard()
 		return
@@ -118,6 +121,18 @@ func _lance(dt: float) -> void:
 		ship.aim_at = spot
 		if target == battle.player:
 			Sound.play("charge", -8.0)
+
+## Rushes in, gives a shock, and is gone again.
+func _sting() -> void:
+	var dist := target.global_position.distance_to(ship.position)
+	ship.throttle = 1.0
+	ship.want_boost = dist < 420.0 or dist > 900.0
+	steer(lead_point(target, ship, 0.0) + target.vel * clampf(dist / 260.0, 0.0, 1.2) + _wander * 0.4, 1.0)
+	if dist < 34.0 + target.radius:
+		battle.fx.bolt(ship.position, target.global_position)
+		target.take_hit(ship.kind.sting * ship.damage_scale, target.global_position, ship)
+		Sound.at("zap", ship.position, -4.0, randf_range(0.9, 1.2))
+		break_off(target.global_position)
 
 ## Stays in the middle of its own side.
 func _guard() -> void:

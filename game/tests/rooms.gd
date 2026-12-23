@@ -30,6 +30,8 @@ func _ready() -> void:
 				if m.battle.player.cockpit != inside and not m.battle.player.out:
 					m.battle.player.swap_view()
 				RenderingServer.render_loop_enabled = m.battle.clock > words[1].to_float() - 0.6
+				get_viewport().disable_3d = not RenderingServer.render_loop_enabled # drawing without a graphics card is slow
+			get_viewport().disable_3d = false
 			m._robot = false
 			if words[0] == "fly" and words.size() > 3: # fly-3-wander:ice-260: the same for the first animal there, or -j260 for small ones
 				var small := words[3].begins_with("j")
@@ -46,9 +48,14 @@ func _ready() -> void:
 				for i in 5:
 					await get_tree().process_frame
 			if words[0] == "mission" and words.size() > 4 and m.battle: # mission-10-night-5-900: stand 900 m from the big thing and look at it
-				var big: Node3D = m.battle.gunship if m.battle.gunship else m.battle.sortie._pieces.back()
+				var big: Node3D = m.battle.gunship if m.battle.gunship else (null if m.battle.sortie._pieces.is_empty() else m.battle.sortie._pieces.back())
+				if words[4].begins_with("b"): # b900: from 900 m off, the largest animal
+					big = null
+					for a: Drifter in m.battle.sortie._beasts.values():
+						if big == null or a.size > (big as Drifter).size:
+							big = a
 				var me: Ship = m.battle.player
-				me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4])
+				me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4].trim_prefix("b"))
 				me.look_at(big.position)
 				me.vel = Vector3.ZERO
 				me.reset_physics_interpolation()
@@ -109,8 +116,14 @@ func _ready() -> void:
 					m.show_title_view()
 					m.sim._node(w, "narrows")
 			"title": m.title()
-			"map":
+			"map": # map, or map-crates for the table when that mission is next
 				c.finish("haulers")
+				while words.size() > 1 and not words[1] in c.open():
+					if c.state.asked != "":
+						c.answer(0)
+					else:
+						c.finish(c.open()[0])
+				c.state.flags.append_array(Campaign.ENDS)
 				m.map()
 			"photo": # after mission-..., with a look by number
 				m._robot = false
