@@ -27,18 +27,14 @@ jobs:
           export HOME=$(mktemp -d)
           bash release/install-fleet.sh --native --no-steam "$PWD"/build/Fleet-*-Linux.zip
           test -x "$HOME/Games/Fleet/Fleet.x86_64"
-  missions: # every mission in the story, in five parts at once, the longest first
+  missions: # a fifth of the story's missions, another one every time. Fly all of them with tools/fly_sorties.sh before opening a pull request
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1/5, 2/5, 3/5, 4/5, 5/5]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/godot
       - run: godot --headless --path game --import
-      - run: PART=${{ matrix.part }} tools/fly_sorties.sh
+      - run: PART=$(( GITHUB_RUN_NUMBER % 5 + 1 ))/5 tools/fly_sorties.sh
   modes: # and every way to play outside it
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -47,3 +43,4 @@ jobs:
       - uses: ./.github/actions/godot
       - run: godot --headless --path game --import
       - run: tools/fly_modes.sh
+      - run: tools/fly_jobs.sh

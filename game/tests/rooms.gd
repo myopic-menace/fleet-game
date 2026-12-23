@@ -338,6 +338,14 @@ func _ready() -> void:
 				var film: Film = m.find_children("*", "Film", true, false)[0]
 				film._process(0.0)
 				film._t = 4.0
+			"board": # the notice board; board-1 is the briefing of its second notice
+				c.state.done = Campaign.story().missions.keys().slice(0, 70)
+				c.state.flags = Campaign.ENDS.duplicate()
+				c.state.board = {up = ["job:Nell:0", "job:Hob Marrow:4", "job:+4:reef:none:5:6", "job:+14:storm:glass:5:7"], told = {"Hob Marrow": 4}, count = 12}
+				if words.size() > 1:
+					m.brief_mission(c.state.board.up[int(words[1])])
+				else:
+					m.board()
 			"log":
 				c.state.done = Campaign.story().missions.keys().slice(0, 16)
 				c.state.flags = ["wick_stayed", "core_given"]

@@ -653,9 +653,9 @@ func _rescue(r: Dictionary) -> void:
 				boats[i].air = air[i]
 		if best >= 0: # always point at the one with the least air
 			battle.goal_point = pods[best]
-			battle.goal_note = "%d of %d aboard    %s of air" % [got, pods.size(), clock_text(air[best])]
+			battle.goal_note = "%d of %d aboard    %s left" % [got, pods.size(), clock_text(air[best])]
 		if pods.size() - lost < int(r.get("keep", 1)):
-			battle._fail("The pods ran out of air")
+			battle._fail(r.get("fail", "The pods ran out of air"))
 	battle.stats.saved = int(battle.stats.get("saved", 0)) + got
 	battle.gain("Pods brought in", got, pods.size())
 

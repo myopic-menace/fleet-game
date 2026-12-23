@@ -481,6 +481,8 @@ func map() -> void:
 		buttons.insert(1, ["Fly again", again])
 		buttons.insert(2, ["The log", captains_log])
 		_corner(Vector2(40, 96), "%d of %d stars" % [campaign.star_count(), campaign.star_most()], 18, Color(0.68, 0.82, 0.93))
+	if Board.open(campaign):
+		buttons.insert(1, ["Notice board", board])
 	if not campaign.left_over().is_empty():
 		buttons.insert(1, ["Side jobs  %d" % campaign.left_over().size(), side_jobs])
 	for it: Array in buttons:
@@ -498,6 +500,26 @@ func side_jobs() -> void:
 		var x := Campaign.mission(id)
 		rows.append({id = id, name = x.name, value = FleetMap.KINDS[x.kind], about = x.about, act = brief_mission.bind(id)})
 	list("Side jobs", "Nobody has to, and nobody forgets it when you do.", rows, map)
+
+## Small paid jobs. Whoever wrote a notice reads it out.
+func board(at := "") -> void:
+	var rows := []
+	for id: String in Board.up(campaign):
+		var n := Board.notice(id)
+		rows.append({id = id, name = n.name, value = "%d parts" % Board.pay(id), about = "%s, %s: %s" % [n.who, Modes.LEG_KINDS[n.kind].to_lower(), n.text],
+			seen = func() -> void: Sound.speak(n.who, n.text), act = func() -> void:
+				Sound.hush()
+				brief_mission(id)})
+	rows.append({id = "other", name = "Other notices", value = "", about = "Turn over whatever you do not like the look of.", act = func() -> void:
+		Board.shuffle(campaign)
+		campaign.save()
+		board("other")})
+	campaign.save()
+	var done: int = campaign.state.board.count
+	var box := list("Notice board", "Small jobs, paid in parts. %s" % ("Everybody who is healing gets well meanwhile." if done == 0 else "%d done so far." % done), rows, func() -> void:
+		Sound.hush()
+		map(), at)
+	(box.get_meta("note") as Label).custom_minimum_size.y = 118
 
 ## Everything flown so far, to fly once more for its stars.
 func again() -> void:
@@ -590,16 +612,19 @@ func brief_mission(id: String) -> void:
 	var lines := [["Mission", FleetMap.KINDS[x.kind]], ["Your ship", Campaign.SHIPS[campaign.state.ship].name], ["On your wing", " and ".join(crew) if not crew.is_empty() else "Nobody is well enough"]]
 	for p: String in campaign.state.healing:
 		lines.append([p, _rest(p)])
+	if Board.is_job(id):
+		lines[0][1] = Modes.LEG_KINDS[x.job]
+		lines.insert(1, ["Pay", "%d parts" % x.parts])
 	if x.has("first"): # a first flight needs the controls more than the crew list
 		lines = _controls()
-	var ways := [["Launch", launch.bind(id)], ["Hangar", hangar], ["Back to the map", map]]
+	var ways := [["Launch", launch.bind(id)], ["Hangar", hangar], ["Back to the map", map] if not Board.is_job(id) else ["Back to the board", board.bind(id)]]
 	var p := campaign.place(id)
 	if not p.is_empty():
 		lines.push_front(["Checkpoint", _part(id, p.step)])
 		ways[0][0] = "Start from the beginning"
 		ways.push_front(["Carry on from the checkpoint", carry_on.bind(id)])
 	picture(Art.place(x.get("place", "home")))
-	_menu(x.name, x.about, ways, map, lines)
+	_menu(x.name, x.about, ways, map if not Board.is_job(id) else board.bind(id), lines)
 	if Feats.patch_of(x.get("place", "home")) != "":
 		pin(Art.get_picture("patches/" + Feats.patch_of(x.get("place", "home"))), 170.0)
 	if x.has("first"):
@@ -929,7 +954,8 @@ func start(from: int, keep := {}) -> void:
 	elif id != "":
 		battle.sortie = Sortie.new()
 		battle.sortie.battle = battle
-		battle.sortie.plan = Campaign.mission(id)
+		battle.sortie.plan = Campaign.mission(id) if not Board.is_job(id) else Board.plan(id, world, c)
+		battle.twist = battle.sortie.plan.get("twist", "none")
 		battle.sortie.campaign = c
 		battle.keener = 0.08 * mini(c.state.round - 1, 3)
 		battle.sortie.begin_at(keep.get("step", 0))
@@ -1000,13 +1026,15 @@ func _step() -> int:
 func _safe_here() -> String:
 	if flying == "":
 		return ""
+	if Board.is_job(flying):
+		return "\nThe notice stays on the board if you leave."
 	if campaign.place(flying).is_empty():
 		return "\nNo checkpoint yet. If you leave now, this mission starts from the beginning."
 	return "\nCheckpoint saved: %s. You can leave now, and carry on from there later." % _part(flying, campaign.place(flying).step).to_lower()
 
 ## A checkpoint goes straight to the disk, in case the battery runs out or the game is closed.
 func _reached() -> void:
-	if flying == "" or not mode.is_empty() or _robot or battle.over:
+	if flying == "" or Board.is_job(flying) or not mode.is_empty() or _robot or battle.over:
 		return
 	campaign.keep_place(flying, _step(), battle.stats, battle.carrier_hull)
 	campaign.save()
@@ -1159,7 +1187,7 @@ func _lost(why: String) -> void:
 	if flying != "" and not campaign.place(flying).is_empty(): # the try counts, also when it is flown tomorrow
 		campaign.state.place.stats.retries = battle.stats.retries + 1
 		campaign.save()
-	var from := "from the beginning" if _step() == 0 else "from the checkpoint, " + _part(flying, _step()).to_lower()
+	var from := "from the beginning" if _step() == 0 else "from the last checkpoint" if Board.is_job(flying) else "from the checkpoint, " + _part(flying, _step()).to_lower()
 	var ways := [["Try again", retry]]
 	if battle.stats.retries >= 1 and Settings.data.level != "easy": # the second time down
 		ways.append(["Try again, a little easier", func() -> void:
@@ -1203,11 +1231,16 @@ func _won(_ok: bool) -> void:
 		var ships: int = campaign.state.ships.size()
 		var before := campaign.stars(flying)
 		var shelf := campaign.keeps().size()
+		var job := Board.is_job(flying)
 		var got := Campaign.earned(flying, s, hurt)
-		campaign.star(flying, got)
+		if not job:
+			campaign.star(flying, got)
 		var close := campaign.trust_levels()
 		campaign.fly_with(battle.crew, hurt)
-		campaign.finish(flying, hurt)
+		if job:
+			Board.finish(campaign, flying, hurt)
+		else:
+			campaign.finish(flying, hurt)
 		campaign.drop_place(flying)
 		Yard.after(campaign, battle.sunk)
 		campaign.save()
@@ -1221,8 +1254,8 @@ func _won(_ok: bool) -> void:
 			lines.append(["Stopped by your gunner", str(gunner)])
 		if int(s.torpedoes) > 0:
 			lines.append(["Torpedoes stopped", str(int(s.torpedoes))])
-		lines.append_array([["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found", str(campaign.state.parts - had)]])
-		for i in 3:
+		lines.append_array([["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found" if not job else "Paid", str(campaign.state.parts - had)]])
+		for i in (3 if not job else 0):
 			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
 		if campaign.state.ships.size() > ships:
 			lines.append(["New ship", "The %s is in your hangar" % Campaign.SHIPS[campaign.state.ships[-1]].name])
@@ -1235,7 +1268,7 @@ func _won(_ok: bool) -> void:
 			lines.append([p, _rest(p)])
 		for id: String in battle.sunk:
 			lines.append([Yard.SHIPS[id].name, Yard.rest(campaign, id)])
-		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
+		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, [["Another job", board], ["Back to the map", map]] if job else [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
 		if Feats.patch_of(world.place) != "":
 			pin(Art.get_picture("patches/" + Feats.patch_of(world.place)), 200.0)
 		return

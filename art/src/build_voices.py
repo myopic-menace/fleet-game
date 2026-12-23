@@ -25,10 +25,16 @@ CAST = {
     'Pell': ({'af_heart': 0.45, 'am_puck': 0.55}, 1.12),
     'Commodore Aune': ({'bf_emma': 0.8, 'af_sarah': 0.2}, 0.9),
     'Juniper Vale': ({'bf_isabella': 0.65, 'af_bella': 0.35}, 1.04),
-    'Wim Oster': ({'bm_lewis': 0.6, 'am_puck': 0.4}, 0.98),
+    'Otto Brine': ({'bm_lewis': 0.6, 'am_puck': 0.4}, 0.98),
     'Bo': ({'am_michael': 0.7, 'bm_lewis': 0.3}, 0.98),
     'Halla': ({'af_kore': 0.35, 'af_aoede': 0.65}, 1.08),
     'Mayor Strand': ({'bm_daniel': 0.45, 'bf_emma': 0.55}, 0.92),
+    'Hanne Rolfe': ({'af_bella': 0.6, 'bf_emma': 0.4}, 1.08),
+    'Casimir Thorn': ({'bm_fable': 0.55, 'bm_george': 0.45}, 0.86),
+    'Nell': ({'af_sky': 0.8, 'af_jessica': 0.2}, 1.1),
+    'Hob Marrow': ({'am_santa': 0.35, 'bm_lewis': 0.65}, 1.0),
+    'Doctor Lund': ({'bm_daniel': 0.5, 'am_liam': 0.5}, 1.08),
+    'Matron Vane': ({'bf_alice': 0.7, 'bf_isabella': 0.3}, 0.95),
     'Captain Brandt': ({'bf_alice': 0.55, 'af_kore': 0.45}, 0.97),
     'Doctor Sayer': ({'af_sarah': 0.6, 'bf_emma': 0.4}, 0.96),
     'Wim': ({'af_sky': 0.6, 'am_puck': 0.4}, 1.16),
@@ -94,6 +100,14 @@ def lines():
     for place in json.load(open(os.path.join(ROOT, 'game/cards-SPOILERS.json'))).values():
         for line in place['cards']:
             found[key(place['who'], line)] = (place['who'], line)
+    board = json.load(open(os.path.join(ROOT, 'game/board-SPOILERS.json')))
+    for who, p in board['people'].items():
+        for job in p['tale']:
+            for k in ('text', 'call', 'done'):
+                found[key(who, job[k])] = (who, job[k])
+    for job in board['more']:
+        for k in ('text', 'call', 'done'):
+            found[key(job['who'], job[k])] = (job['who'], job[k])
     walk(json.load(open(os.path.join(ROOT, 'game/rivals-SPOILERS.json'))))
     walk(json.load(open(os.path.join(ROOT, 'game/sights-SPOILERS.json'))))
     for foe in json.load(open(os.path.join(ROOT, 'game/grudges-SPOILERS.json'))):

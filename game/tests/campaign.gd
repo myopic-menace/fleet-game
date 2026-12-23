@@ -156,6 +156,35 @@ func _init() -> void:
 	check(second.state.ships == ["lark", "anvil"] and second.keeps().size() == all.keeps().size() and second.star_count() == 3, "with everything that was won")
 	var told := Campaign.mission("pods").ask.options as Array
 	check(second.said_before(told[1]) and not second.said_before(told[0]) and not "wick_home" in second.state.flags, "and remembers the answers without holding to them")
+	# the notice board
+	var poor := Campaign.new()
+	check(not Board.open(poor), "no notice board in the first chapter")
+	for who: String in Board.all().people:
+		check(Faces.known(who), who + " has a face")
+		check(Board.all().people[who].tale.size() == 5, who + " has five jobs to tell of")
+	for job: Dictionary in Board.all().more:
+		check(Modes.LEG_KINDS.has(job.kind) and Board.all().people.has(job.who), job.name + " is a job that somebody can post")
+	var paid: int = all.state.parts
+	var tales := 0
+	all.state.healing = {"Ines": 2}
+	for i in 70:
+		var up := Board.up(all).duplicate()
+		check(up.size() == Board.SPOTS and up.all(Board.known), "the board is full")
+		var names := up.map(func(id: String) -> String: return Board.notice(id).name)
+		check(names.all(func(n: String) -> bool: return names.count(n) == 1), "and nothing hangs there twice")
+		tales += int(not up[0].contains("+"))
+		Board.finish(all, up[0], [])
+		if i == 1:
+			check(all.state.healing.is_empty(), "whoever is healing gets well while others do jobs")
+		if i == 20:
+			all.save(file)
+			all = Campaign.read(file)
+	check(tales == 30 and Board.told(all) == 6 and all.state.board.count == 70, "every tale is told once")
+	check(all.state.parts > paid + 70 * 14, "and jobs are paid")
+	check(not all.state.done.any(Board.is_job) and Board.size(all) <= 9, "jobs are no part of the story")
+	var rest := Board.up(all).duplicate()
+	Board.shuffle(all)
+	check(Board.up(all) != rest, "other notices can be asked for")
 	# a broken save falls back to the one before
 	h.save(file)
 	h.save(file)

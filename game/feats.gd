@@ -5,11 +5,11 @@ class_name Feats
 const PAINTS := {
 	"brass": Color(0.72, 0.52, 0.2), "harbour": Color(0.1, 0.32, 0.36), "dawn": Color(0.93, 0.47, 0.32),
 	"ember": Color(0.62, 0.16, 0.05), "moss": Color(0.26, 0.36, 0.17), "rose": Color(0.85, 0.5, 0.56), "plum": Color(0.29, 0.13, 0.32),
-	"lemon": Color(0.9, 0.78, 0.2), "steel": Color(0.36, 0.42, 0.48), "ice": Color(0.62, 0.83, 0.9), "midnight": Color(0.03, 0.045, 0.1), "copper": Color(0.55, 0.27, 0.13), "ribbon": Color(0.12, 0.45, 0.5), "deep": Color(0.02, 0.16, 0.19), "marmalade": Color(0.82, 0.36, 0.05),
+	"lemon": Color(0.9, 0.78, 0.2), "steel": Color(0.36, 0.42, 0.48), "ice": Color(0.62, 0.83, 0.9), "midnight": Color(0.03, 0.045, 0.1), "copper": Color(0.55, 0.27, 0.13), "ribbon": Color(0.12, 0.45, 0.5), "deep": Color(0.02, 0.16, 0.19), "marmalade": Color(0.82, 0.36, 0.05), "flour": Color(0.88, 0.8, 0.66),
 }
 const LIGHTS := {
 	"blue": Color(0.16, 0.55, 1.0), "gold": Color(1.0, 0.62, 0.16), "green": Color(0.2, 1.0, 0.45), "violet": Color(0.62, 0.3, 1.0),
-	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06), "amber": Color(1.0, 0.42, 0.1), "sea": Color(0.1, 0.95, 0.8), "chalk": Color(1.0, 0.95, 0.75), "peach": Color(1.0, 0.6, 0.42), "ember": Color(1.0, 0.28, 0.02), "lilac": Color(0.72, 0.52, 1.0),
+	"rose": Color(1.0, 0.35, 0.6), "white": Color(0.85, 0.92, 1.0), "red": Color(1.0, 0.16, 0.06), "amber": Color(1.0, 0.42, 0.1), "sea": Color(0.1, 0.95, 0.8), "chalk": Color(1.0, 0.95, 0.75), "peach": Color(1.0, 0.6, 0.42), "ember": Color(1.0, 0.28, 0.02), "lilac": Color(0.72, 0.52, 1.0), "honey": Color(1.0, 0.68, 0.16),
 }
 const ALL := {
 	"home": {name = "Good morning", what = "Come home from a flight"},
@@ -44,6 +44,9 @@ const ALL := {
 	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 50, paint = "ribbon"},
 	"sights": {name = "Somebody should write this down", what = "See ten sights while just flying", sights = 10, paint = "marmalade"},
 	"allsights": {name = "The honest map", what = "See every sight there is", sights = 26, light = "lilac"},
+	"jobs": {name = "Somebody has to", what = "Do ten jobs from the notice board", jobs = 10, light = "honey"},
+	"alljobs": {name = "Pinned to the wall", what = "Do fifty jobs from the notice board", jobs = 50},
+	"tales": {name = "Friends in small places", what = "See all six people on the notice board through to their last job", tales = 6, paint = "flour"},
 	"friend": {name = "Good company", what = "Make a friend while just flying", light = "sea"},
 	"ladder": {name = "Top of the wall", what = "Beat everybody on the ladder", light = "chalk"},
 	"dark": {name = "Lights out", what = "Be there on the night when everybody puts out their lamps", paint = "deep"},
@@ -53,7 +56,7 @@ const ALL := {
 }
 
 ## The medal that hangs beside each badge.
-const MEDALS := {"home": "sun", "busy": "flare", "busier": "flare", "busiest": "flare", "sharp": "star", "untouched": "prism", "thread": "torch", "darts": "star", "tricks": "orbit", "big": "anchor", "wing": "wings", "trust": "wings", "stars20": "star", "stars60": "laurels", "side": "torch", "fleet": "anchor", "told": "laurels", "again": "sun", "wave12": "shield", "chair": "anchor", "pods": "torch", "hare": "orbit", "hush": "torch", "line": "shield", "racer": "orbit", "golds": "laurels", "days": "sun", "blue": "compass", "tins": "compass", "alltins": "compass", "sights": "torch", "allsights": "summit", "friend": "wings", "ladder": "summit", "dark": "star", "peace": "shield", "allpeace": "laurels", "photo": "prism"}
+const MEDALS := {"home": "sun", "busy": "flare", "busier": "flare", "busiest": "flare", "sharp": "star", "untouched": "prism", "thread": "torch", "darts": "star", "tricks": "orbit", "big": "anchor", "wing": "wings", "trust": "wings", "stars20": "star", "stars60": "laurels", "side": "torch", "fleet": "anchor", "told": "laurels", "again": "sun", "wave12": "shield", "chair": "anchor", "pods": "torch", "hare": "orbit", "hush": "torch", "line": "shield", "racer": "orbit", "golds": "laurels", "days": "sun", "blue": "compass", "tins": "compass", "alltins": "compass", "sights": "torch", "allsights": "summit", "jobs": "torch", "alljobs": "laurels", "tales": "sun", "friend": "wings", "ladder": "summit", "dark": "star", "peace": "shield", "allpeace": "laurels", "photo": "prism"}
 ## Cloth patches: one for coming home from most places, and a few for the squadron.
 const PATCHES := {
 	"lark": {name = "Lark Squadron", what = "Come home from a flight"},
@@ -163,6 +166,9 @@ static func look(c: Campaign) -> Array:
 				or f.has("stars") and c and c.star_count() >= f.stars:
 			got.append(id)
 	if c:
+		for id: String in ["jobs", "alljobs"]:
+			if int(c.state.board.count) >= ALL[id].jobs: got.append(id)
+		if Board.told(c) >= ALL.tales.tales: got.append("tales")
 		if c.ended(): got.append("told")
 		if c.state.fleet.size() == Yard.SHIPS.size(): got.append("fleet")
 		if c.state.round > 1 and Campaign.ENDS[0] in c.state.flags: got.append("again")

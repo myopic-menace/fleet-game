@@ -67,9 +67,11 @@ static func story() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
-		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = [], place = {}, fleet = {}, along = [], carrier = {}}
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = [], place = {}, fleet = {}, along = [], carrier = {}, board = {up = [], told = {}, count = 0}}
 
 static func mission(id: String) -> Dictionary:
+	if Board.is_job(id):
+		return Board.mission(id)
 	return story().missions[id]
 
 # ------------------------------------------------------------------ what can be flown
@@ -104,7 +106,7 @@ func left_over() -> Array[String]:
 ## The same story from the start, for whoever has seen an ending: the ships and what is in them stay, and the answers are open again.
 func again() -> Campaign:
 	var c := Campaign.new()
-	for key: String in ["parts", "levels", "ships", "ship", "paint", "stars", "trust", "fleet", "along", "carrier"]:
+	for key: String in ["parts", "levels", "ships", "ship", "paint", "stars", "trust", "fleet", "along", "carrier", "board"]:
 		c.state[key] = state[key].duplicate() if state[key] is Array or state[key] is Dictionary else state[key]
 	c.state.round = int(state.round) + 1
 	c.state.before = state.flags.duplicate()
@@ -273,6 +275,15 @@ func finish(id: String, hurt := []) -> void:
 	if id in state.done:
 		return
 	var m := mission(id)
+	pass_time(hurt)
+	state.done.append(id)
+	state.flown += 1
+	state.parts += int(m.get("parts", 15))
+	_give(m)
+	state.asked = id if m.has("ask") else ""
+
+## One flight has gone by: whoever is healing is a little better, and whoever was shot down begins.
+func pass_time(hurt: Array) -> void:
 	for p: String in state.healing.keys():
 		state.healing[p] -= 1
 		if state.healing[p] <= 0:
@@ -280,11 +291,6 @@ func finish(id: String, hurt := []) -> void:
 	for p: String in hurt:
 		if p in state.people:
 			state.healing[p] = HEAL
-	state.done.append(id)
-	state.flown += 1
-	state.parts += int(m.get("parts", 15))
-	_give(m)
-	state.asked = id if m.has("ask") else ""
 
 func question() -> Dictionary:
 	return mission(state.asked).ask if state.asked != "" else {}
@@ -420,6 +426,10 @@ func _tidy() -> void:
 	for box in [state.levels, state.healing, state.trust, state.fleet, state.carrier]:
 		for k in box:
 			box[k] = int(box[k])
+	state.board.merge({up = [], told = {}, count = 0})
+	for who in state.board.told:
+		state.board.told[who] = int(state.board.told[who])
+	state.board.count = int(state.board.count)
 	state.ships = state.ships.filter(func(s: String) -> bool: return SHIPS.has(s))
 	if not state.ship in state.ships:
 		state.ship = "lark"

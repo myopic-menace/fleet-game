@@ -203,7 +203,13 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 			p.name = LEG_KINDS[m.leg]
 			p.steps = leg(m.leg, int(m.depth), rng, world, m.carrier, "none")
 			p.steps.append({music = "calm", say = _one(rng, WELL), wait = 3.5})
-	if world.ground and m.id != "race": # begin over the canyon, heading along it
+	if m.id != "race":
+		over_ground(p, world)
+	return p
+
+## Begins over the canyon, heading along it, where there is one.
+static func over_ground(p: Dictionary, world: World) -> void:
+	if world.ground:
 		var a := along(world, 350, 2, 6, 210.0)
 		p.start = a[0]
 		p.face = a[1]
@@ -212,7 +218,6 @@ static func plan(m: Dictionary, world: World) -> Dictionary:
 				p.start = Sortie.list(Sortie.v(s.skim[0]) * 2.0 - Sortie.v(s.skim[1]) + Vector3(0, 60, 0))
 				p.face = s.skim[0]
 				break
-	return p
 
 const FLEET := [["Captain Adeyemi", "All ships, form on the Larks. Here comes their line."], ["Captain Adeyemi", "Frigates, turn your sides to them. Larks, keep the small ones busy."]]
 const TAKEN := [["Captain Adeyemi", "That is ours again. Put a light on it."], ["Ines", "One more back on the map."], ["Captain Adeyemi", "Well flown, all of you. Mark it blue."]]
