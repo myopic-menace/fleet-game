@@ -8,6 +8,7 @@ extends Node
 ##   hold {seconds, every, waves}               scan {points, lines}
 ##   giant                                      home
 ##   gather [waves]: come one after another until all are down
+##   skim [points], alarm: stay below the canyon rim, or be seen
 ##   siege {seed}: waves without end            course [points]: a race against the clock and a ghost
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
@@ -62,6 +63,7 @@ func _step(s: Dictionary) -> void:
 	elif s.has("hold"): await _hold(s.hold)
 	elif s.has("scan"): await _scan(s.scan)
 	elif s.has("giant"): await battle._the_gunship()
+	elif s.has("skim"): await _skim(s)
 	elif s.has("gather"): await _gather(s.gather)
 	elif s.has("siege"): await _siege(s.siege)
 	elif s.has("course"): await _course(s.course)
@@ -242,6 +244,40 @@ func _sneak(s: Dictionary) -> void:
 			return
 		Sound.play("tick", -8.0)
 	battle.creep = false
+
+## Down in the canyon, below the rim, where nobody can see. Every moment above it counts against you.
+func _skim(s: Dictionary) -> void:
+	Sound.music("race")
+	var path: Array = s.skim
+	var seen := 0.0
+	for i in path.size():
+		var p := v(path[i])
+		var next := v(path[i + 1]) if i + 1 < path.size() else p + (p - v(path[i - 1]))
+		battle._set_beacon(p, next)
+		battle._next_beacon(next if i + 1 < path.size() else null, p)
+		while not _near(p, 44.0) and not battle.over:
+			var dt: float = await _tick()
+			var high := battle.player.position.y - Ground.RIM
+			# passed over a ring from above: the next one counts too
+			seen = clampf(seen + (dt * clampf(0.16 + high / 260.0, 0.16, 0.7) if high > 0.0 else -dt * 0.09), 0.0, 1.0)
+			battle.goal_note = "%d of %d    " % [i + 1, path.size()] + ("Hidden" if seen < 0.03 else ("Too high! " if high > 0.0 else "") + "Seen %d%%" % int(seen * 100.0))
+			if seen >= 1.0:
+				battle._next_beacon(null, Vector3.ZERO)
+				if not s.has("alarm"):
+					battle._fail("You were seen")
+					return
+				battle.stats.seen = true
+				battle.goal = "They saw you. Fight them off"
+				Sound.play("alarm", -6.0)
+				Sound.music("battle")
+				battle._set_beacon(null)
+				_wave(s.alarm)
+				await battle._clear_foes()
+				return
+		if battle.over:
+			return
+		Sound.play("beacon", -7.0)
+	battle._next_beacon(null, Vector3.ZERO)
 
 ## How fast the watchers become sure, per second.
 static func heard(p: Player, eyes: Array[Vector3]) -> float:

@@ -17,6 +17,15 @@ func _ready() -> void:
 	c.current = true
 	for id: String in (want if not want.is_empty() else World.PLACES.keys()):
 		w.go(id)
+		if w.ground:
+			for k in 4:
+				var a := w.ground.canyon[k * 90 + 5] + Vector3(0, [20, 60, 330, 12][k], 0)
+				var b := w.ground.canyon[k * 90 + 14] + Vector3(0, [40, 40, 100, 30][k], 0)
+				c.look_at_from_position(a, b)
+				for i in 3:
+					await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s-%s%d.png" % [out, id, k])
+			continue
 		var eye := Vector3(-260, 90, 620)
 		var to := (World.PLACES[id].planet as Vector3).normalized()
 		eye = -to * 700.0 + Vector3(0, 160, 0) if absf(to.y) < 0.6 else Vector3(-420, 160, 560)

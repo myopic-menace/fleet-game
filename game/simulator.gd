@@ -46,7 +46,7 @@ func _best(id: String) -> String:
 			return "Best: %d of %d" % [n, Modes.LEGS] if n > 0 else ""
 		"race":
 			var n := Modes.COURSES.keys().filter(func(c: String) -> bool: return Records.medal("race:" + c) > 0).size()
-			return "%d of 6 medals" % n if n > 0 else ""
+			return "%d of %d medals" % [n, Modes.COURSES.size()] if n > 0 else ""
 		"daily":
 			var p := int(Records.data.days.get(Modes.today(), 0))
 			return "Today: %d" % p if p > 0 else "New today"
@@ -73,8 +73,10 @@ func setup(id: String, at := "go") -> void:
 	var locked := Modes.SHIP_KEYS.keys().filter(func(s: String) -> bool: return not s in ships)
 	if not locked.is_empty():
 		ship_notes = ship_notes.map(func(s: String) -> String: return s + ". For another ship: " + Modes.SHIP_KEYS[locked[0]].to_lower())
-	var places: Array = World.PLACES.keys()
+	var places: Array = World.PLACES.keys() if id in ["race", "skirmish"] else World.open_places()
 	var place: String = pick(id, "place", "home")
+	if not place in places:
+		place = "home"
 	var sub: String = k.what
 	var go := {id = "go", name = "Launch", value = "", about = "", act = func() -> void: _go(id)}
 	if id == "run" and not Records.data.run.is_empty():
@@ -110,7 +112,8 @@ func setup(id: String, at := "go") -> void:
 		main.world.go(place)
 		turn.call("place", "Place", places, places.map(func(p: String) -> String: return World.PLACES[p].name), "Where to fly")
 	if id == "skirmish":
-		turn.call("foes", "Against", Modes.FOES.keys(), Modes.FOES.values(), "Who comes")
+		var foes := Modes.FOES.keys().filter(func(f: String) -> bool: return not World.PLACES[place].has("ground") or not f in ["bomber", "giant"]) # nothing for them to attack there
+		turn.call("foes", "Against", foes, foes.map(func(f: String) -> String: return Modes.FOES[f]), "Who comes")
 		turn.call("size", "How many", Modes.SIZES.keys(), Modes.SIZES.values(), "How many of them")
 	if id in ["skirmish", "siege", "hunt"]:
 		turn.call("wing", "Wingmates", [2, 1, 0] if id == "skirmish" else [2, 0], ["Ines and Tobin", "Ines", "Nobody"] if id == "skirmish" else ["Ines and Tobin", "Nobody"], "Who flies with you")
@@ -136,6 +139,8 @@ func _go(id: String) -> void:
 	elif id == "skirmish":
 		m.foes = pick(id, "foes", "mixed")
 		m.size = pick(id, "size", "few")
+		if World.PLACES[m.place].has("ground") and m.foes in ["bomber", "giant"]:
+			m.foes = "mixed"
 	if not m.ship in Campaign.SHIPS:
 		m.ship = "lark"
 	fly(m)

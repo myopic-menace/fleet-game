@@ -478,6 +478,8 @@ func _arrive(kind: String, count: int, at: Vector3, sharp: float) -> void:
 		var off := Vector3((i - (count - 1) * 0.5) * 60.0, _rng.randf_range(-20, 20), absf(i - (count - 1) * 0.5) * 40.0)
 		var s := Ship.make(kind, self, 1, FOE_NAMES[kind])
 		var spot := at + off
+		if world.ground:
+			spot.y = maxf(spot.y, world.ground.height(spot) + 140.0)
 		s.position = spot
 		s.damage_scale = level.foe_damage
 		if twist == "quick":
@@ -759,6 +761,8 @@ func _physics_process(dt: float) -> void:
 			w.hull = minf(w.hull + dt * 9.0, w.hull_max)
 		if _back_time > 12.0:
 			give_order(Order.FREE)
+	if world.ground:
+		world.ground.wake(player.position, player.speed)
 	_wardens()
 	_watch()
 	# the carrier's own guns
