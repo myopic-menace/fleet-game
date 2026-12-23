@@ -388,10 +388,12 @@ func simulator() -> void:
 			await frames(6)
 	check(Records.data.run.is_empty() and int(Records.best("run:legs")) == Modes.LEGS and Records.medal("run") == 3, "home, after eight")
 	m.sim._go("war") # a war: from the map, won and lost and picked up again, until the last place is taken
+	Records.data.war = War.begin(5, "lark").s # always the same one, so that the test is too
+	m.sim.war_map()
 	await frames(8)
 	var start: int = Records.data.war.own.size()
 	check(m.menu != null and get_viewport().gui_get_focus_owner() is Button, "the war opens on its map")
-	for i in 14:
+	for i in 25:
 		if Records.data.war.is_empty():
 			break
 		await press(JOY_BUTTON_A) # the first place that can be flown to
