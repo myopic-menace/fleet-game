@@ -401,6 +401,8 @@ func pages() -> void:
 		check(out.is_empty(), "%s fits the screen %s" % [what, out])
 	m.settings(m.title)
 	await fits.call("settings")
+	m.controls(m.title)
+	await fits.call("the controls")
 	m.badges()
 	await fits.call("the list of badges")
 	m.sim.open()
@@ -658,6 +660,109 @@ func deck() -> void:
 	m.world.set_glow(0.2)
 	m.world.go("comet")
 	check(is_equal_approx(m.world.glow(), 1.0), "a sky that a mission darkened is bright again for the next try")
+
+func _head() -> String:
+	return (m.menu.find_children("*", "Label", true, false)[0] as Label).text
+
+func _on(n: String, pad_: bool) -> Array:
+	Controls.pad = pad_
+	return Controls._codes(n)
+
+## Buttons of your own: changing one on the page, what happens to the one that had it, flying with it, and going back.
+func buttons() -> void:
+	Saves.take(1)
+	var usual := {}
+	for c: Array in Controls.CAN:
+		usual[c[0]] = [_on(c[0], true), _on(c[0], false)]
+	Controls.pad = true
+	m.settings(m.title)
+	await frames(4)
+	_row("Controls")
+	await press(JOY_BUTTON_A)
+	check(_head() == "Controls", "the settings have a page for the controls")
+	_row("Boost")
+	await press(JOY_BUTTON_A)
+	check(m._asking == "boost", "a row waits for its new button")
+	await press(JOY_BUTTON_B)
+	check(m._asking == "" and _head() == "Controls", "a button that means Back elsewhere is only heard here")
+	check(_on("boost", true) == [JOY_BUTTON_B] and _on("next_target", true) == [JOY_BUTTON_A], "boost has the new button, and what had it takes the old one")
+	check(Controls.names().boost == "B" and m.menu.get_meta("values").boost.text == "B" and m.menu.get_meta("values").next_target.text == "A", "every page calls them by their new names")
+	check(_on("boost", false) == usual.boost[1], "the keyboard keeps its own")
+	Controls.pad = true
+	_row("Switch view")
+	await press(JOY_BUTTON_A)
+	await axis(JOY_AXIS_TRIGGER_LEFT, 0.3)
+	check(m._asking == "view", "a trigger that is only touched is no answer")
+	await axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	await axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	check(_on("view", true) == [Controls.TRIGGER + JOY_AXIS_TRIGGER_LEFT] and _on("dart", true) == [JOY_BUTTON_Y], "a trigger can be a button too")
+	Controls.pad = true
+	_row("Fire")
+	await press(JOY_BUTTON_A)
+	await press(JOY_BUTTON_START)
+	check(m._asking == "" and _head() == "Controls" and _on("fire", true) == usual.fire[0], "Menu leaves it as it was")
+	Controls.pad = true
+	_row("Orders to your wingmates")
+	await press(JOY_BUTTON_A)
+	await press(JOY_BUTTON_DPAD_UP)
+	check(_on("orders", true) == usual.orders[0], "the D-pad stays free for the orders")
+	Controls.pad = false
+	_row("Fire")
+	await key(KEY_ENTER)
+	await key(KEY_V)
+	check(_on("fire", false) == [KEY_V] and _on("view", false) == [-MOUSE_BUTTON_LEFT], "a key and a mouse button can change places")
+	_row("Roll left")
+	await key(KEY_ENTER)
+	await key(KEY_LEFT)
+	check(_on("roll_left", false) == [KEY_A], "the arrows go on steering")
+	_row("Roll left")
+	await key(KEY_ENTER)
+	await key(KEY_Z)
+	Controls.pad = false
+	check(Controls.names().roll == "Z and D" and Controls.names().speed == "W and S", "rolling is called by both of its keys")
+	Settings.data.buttons = {}
+	Settings.read()
+	check(_on("boost", true) == [JOY_BUTTON_B] and _on("fire", false) == [KEY_V], "they are still there the next time")
+	Saves.take(2)
+	check(_on("boost", true) == usual.boost[0] and _on("fire", false) == usual.fire[1], "somebody else's save has the usual ones")
+	Saves.take(1)
+	check(_on("boost", true) == [JOY_BUTTON_B], "and yours come back with yours")
+	m._test_mode("siege:home")
+	for i in 900:
+		if m.battle.player.free:
+			break
+		await frames(1)
+	var p: Player = m.battle.player
+	var inside := p.cockpit
+	for v: float in [0.3, 0.6, 0.8, 1.0, 0.8, 0.6, 0.2, 0.0]:
+		await axis(JOY_AXIS_TRIGGER_LEFT, v)
+	check(p.cockpit != inside, "one pull of a trigger switches the view once")
+	await axis(JOY_AXIS_RIGHT_X, 1.0)
+	check(p.stick.x > 0.5 and absf(p.roll) < 0.1, "the right stick steers")
+	Settings.put("left_steers", true)
+	await axis(JOY_AXIS_RIGHT_X, 1.0)
+	await axis(JOY_AXIS_LEFT_X, 0.0)
+	await frames(3)
+	check(absf(p.stick.x) < 0.1 and p.roll > 0.5, "with the sticks changed over, it rolls")
+	Controls.pad = true
+	check(Controls.names().steer == "Left stick", "and the pages say so")
+	await axis(JOY_AXIS_RIGHT_X, 0.0)
+	Settings.put("left_steers", false)
+	m.leave()
+	await frames(4)
+	m.controls(m.title)
+	await frames(4)
+	_row("Back to the usual buttons")
+	await press(JOY_BUTTON_A)
+	var back := true
+	for c: Array in Controls.CAN:
+		back = back and _on(c[0], true) == usual[c[0]][0] and _on(c[0], false) == usual[c[0]][1]
+	check(back, "every button goes back")
+	Settings.data.buttons = {"pad": {"fire": 9999, "nonsense": 3, "faster": 1}, "keys": {"fire": KEY_ESCAPE}}
+	Controls.arrange()
+	check(_on("fire", true) == usual.fire[0] and _on("fire", false) == usual.fire[1] and _on("faster", false) == usual.faster[1], "a broken file changes nothing")
+	Settings.put("buttons", {})
+	Controls.pad = true
 
 ## Two controllers: the second one works the turret, and only the turret.
 func friend() -> void:
@@ -1045,6 +1150,7 @@ func simulator() -> void:
 	await deck()
 	await pages()
 	await several()
+	await buttons()
 	m.title()
 	await frames(12)
 	check(World.with_carrier and m.world.place == "home", "and everything is put back")

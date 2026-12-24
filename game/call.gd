@@ -17,6 +17,7 @@ var _over := false
 static func open(on: Node, what: Array, keep := false) -> Call:
 	var c := Call.new()
 	c.lines = what
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	c.stay = keep
 	c.process_mode = Node.PROCESS_MODE_ALWAYS
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE

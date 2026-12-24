@@ -63,6 +63,20 @@ static var _seen := {} # portraits looked up so far
 static func file(who: String) -> String:
 	return who.to_lower().replace(" ", "-")
 
+const LOOKS := ["", "alarmed", "focused", "relieved"]
+
+## Loads the portraits of everybody named anywhere in a mission, while the screen is dark, so that nothing halts when they first speak.
+static func bring(from: Variant) -> void:
+	if from is Dictionary:
+		for k: Variant in from:
+			bring(from[k])
+	elif from is Array:
+		for x: Variant in from:
+			bring(x)
+	elif from is String and known(from):
+		for look: String in LOOKS:
+			_picture(from, look)
+
 static func _picture(who: String, look := "") -> Texture2D:
 	var wanted := file(who) + ("-" + look if look != "" else "")
 	if not _seen.has(wanted):
@@ -101,17 +115,19 @@ static func mood(line: String, tense := false) -> String:
 			_look = "focused" if tense or serious else ""
 	return _look
 
-## open: how far the mouth is open, 0 to 1. t: seconds, for blinking and breathing.
-static func draw(c: CanvasItem, box: Rect2, who: String, t: float, open := 0.0, look := "") -> void:
+## open: how far the mouth is open, 0 to 1. t: seconds, for blinking and breathing. there: 1, or less while it fades away.
+static func draw(c: CanvasItem, box: Rect2, who: String, t: float, open := 0.0, look := "", there := 1.0) -> void:
 	var p: Dictionary = PEOPLE[who]
-	c.draw_rect(box, p.wall)
-	var side := maxf(box.size.x, box.size.y)
 	var pic := _picture(who, look)
+	if pic == null and there < 0.6: # a drawn one has too many parts to fade
+		return
+	c.draw_rect(box, Color(p.wall, there if pic == null else there * there))
+	var side := maxf(box.size.x, box.size.y)
 	if pic: # leans and nods a little while talking
 		var all := Vector2(pic.get_size())
 		var crop := all * box.size / side * (0.95 - open * 0.012)
 		var at := (all - crop) * Vector2(0.5, 0.25) + all * Vector2(sin(t * 0.7) * 0.006, sin(t * 1.3) * 0.005 - open * 0.008)
-		c.draw_texture_rect_region(pic, box, Rect2(at.clamp(Vector2.ZERO, all - crop), crop))
+		c.draw_texture_rect_region(pic, box, Rect2(at.clamp(Vector2.ZERO, all - crop), crop), Color(1, 1, 1, there))
 		return
 	var k := minf(box.size.x, box.size.y) / 100.0
 	var sway := Vector2(sin(t * 0.7) * 0.6, sin(t * 1.3) * 0.5 - open * 0.8)

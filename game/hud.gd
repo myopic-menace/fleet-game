@@ -27,6 +27,7 @@ var _goal_fresh := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # the faces are a sixth of their size here
 	font = Hud.face(480)
 	bold = Hud.face(640)
 
@@ -476,9 +477,8 @@ func _radio(s: Vector2) -> void:
 	draw_style_box(_pill(0.5 * a), card_)
 	if face_:
 		var box := Rect2(card_.position + Vector2(12, 12), Vector2(86, 86))
-		draw_rect(box.grow(1), Color(FOE if r.who == "Raider leader" else BLUE, 0.6 * a))
-		if a > 0.6:
-			Faces.draw(self, box, r.who, _t, Faces.mouth(r.line, Battle.reading_time(r.line) - r.left), Faces.mood(r.line, not battle.theirs().is_empty()))
+		draw_rect(box.grow(0.5), Color(FOE if r.who == "Raider leader" else BLUE, 0.6 * a), false, 1.0)
+		Faces.draw(self, box, r.who, _t, Faces.mouth(r.line, Battle.reading_time(r.line) - r.left), Faces.mood(r.line, not battle.theirs().is_empty()), a)
 	if r.who != "":
 		text(Vector2(s.x * 0.5, y), r.who, 18, Color(FOE if r.who == "Raider leader" else BLUE, a), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	for k in rows.size():

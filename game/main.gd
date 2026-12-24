@@ -1,22 +1,25 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.35.0"
+const VERSION := "0.36.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
 	["cockpit", "Start in", [true, false], ["Cockpit", "Outside view"]],
 	["words", "Words in flight", [1.0, 1.15, 1.3], ["Normal", "Larger", "Largest"]],
 	["aim_help", "Aim help", [true, false], ["On", "Off"]],
-	["invert_y", "Flip up and down", [false, true], ["Off", "On"]],
-	["stick", "Stick speed", [0.6, 0.8, 1.0, 1.25, 1.5], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
-	["mouse", "Mouse speed", [0.5, 0.75, 1.0, 1.4, 1.9], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
 	["shake", "Camera shake", [true, false], ["On", "Off"]],
-	["rumble", "Controller rumble", [true, false], ["On", "Off"]],
 	["friend", "A friend on the guns", [0, 1, 2], ["Off", "Second controller", "First controller"]],
 	["smooth", "Keep it smooth", [true, false], ["On", "Off"]],
 	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
 	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
+]
+const HANDS := [ # the top of the controls page
+	["left_steers", "Steer with", [false, true], ["Right stick", "Left stick"], "The other stick changes speed and rolls."],
+	["invert_y", "Flip up and down", [false, true], ["Off", "On"], "On: pull back to climb, like in an airplane."],
+	["stick", "Stick speed", [0.6, 0.8, 1.0, 1.25, 1.5], ["Slowest", "Slow", "Normal", "Fast", "Fastest"], "How quickly the ship answers the stick."],
+	["mouse", "Mouse speed", [0.5, 0.75, 1.0, 1.4, 1.9], ["Slowest", "Slow", "Normal", "Fast", "Fastest"], "How quickly the ship answers the mouse."],
+	["rumble", "Controller rumble", [true, false], ["On", "Off"], "Feel hits, boosts and explosions in your hands."],
 ]
 
 var world: World
@@ -166,12 +169,16 @@ func _process(dt: float) -> void:
 		title_cam.global_transform = frame.translated_local(Vector3(-150, 0, 0))
 
 func _input(e: InputEvent) -> void:
+	Controls.follow(e)
 	if Controls.friend >= 0 and menu == null and e.device == Controls.friend and (e is InputEventJoypadButton or e is InputEventJoypadMotion):
 		pass # not the pilot's
 	else:
 		Controls.notice(e)
 	if not e is InputEventJoypadMotion or absf(e.axis_value) > 0.2:
 		_idle = 0.0
+	if _asking != "":
+		_hear(e)
+		return
 	if menu and menu.has_meta("pad") and menu.get_meta("pad") != Controls.pad: # the names of the buttons follow whatever is in the hands
 		_name_buttons()
 	if e.is_action_pressed("pause"):
@@ -956,6 +963,9 @@ func fleet_page(at := "plain") -> void:
 ## Fills in the list of controls on the screen again, for a pad or for a keyboard.
 func _name_buttons() -> void:
 	menu.set_meta("pad", Controls.pad)
+	if menu.has_meta("values"):
+		_name_rows()
+		return
 	for l: Label in menu.find_children("*", "Label", true, false):
 		for row: Array in _controls():
 			if l.text == row[0]:
@@ -1035,6 +1045,7 @@ func start(from: int, keep := {}) -> void:
 	if not keep.is_empty():
 		battle.stats.merge(keep.stats, true)
 		battle.carrier_hull = keep.hull
+	Faces.bring([battle.sortie.plan if battle.sortie else {}, battle.crew])
 	add_child(battle)
 	if not mode.is_empty():
 		sim.undress(battle)
@@ -1353,6 +1364,7 @@ func _close() -> void:
 		menu.queue_free()
 		menu = null
 	_back = Callable()
+	_asking = ""
 
 func _menu(head: String, sub: String, items: Array, back: Callable, lines := []) -> VBoxContainer:
 	_close()
@@ -1459,6 +1471,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		most = maxf(most, _tall(r.about, 20))
 	note.custom_minimum_size.y = most
 	box.set_meta("note", note)
+	box.set_meta("values", {})
 	note.add_theme_font_size_override("font_size", 20)
 	note.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93))
 	var first: Button = null
@@ -1498,6 +1511,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		v.add_theme_font_size_override("font_size", 20)
 		v.add_theme_color_override("font_color", Hud.GOLD)
 		b.add_child(v)
+		box.get_meta("values")[r.id] = v
 		if not big:
 			b.focus_entered.connect(func() -> void:
 				note.text = r.about
@@ -1543,21 +1557,23 @@ func _note(s: String) -> void:
 
 func settings(back: Callable) -> void:
 	var box := _menu("Settings", "", [], back)
-	box.add_theme_constant_override("separation", 2)
-	(box.get_child(0) as Label).add_theme_font_size_override("font_size", 46) # the longest page there is
-	(box.get_child(1) as Control).custom_minimum_size.y = 4
+	box.add_theme_constant_override("separation", 6)
 	var first: Button = null
 	for f in FIELDS:
+		if f[0] == "level":
+			_door(box, "Controls", controls.bind(settings.bind(back)))
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(500, 33)
+		b.custom_minimum_size = Vector2(WIDE, 42)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.text = f[1]
 		var v := Label.new()
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		v.offset_right = -18
+		v.offset_right = -16
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		v.add_theme_color_override("font_color", Color(1.0, 0.8, 0.48))
+		v.add_theme_color_override("font_color", Hud.GOLD)
+		v.add_theme_font_size_override("font_size", 20)
 		b.add_child(v)
 		var turn := func(by: int) -> void:
 			var opts: Array = f[2]
@@ -1579,16 +1595,89 @@ func settings(back: Callable) -> void:
 		box.add_child(b)
 		if first == null:
 			first = b
-	box.add_child(_gap(2))
 	var done := Button.new()
 	done.text = "Back"
 	done.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	done.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	done.custom_minimum_size = Vector2(320, 40)
+	done.custom_minimum_size = Vector2(WIDE, 46)
 	done.pressed.connect(back)
 	done.mouse_entered.connect(done.grab_focus)
 	box.add_child(done)
 	first.grab_focus.call_deferred()
+
+## A row of the settings that leads to a page of its own.
+func _door(box: Control, words: String, act: Callable) -> void:
+	var b := _button(words, act)
+	b.custom_minimum_size = Vector2(WIDE, 42)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var v := Label.new()
+	v.text = "›"
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_right = -16
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	v.add_theme_color_override("font_color", Hud.GOLD)
+	b.add_child(v)
+	box.add_child(b)
+
+var _asking := "" # the action that waits for its new button
+
+## Sticks, speeds, and every button, for whatever is in the hands.
+func controls(back: Callable, at := "") -> void:
+	var rows := []
+	for f: Array in HANDS:
+		var turn := func(by: int) -> void:
+			Settings.put(f[0], f[2][wrapi(_index(f) + by, 0, f[2].size())])
+			_name_rows()
+		rows.append({id = f[0], name = f[1], value = f[3][_index(f)], about = f[4], act = turn.bind(1), turn = turn})
+	for c: Array in Controls.CAN:
+		rows.append({id = c[0], name = c[1], value = "", about = "Choose this, and then press the button you want.", act = _ask_for.bind(c[0])})
+	rows.append({id = "usual", name = "Back to the usual buttons", value = "", about = "Every button does what it did when the game was new.", act = func() -> void:
+		Settings.put("buttons", {})
+		_name_rows()
+		_say("Every button is back where it was.")})
+	var box := list("Controls", "", rows, back, at)
+	menu.set_meta("values", box.get_meta("values"))
+	menu.set_meta("note", box.get_meta("note"))
+	_name_buttons()
+
+## Fills in the controls page again.
+func _name_rows() -> void:
+	var values: Dictionary = menu.get_meta("values")
+	for f: Array in HANDS:
+		values[f[0]].text = f[3][_index(f)]
+	for c: Array in Controls.CAN:
+		values[c[0]].text = Controls.button(c[0]) if Controls.can(c[0]) else "Stick"
+
+func _say(words: String) -> void:
+	(menu.get_meta("note") as Label).text = words
+
+func _ask_for(n: String) -> void:
+	if not Controls.can(n):
+		_say("On a controller, a stick does this.")
+		return
+	_asking = n
+	menu.get_meta("values")[n].text = "Press a button"
+	_say("Press the new button now. %s leaves it as it is." % Controls.names().pause)
+
+## The next press is the new button, whatever it does elsewhere.
+func _hear(e: InputEvent) -> void:
+	var b: Variant = Controls.pressed(e)
+	if not e is InputEventMouseMotion:
+		get_viewport().set_input_as_handled()
+	if b == null:
+		return
+	var n := _asking
+	_asking = ""
+	if e.is_action_pressed("pause"):
+		_name_rows()
+		_say("Nothing has changed.")
+		return
+	Sound.play("click", -8.0)
+	var said := Controls.change(n, b) if Controls.can(n) else "On a controller, a stick does this."
+	_name_buttons()
+	_say(said)
 
 func _index(f: Array) -> int:
 	var now: Variant = Settings.data[f[0]]

@@ -56,21 +56,166 @@ static func share(with: int) -> void:
 	if with >= 0:
 		var others := pads().filter(func(i: int) -> bool: return i != with)
 		pilot = others[0] if not others.is_empty() else 99 # nobody has that many
-	for n in InputMap.get_actions():
-		if n in SHARED or n.begins_with("ui_"):
-			continue
-		for e in InputMap.action_get_events(n):
-			if e is InputEventJoypadButton or e is InputEventJoypadMotion:
-				InputMap.action_erase_event(n, e)
-				e.device = pilot
-				InputMap.action_add_event(n, e)
+	arrange()
 
 static var pretend: Array[int] = [] # for tests, which have no controllers
 static func pads() -> Array[int]:
 	return pretend if not pretend.is_empty() else Input.get_connected_joypads()
 
+## What the pilot's buttons are called now.
 static func names() -> Dictionary:
-	return PAD if pad else KEYS
+	var all := (PAD if pad else KEYS).duplicate()
+	var mine_: Dictionary = Settings.data.buttons.get(_hands(), {})
+	for n: String in mine_:
+		if can(n) and good(int(mine_[n]), pad):
+			all[n] = called(int(mine_[n]))
+	if not pad and mine_.keys().any(func(n: String) -> bool: return n in ["faster", "slower", "roll_left", "roll_right"]):
+		all.speed = "%s and %s" % [button("faster"), button("slower")]
+		all.roll = "%s and %s" % [button("roll_left"), button("roll_right")]
+	if pad and Settings.data.left_steers:
+		all.merge({"steer": "Left stick", "speed": "Right stick up and down", "roll": "Right stick sideways"}, true)
+	return all
+
+# ------------------------------------------------------------------ buttons of your own
+# A button is one number. For a controller: the button, or TRIGGER and the axis. For the rest: the key, or minus the mouse button.
+
+const TRIGGER := 100
+const CAN := [["fire", "Fire"], ["dart", "Dart, once locked"], ["boost", "Boost"], ["special", "Your ship's own trick"], ["orders", "Orders to your wingmates"], ["near_target", "Target ahead"], ["next_target", "Next target"], ["view", "Switch view"], ["look_back", "Look back"], ["faster", "Faster"], ["slower", "Slower"], ["roll_left", "Roll left"], ["roll_right", "Roll right"]]
+const KEYS_ONLY := ["faster", "slower", "roll_left", "roll_right"] # a controller does these with a stick
+const DPAD := [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]
+const PAD_NAMES := {
+	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_BACK: "View", JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3",
+	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_DPAD_UP: "D-pad up", JOY_BUTTON_DPAD_DOWN: "D-pad down",
+	JOY_BUTTON_DPAD_LEFT: "D-pad left", JOY_BUTTON_DPAD_RIGHT: "D-pad right", JOY_BUTTON_PADDLE1: "R4", JOY_BUTTON_PADDLE2: "L4", JOY_BUTTON_PADDLE3: "R5", JOY_BUTTON_PADDLE4: "L5",
+	TRIGGER + JOY_AXIS_TRIGGER_LEFT: "LT", TRIGGER + JOY_AXIS_TRIGGER_RIGHT: "RT",
+}
+const MOUSE_NAMES := {MOUSE_BUTTON_LEFT: "Left click", MOUSE_BUTTON_RIGHT: "Right click", MOUSE_BUTTON_MIDDLE: "Middle click", MOUSE_BUTTON_XBUTTON1: "Mouse button 4", MOUSE_BUTTON_XBUTTON2: "Mouse button 5"}
+const TAKEN := [KEY_ESCAPE, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] # Esc stops the game, and the arrows steer
+
+static var _usual := {} # every action's own events, as the game was made
+static var _was := {} # how far each stick and trigger was pushed, before the event that is being handled
+static var _is := {}
+
+static func _hands() -> String:
+	return "pad" if pad else "keys"
+
+## Whether whatever is in the hands now has a button for this that can be changed.
+static func can(n: String) -> bool:
+	return CAN.any(func(c: Array) -> bool: return c[0] == n) and not (pad and n in KEYS_ONLY)
+
+static func good(b: int, on_pad: bool) -> bool:
+	if on_pad:
+		return PAD_NAMES.has(b)
+	return MOUSE_NAMES.has(-b) if b < 0 else b > 0 and not b in TAKEN
+
+static func called(b: int) -> String:
+	if pad:
+		return PAD_NAMES[b]
+	if b < 0:
+		return MOUSE_NAMES[-b]
+	var here := KEY_NONE if DisplayServer.get_name() == "headless" else DisplayServer.keyboard_get_label_from_physical(b as Key) # the letter that is printed on it
+	return OS.get_keycode_string(here if here != KEY_NONE else b as Key)
+
+## The name of one button, also of those that share a line in names().
+static func button(n: String) -> String:
+	var own: int = Settings.data.buttons.get(_hands(), {}).get(n, 0 if not pad else -1)
+	if good(own, pad):
+		return called(own)
+	return PAD[n] if pad else KEYS[n] if KEYS.has(n) else called(_codes(n)[0])
+
+## The number of the button that was just pressed, or null. Sticks and the mouse wheel are not buttons.
+static func pressed(e: InputEvent) -> Variant:
+	if e is InputEventJoypadButton and e.pressed:
+		return int(e.button_index)
+	if e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT] and e.axis_value > 0.6:
+		return TRIGGER + int(e.axis)
+	if e is InputEventKey and e.pressed and not e.echo:
+		return int(e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode)
+	if e is InputEventMouseButton and e.pressed:
+		return -int(e.button_index)
+	return null
+
+## Every number that does this now, in the set that is in the hands.
+static func _codes(n: String) -> Array:
+	var all := []
+	for e in InputMap.action_get_events(n):
+		if pad and e is InputEventJoypadButton:
+			all.append(int(e.button_index))
+		elif pad and e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+			all.append(TRIGGER + int(e.axis))
+		elif not pad and e is InputEventMouseButton:
+			all.append(-int(e.button_index))
+		elif not pad and e is InputEventKey:
+			all.append(int(e.physical_keycode))
+	return all
+
+## Gives an action another button. Whatever had that button gets the old one, so that nothing is left without. Answers what to tell the player.
+static func change(n: String, b: int) -> String:
+	if not good(b, pad):
+		return "That one can't be used here. Nothing has changed."
+	if pad and b in DPAD and n in ["orders", "special"]:
+		return "The D-pad picks an order while the orders are open. Nothing has changed."
+	var old := _codes(n)
+	var all: Dictionary = Settings.data.buttons.duplicate(true)
+	var own: Dictionary = all.get_or_add(_hands(), {})
+	var said := "%s is now on %s." % [_words(n), called(b)]
+	for c: Array in CAN:
+		var other: String = c[0]
+		if other == n or not can(other) or not b in _codes(other):
+			continue
+		var rest := _codes(other).filter(func(x: int) -> bool: return x != b)
+		if rest.is_empty() and not old.is_empty() and old[0] in DPAD and other in ["orders", "special"]:
+			return "%s can't go on the D-pad, which picks an order. Nothing has changed." % _words(other)
+		own[other] = old[0] if rest.is_empty() else rest[0]
+		said += " %s is on %s." % [_words(other), called(own[other])]
+	own[n] = b
+	Settings.data.buttons = all
+	Settings.save()
+	arrange()
+	return said
+
+static func _words(n: String) -> String:
+	for c: Array in CAN:
+		if c[0] == n:
+			return c[1]
+	return n
+
+## Puts the player's own buttons in place of the usual ones.
+static func arrange() -> void:
+	for n: String in _usual:
+		InputMap.action_erase_events(n)
+		var own: Array[InputEvent] = []
+		for on_pad: bool in [true, false]:
+			var b := int(Settings.data.buttons.get("pad" if on_pad else "keys", {}).get(n, 0 if not on_pad else -1))
+			var changed := good(b, on_pad) and CAN.any(func(c: Array) -> bool: return c[0] == n) and not (on_pad and n in KEYS_ONLY)
+			if changed:
+				own.append(_event(b, on_pad))
+			for e: InputEvent in _usual[n]:
+				if (e is InputEventJoypadButton or e is InputEventJoypadMotion) == on_pad and not changed:
+					own.append(e.duplicate())
+		for e in own:
+			if e is InputEventJoypadMotion and Settings.data.left_steers and e.axis <= JOY_AXIS_RIGHT_Y:
+				e.axis = [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y, JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y][e.axis]
+			e.device = pilot if e is InputEventJoypadButton or e is InputEventJoypadMotion else -1
+			InputMap.action_add_event(n, e)
+
+static func _event(b: int, on_pad: bool) -> InputEvent:
+	if on_pad:
+		return _axis((b - TRIGGER) as JoyAxis, 1) if b >= TRIGGER else _button(b as JoyButton)
+	return _mouse(-b as MouseButton) if b < 0 else _key(b as Key)
+
+## Called with everything that is pressed, before anybody else sees it.
+static func follow(e: InputEvent) -> void:
+	if e is InputEventJoypadMotion:
+		var which := Vector2i(e.device, e.axis)
+		_was[which] = _is.get(which, 0.0)
+		_is[which] = e.axis_value
+
+## Whether this event is the press itself. A trigger sends a new event for every bit it moves, and only one of them counts.
+static func hit(e: InputEvent, n: String) -> bool:
+	if not e.is_action_pressed(n):
+		return false
+	return not e is InputEventJoypadMotion or absf(_was.get(Vector2i(e.device, e.axis), 0.0)) < InputMap.action_get_deadzone(n)
 
 static func setup() -> void:
 	pad = pad or Settings.is_deck() # until a key says otherwise
@@ -101,11 +246,16 @@ static func setup() -> void:
 	_add("faster", [_key(KEY_W), _axis(JOY_AXIS_LEFT_Y, -1)], 0.25)
 	_add("slower", [_key(KEY_S), _axis(JOY_AXIS_LEFT_Y, 1)], 0.25)
 	_add("pause", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
+	arrange()
+	if not Settings.changed.is_connected(arrange):
+		Settings.changed.connect(arrange) # another save has buttons of its own
 
 static func _add(n: String, events: Array, dead := 0.5) -> void:
 	if InputMap.has_action(n):
 		return
 	InputMap.add_action(n, dead)
+	if not n in SHARED:
+		_usual[n] = events
 	for e: InputEvent in events:
 		e.device = -1
 		InputMap.action_add_event(n, e)

@@ -11,13 +11,14 @@ const LOOKS := {
 const LEVELS := {"easy": "Relaxed", "normal": "Normal", "hard": "Hard"}
 
 ## Everybody flies in their own way. The rest, picture and sound, belongs to the machine.
-const OWN := ["level", "words", "invert_y", "cockpit", "aim_help", "shake", "rumble", "stick", "mouse", "friend", "best"]
+const OWN := ["level", "words", "invert_y", "cockpit", "aim_help", "shake", "rumble", "stick", "mouse", "friend", "best", "buttons", "left_steers"]
 
 signal changed
 
 var data := {
 	look = "", level = "normal", words = 1.0, invert_y = false, cockpit = true, aim_help = true, shake = true, rumble = true,
 	stick = 1.0, mouse = 1.0, friend = 0, volume = 0.8, music = 0.6, vsync = true, smooth = true, best = 0.0,
+	buttons = {}, left_steers = false, # buttons: only those the player has changed, see controls.gd
 }
 var _usual := data.duplicate()
 var _first := {} # how the first save flies. It is written in the same file as the picture and the sound

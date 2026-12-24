@@ -171,7 +171,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		cursor = cursor.limit_length(1.0)
 	if not free or robot:
 		return
-	if e.is_action_pressed("orders") and not out:
+	if Controls.hit(e, "orders") and not out:
 		choosing = true
 		to_fleet = to_fleet and not battle.frigates().is_empty()
 		_push = Vector2.ZERO
@@ -184,20 +184,22 @@ func _unhandled_input(e: InputEvent) -> void:
 			battle.give_fleet_order(choice)
 		else:
 			battle.give_order(choice)
-	elif choosing and e.is_action_pressed("special"):
+	elif choosing and Controls.hit(e, "special"):
 		if not battle.frigates().is_empty():
 			to_fleet = not to_fleet
 			Sound.play("click", -10.0, 1.3)
-	elif e.is_action_pressed("view"):
+	elif choosing and e is InputEventJoypadButton and e.button_index in Controls.DPAD:
+		return # it picks an order
+	elif Controls.hit(e, "view"):
 		swap_view()
-	elif e.is_action_pressed("next_target"):
+	elif Controls.hit(e, "next_target"):
 		pick(true)
-	elif e.is_action_pressed("near_target"):
+	elif Controls.hit(e, "near_target"):
 		pick(false)
-	elif e.is_action_pressed("dart"):
+	elif Controls.hit(e, "dart"):
 		if not unarmed:
 			launch_dart()
-	elif e.is_action_pressed("special"):
+	elif Controls.hit(e, "special"):
 		use_special()
 
 func use_special() -> void:

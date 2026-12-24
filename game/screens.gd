@@ -42,6 +42,7 @@ static func fit(battle: Battle) -> void:
 		var p := Panel_.new()
 		p.battle = battle
 		p.which = i
+		p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # for the faces
 		p.font = Hud.face(500)
 		p.bold = Hud.face(660)
 		p.size = v.size

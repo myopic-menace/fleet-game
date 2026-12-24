@@ -112,6 +112,15 @@ func _ready() -> void:
 					await get_tree().process_frame
 		match words[0]:
 			"settings": m.settings(m.title)
+			"controls": # controls: with a mouse, controls-pad, controls-pad-ask: waiting for the button for the special trick
+				Controls.pad = words.size() > 1
+				m.controls(m.title, "special")
+				await get_tree().process_frame
+				await get_tree().process_frame
+				Controls.pad = words.size() > 1
+				m._name_buttons()
+				if words.size() > 2:
+					m._ask_for("special")
 			"wheel": # after fly-...: the orders, spoken to the frigates
 				m.battle.player.choosing = true
 				m.battle.player.to_fleet = true
