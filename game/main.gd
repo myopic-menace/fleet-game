@@ -1562,7 +1562,8 @@ func _lost(why: String) -> void:
 			retry()])
 	if battle.stats.retries >= 2 and not Board.is_job(flying): # nobody has to be good at everything to hear how the story goes on
 		ways.append(["Skip this part", skip])
-	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from], ways + [["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
+	var tip := "\nYour guns can fire by themselves, if you like: Settings, Controls." if battle.stats.retries >= 1 and not Settings.data.self_fire and battle.stats.shots > 0 else ""
+	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from] + tip, ways + [["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
 
 func _won(_ok: bool) -> void:
 	var s := battle.stats

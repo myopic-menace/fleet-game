@@ -794,7 +794,7 @@ func carrier_hit(much: float, _at: Vector3, small := false) -> void:
 	if over or stage == Stage.HOME or not World.with_carrier:
 		return
 	if mode.is_empty(): # the easiest level is easy on her as well, and so is every new try
-		much *= (0.6 if small and level == LEVELS.easy else 1.0) * (1.0 - 0.08 * tries())
+		much *= (0.6 if small and level == LEVELS.easy else 0.8 if level == LEVELS.normal else 1.0) * (1.0 - 0.13 * tries())
 	carrier_hull -= much * plating
 	if not small:
 		carrier_alarm = 1.0

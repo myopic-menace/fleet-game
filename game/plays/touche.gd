@@ -21,7 +21,7 @@ func run() -> void:
 	var all := 0
 	for w: Dictionary in s.gather:
 		all += int(w.get("count", 1))
-	if battle.level == Battle.LEVELS.easy or battle.tries() >= 2: # one at a time
+	if battle.level == Battle.LEVELS.easy or battle.tries() >= 1: # one at a time
 		groups.clear()
 		for w: Dictionary in s.gather:
 			for i in int(w.get("count", 1)):

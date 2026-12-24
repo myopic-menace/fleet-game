@@ -3699,7 +3699,7 @@
      "kind": "hauler",
      "size": 0.42,
      "label": "Courier",
-     "hull": 300,
+     "hull": 400,
      "at": [900, 260, -950],
      "path": [
       [250, 330, -1150],
@@ -10001,8 +10001,8 @@
       [1500, 40, -300]
      ],
      "many": 160,
-     "need": 96,
-     "seconds": 125,
+     "need": 88,
+     "seconds": 150,
      "lines": [
       ["Wim", "That is the one for being four! I had a fish that year!"],
       ["Wim", "Now you are at a hundred! I was asleep for that one! I was asleep for all of these!"],
@@ -12958,7 +12958,7 @@
       },
       {
        "kind": "bomber",
-       "count": 2,
+       "count": 1,
        "at": [-1300, 400, 200],
        "sharp": 0.45,
        "label": "Clerk"

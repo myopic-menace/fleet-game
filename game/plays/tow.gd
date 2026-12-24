@@ -6,7 +6,7 @@ func run() -> void:
 	var h := craft(s.get("kind", "hauler"), Sortie.v(s.at), path[0], s.get("label", "Courier"))
 	if s.has("size"):
 		h.body.scale = Vector3.ONE * float(s.size)
-	h.hull_max = float(s.get("hull", 260.0))
+	h.hull_max = float(s.get("hull", 260.0)) * ease
 	h.hull = h.hull_max
 	guest(h)
 	var lost := [false]

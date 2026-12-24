@@ -10,9 +10,10 @@ func run() -> void:
 	var on := 0.0 # how far along the way it is, in rings
 	var right := 0
 	var lamps: Array[MeshInstance3D] = []
+	var wide := minf(ease, 1.6) # how close is close enough
 	for i in path.size():
 		var way := path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]
-		var h := hoop(30.0, Color.from_hsv(float(int(notes[i % notes.size()]) % 12) / 12.0, 0.55, 1.0), 2.2)
+		var h := hoop(30.0 * wide, Color.from_hsv(float(int(notes[i % notes.size()]) % 12) / 12.0, 0.55, 1.0), 2.2)
 		h.transform = Transform3D(Basis(Quaternion(Vector3.UP, way.normalized())), path[i])
 		lamps.append(h)
 	for i in path.size():
@@ -27,8 +28,8 @@ func run() -> void:
 			n.rotate(Vector3(0.4, 0.8, 0.3).normalized(), dt * 0.9)
 			battle.goal_note = "%d of %d notes" % [right, path.size()]
 			var off := p.position - path[i]
-			if near(path[i], 34.0) or near(path[i], 260.0) and off.dot(path[i] - (path[i - 1] if i > 0 else p.position - off)) > 0.0 and off.length() > 36.0:
-				var hit := near(path[i], 40.0) and not clumsy
+			if near(path[i], 34.0 * wide) or near(path[i], 260.0) and off.dot(path[i] - (path[i - 1] if i > 0 else p.position - off)) > 0.0 and off.length() > 36.0:
+				var hit := near(path[i], 40.0 * wide) and not clumsy
 				_note(int(notes[i % notes.size()]), hit)
 				lamps[i].set_instance_shader_parameter("power", 3.0 if hit else 0.15)
 				if hit:
@@ -39,7 +40,7 @@ func run() -> void:
 				break
 		if battle.over:
 			return
-		if (path.size() - i - 1) + right < int(s.get("need", path.size() * 3 / 5)):
+		if (path.size() - i - 1) + right < int(s.get("need", path.size() * 3 / 5)) - battle.tries():
 			battle._fail(s.get("lose", "Nobody could tell what tune that was"))
 			return
 	battle.goal_point = null
