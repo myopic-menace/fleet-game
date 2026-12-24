@@ -30,7 +30,12 @@ func _ready() -> void:
 
 func shoot(by: Target, from: Vector3, dir: Vector3, damage: float, size := 1.0, gunner: Friend = null, helper := false) -> void:
 	if _b.size() >= MAX:
-		return
+		var old := -1
+		if by == battle.player: # in the thick of it your own shot still leaves the gun, and the oldest one of somebody else goes
+			old = _b.find_custom(func(b: Dictionary) -> bool: return b.by != battle.player)
+		if old < 0:
+			return
+		_b.remove_at(old)
 	var c := Color(0.12, 0.5, 1.0) if by.team == 0 else Color(1.0, 0.14, 0.03)
 	if gunner:
 		c = Color(1.0, 0.62, 0.08)
@@ -92,7 +97,6 @@ func _physics_process(dt: float) -> void:
 					battle.stats.hits += 1
 					battle.hit_mark = 1.0
 				Sound.play("tick", -8.0, randf_range(0.95, 1.05))
-				battle.kill_check(who, b.damage)
 			who.take_hit(b.damage, a.lerp(z, minf(best, 1.0)), by)
 			if b.gunner and not who.alive:
 				battle.stats.gunner = int(battle.stats.get("gunner", 0)) + 1

@@ -76,6 +76,8 @@ func _ready() -> void:
 			_kept.ship = a.get_slice("=", 1)
 		elif a.begins_with("--flags="): # pretend these story choices were made
 			_kept.flags = a.get_slice("=", 1).split(",")
+		elif a.begins_with("--sharp="): # how well it flies: 0 is somebody on their first day, 0.75 the usual
+			_kept.sharp = float(a.get_slice("=", 1))
 		elif a == "--clumsy": # the robot does it wrong, to see that it matters
 			Play.clumsy = true
 		elif a == "--strict": # it gets no more room than a person
@@ -1071,6 +1073,7 @@ func start(from: int, keep := {}) -> void:
 	battle.process_mode = Node.PROCESS_MODE_PAUSABLE
 	battle.world = world
 	battle.robot = _robot
+	battle.robot_skill = _kept.get("sharp", 0.75)
 	battle.one_stage = _kept.has("one")
 	battle.stage = from as Battle.Stage
 	var id: String = _kept.get("sortie", flying)

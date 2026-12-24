@@ -36,6 +36,8 @@ func take_hit(damage: float, at: Vector3, from: Target) -> void:
 	battle.fx.sparks(at, vel)
 	if hull <= 0.0:
 		alive = false
+		if from != null and from == battle.player: # a shot, a dart, a trick, or the friend at the turret
+			battle.downed(self)
 		_die(from)
 		died.emit(self)
 
