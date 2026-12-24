@@ -37,6 +37,10 @@ const FILMS := {
 		[Vector3(300, 40, -480), Vector3(180, 90, -560), Vector3(-250, -60, -1350), 50.0],
 		[Vector3(-1500, 420, 200), Vector3(-1700, 480, 420), Vector3(-250, -120, -1350), 52.0],
 		[Vector3(-420, 120, 620), Vector3(-560, 160, 760), Vector3(120, 20, -500), 50.0]]},
+	"6": {place = "ocean", empty = true, things = [["sights/library", "canyon:218:7:-190", 0.0, 1.0], ["sights/pier", "canyon:216:13:108", 0.0, 1.0], ["sights/lighthouse", "canyon:229:62:250", 0.0, 1.0]], shots = [
+		["canyon:206:26:20", "canyon:208:30:34", "canyon:216:22:108", 48.0],
+		["canyon:216:44:-50", "canyon:217:38:-78", "canyon:218:26:-190", 50.0],
+		["canyon:206:60:40", "canyon:202:92:60", "canyon:218:30:-180", 50.0]]},
 }
 
 var call_: Call
@@ -51,10 +55,32 @@ static func open(main: Node, which: String, lines: Array) -> Film:
 	f._film = FILMS[which]
 	main.world.go(f._film.place, not f._film.get("empty", false))
 	main.add_child(f)
+	f._film = f._film.duplicate(true)
+	if main.world.ground: # places written as on a mission's plan
+		for t: Array in f._film.get("things", []):
+			t[2] += _turned(main.world.ground, t[1])
+			t[1] = _spot(main.world.ground, t[1])
+		for s: Array in f._film.shots:
+			for i in 3:
+				s[i] = _spot(main.world.ground, s[i])
 	f._stage(main.world)
 	f.call_ = Call.open(main.ui, lines)
 	f.call_.done.connect(f.queue_free)
 	return f
+
+## "canyon:206:5:80": along the way round, metres above the ground or the water there, metres to the side.
+static func _spot(g: Ground, x: Variant) -> Variant:
+	if not x is String:
+		return x
+	var at := g.canyon[int(x.get_slice(":", 1)) % 360] + _side(g, x)
+	return Vector3(at.x, g.height(at) + float(x.get_slice(":", 2)), at.z)
+
+static func _side(g: Ground, x: String) -> Vector3:
+	var i := int(x.get_slice(":", 1))
+	return (g.canyon[(i + 3) % 360] - g.canyon[i % 360]).normalized().cross(Vector3.UP) * float(x.get_slice(":", 3))
+
+static func _turned(g: Ground, x: Variant) -> float: # its front toward the water
+	return rad_to_deg(atan2(_side(g, x).x, _side(g, x).z)) if x is String else 0.0
 
 func _stage(world: World) -> void:
 	camera.far = 40000.0

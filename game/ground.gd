@@ -14,6 +14,8 @@ static var _made := {} # heights are worked out once and kept
 var mat := ShaderMaterial.new()
 var heights: PackedFloat32Array
 var canyon: Array[Vector3] = [] # points along the middle of the canyon, a closed loop
+var level := WATER # where the water stands now
+var _river_top: MeshInstance3D
 var _spray: GPUParticles3D
 
 static func _river(a: float) -> Vector3:
@@ -59,6 +61,7 @@ func shape_of_it() -> Dictionary:
 ## The water.
 func _fill() -> void:
 	var water := MeshInstance3D.new()
+	_river_top = water
 	var p := PlaneMesh.new()
 	p.size = Vector2(26000, 26000)
 	water.mesh = p
@@ -170,6 +173,13 @@ static func _patch(h: PackedFloat32Array, n: int, step: float, half: float, cx: 
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
 
+## The water moves to so many metres above or below where it usually stands. In a canyon that is only for the eye.
+func tide(to: float, seconds: float) -> void:
+	if seconds <= 0.0:
+		_river_top.position.y = WATER + to
+	else:
+		create_tween().tween_property(_river_top, "position:y", WATER + to, seconds)
+
 ## Height of the ground or water under a point.
 func height(p: Vector3) -> float:
 	var fx := clampf((p.x + HALF) / STEP, 0.0, N - 1.001)
@@ -177,7 +187,7 @@ func height(p: Vector3) -> float:
 	var x := int(fx)
 	var z := int(fz)
 	var i := z * N + x
-	return maxf(lerpf(lerpf(heights[i], heights[i + 1], fx - x), lerpf(heights[i + N], heights[i + N + 1], fx - x), fz - z), WATER)
+	return maxf(lerpf(lerpf(heights[i], heights[i + 1], fx - x), lerpf(heights[i + N], heights[i + N + 1], fx - x), fz - z), level)
 
 func slope(p: Vector3) -> Vector3:
 	return Vector3(height(p - Vector3(STEP, 0, 0)) - height(p + Vector3(STEP, 0, 0)), STEP * 2.0, height(p - Vector3(0, 0, STEP)) - height(p + Vector3(0, 0, STEP))).normalized()
@@ -272,4 +282,4 @@ func wake(p: Vector3, speed: float) -> void:
 	_spray.emitting = low < 34.0 and speed > 40.0
 	_spray.global_position = Vector3(p.x, h, p.z)
 	_spray.amount_ratio = clampf((34.0 - low) / 24.0, 0.15, 1.0)
-	(_spray.material_override as StandardMaterial3D).albedo_color = Color(0.66, 0.84, 0.95) if h <= WATER + 0.5 else Color(0.5, 0.4, 0.36)
+	(_spray.material_override as StandardMaterial3D).albedo_color = Color(0.66, 0.84, 0.95) if h <= level + 0.5 else Color(0.5, 0.4, 0.36)

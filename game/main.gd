@@ -50,7 +50,7 @@ var mode := {} # the simulator mode in the air, or nothing
 
 const FOOT := 40 # the strip along the bottom that says what the buttons do
 const WIDE := 520 # every page of words and rows
-const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight"]
+const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -74,6 +74,8 @@ func _ready() -> void:
 			_kept.twist = a.get_slice("=", 1)
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
+		elif a.begins_with("--from="): # with --sortie: from this step on, as after a checkpoint
+			_kept.from = int(a.get_slice("=", 1))
 		elif a.begins_with("--ship="):
 			_kept.ship = a.get_slice("=", 1)
 		elif a.begins_with("--flags="): # pretend these story choices were made
@@ -860,7 +862,7 @@ func _ending(which: int) -> void:
 		campaign.save()
 		Sound.sting("win")
 		var lines := [["Missions flown", str(campaign.state.flown)], ["Ships in the hangar", str(campaign.state.ships.size())], ["Crew", ", ".join(campaign.state.people)]]
-		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late.", "Somebody is always on the way.", "It will need watering.", "Take an umbrella."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
+		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late.", "Somebody is always on the way.", "It will need watering.", "Take an umbrella.", "Please bring it back when you have finished with it."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
 
 func _answer(i: int) -> void:
 	campaign.answer(i)
@@ -1159,7 +1161,7 @@ func start(from: int, keep := {}) -> void:
 		battle.twist = battle.sortie.plan.get("twist", twist)
 		battle.sortie.campaign = c
 		battle.keener = 0.08 * mini(c.state.round - 1, 3) + (0.2 if twist == "sharp" and battle.twist == twist else 0.0)
-		battle.sortie.begin_at(keep.get("step", 0))
+		battle.sortie.begin_at(keep.get("step", _kept.get("from", 0)))
 		battle.add_child(battle.sortie)
 		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
 		battle.fit = c.fit()
