@@ -11,14 +11,14 @@ const LOOKS := {
 const LEVELS := {"easy": "Relaxed", "normal": "Normal", "hard": "Hard"}
 
 ## Everybody flies in their own way. The rest, picture and sound, belongs to the machine.
-const OWN := ["level", "words", "invert_y", "cockpit", "aim_help", "shake", "rumble", "stick", "mouse", "friend", "best", "buttons", "left_steers", "boost_once", "self_fire"]
+const OWN := ["level", "words", "invert_y", "cockpit", "aim_help", "shake", "rumble", "stick", "mouse", "friend", "best", "buttons", "left_steers", "boost_once", "self_fire", "slips"]
 
 signal changed
 
 var data := {
 	look = "", level = "normal", words = 1.0, invert_y = false, cockpit = true, aim_help = true, shake = true, rumble = true,
 	stick = 1.0, mouse = 1.0, friend = 0, volume = 0.8, music = 0.6, vsync = true, window = "full", smooth = true, best = 0.0,
-	buttons = {}, left_steers = false, boost_once = false, self_fire = false, # buttons: only those the player has changed, see controls.gd
+	buttons = {}, left_steers = false, boost_once = false, self_fire = false, slips = true, # buttons: only those the player has changed, see controls.gd
 }
 var _usual := data.duplicate()
 var _first := {} # how the first save flies. It is written in the same file as the picture and the sound
@@ -50,10 +50,12 @@ func read() -> void:
 	apply()
 
 func _fill(path: String, keys: Array) -> void:
-	var f := ConfigFile.new()
-	if f.load(path) == OK or f.load(path + ".old") == OK:
-		for k: String in keys:
-			data[k] = f.get_value("s", k, data[k])
+	for p in Disk.copies(path):
+		var f := ConfigFile.new()
+		if f.load(p) == OK and f.has_section("s"): # one that lost its words to a dead battery still opens, but is empty
+			for k: String in keys:
+				data[k] = f.get_value("s", k, data[k])
+			return
 
 ## Back to the usual way of flying, for a save that is emptied.
 func forget(which: int) -> void:

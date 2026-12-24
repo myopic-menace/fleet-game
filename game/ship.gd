@@ -202,9 +202,9 @@ func fly(dt: float) -> void:
 		energy = minf(energy + dt * (0.08 if want_boost else 0.14), 1.0)
 	var goal: float = kind.boost if boosting else kind.speed * clampf(throttle, 0.0, 1.0)
 	speed = move_toward(speed, goal, dt * (190.0 if boosting else 80.0))
-	# ships turn best at half speed: slow down to come round, speed up to get away
-	var quick: float = speed / kind.speed
-	var ease: float = lerpf(1.12, 0.9, clampf((quick - 0.55) / 0.45, 0.0, 1.0)) if quick < 1.0 else lerpf(0.9, 0.62, clampf((speed - kind.speed) / (kind.boost - kind.speed), 0.0, 1.0))
+	# ships turn best at half speed: slow down to come round, speed up to get away. A ship that is held still must not divide by nothing
+	var quick: float = speed / maxf(kind.speed, 1.0)
+	var ease: float = lerpf(1.12, 0.9, clampf((quick - 0.55) / 0.45, 0.0, 1.0)) if quick < 1.0 else lerpf(0.9, 0.62, clampf((speed - kind.speed) / maxf(kind.boost - kind.speed, 1.0), 0.0, 1.0))
 	var s := stick.limit_length(1.0)
 	var t: Vector3 = kind.turn
 	var turn := Vector3(s.y * t.x * ease, -s.x * t.y * ease, -clampf(roll, -1, 1) * t.z)
@@ -217,6 +217,8 @@ func fly(dt: float) -> void:
 		_ride(dt)
 	vel = vel.lerp(ahead() * speed * ride, 1.0 - exp(-kind.grip * dt))
 	position += vel * dt
+	if not self is Player: # they fly round rocks, and whoever cuts a corner slides off it
+		position = position.move_toward(battle.world.beside(position, 3.0), maxf(90.0, vel.length() * 1.5) * dt)
 	# lean into turns
 	body.rotation.z = lerpf(body.rotation.z, -s.x * 0.5, 1.0 - exp(-4.0 * dt))
 	body.rotation.x = lerpf(body.rotation.x, s.y * 0.12, 1.0 - exp(-4.0 * dt))
@@ -234,7 +236,7 @@ func _shoot() -> void:
 	battle.bolts.shoot(self, from, (to - from).normalized(), kind.damage * damage_scale)
 
 func _process(dt: float) -> void:
-	var push := clampf(speed / kind.speed, 0.15, 1.0) * 0.75 + (0.9 if boosting else 0.0)
+	var push := clampf(speed / maxf(kind.speed, 1.0), 0.15, 1.0) * 0.75 + (0.9 if boosting else 0.0)
 	for p in _plumes:
 		var now: float = p.get_meta("p", 0.5)
 		now = lerpf(now, push, 1.0 - exp(-8.0 * dt))

@@ -10,7 +10,7 @@ const LINES := {
 		"Wick": ["Nobody laid a finger on you. I used to be paid to, and I could not have done it either.", "Clean paint. That is rare, where I come from."],
 		"Sefa": ["Came home as shiny as you left. That is manners.", "Nothing for me to mend on yours. I hardly know what to do with my hands."],
 		"Rook": ["Not a mark on you. I have retired people for less.", "Untouched. I shall say that I taught you."],
-		"Linnet": ["Not one leaf out of place!", "You came back exactly as you went. Most things do not."],
+		"Linnet": ["They missed you every time! I would have been so embarrassed, if I were them.", "You came back exactly as you went. Most things do not."],
 	},
 	"battered": {
 		"Ines": ["You came back with more holes than ship. Sit down. Drink something.", "I can see the hangar wall through your wing, Lark One."],
@@ -18,7 +18,7 @@ const LINES := {
 		"Wick": ["You take a hit well. It would be better to take fewer.", "I have seen wrecks in nicer shape. You were flying, so I said nothing."],
 		"Sefa": ["Bring her to me in the morning. I will need the big hammer.", "You both held together. I am proud of the ship as well."],
 		"Rook": ["A fine flight. Try to bring all of the ship back next time.", "I counted eleven holes. Then I ran out of polite numbers."],
-		"Linnet": ["Oh, you poor thing. The ship, I mean. And you.", "Those will heal. I have moss, if they do not."],
+		"Linnet": ["Oh, you poor thing. The ship, I mean. And you.", "I shut my eyes for the middle part. Tell me about the middle part. No, do not."],
 	},
 	"stubborn": {
 		"Ines": ["It did not go well the first time. You went back. That is the part I will remember.", "You do not know how to stop. Good."],
@@ -26,7 +26,7 @@ const LINES := {
 		"Wick": ["Most people stop at the second try. I always did.", "They thought that they had you. They thought it several times."],
 		"Sefa": ["Slow road, but you got there.", "It took what it took. Home is home."],
 		"Rook": ["Persistence. It is what I hated most about you, once.", "One does get there in the end. I had quite forgotten."],
-		"Linnet": ["You kept coming up again, like a dandelion. I like dandelions.", "Some seeds need more than one spring."],
+		"Linnet": ["You kept coming up again, like a dandelion. I like dandelions.", "I kept saying: once more. I said it out loud. The cook heard me."],
 	},
 	"dashing": {
 		"Ines": ["You have started throwing the ship sideways. I felt ill, and I was not even in it.", "Whatever that is that you do with the rolling, keep doing it."],
@@ -34,7 +34,7 @@ const LINES := {
 		"Wick": ["They aim at where you will be. You are somewhere else. It drives them mad.", "That roll of yours is hard to shoot at. I speak as somebody who used to."],
 		"Sefa": ["All that rolling about! Your lunch must have been surprised.", "You dance well, for something with engines."],
 		"Rook": ["You slip about like soap. I remember it with no pleasure at all.", "I had three good pilots who could do that. You make four."],
-		"Linnet": ["You went sideways like a leaf in the wind!", "Swish, and gone! They looked so cross!"],
+		"Linnet": ["I tried it in the corridor. I have a bruise, and a new friend in the sick bay.", "Swish, and gone! They looked so cross!"],
 	},
 	"sharp": {
 		"Ines": ["You hardly wasted a shot. That is how it should look.", "Good shooting. I have nothing to add, and I tried."],
@@ -42,7 +42,7 @@ const LINES := {
 		"Wick": ["You wait before you shoot. Most of them never learn it.", "Few shots, all of them where they should be. Tidy."],
 		"Sefa": ["No waste. My mother would have liked you.", "You put them where they belong."],
 		"Rook": ["Marksmanship. I had begun to think it was only luck.", "I once offered a great deal of money for somebody who shoots like that."],
-		"Linnet": ["Very neat rows, if they had been beans.", "One each! Nobody was left out!"],
+		"Linnet": ["You look, and then you shoot. I shoot, and then I look. Yours is better.", "One each! Nobody was left out!"],
 	},
 	"busy": {
 		"Ines": ["I kept count today. You will want to sit down for the number.", "That was most of them, and most of them were yours."],
@@ -50,7 +50,7 @@ const LINES := {
 		"Wick": ["They will be telling each other about today for a while.", "All those pods. They will need a bigger bus."],
 		"Sefa": ["You swept the whole porch.", "That is a full day's work before supper."],
 		"Rook": ["You have emptied somebody's hangar. I know the feeling, from the other side.", "At this rate there will be nobody left to be rude to."],
-		"Linnet": ["You did a great deal of weeding today.", "So many! I hope they all have a warm bed to go back to."],
+		"Linnet": ["I stopped looking after the tenth. I had a biscuit. When I looked again, you were still at it.", "So many! I hope they all have a warm bed to go back to."],
 	},
 	"quiet": {
 		"Ines": ["Nobody shot at anybody. I could get used to that.", "A flight with no holes in it. Mark the calendar."],

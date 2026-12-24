@@ -22,7 +22,7 @@ func run() -> void:
 				Controls.rumble(0.12 * facing_ * warm, 0.0, 0.08)
 			found = clampf(found + (dt if near(at, 75.0) else -dt), 0.0, 1.0)
 			battle.goal_point = at if bot and not clumsy or t > 75.0 else null
-			battle.goal_note = "%d of %d    %s    " % [i + 1, spots.size(), bars(warm, 10)] + ("Ahead of you" if facing_ > 0.87 else "To one side" if facing_ > 0.5 else "Behind you")
+			battle.goal_note = "%d of %d    %s    " % [i + 1, spots.size(), bars(warm, 10)] + ("Ahead of you" if facing_ > 0.87 else ("To your right" if (at - p.position).dot(p.basis.x) > 0.0 else "To your left") if facing_ > 0.5 else "Behind you")
 		if battle.over:
 			return
 		sortie._things.append(sortie._big_lamp(at))

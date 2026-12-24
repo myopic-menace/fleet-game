@@ -90,7 +90,7 @@ func tips(step: String) -> Array:
 		["hurry", "Hold %s to boost, most of all on the straights. It fills up again by itself" % k.boost if not Settings.data.boost_once else "%s to boost, and again to stop. It fills up again by itself" % k.boost, _against_time()],
 		["lamps", "Fly through each marker", step in ["lamps", "beacons"]],
 		["giant", "%s to target what is ahead of you: its guns, its shield posts, its engines" % k.near_target, step == "giant"],
-		["wings", "Hold %s to give your wingmates an order. Try: protect the carrier" % k.orders, story and battle.wings.size() > 0 and battle.theirs().size() > 2],
+		["wings", "Hold %s to give your wingmates an order. Try: %s" % [k.orders, String(battle.order_names()[Battle.Order.PROTECT]).to_lower()], story and battle.wings.size() > 0 and battle.theirs().size() > 2],
 		["friend", "Your gunner: a stick to aim    RT to fire    LT to patch the shield", battle.player.friend != null],
 		["seat", "%s to go to another gun    %s to fire" % [k.view, k.fire], battle.player.seat != null],
 		["steer", "%s to steer    %s to change speed" % [k.steer, k.speed], battle.stage == Battle.Stage.PATROL],
@@ -179,9 +179,9 @@ func _draw() -> void:
 	else:
 		_radio(s)
 	if battle.order != Battle.Order.FREE and pl.free and not pl.out and not pl.choosing and not _card_up():
-		text(Vector2(34, s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130), "Larks: " + Battle.ORDER_NAMES[battle.order].to_lower(), 18, BLUE)
+		text(Vector2(34, s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130), "Larks: " + battle.order_names()[battle.order].to_lower(), 18, BLUE)
 	if battle.fleet_order != Battle.Order.FREE and pl.free and not pl.out and not pl.choosing and not _card_up() and not battle.frigates().is_empty():
-		text(Vector2(34, (s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130) - 26), "Frigates: " + Battle.FLEET_NAMES[battle.fleet_order].to_lower(), 18, BLUE)
+		text(Vector2(34, (s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130) - 26), "Frigates: " + battle.order_names(true)[battle.fleet_order].to_lower(), 18, BLUE)
 	if hint_left > 0.0 and not pl.choosing:
 		var a := minf(hint_left, 1.0)
 		var lines := Hud.rows(hint, 21, font, s.x - 160.0)
@@ -216,12 +216,12 @@ func _card(s: Vector2) -> void:
 	text(at + Vector2((1.0 - clampf(t / 0.7, 0.0, 1.0)) * -14.0, 0), card, big, Color(INK, a), HORIZONTAL_ALIGNMENT_LEFT, bold)
 	text(at + Vector2(1, 46), card_note, 22, Color(GOLD, a))
 	if card_patch:
-		draw_texture_rect(card_patch, Rect2(at + Vector2(0, -186), Vector2(124, 124)), false, Color(1, 1, 1, a))
+		draw_texture_rect(card_patch, Rect2(at + Vector2(0, -186 if battle.player.cockpit else 62), Vector2(124, 124)), false, Color(1, 1, 1, a))
 
 func _wheel(pl: Player, mid: Vector2) -> void:
 	draw_circle(mid, 74, Color(0.015, 0.05, 0.1, 0.72), true, -1.0, true)
 	draw_arc(mid, 74, 0, TAU, 72, Color(BLUE, 0.7), 2.0, true)
-	var words: Array = Battle.FLEET_NAMES if pl.to_fleet else Battle.ORDER_NAMES
+	var words: Array = battle.order_names(pl.to_fleet)
 	if not battle.frigates().is_empty(): # two groups to speak to
 		var half := 92.0
 		var top := mid.y - 205.0
@@ -387,7 +387,7 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 	var p := where(t)
 	var dist := pl.position.distance_to(p)
 	var at: Variant = _spot(p)
-	var inside: bool = at != null and Rect2(Vector2(26, 26), s - Vector2(52, 52)).has_point(at)
+	var inside: bool = at != null and Rect2(Vector2(26, 26), s - Vector2(52, 52)).has_point(at) and not (main and _on_dash(pl, at, s))
 	if not inside:
 		if main or dist < 900.0:
 			_arrow(p, Color(c, 1.0 if main else 0.8 if leaves else 0.5), s, mid, 1.0 if main else 0.7)
@@ -415,7 +415,11 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 	var side := maxf(_beside, r + 12.0)
 	var name_ := t.label + _state(t)
 	var way := HORIZONTAL_ALIGNMENT_LEFT
-	if q.x + side + bold.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > s.x - 12.0: # no room on this side
+	var lead: Variant = _spot(p + t.vel * (dist / Bolts.SPEED)) if dist < 1500.0 and t.vel.length() > 5.0 else null
+	if lead != null and absf(lead.x - q.x) > 16.0: # the words stand on the side where the circle to aim at is not
+		_other_side = lead.x > q.x
+	var long := bold.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	if q.x + side + long > s.x - 12.0 or _other_side and q.x - side - long > 12.0: # or there is no room on this side
 		side = -side
 		way = HORIZONTAL_ALIGNMENT_RIGHT
 	text(q + Vector2(side, -4), name_, 18, c, way, bold)
@@ -423,12 +427,10 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 	if t.shield_max > 0.0:
 		bar(q + Vector2(-26, r + 9), 52, 3, t.shield / t.shield_max, BLUE)
 	bar(q + Vector2(-26, r + 14), 52, 4, t.hull / t.hull_max, c)
-	if dist < 1500.0:
-		var l: Variant = _spot(p + t.vel * (dist / Bolts.SPEED))
-		if l != null and t.vel.length() > 5.0:
-			draw_line(q, l, Color(c, 0.35), 1.2, true)
-			draw_arc(l, 9, 0, TAU, 24, Color(1, 1, 1, 0.95), 2.2, true)
-			draw_circle(l, 2.2, Color.WHITE)
+	if lead != null:
+		draw_line(q, lead, Color(c, 0.35), 1.2, true)
+		draw_arc(lead, 9, 0, TAU, 24, Color(1, 1, 1, 0.95), 2.2, true)
+		draw_circle(lead, 2.2, Color.WHITE)
 	if pl.lock > 0.02 and pl.darts > 0:
 		var g := 34.0 + (1.0 - pl.lock) * 46.0
 		var full := pl.lock >= 1.0
@@ -440,6 +442,7 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 			draw_polyline(PackedVector2Array([tip.lerp(ends[0], 0.27), tip, tip.lerp(ends[1], 0.27)]), dc, 2.6 if full else 1.6, true)
 
 var _beside := 20.0
+var _other_side := false
 var _clear_view := 1.0 # how clearly the crosshair is drawn
 
 ## A word on how it is doing, if there is one.
@@ -454,7 +457,12 @@ func _arrow(p: Vector3, c: Color, s: Vector2, mid: Vector2, big: float) -> void:
 	var d := Vector2(local.x, -local.y)
 	d = d.normalized() if d.length() > 0.001 else Vector2.DOWN
 	var at := mid + d * s.y * 0.36
+	var pl := battle.player
+	if pl.cockpit and pl.seat == null and d.y > 0.0: # on the glass, and not on the screens and faces below it
+		at.y = mid.y + d.y * s.y * 0.14
 	var n := Vector2(-d.y, d.x)
+	var edge := big + 0.28
+	draw_colored_polygon(PackedVector2Array([at + d * 17 * edge, at + n * 9 * edge, at - d * 5 * edge, at - n * 9 * edge]), Color(0.0, 0.01, 0.02, c.a * 0.6))
 	draw_colored_polygon(PackedVector2Array([at + d * 17 * big, at + n * 9 * big, at - d * 4 * big, at - n * 9 * big]), c)
 
 func _pointer(p: Vector3, c: Color, s: Vector2, mid: Vector2, note: String) -> void:
@@ -462,7 +470,12 @@ func _pointer(p: Vector3, c: Color, s: Vector2, mid: Vector2, note: String) -> v
 	if at == null or not Rect2(Vector2(30, 30), s - Vector2(60, 60)).has_point(at):
 		_arrow(p, c, s, mid, 1.2)
 		return
+	if _on_dash(battle.player, at, s):
+		_arrow(p, c, s, mid, 1.2)
+		return
 	var q: Vector2 = at
+	if not battle.radio.is_empty() and _said_at.grow(14.0).has_point(q): # behind what is being said: right below it
+		q.y = _said_at.end.y + 18.0
 	draw_polyline(PackedVector2Array([q + Vector2(0, -12), q + Vector2(12, 0), q + Vector2(0, 12), q + Vector2(-12, 0), q + Vector2(0, -12)]), c, 2.2, true)
 	text(q + Vector2(0, 34), note, 17, c, HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -513,6 +526,8 @@ func _points() -> void:
 		text(Vector2(32, 74), "x%d" % battle.times(), 22, GOLD, HORIZONTAL_ALIGNMENT_LEFT, bold)
 		bar(Vector2(66, 65), 70, 4, battle.combo_left / 7.0, GOLD)
 
+var _said_at := Rect2() # where the radio stood last
+
 func _radio(s: Vector2) -> void:
 	if battle.radio.is_empty():
 		return
@@ -531,6 +546,7 @@ func _radio(s: Vector2) -> void:
 		card_ = Rect2(card_.position - Vector2(98, 0), Vector2(card_.size.x + 98, maxf(high, 110.0)))
 		y += (card_.size.y - high) * 0.5
 	draw_style_box(_pill(0.5 * a), card_)
+	_said_at = card_
 	if face_:
 		var box := Rect2(card_.position + Vector2(12, 12), Vector2(86, 86))
 		draw_rect(box.grow(0.5), Color(FOE if r.who == "Raider leader" else BLUE, 0.6 * a), false, 1.0)

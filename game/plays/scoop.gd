@@ -21,7 +21,7 @@ func run() -> void:
 		var best: Dictionary = {}
 		for l: Dictionary in loose.duplicate():
 			var n: Node3D = l.n
-			n.position += l.vel * dt
+			n.position = battle.world.beside(n.position + l.vel * dt, 12.0)
 			n.rotate(l.axis, dt * 0.7)
 			(l.glow as Node3D).position = n.position
 			if edge > 0.0 and n.position.length() > edge:

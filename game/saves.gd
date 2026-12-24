@@ -5,14 +5,14 @@ extends RefCounted
 
 const MOST := 6
 const NOTE := "user://saves.json" # which one is being played
-const FILES := ["campaign.json", "campaign.json.old", "records.json", "records.json.old", "settings.cfg", "settings.cfg.old"]
+const FILES := ["campaign.json", "campaign.json.old", "campaign.json.safe", "records.json", "records.json.old", "records.json.safe", "settings.cfg", "settings.cfg.old", "settings.cfg.safe"]
 
 static var _now := 0
 
 static func now() -> int:
 	if _now == 0:
 		_now = 1
-		for p in [NOTE, NOTE + ".old"]:
+		for p in Disk.copies(NOTE):
 			if FileAccess.file_exists(p):
 				var got: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
 				if got is Dictionary:
@@ -28,7 +28,7 @@ static func file(what: String, which := now()) -> String:
 
 ## Whether there is anything in it.
 static func used(which: int) -> bool:
-	return ["campaign.json", "records.json"].any(func(f: String) -> bool: return FileAccess.file_exists(file(f, which)) or FileAccess.file_exists(file(f, which) + ".old"))
+	return ["campaign.json", "records.json"].any(func(f: String) -> bool: return Disk.copies(file(f, which)).any(FileAccess.file_exists))
 
 static func all() -> Array:
 	return range(1, MOST + 1).filter(used)

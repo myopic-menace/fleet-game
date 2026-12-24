@@ -3699,7 +3699,7 @@
      "kind": "hauler",
      "size": 0.42,
      "label": "Courier",
-     "hull": 300,
+     "hull": 400,
      "at": [900, 260, -950],
      "path": [
       [250, 330, -1150],
@@ -10001,8 +10001,8 @@
       [1500, 40, -300]
      ],
      "many": 160,
-     "need": 110,
-     "seconds": 125,
+     "need": 88,
+     "seconds": 150,
      "lines": [
       ["Wim", "That is the one for being four! I had a fish that year!"],
       ["Wim", "Now you are at a hundred! I was asleep for that one! I was asleep for all of these!"],
@@ -10028,7 +10028,7 @@
       [-300, 120, -900],
       [400, 100, -1000]
      ],
-     "seconds": 38,
+     "seconds": 46,
      "back": 7
     },
     {
@@ -12944,21 +12944,21 @@
      "gather": [
       {
        "kind": "pike",
-       "count": 5,
+       "count": 4,
        "at": [1900, 400, 1200],
        "sharp": 0.5,
        "label": "Clerk"
       },
       {
        "kind": "pike",
-       "count": 4,
+       "count": 3,
        "at": [-700, 500, 1700],
        "sharp": 0.55,
        "label": "Clerk"
       },
       {
        "kind": "bomber",
-       "count": 2,
+       "count": 1,
        "at": [-1300, 400, 200],
        "sharp": 0.45,
        "label": "Clerk"
@@ -16982,6 +16982,2127 @@
    "at": [2.86, -0.6, 0.9],
    "done": "Four frigates in one line, and nobody is buying anything.",
    "par": 400
+  },
+  "bucket": {
+   "chapter": 9,
+   "name": "The bottom of the tank",
+   "kind": "explore",
+   "place": "comet",
+   "needs": [
+    "rain"
+   ],
+   "at": [-3.0, 1.2, 0.6],
+   "fleet": true,
+   "about": "The tank inside the ice is empty for the first time in nine hundred years. Ember would like to sweep it.",
+   "steps": [
+    {
+     "say": ["Ember", "Spring cleaning! Hesper says that a tank is not empty until somebody has swept it. Nobody has ever swept this one. It has never been empty before!"],
+     "wait": 8,
+     "music": "calm"
+    },
+    {
+     "say": ["Tobin", "I have brought a mop. How big is this ta. Oh."],
+     "wait": 4
+    },
+    {
+     "say": ["Ember", "And, um. We opened the big hatch, to let the air in. And quite a lot of things have gone out."],
+     "wait": 6
+    },
+    {
+     "goal": "Catch what fell out of the tank",
+     "play": "scoop",
+     "label": "Things from the tank caught",
+     "keep": 4,
+     "edge": 2100,
+     "lose": "Too much of it floated away",
+     "things": [
+      {
+       "at": [900, 240, -500],
+       "vel": [11, 2, -4],
+       "model": "keeps/duck",
+       "size": 9
+      },
+      {
+       "at": [500, 160, -1250],
+       "vel": [6, 2, -11],
+       "model": "keeps/spoon",
+       "size": 9
+      },
+      {
+       "at": [-420, 300, -560],
+       "vel": [-7, 3, -9],
+       "model": "keeps/kettle",
+       "size": 9
+      },
+      {
+       "at": [350, 200, 500],
+       "vel": [4, 1, 12],
+       "model": "keeps/crown",
+       "size": 9
+      },
+      {
+       "at": [1000, 330, 450],
+       "vel": [9, 3, 8],
+       "model": "keeps/mug",
+       "size": 9
+      },
+      {
+       "at": [-900, 220, 0],
+       "vel": [-12, 1, 4],
+       "model": "keeps/jar",
+       "size": 9
+      }
+     ],
+     "lines": [
+      ["Ember", "My great-great-grandmother dropped that in, and she blamed the dog. She blamed him for the rest of his life!"],
+      ["Tobin", "It is a bath duck. It has been in the biggest bath there ever was. It looks very pleased."],
+      ["Hesper", "So that is where the good spoons went. I owe my sister an apology. She is dead, but I shall write it down."],
+      ["Ember", "We have been drinking out of that tank for nine hundred years. I am not going to think about this one."],
+      ["Ines", "This has teeth marks on it."],
+      ["Tobin", "Can I keep it? I will wash it. It has been washed for nine hundred years!"]
+     ],
+     "says": {
+      "gone": ["Ember", "One of them has got away! I hope that it was not somebody's teeth."]
+     }
+    },
+    {
+     "check": true,
+     "goal": "Look at the bottom of the tank",
+     "music": "deep",
+     "scan": {
+      "points": [
+       [250, 120, -330]
+      ],
+      "lines": [
+       ["Ines", "There is something screwed on, down here. It is a small brass plate. Hesper, did you know that there was a plate?"]
+      ]
+     }
+    },
+    {
+     "say": ["Hesper", "No, dear. It has always been under the water."],
+     "wait": 4
+    },
+    {
+     "say": ["Ines", "It says: One sea. Lent to the people in the ice. Please bring it back when you have finished with it."],
+     "wait": 8
+    },
+    {
+     "say": ["Hesper", "Oh. Oh dear."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Tobin", "You can BORROW a SEA?"],
+     "wait": 3
+    },
+    {
+     "say": ["Hesper", "Well, where did you think that we got it from? One can not simply take a sea. We asked. There was a very kind woman, at the end of a pier. She wrote it down in a book."],
+     "wait": 10.5
+    },
+    {
+     "say": ["Captain Adeyemi", "And you have just given it away. All of it. It has gone down the river, and the children are standing in it."],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "say": ["A recording", "This is a recorded message. You have, one, item overdue. Please stay where you are, and somebody will come and take everything."],
+     "goal": "Do not let them take everything",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [1500, 300, -900],
+       "sharp": 0.52,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-1500, 400, -500],
+       "sharp": 0.52,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [300, 600, 1500],
+       "sharp": 0.55,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "lancer",
+       "count": 3,
+       "at": [1300, 500, 900],
+       "sharp": 0.52,
+       "label": "Bailiff"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Tobin", "Who records a thing like that? He sounded so pleased about it. And he had a cold."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Ines", "They had a mark on the side, Captain. A little hammer."],
+     "wait": 4
+    },
+    {
+     "say": ["Captain Adeyemi", "That man is in the back row of Rook's school. He is doing long division. So who has sent them?"],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "parts": 50,
+   "log": ["Captain Adeyemi", "I have been told that we owe somebody a sea. I have looked in the petty cash."],
+   "done": "The tank has been swept, and there was a small brass plate at the bottom of it.",
+   "par": 310
+  },
+  "longwater": {
+   "chapter": 9,
+   "name": "Nothing but sea",
+   "kind": "explore",
+   "place": "ocean",
+   "needs": [
+    "bucket"
+   ],
+   "at": [-2.9, -0.8, 1.0],
+   "start": "canyon:118:90",
+   "face": "canyon:130:60",
+   "scene": [
+    {
+     "model": "sights/library",
+     "at": "canyon:218:7:-190",
+     "size": 1
+    },
+    {
+     "model": "sights/pier",
+     "at": "canyon:216:13:108",
+     "size": 1
+    },
+    {
+     "model": "sights/lighthouse",
+     "at": "canyon:229:62:250",
+     "turn": 0,
+     "size": 1
+    }
+   ],
+   "about": "Hesper has kept the address for nine hundred years. It says: go on until everything is wet.",
+   "steps": [
+    {
+     "music": "deep",
+     "wait": 3
+    },
+    {
+     "say": ["Tobin", "Where is the ground? There is a bit. And there is a bit. The rest of it is all just. Captain, it goes the whole way round!"],
+     "wait": 7.5
+    },
+    {
+     "if": [
+      "holiday"
+     ],
+     "say": ["Linnet", "So this is where the river was going. I did ask it. It would not say."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Captain Adeyemi", "My grandmother used to tell me about this. A place with so much water that it moves about by itself. I thought that she was being kind."],
+     "wait": 8.5
+    },
+    {
+     "goal": "Follow the lamps between the islands",
+     "music": "tail",
+     "beacons": [
+      "canyon:132:34",
+      "canyon:141:52",
+      "canyon:150:28",
+      "canyon:159:60",
+      "canyon:168:34",
+      "canyon:177:52",
+      "canyon:186:28",
+      "canyon:195:60",
+      "canyon:204:34"
+     ]
+    },
+    {
+     "check": true,
+     "goal": "Look for somebody to talk to",
+     "scan": {
+      "points": ["canyon:216:50:55", "canyon:227:60:170"],
+      "lines": [
+       ["Ines", "It is a pier. There is a ticket booth on the end, and a sign. It says: back in five minutes."],
+       ["Tobin", "And that is the biggest reading lamp I have ever seen. Captain, somebody has put out a chair for us."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "calm",
+     "wait": 6
+    },
+    {
+     "say": ["Odile Fenn", "Shh."],
+     "wait": 2.5
+    },
+    {
+     "say": ["Tobin", "Who said that?"],
+     "wait": 2
+    },
+    {
+     "say": ["Odile Fenn", "I did. Quietly. This is a library, young man. There are people reading."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Ines", "Are there? How many?"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Odile Fenn", "None. But there might be, and then how would you feel?"],
+     "wait": 4.5
+    },
+    {
+     "say": ["Odile Fenn", "Odile Fenn. I look after the Lending House. We have ladders, and boats, and books, and a very good hat. What would you like to borrow?"],
+     "wait": 9
+    },
+    {
+     "say": ["Captain Adeyemi", "We have come about something that you lent to somebody else. It was a sea."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Odile Fenn", "Oh, the other one! Did they like it?"],
+     "wait": 4
+    },
+    {
+     "say": ["Captain Adeyemi", "They kept it for nine hundred and four years, and then they gave it to a place where it had never rained. I am afraid that we can not give it back."],
+     "wait": 9.5
+    },
+    {
+     "say": ["Odile Fenn", "Hm. I should have to look up what it says about that. And I can not. Two gentlemen came, with a little hammer on their hats. They said that such an old book ought to be looked after properly. So I lent it to them."],
+     "wait": 13
+    },
+    {
+     "say": ["Odile Fenn", "I lend things. It is what I do."],
+     "wait": 4
+    },
+    {
+     "say": ["Wick", "Captain. I knew somebody who did this with one street. If you hold the book, you hold the debts. What else is in it, madam?"],
+     "wait": 8
+    },
+    {
+     "say": ["Odile Fenn", "Everything, dear. Who do you think lent you the first lamp?"],
+     "wait": 5.5
+    },
+    {
+     "check": true,
+     "music": "battle",
+     "say": ["Ines", "More of them, coming in over the water. I think that they have come for the shelves!"],
+     "goal": "Protect the library. Quietly",
+     "play": "quiet",
+     "at": "canyon:218:40:-190",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-2200, 420, -300],
+       "sharp": 0.52,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-300, 500, -2300],
+       "sharp": 0.52,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "raider",
+       "count": 5,
+       "at": [-500, 450, -600],
+       "sharp": 0.52,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [-2200, 600, -700],
+       "sharp": 0.6,
+       "label": "Head bailiff"
+      }
+     ],
+     "says": {
+      "hush": ["Odile Fenn", "If you must do that, would you please do it more quietly?"],
+      "shut": ["Odile Fenn", "That is quite enough. I shall keep your guns on my desk, until you have calmed down."],
+      "again": ["Odile Fenn", "Again? You may sit there and think about it."],
+      "back": ["Odile Fenn", "There you are, dear. Take them outside, if you want to be loud."],
+      "half": ["Odile Fenn", "They have been through the whole of the cookery section!"]
+     }
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "wait": 2.5
+    },
+    {
+     "say": ["Odile Fenn", "That was the quietest battle that I have ever heard. Thank you. Your tea is on the desk. I should like the cup back."],
+     "wait": 7.5
+    },
+    {
+     "say": ["Tobin", "I whispered the whole time. I shot somebody down, and I said sorry. In a whisper."],
+     "wait": 6
+    },
+    {
+     "say": ["Captain Adeyemi", "We will bring your book back, Miss Fenn."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Odile Fenn", "I know you will, dear. Everybody does, in the end. That is how it works."],
+     "wait": 6
+    }
+   ],
+   "parts": 50,
+   "log": ["Captain Adeyemi", "There is a woman out there who will lend anything to anybody. She lent me an umbrella. I have never been so frightened of losing something in my life."],
+   "done": "You found the Lending House, and it was not very quiet for a while.",
+   "par": 330
+  },
+  "overdue": {
+   "chapter": 9,
+   "name": "One river, one rain",
+   "kind": "hold",
+   "place": "canyon",
+   "needs": [
+    "longwater"
+   ],
+   "at": [-1.7, -2.0, 0.7],
+   "start": "canyon:60:120",
+   "face": "canyon:74:60",
+   "fleet": true,
+   "about": "The message says that everything borrowed will be collected. It is starting with the canyon.",
+   "steps": [
+    {
+     "rain": 1.0,
+     "music": "deep",
+     "wait": 3
+    },
+    {
+     "say": ["A recording", "This is a recorded message. The following items will be collected today. One, rain. One, river. Four thousand, umbrellas."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Rook", "Not the river. They have only just learned to swim in it. Some of them have only just learned to be told to get out of it."],
+     "wait": 7.5
+    },
+    {
+     "goal": "Get to the pumps, and stay below the rim",
+     "music": "race",
+     "skim": [
+      "canyon:74:48",
+      "canyon:82:66",
+      "canyon:90:40",
+      "canyon:98:72",
+      "canyon:106:48",
+      "canyon:114:66",
+      "canyon:122:40",
+      "canyon:130:72",
+      "canyon:138:48",
+      "canyon:146:66"
+     ],
+     "alarm": {
+      "kind": "raider",
+      "count": 4,
+      "at": [300, 500, -1200],
+      "sharp": 0.52,
+      "label": "Bailiff"
+     }
+    },
+    {
+     "check": true,
+     "say": ["Ines", "There they are. Those are tankers, and they are letting down hoses. They are as thick as a bank vault, so never mind the ships. Go for the hoses!"],
+     "goal": "Fly through the hoses, before the river is gone",
+     "play": "hoses",
+     "spots": [
+      "canyon:166:1:12",
+      "canyon:177:1:-20",
+      "canyon:188:1:16",
+      "canyon:199:1:-14",
+      "canyon:210:1:22",
+      "canyon:221:1:-22",
+      "canyon:232:1:8",
+      "canyon:243:1:-18",
+      "canyon:254:1:20"
+     ],
+     "at_once": 3,
+     "drink": 0.0062,
+     "waves": [
+      {
+       "when": 16,
+       "kind": "raider",
+       "count": 2,
+       "at": [200, 260, 1100],
+       "sharp": 0.5,
+       "label": "Bailiff"
+      },
+      {
+       "when": 38,
+       "kind": "raider",
+       "count": 3,
+       "at": [-300, 260, 1000],
+       "sharp": 0.5,
+       "label": "Bailiff"
+      }
+     ],
+     "says": {
+      "first": ["Tobin", "It went everywhere! It is like when you stand on the garden hose, only up!"],
+      "slow": ["Rook", "I can see the bottom of the river from here. I would rather not."],
+      "half": ["Rook", "Half of it has gone. The boats are sitting on the mud. Please hurry."]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "calm",
+     "say": ["The Auctioneer", "I know that voice."],
+     "wait": 3
+    },
+    {
+     "say": ["Rook", "You are in class. Sit down, please."],
+     "wait": 3.5
+    },
+    {
+     "say": ["The Auctioneer", "No, headmaster, listen. I know it. It is me! I recorded it eleven years ago, all in one afternoon, and I had a cold. One. River. Four thousand. Umbrellas. I did every number there is."],
+     "wait": 12
+    },
+    {
+     "say": ["Captain Adeyemi", "Then who is giving the orders?"],
+     "wait": 3
+    },
+    {
+     "say": ["The Auctioneer", "Nobody. I sat down under a tree, and I looked up, and I never went back. I forgot to tell them to stop. It has just gone on, all by itself. It has been going round and saying things, in my voice."],
+     "wait": 12.5
+    },
+    {
+     "say": ["Commodore Aune", "I know that feeling. Come and sit by me, afterwards. We have a sort of club."],
+     "wait": 5.5
+    },
+    {
+     "music": "battle",
+     "say": ["A recording", "You have been, unhelpful. Everybody, has been sent."],
+     "goal": "Drive off the bailiffs",
+     "gather": [
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [900, 650, -1500],
+       "sharp": 0.5,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "pike",
+       "count": 4,
+       "at": [-1300, 700, -900],
+       "sharp": 0.55,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "raider",
+       "count": 5,
+       "at": [1300, 600, 700],
+       "sharp": 0.55,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [-600, 700, 1500],
+       "sharp": 0.62,
+       "label": "Head bailiff"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "rise",
+     "wait": 2
+    },
+    {
+     "say": ["Rook", "He asked if he could stay behind after class, and help. I gave him a gold star. He asked me what it was worth. And then he said, no, do not tell me."],
+     "wait": 10.5
+    },
+    {
+     "say": ["Tobin", "It is still raining. I have never been so happy to be so wet. I am not even wet. I am in a ship."],
+     "wait": 6.5
+    }
+   ],
+   "parts": 50,
+   "log": ["Captain Adeyemi", "They came to take away the rain. I had not known how fond of it I was. I have been complaining about it for weeks."],
+   "done": "The river stays where it is, and so does the rain.",
+   "par": 390
+  },
+  "smallprint": {
+   "chapter": 9,
+   "name": "The small print",
+   "kind": "sneak",
+   "place": "storm",
+   "needs": [
+    "overdue"
+   ],
+   "at": [0.1, -2.5, 1.1],
+   "about": "The book is in the old firm's head office. One person knows the way in. He is not proud of it.",
+   "steps": [
+    {
+     "say": ["The Auctioneer", "I had bells put up everywhere. I was always afraid that somebody would take something. Please stay right behind me. I am rather nervous. I have a lesson at two."],
+     "wait": 9.5,
+     "music": "deep"
+    },
+    {
+     "goal": "Fly exactly where he flies",
+     "play": "steps",
+     "label": "The Auctioneer",
+     "ship": "goose",
+     "path": [
+      [450, 40, -800],
+      [1000, 140, -1100],
+      [1550, 60, -600],
+      [1700, 190, 150],
+      [1250, 120, 750]
+     ],
+     "alarm": {
+      "kind": "raider",
+      "count": 5,
+      "at": [1700, 300, 1200],
+      "sharp": 0.52,
+      "label": "Bailiff"
+     },
+     "says": {
+      "start": ["The Auctioneer", "Left at the second bell. I hung that one myself. I was so proud of it."],
+      "off": ["The Auctioneer", "Oh, not there! Back, back! That one is wired to the kennels!"],
+      "end": ["The Auctioneer", "Here we are. That was my window. I never once looked out of it."]
+     }
+    },
+    {
+     "check": true,
+     "goal": "Read the book",
+     "scan": {
+      "points": [
+       [1050, 160, 900],
+       [900, 100, 1050],
+       [1130, 60, 1080]
+      ],
+      "lines": [
+       ["Ines", "It is chained to a desk. The first page. It says: Nine lamps. Lent to anybody who is lost."],
+       ["Tobin", "One bakery! No, wait. One bag of flour, to a woman who said that she could bake. That is where the bakery came from!"],
+       ["Wick", "It has got everybody in it. Sefa. The school. One small lamp, for a boy of five, who did not like the dark. That is me. I have still got it."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 6
+    },
+    {
+     "say": ["Ines", "It is not a list of debts at all, Captain. She only ever wrote down what people needed."],
+     "wait": 5.5
+    },
+    {
+     "say": ["A recording", "This book will be sold on, Friday. The buyer will own, everything. Thank you for your patience."],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "say": ["The Auctioneer", "That was the kennels. I am so sorry. I bought very good ones."],
+     "goal": "Get out of head office",
+     "gather": [
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [1700, 300, 900],
+       "sharp": 0.52,
+       "label": "Watchdog"
+      },
+      {
+       "kind": "pike",
+       "count": 4,
+       "at": [-500, 500, 1600],
+       "sharp": 0.55,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "wasp",
+       "count": 8,
+       "at": [300, 600, -300],
+       "sharp": 0.55,
+       "label": "Watchdog"
+      },
+      {
+       "kind": "ace",
+       "count": 1,
+       "at": [2100, 400, 300],
+       "sharp": 0.64,
+       "label": "Head bailiff"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Tobin", "One of the watchdogs has followed me out. It just wants to play. No, it does not. No, it does not!"],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "ask": {
+    "say": ["Captain Adeyemi", "So they are going to sell that book on Friday, with all of us in it. Wick says that we could borrow it first, quietly, and leave a card. And there is somebody in the back row of the school who says that he still knows how to bid. What do you think, Lark One?"],
+    "options": [
+     {
+      "name": "Borrow it back",
+      "flags": "book_borrowed"
+     },
+     {
+      "name": "Go to the sale",
+      "flags": "book_bid"
+     }
+    ]
+   },
+   "parts": 50,
+   "log": ["Captain Adeyemi", "I have seen the page with my own name on it. One chance, lent to a girl of nineteen by a harbour master. I had always thought that I had paid that back."],
+   "done": "You have read the book, and everybody is in it.",
+   "par": 400
+  },
+  "borrowback": {
+   "chapter": 9,
+   "name": "With a card in it",
+   "kind": "sneak",
+   "place": "dusk",
+   "needs": ["smallprint", "book_borrowed"],
+   "at": [1.8, -1.9, 0.6],
+   "about": "Wick would like it to be clear that this is not stealing.",
+   "steps": [
+    {
+     "say": ["Wick", "I have never done this before. I have taken four hundred things, and I have never once borrowed one. I am all nerves."],
+     "wait": 7,
+     "music": "deep"
+    },
+    {
+     "goal": "Stay out of the searchlights",
+     "play": "beams",
+     "path": [
+      [420, 120, -850],
+      [1000, 260, -1100],
+      [1500, 180, -650],
+      [1650, 300, 0],
+      [1350, 330, 520]
+     ],
+     "alarm": {
+      "kind": "pike",
+      "count": 5,
+      "at": [1600, 500, 1300],
+      "sharp": 0.5,
+      "label": "Night watch"
+     },
+     "lights": [
+      {
+       "at": [700, -150, -600],
+       "from": [420, 250, -1000],
+       "to": [1050, 200, -950],
+       "time": 8
+      },
+      {
+       "at": [1250, -100, -1200],
+       "from": [1000, 260, -750],
+       "to": [1550, 220, -900],
+       "time": 7.5
+      },
+      {
+       "at": [1900, 100, -350],
+       "from": [1500, 220, -650],
+       "to": [1500, 280, 0],
+       "time": 9,
+       "late": 3
+      },
+      {
+       "at": [1250, 560, 200],
+       "from": [1680, 300, -20],
+       "to": [1350, 300, 520],
+       "time": 7.5
+      }
+     ],
+     "says": {
+      "lit": ["Wick", "Out of the light! We are borrowing. People do not borrow with a light on them!"]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "say": ["Wick", "I have got it. And I have left a card. One book, borrowed. My name. My real name. And the day on which I shall bring it back."],
+     "wait": 9
+    },
+    {
+     "say": ["Captain Adeyemi", "And will you?"],
+     "wait": 2
+    },
+    {
+     "say": ["Wick", "I am going to be early."],
+     "wait": 3
+    },
+    {
+     "say": ["A recording", "One book has been, moved. Please put it, back."],
+     "wait": 4.5
+    },
+    {
+     "check": true,
+     "goal": "Keep the book moving until the ring opens",
+     "play": "pass",
+     "what": "book",
+     "seconds": 88,
+     "every": 15,
+     "most": 8,
+     "waves_of": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [200, 150, 900],
+       "sharp": 0.52,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "pike",
+       "count": 3,
+       "at": [-500, 250, 900],
+       "sharp": 0.52,
+       "label": "Night watch"
+      },
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [600, 200, -900],
+       "sharp": 0.55,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "lancer",
+       "count": 2,
+       "at": [-300, 300, 1300],
+       "sharp": 0.52,
+       "label": "Bailiff"
+      }
+     ],
+     "says": {
+      "start": ["Wick", "They are going to go for whoever has it. So nobody has it for long. It is a very old game. It is usually played with a hat."],
+      "passed": ["Ines", "I have it! They have all turned round! They have all turned round at once!"],
+      "taken": ["Tobin", "Yours! Yours! It is a lot heavier than it looks!"],
+      "hot": ["Wick", "They are working it out! Give it to somebody else!"]
+     }
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["Wick", "Nobody is hurt, and nothing is broken, and I left the place tidier than I found it. I even oiled the door. Is this what it is like for you all, the whole time?"],
+     "wait": 9.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "parts": 50,
+   "log": ["Captain Adeyemi", "It was not a robbery. There was a form, and a card, and a date to bring it back by. I have checked twice. It was not a robbery."],
+   "done": "The book has been borrowed, and there is a date on the card.",
+   "par": 400
+  },
+  "lastlot": {
+   "chapter": 9,
+   "name": "Lot ten",
+   "kind": "escort",
+   "place": "rings",
+   "needs": ["smallprint", "book_bid"],
+   "at": [1.8, -1.9, 0.6],
+   "fleet": true,
+   "about": "It is Friday. Everybody in the Reach has turned out their pockets.",
+   "steps": [
+    {
+     "say": ["Captain Adeyemi", "We are not a rich lot. So go round, Lark One, and see what everybody can spare. We shall put it all in one box."],
+     "wait": 7,
+     "music": "calm"
+    },
+    {
+     "goal": "Collect what everybody has brought",
+     "music": "tail",
+     "lamps": [
+      [450, 110, -750],
+      [1000, 220, -1000],
+      [1500, 90, -450],
+      [1400, 220, 300],
+      [850, 80, 900],
+      [150, 240, 1150],
+      [-500, 110, 1000]
+     ],
+     "lines": [
+      ["Sefa", "Four spoons, and the good ladle. Do not look at me like that. It is only a ladle."],
+      ["Moss", "One jar of buttons. They are good buttons. I have been saving them for something, and I never knew what."],
+      ["Halla", "The whole of the biscuit money, love. And a biscuit."],
+      ["Doctor Sayer", "Forty blankets, never used. They were for people who got better."],
+      ["Pell", "I have not got anything. So I have brought eleven years of stamps."],
+      ["Ember", "I found a duck in the tank! He is very old. He might be worth a lot!"],
+      ["Tobin", "My second-best mug. No. Wait. Take the best one."]
+     ]
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "say": ["Halla", "I have put the biscuit money in a separate tin, love. It is for the small lots. You will know which."],
+     "wait": 6.5
+    },
+    {
+     "say": ["Wick", "Everything in there was taken from somebody. If it has still got their name on it, bid. If it has not, then sit on your hands. In that room, anything that moves is a bid."],
+     "wait": 10
+    },
+    {
+     "play": "bid",
+     "at": [-250, 160, 350],
+     "goal": "Bid for what belongs to somebody. Hold still for the rest",
+     "purse": 8,
+     "keep": 3,
+     "who": "A recording",
+     "lots": [
+      {
+       "model": "keeps/crown",
+       "say": "Lot, one. One, crown. It has never belonged to, anybody.",
+       "after": [
+        ["Tobin", "I was not breathing. Were you breathing? I was not."],
+        ["Tobin", "We have got a crown. We have not got any biscuits, but we have got a crown."]
+       ]
+      },
+      {
+       "model": "keeps/piano",
+       "mine": true,
+       "size": 20.0,
+       "say": "Lot, two. One, piano. There is a label. It says, Hollow Station school.",
+       "after": [
+        ["Rook", "That is ours. That is ours! There is a tooth mark on middle C. I know whose tooth it is."],
+        ["Rook", "Oh. No, never mind. We can go on singing without one."]
+       ]
+      },
+      {
+       "model": "keeps/jar",
+       "say": "Lot, three. One, jar. It is, empty. It is a very good, jar.",
+       "after": [
+        ["Moss", "It is quite a good jar. No. No, I am all right."],
+        ["Moss", "That is a very good jar. I shall find something to put in it."]
+       ]
+      },
+      {
+       "model": "keeps/kettle",
+       "mine": true,
+       "say": "Lot, four. One, kettle. There is a note on it. It says, stop borrowing mine.",
+       "after": [
+        ["Captain Adeyemi", "That is my kettle. We will still not be discussing the note."],
+        ["Captain Adeyemi", "I was fond of that kettle. We will not be discussing it."]
+       ]
+      },
+      {
+       "model": "keeps/pudding",
+       "say": "Lot, five. One, pudding. It is eleven years, old.",
+       "after": [
+        ["Ines", "Tobin. You may open your eyes now."],
+        ["Tobin", "It looked at me! It looked at me first!"]
+       ]
+      },
+      {
+       "model": "keeps/gavel",
+       "say": "Lot, six. One, small hammer. It is, this one.",
+       "after": [
+        ["The Auctioneer", "I used to polish that every Sunday. No. I am keeping very still."],
+        ["The Auctioneer", "Oh. You did not have to do that. Could you put it somewhere where I can not see it?"]
+       ]
+      },
+      {
+       "model": "keeps/cup",
+       "mine": true,
+       "size": 19.0,
+       "say": "Lot, seven. One, cup. Somebody has scratched a name on it. It says, Oda.",
+       "after": [
+        ["Ines", "It goes on the hook, next to where the coat was. I will take it there myself."],
+        ["Ines", "That was the cup from the little house. There were two hooks. I had thought that at least one would be full."]
+       ]
+      },
+      {
+       "model": "keeps/envelope",
+       "say": "Lot, eight. One, letter. Nobody has ever, opened it. There is no name.",
+       "after": [
+        ["Pell", "I know that kind. It is a bill."],
+        ["Pell", "I know that kind. It is a bill. It is ours now."]
+       ]
+      },
+      {
+       "model": "keeps/drawing",
+       "mine": true,
+       "size": 20.0,
+       "say": "Lot, nine. One, drawing. By a child. It says, this is Lark One.",
+       "after": [
+        ["Tobin", "My cousin did that! The small one at the back is you!"],
+        ["Tobin", "My cousin did that. She will do another one. She is always doing them."]
+       ]
+      }
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "deep",
+     "say": ["A recording", "Lot, ten. One, book, with everything in it. Who will start me off?"],
+     "wait": 6
+    },
+    {
+     "say": ["Captain Adeyemi", "One box of spoons, buttons, stamps, and a duck."],
+     "wait": 5
+    },
+    {
+     "say": ["A recording", "That is not, enough."],
+     "wait": 3
+    },
+    {
+     "say": ["The Auctioneer", "One plant."],
+     "wait": 3
+    },
+    {
+     "say": ["Rook", "Sit down, lad. You do not have to do that."],
+     "wait": 4
+    },
+    {
+     "say": ["The Auctioneer", "It is the only thing that I have ever kept. It has a new leaf. I was going to show it to somebody. One plant! That is my bid, and I am bidding against myself, and I happen to know that I have never, ever, let a room go quiet."],
+     "wait": 14
+    },
+    {
+     "wait": 3.5
+    },
+    {
+     "say": ["A recording", "Going."],
+     "wait": 3
+    },
+    {
+     "say": ["A recording", "Going."],
+     "wait": 3
+    },
+    {
+     "say": ["A recording", "Gone."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Ines", "It took it! It is only a recording. It does not know what anything is worth. It only knows what comes after going!"],
+     "wait": 7
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "Some of the other buyers do not think that this was fair. They have got guns, and we have got a book."],
+     "goal": "Bring the book out",
+     "escort": {
+      "count": 1,
+      "keep": 1,
+      "label": "Book",
+      "path": [
+       [-60, 220, -150],
+       [500, 300, -800],
+       [1100, 320, -900],
+       [1500, 280, -200],
+       [1200, 320, 600],
+       [400, 300, 1100],
+       [-500, 280, 1200]
+      ],
+      "waves": [
+       {
+        "when": 10,
+        "kind": "raider",
+        "count": 4,
+        "at": [1500, 400, -2000],
+        "sharp": 0.5,
+        "label": "Buyer"
+       },
+       {
+        "when": 22,
+        "kind": "lancer",
+        "count": 3,
+        "at": [2300, 500, -200],
+        "sharp": 0.5,
+        "label": "Buyer"
+       },
+       {
+        "when": 40,
+        "kind": "raider",
+        "count": 5,
+        "at": [1900, 400, 1500],
+        "sharp": 0.55,
+        "label": "Buyer"
+       },
+       {
+        "when": 56,
+        "kind": "ace",
+        "count": 1,
+        "at": [-300, 600, 2100],
+        "sharp": 0.6,
+        "label": "Highest bidder"
+       }
+      ]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "music": "calm",
+     "goal": "",
+     "say": ["The Auctioneer", "I feel a little ill. Is that usual? I have given a thing away, and I keep looking at the place where it was."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Rook", "The third year have all planted you one. There are thirty-one. You are going to need a bigger window."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "parts": 50,
+   "log": ["Captain Adeyemi", "He had one thing in the whole world, and he put it on the table. I was a captain for forty years before I saw anybody do anything as brave as that."],
+   "done": "The book has been bought, fairly, for one plant.",
+   "par": 480
+  },
+  "tideout": {
+   "chapter": 9,
+   "name": "The sea goes out",
+   "kind": "hold",
+   "place": "ocean",
+   "needs": [
+    "borrowback|lastlot"
+   ],
+   "at": [3.0, -0.5, 1.0],
+   "start": "canyon:170:110",
+   "face": "canyon:186:60",
+   "scene": [
+    {
+     "model": "sights/library",
+     "at": "canyon:218:7:-190",
+     "size": 1
+    },
+    {
+     "model": "sights/pier",
+     "at": "canyon:216:13:108",
+     "size": 1
+    },
+    {
+     "model": "sights/lighthouse",
+     "at": "canyon:229:62:250",
+     "turn": 0,
+     "size": 1
+    },
+    {
+     "model": "sights/cellar",
+     "at": "canyon:218:-23:122",
+     "size": 1.5
+    }
+   ],
+   "fleet": true,
+   "about": "Miss Fenn has her book back. One corner is missing, and it is the corner that matters.",
+   "steps": [
+    {
+     "say": ["Odile Fenn", "You brought it back! And you have kept it flat. Now, let me see. S, for sea. Hm. There is a corner off. It says: terms as agreed. See cellar."],
+     "wait": 10,
+     "music": "calm"
+    },
+    {
+     "say": ["Ines", "Where is the cellar?"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Odile Fenn", "Under the sea, dear. It was not under the sea when we dug it. We had lent quite a lot out, at the time."],
+     "wait": 7
+    },
+    {
+     "say": ["A recording", "This is a, final, recorded message. One, sea. To be collected. Now."],
+     "wait": 6
+    },
+    {
+     "music": "battle",
+     "goal": "Fight off the bailiffs",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 4,
+       "at": [-2300, 420, -300],
+       "sharp": 0.54,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "pike",
+       "count": 4,
+       "at": [-400, 500, -500],
+       "sharp": 0.54,
+       "label": "Bailiff"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "say": ["Tobin", "Um. Is it supposed to do that? The beach is getting bigger."],
+     "goal": "",
+     "tide": {
+      "to": -22,
+      "seconds": 26
+     },
+     "wait": 7
+    },
+    {
+     "say": ["Ines", "They have pumps up in orbit. Big ones. They are drinking it, Captain! They are drinking the whole sea!"],
+     "wait": 6
+    },
+    {
+     "say": ["Captain Adeyemi", "All ships! Get after those"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Odile Fenn", "No, no. Leave them be for a minute."],
+     "wait": 4
+    },
+    {
+     "say": ["Captain Adeyemi", "Miss Fenn, they are taking your sea."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Odile Fenn", "They are. And in about ten minutes, they will have found my cellar for me. I have not been able to get into it for nine hundred years. It would be a shame to interrupt."],
+     "wait": 11.5
+    },
+    {
+     "tide": {
+      "to": -68,
+      "seconds": 60
+     },
+     "music": "battle",
+     "say": ["Wick", "I like her. I like her so much. Keep them busy, everybody. Let them work!"],
+     "goal": "Keep them busy while the sea goes out",
+     "hold": {
+      "seconds": 62,
+      "every": 14,
+      "most": 10,
+      "waves": [
+       {
+        "kind": "raider",
+        "count": 4,
+        "at": [-2400, 400, -900],
+        "sharp": 0.54,
+        "label": "Bailiff"
+       },
+       {
+        "kind": "lancer",
+        "count": 3,
+        "at": [-300, 500, -1900],
+        "sharp": 0.54,
+        "label": "Bailiff"
+       },
+       {
+        "kind": "pike",
+        "count": 4,
+        "at": [-1100, 600, -300],
+        "sharp": 0.55,
+        "label": "Bailiff"
+       },
+       {
+        "kind": "raider",
+        "count": 5,
+        "at": [-2300, 500, -1900],
+        "sharp": 0.55,
+        "label": "Bailiff"
+       }
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "deep",
+     "wait": 4
+    },
+    {
+     "say": ["Tobin", "It has gone. The whole sea has gone. It is only sand, and puddles, and one very surprised fish."],
+     "wait": 6.5
+    },
+    {
+     "goal": "Look at the bottom of the sea",
+     "music": "well",
+     "come": {
+      "model": "sights/rowboat",
+      "at": "canyon:206:24:-40",
+      "turn": 30,
+      "size": 1,
+      "quiet": true
+     },
+     "scan": {
+      "points": [
+       "canyon:206:62:-40",
+       "canyon:212:40:70",
+       "canyon:218:42:60"
+      ],
+      "lines": [
+       ["Ines", "A rowing boat. It is as long as a street. There is a chain on the front, and nothing on the end of it. Tobin. I think that I know where the anchor is."],
+       ["Tobin", "There is a path! Somebody has put stones down each side of it. It goes right along the bottom."],
+       ["Ines", "And there is the cellar. It is a round door, with two lamps. Captain, the lamps are still on."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 4,
+     "look": "sights/cellar"
+    },
+    {
+     "say": ["Captain Adeyemi", "Then we knock."],
+     "wait": 2.5
+    },
+    {
+     "say": ["Odile Fenn", "You will need the key. It is on a string. I lent it to my husband."],
+     "wait": 5.5
+    },
+    {
+     "say": ["Ines", "And where is he?"],
+     "wait": 2.5
+    },
+    {
+     "say": ["Odile Fenn", "He went for a swim."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Tobin", "When?"],
+     "wait": 2
+    },
+    {
+     "say": ["Odile Fenn", "I should have to look it up."],
+     "wait": 4.5
+    }
+   ],
+   "parts": 50,
+   "log": ["Captain Adeyemi", "I have stood on a great many bridges, and watched a great many things go wrong. I have never before watched the sea leave."],
+   "done": "The sea went out, and there was a door under it.",
+   "par": 375
+  },
+  "swimmer": {
+   "chapter": 9,
+   "name": "A man went for a swim",
+   "kind": "rescue",
+   "place": "ocean",
+   "needs": [
+    "tideout"
+   ],
+   "at": [2.5, 1.2, 0.7],
+   "start": "canyon:222:100",
+   "face": "canyon:236:50",
+   "scene": [
+    {
+     "model": "sights/library",
+     "at": "canyon:218:7:-190",
+     "size": 1
+    },
+    {
+     "model": "sights/pier",
+     "at": "canyon:216:13:108",
+     "size": 1
+    },
+    {
+     "model": "sights/lighthouse",
+     "at": "canyon:229:62:250",
+     "turn": 0,
+     "size": 1
+    },
+    {
+     "model": "sights/cellar",
+     "at": "canyon:218:-23:122",
+     "size": 1.5
+    }
+   ],
+   "about": "He has the key round his neck. He was last seen swimming. There is nothing left to swim in.",
+   "steps": [
+    {
+     "tide": {
+      "to": -68,
+      "seconds": 0
+     },
+     "music": "well",
+     "wait": 2
+    },
+    {
+     "say": ["Odile Fenn", "His name is Otto. He said that he would be back for supper. He is a very strong swimmer, and he is not very good at left and right."],
+     "wait": 8.5
+    },
+    {
+     "say": ["Odile Fenn", "He will have his flippers on. They are very large flippers. He takes them seriously."],
+     "wait": 5.5
+    },
+    {
+     "goal": "Follow the footprints, before they dry",
+     "play": "prints",
+     "seconds": 135,
+     "trail": [
+      "canyon:226:0:-20",
+      "canyon:232:0:-34",
+      "canyon:238:0:-10",
+      "canyon:244:0:18",
+      "canyon:250:0:30",
+      "canyon:256:0:8",
+      "canyon:262:0:-26",
+      "canyon:268:0:-40",
+      "canyon:274:0:-18",
+      "canyon:280:0:14",
+      "canyon:286:0:34",
+      "canyon:292:0:20",
+      "canyon:298:0:-12",
+      "canyon:304:0:-36",
+      "canyon:310:0:-28",
+      "canyon:316:0:4",
+      "canyon:322:0:26",
+      "canyon:328:0:16",
+      "canyon:334:0:-14",
+      "canyon:340:0:-30",
+      "canyon:344:0:-10"
+     ],
+     "forks": [
+      {
+       "after": 5,
+       "wrong": [
+        "canyon:259:0:42",
+        "canyon:263:0:74",
+        "canyon:267:0:94"
+       ],
+       "line": ["Tobin", "It stops here. There is a sandcastle. It has got a moat, and a flag. He must have been here for hours."]
+      },
+      {
+       "after": 11,
+       "wrong": [
+        "canyon:295:0:54",
+        "canyon:299:0:86",
+        "canyon:303:0:106"
+       ],
+       "line": ["Ines", "No. The toes are pointing at us. This is where he came back."]
+      },
+      {
+       "after": 16,
+       "wrong": [
+        "canyon:325:0:-8",
+        "canyon:329:0:-40",
+        "canyon:333:0:-60"
+       ],
+       "line": ["Tobin", "It is a puddle. There is a rubber duck in it. I am not going to ask."]
+      }
+     ],
+     "lines": [
+      [
+       4,
+       "Tobin",
+       "There is a towel here, folded up very neatly. It has a number on it. It is a library towel."
+      ],
+      [
+       10,
+       "Ines",
+       "He has stopped to write something in the sand. It says: day forty, still no sign of land. Captain, he wrote it on a beach."
+      ],
+      [
+       15,
+       "Odile Fenn",
+       "If he can not make up his mind, he goes left. He went left at our wedding."
+      ],
+      [
+       20,
+       "Otto Brine",
+       "Hello! Are you lost as well? I was on my back, looking at the ceiling, and then I was lying on the floor. Somebody has let the water out!"
+      ]
+     ],
+     "says": {
+      "start": ["Ines", "I can see them! They are still wet. Stay low, or you will lose them. And look at the toes. The toes show which way he was going."]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "calm",
+     "wait": 6.5
+    },
+    {
+     "say": ["Otto Brine", "Day one hundred and ninety-one. I have been rescued. I was doing rather well. I went left."],
+     "wait": 7
+    },
+    {
+     "say": ["Tobin", "Your wife is looking for you."],
+     "wait": 2.5
+    },
+    {
+     "say": ["Otto Brine", "Is it supper?"],
+     "wait": 2.5
+    },
+    {
+     "music": "battle",
+     "say": ["Ines", "They have seen him. He has got the key, and he is waving it at them. Mister Brine, please stop waving!"],
+     "goal": "Protect Mister Brine",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 5,
+       "at": [2100, 420, 200],
+       "sharp": 0.54,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [400, 420, -1700],
+       "sharp": 0.54,
+       "label": "Watchdog"
+      },
+      {
+       "kind": "lancer",
+       "count": 3,
+       "at": [1900, 500, -1300],
+       "sharp": 0.55,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "bomber",
+       "count": 2,
+       "at": [300, 500, 300],
+       "sharp": 0.48,
+       "label": "Pump"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "music": "race",
+     "say": ["A recording", "The sea has been, sold. It will be, delivered, elsewhere. Goodbye."],
+     "goal": "Take Mister Brine home",
+     "beacons": [
+      "canyon:334:30",
+      "canyon:322:18",
+      "canyon:310:34",
+      "canyon:298:16",
+      "canyon:286:30",
+      "canyon:274:14",
+      "canyon:262:28",
+      "canyon:250:16",
+      "canyon:238:30",
+      "canyon:226:40"
+     ],
+     "seconds": 70,
+     "back": 5.0,
+     "waves": [
+      {
+       "when": 8,
+       "kind": "raider",
+       "count": 4,
+       "at": [200, 160, 900],
+       "sharp": 0.52,
+       "label": "Bailiff"
+      },
+      {
+       "when": 26,
+       "kind": "wasp",
+       "count": 7,
+       "at": [-200, 180, 900],
+       "sharp": 0.55,
+       "label": "Watchdog"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "calm",
+     "wait": 2
+    },
+    {
+     "say": ["Odile Fenn", "Otto Brine. You are late."],
+     "wait": 4
+    },
+    {
+     "say": ["Otto Brine", "I brought your towel back."],
+     "wait": 3.5
+    },
+    {
+     "say": ["Odile Fenn", "You have been carrying that key for a hundred and ninety-one days, and you did not come home once?"],
+     "wait": 6.5
+    },
+    {
+     "say": ["Otto Brine", "I came home eleven times, my love. I thought that they were all different islands. I waved at you. I thought: what a lot of lovely women there are in this sea."],
+     "wait": 11
+    },
+    {
+     "say": ["Odile Fenn", "Come in, and sit down. You are dripping on the returns."],
+     "wait": 4.5
+    }
+   ],
+   "parts": 50,
+   "log": ["Captain Adeyemi", "Mister Brine set off to swim round the world, and got back to his own front door eleven times. I have had years like that."],
+   "done": "You found Mister Brine. He was walking.",
+   "par": 380
+  },
+  "house": {
+   "chapter": 9,
+   "name": "Head office",
+   "kind": "giant",
+   "place": "ocean",
+   "needs": [
+    "swimmer"
+   ],
+   "parts": 80,
+   "at": [1.0, 0.2, 1.4],
+   "start": "canyon:300:260",
+   "face": [0, 330, 0],
+   "scene": [
+    {
+     "model": "sights/library",
+     "at": "canyon:218:7:-190",
+     "size": 1
+    },
+    {
+     "model": "sights/pier",
+     "at": "canyon:216:13:108",
+     "size": 1
+    },
+    {
+     "model": "sights/lighthouse",
+     "at": "canyon:229:62:250",
+     "turn": 0,
+     "size": 1
+    }
+   ],
+   "fleet": true,
+   "about": "The whole sea is up there, in tanks. Somebody will have to ask for it back.",
+   "steps": [
+    {
+     "tide": {
+      "to": -68,
+      "seconds": 0
+     },
+     "music": "deep",
+     "wait": 2
+    },
+    {
+     "say": ["The Auctioneer", "That is it. That is head office. I had it built with no doors on the outside, so that nobody could come in and complain."],
+     "wait": 8
+    },
+    {
+     "say": ["Commodore Aune", "I had one of those."],
+     "wait": 2.5
+    },
+    {
+     "music": "battle",
+     "ships": [
+      {
+       "kind": "frigate",
+       "at": [-300, 420, 900],
+       "label": "Second Wind"
+      },
+      {
+       "kind": "frigate",
+       "at": [500, 460, 1100],
+       "label": "Daybreak"
+      }
+     ],
+     "goal": "Clear the way to it",
+     "gather": [
+      {
+       "kind": "raider",
+       "count": 5,
+       "at": [1500, 650, -700],
+       "sharp": 0.55,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "pike",
+       "count": 4,
+       "at": [-1500, 600, 300],
+       "sharp": 0.55,
+       "label": "Bailiff"
+      },
+      {
+       "kind": "wasp",
+       "count": 9,
+       "at": [300, 700, -1700],
+       "sharp": 0.55,
+       "label": "Watchdog"
+      }
+     ]
+    },
+    {
+     "check": true,
+     "refit": 0.4,
+     "music": "deep",
+     "goal": "",
+     "say": ["The Auctioneer", "Four tanks, one on each corner. Those are what keep it shut. I am sorry about the guns. I was a very worried man."],
+     "wait": 8
+    },
+    {
+     "goal": "Open up head office",
+     "music": "grand",
+     "giant": "house"
+    },
+    {
+     "check": true,
+     "music": "deep",
+     "goal": "",
+     "wait": 4
+    },
+    {
+     "say": ["A recording", "This is a recorded. This is a. This is."],
+     "wait": 4.5
+    },
+    {
+     "say": ["The Auctioneer", "Excuse me. May I? I would like to do that one again."],
+     "wait": 5
+    },
+    {
+     "wait": 2.5
+    },
+    {
+     "say": ["The Auctioneer", "This is not a recorded message. This is me. I still have the cold. Everything has been paid. You can all stop now. Please go home. I am so sorry that I did not come and tell you before."],
+     "wait": 13
+    },
+    {
+     "say": ["Wick", "They are turning their guns off. Captain, they are all just sitting there. I do not think that anybody has ever told them that they could go home."],
+     "wait": 8.5
+    },
+    {
+     "if": [
+      "watch"
+     ],
+     "say": ["The Lamplighter", "I waited a long while for somebody to say that to me. It is worth the wait."],
+     "wait": 6
+    },
+    {
+     "say": ["Ines", "Captain, the tanks are cracked. All of that water is on its way back down. And the cellar is still open!"],
+     "wait": 6.5
+    }
+   ],
+   "log": ["Captain Adeyemi", "There were two hundred clerks in there. Not one of them had ever met the man whose voice it was. We gave them all tea. One of them asked who to give it back to."],
+   "done": "Head office has shut, and everybody in it has gone home.",
+   "par": 330
+  },
+  "highwater": {
+   "chapter": 9,
+   "name": "The last line",
+   "kind": "race",
+   "place": "ocean",
+   "needs": [
+    "house"
+   ],
+   "parts": 0,
+   "at": [-0.4, 1.3, 0.8],
+   "start": "canyon:196:60",
+   "face": "canyon:207:20",
+   "scene": [
+    {
+     "model": "sights/library",
+     "at": "canyon:218:7:-190",
+     "size": 1
+    },
+    {
+     "model": "sights/pier",
+     "at": "canyon:216:13:108",
+     "size": 1
+    },
+    {
+     "model": "sights/lighthouse",
+     "at": "canyon:229:62:250",
+     "turn": 0,
+     "size": 1
+    },
+    {
+     "model": "sights/cellar",
+     "at": "canyon:218:-23:122",
+     "size": 1.5
+    }
+   ],
+   "about": "The sea is coming home. Before it does, somebody ought to read what is written in the cellar.",
+   "steps": [
+    {
+     "tide": {
+      "to": -68,
+      "seconds": 0
+     },
+     "music": "deep",
+     "wait": 2
+    },
+    {
+     "say": ["Odile Fenn", "You have about four minutes, dear. It is a big sea, but it knows the way."],
+     "wait": 5.5
+    },
+    {
+     "goal": "Get to the cellar door",
+     "music": "tail",
+     "beacons": ["canyon:207:16", "canyon:213:24"]
+    },
+    {
+     "goal": "Read what is written inside",
+     "look": "sights/cellar",
+     "scan": {
+      "points": [
+       "canyon:218:36:75"
+      ],
+      "lines": [
+       ["Otto Brine", "It turns! I have had that key round my neck for so long that I had started to think it was mine."]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "well",
+     "wait": 5
+    },
+    {
+     "say": ["Ines", "It is written on the wall, in chalk. In very neat writing. It says: to be brought back when you have finished with it."],
+     "wait": 8
+    },
+    {
+     "say": ["Captain Adeyemi", "We can not do that."],
+     "wait": 2.5
+    },
+    {
+     "say": ["Ines", "There is more. It is lower down. There was a shelf in front of it. It says: or, if you meet somebody who is thirstier, lend it to them. That counts."],
+     "wait": 10.5
+    },
+    {
+     "wait": 3.5
+    },
+    {
+     "say": ["Hesper", "That counts."],
+     "wait": 3
+    },
+    {
+     "say": ["Ember", "We did it right! Hesper, we did it right! And we did not even know!"],
+     "wait": 5
+    },
+    {
+     "say": ["Odile Fenn", "Well, of course you did. I would not lend a sea to just anybody."],
+     "wait": 5
+    },
+    {
+     "check": true,
+     "goal": "",
+     "say": ["Tobin", "That is lovely. That is really lovely. Um. Why is there a wind?"],
+     "wait": 4.5
+    },
+    {
+     "goal": "Get out ahead of the sea",
+     "play": "surf",
+     "quick": 134,
+     "every": 9,
+     "to": 450,
+     "from": 224,
+     "highs": [36, 50, 32, 60, 40, 54],
+     "sides": [0, -26, 22, -10, 30, 0, -28],
+     "rider": "sights/duck",
+     "rider_size": 0.55,
+     "says": {
+      "start": ["Ines", "It is behind us! Do not look at it! It is as high as a house! Go, go, go!"],
+      "near": ["Odile Fenn", "Do not stop to tidy up, dear."],
+      "ride": ["Otto Brine", "Stay just in front of it! It holds you up! It is the best thing there is!"]
+     }
+    },
+    {
+     "tide": {
+      "to": 0,
+      "seconds": 7
+     },
+     "goal": ""
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "rise",
+     "wait": 4
+    },
+    {
+     "say": ["Tobin", "It is back! It is all back! It has put everything back where it was! Even the duck!"],
+     "wait": 6
+    },
+    {
+     "if": [
+      "book_bid"
+     ],
+     "say": ["The Auctioneer", "Somebody has left a plant on my desk. There is a card in it. It says: returned with thanks. It has got another new leaf."],
+     "wait": 8.5
+    },
+    {
+     "if": [
+      "book_borrowed"
+     ],
+     "say": ["Wick", "I took the book back to where I borrowed it from. I was two days early. There was nobody there, so I left it on the step, and Miss Fenn has it now. I have never brought anything back before. I kept wanting to tell people."],
+     "wait": 13
+    },
+    {
+     "say": ["Captain Adeyemi", "So the lamps were lent to us. And the ring, and the river, and every one of us got our first chance from somebody. I had been worrying about how to pay it all back."],
+     "wait": 11
+    },
+    {
+     "say": ["Odile Fenn", "You do not pay it back, Captain. You pass it along. What did you think that it was for?"],
+     "wait": 6.5
+    },
+    {
+     "goal": "Fly home along the water",
+     "music": "grand",
+     "beacons": [
+      "canyon:16:60",
+      "canyon:28:34",
+      "canyon:40:52",
+      "canyon:52:30",
+      "canyon:64:56"
+     ]
+    },
+    {
+     "check": true,
+     "goal": "",
+     "wait": 2.5
+    },
+    {
+     "say": ["Odile Fenn", "Now then. Before you all go. What would you like to borrow?"],
+     "wait": 5
+    },
+    {
+     "say": ["Tobin", "Have you got anything about ducks?"],
+     "wait": 3.5
+    },
+    {
+     "wait": 5
+    }
+   ],
+   "log": ["Captain Adeyemi", "I have copied out the last line, and put it up over the door of the mess. Tobin has already lent my chair to somebody."],
+   "done": "The sea came back in, and nobody owes anybody anything.",
+   "par": 265
+  },
+  "lastpage": {
+   "chapter": 9,
+   "side": true,
+   "parts": 35,
+   "name": "One shelf short",
+   "kind": "escort",
+   "place": "quiet",
+   "needs": [
+    "longwater"
+   ],
+   "at": [1.1, 1.9, 0.5],
+   "about": "There is a small branch of the library in the Quiet Place. Somebody once borrowed a whole shelf.",
+   "scene": [
+    {
+     "model": "sights/library",
+     "at": [-900, 260, 900],
+     "turn": 0,
+     "size": 1
+    }
+   ],
+   "steps": [
+    {
+     "say": ["Odile Fenn", "It is not that I mind. But it was the shelf with all the endings on it. For a hundred years, nobody there has known who did it."],
+     "wait": 8,
+     "music": "calm"
+    },
+    {
+     "say": ["Tobin", "I found it! It is behind that wreck! Somebody has been using it as a ladder!"],
+     "wait": 5
+    },
+    {
+     "goal": "Tow the shelf back to the reading room",
+     "music": "tail",
+     "play": "tow",
+     "kind": "hauler",
+     "size": 0.42,
+     "label": "Shelf",
+     "hull": 300,
+     "at": [900, 260, -950],
+     "path": [
+      [250, 330, -1150],
+      [-450, 380, -1000],
+      [-1050, 360, -350],
+      [-1150, 330, 350],
+      [-900, 330, 760]
+     ],
+     "waves": [
+      {
+       "when": 10,
+       "kind": "pike",
+       "count": 3,
+       "at": [300, 200, -1200],
+       "sharp": 0.48,
+       "label": "Bailiff"
+      },
+      {
+       "when": 28,
+       "kind": "raider",
+       "count": 4,
+       "at": [-600, 300, -1100],
+       "sharp": 0.5,
+       "label": "Bailiff"
+      },
+      {
+       "when": 46,
+       "kind": "lancer",
+       "count": 2,
+       "at": [200, 300, -1300],
+       "sharp": 0.5,
+       "label": "Bailiff"
+      }
+     ],
+     "says": {
+      "hooked": ["Ines", "It is on the line. Go gently. There are nine hundred last pages on that."],
+      "let_go": ["Tobin", "It has come off! There are pages everywhere! It was the uncle! Sorry. Sorry, everybody. It was the uncle."]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "goal": "Look at the reading room",
+     "scan": {
+      "points": [
+       [-760, 340, 760],
+       [-1050, 340, 800]
+      ],
+      "lines": [
+       ["Ines", "It fits. It is the right way round and everything. The lamp has got brighter. I am sure that it has."],
+       ["Tobin", "Somebody has left a bookmark in this one, on the page before the last. It is a bus ticket. They have been waiting for a hundred years to find out!"]
+      ]
+     }
+    },
+    {
+     "check": true,
+     "wait": 6.5,
+     "goal": ""
+    },
+    {
+     "say": ["Odile Fenn", "Thank you, dear. I can hear them from here. It is the sound of a great many people saying: oh."],
+     "wait": 7
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "There is a reading room in the Quiet Place that has been one shelf short for a hundred years. We put it back. Nobody was there to see it, and I think that it was the best thing that we did this week."],
+   "done": "The missing shelf is back where it belongs.",
+   "par": 200
+  },
+  "returns": {
+   "chapter": 9,
+   "side": true,
+   "parts": 35,
+   "name": "Everybody brings something back",
+   "kind": "escort",
+   "place": "rings",
+   "needs": [
+    "tideout"
+   ],
+   "at": [-1.2, 0.3, 0.5],
+   "about": "Word has got about that there is a library, and that it remembers. The whole lane has been looking under its bed.",
+   "steps": [
+    {
+     "say": ["Pell", "There are nine boats, and everybody has brought back the thing that they never gave back! I have a list! There are forty-four ladders!"],
+     "wait": 8,
+     "music": "calm"
+    },
+    {
+     "music": "battle",
+     "goal": "Keep the boats together",
+     "play": "herd",
+     "label": "Boat",
+     "escort": {
+      "count": 9,
+      "keep": 6,
+      "path": [
+       [300, 180, -1100],
+       [1000, 260, -900],
+       [1500, 220, -100],
+       [1200, 240, 700],
+       [400, 300, 1150],
+       [-500, 260, 1050]
+      ],
+      "label": "Boat",
+      "waves": [
+       {
+        "when": 9,
+        "kind": "raider",
+        "count": 4,
+        "at": [900, 500, -2000],
+        "sharp": 0.48,
+        "label": "Bailiff"
+       },
+       {
+        "when": 26,
+        "kind": "lancer",
+        "count": 3,
+        "at": [2300, 400, -500],
+        "sharp": 0.5,
+        "label": "Bailiff"
+       },
+       {
+        "when": 44,
+        "kind": "raider",
+        "count": 4,
+        "at": [1900, 500, 1200],
+        "sharp": 0.52,
+        "label": "Bailiff"
+       },
+       {
+        "when": 62,
+        "kind": "pike",
+        "count": 3,
+        "at": [-900, 500, 2000],
+        "sharp": 0.52,
+        "label": "Bailiff"
+       }
+      ]
+     },
+     "every": 9,
+     "lose": "Too many of the boats were lost",
+     "lines": [
+      ["Sefa", "That one has turned round. He says that he has to go back for the other half of the ladder."],
+      ["Halla", "My gran is in that one, love. She has got a book from when she was a girl. She says that she had not finished it."],
+      ["Tobin", "This one is lost because they are all reading what they have brought back."],
+      ["Moss", "I have a rake here with another man's name on it. My father told me that it was ours. It has been a hard week."],
+      ["Ines", "They have stopped to swap ladders. Oh, for goodness' sake."]
+     ],
+     "says": {
+      "stray": ["Pell", "Number four is going the wrong way! They are very sorry! They are looking for a pencil!"]
+     }
+    },
+    {
+     "goal": "Clear the last of them",
+     "clear": 0
+    },
+    {
+     "check": true,
+     "goal": "",
+     "music": "calm",
+     "wait": 2
+    },
+    {
+     "say": ["Odile Fenn", "Forty-four ladders. And I only ever had thirty. Some of you have been far too honest."],
+     "wait": 6.5
+    },
+    {
+     "home": true
+    }
+   ],
+   "log": ["Captain Adeyemi", "I returned a pencil. It has been on my conscience since I was twelve."],
+   "done": "Everybody has brought something back.",
+   "par": 200
   }
  },
  "talks": {
@@ -18167,6 +20288,109 @@
    "lines": [
     ["Ines", "Night Light has two hundred lamps on her, and they never turn off a single one. I asked them if they were not afraid. They said: somebody out there might be."]
    ]
+  },
+  "n_seaplate": {
+   "who": "Tobin",
+   "needs": [
+    "bucket"
+   ],
+   "lines": [
+    ["Tobin", "I have been thinking about it all night. If you can borrow a sea, then who did they borrow it from? And before that?"],
+    ["Ines", "Go to sleep, Tobin."],
+    ["Tobin", "And where did they keep it while they were waiting?"]
+   ]
+  },
+  "n_duckbook": {
+   "who": "Ines",
+   "needs": [
+    "longwater"
+   ],
+   "lines": [
+    ["Ines", "I have lived my whole life by the rules of a lamp, and it turns out that there was a librarian behind it. I do not know why that makes me so happy. It explains the neat writing."]
+   ]
+  },
+  "n_samevoice": {
+   "who": "Rook",
+   "needs": [
+    "overdue"
+   ],
+   "lines": [
+    ["Rook", "He asked me whether you can be told off by yourself. I said that most of us are, most nights. He wrote it down."]
+   ]
+  },
+  "n_newleaf": {
+   "who": "Rook",
+   "needs": [
+    "lastlot"
+   ],
+   "lines": [
+    ["Rook", "He has put a label on every one of his new plants. I thought that it would be the price. It is their names."]
+   ]
+  },
+  "n_oneday": {
+   "who": "Wick",
+   "needs": [
+    "borrowback"
+   ],
+   "lines": [
+    ["Wick", "I keep looking at the date on that card. Nobody has ever trusted me with a date before."],
+    ["Sefa", "You wrote the card yourself, love."],
+    ["Wick", "I know. That is what is so strange about it."]
+   ]
+  },
+  "n_payphone": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "smallprint"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "I went and found the harbour master. She is ninety-one. I said, you gave me a chance once, and I have never paid you back. She said: which one were you?"]
+   ]
+  },
+  "n_wetboots": {
+   "who": "Sefa",
+   "needs": [
+    "tideout"
+   ],
+   "lines": [
+    ["Sefa", "I stood on the bottom of the sea. I picked up a shell, and I put it to my ear. It sounded exactly like the kitchen on a Sunday."]
+   ]
+  },
+  "n_towel": {
+   "who": "Tobin",
+   "needs": [
+    "swimmer"
+   ],
+   "lines": [
+    ["Tobin", "He says that you have to swim on your back, or you miss the best part. I tried it in the bath. All I could see was the light, and Ines, telling me to get out."]
+   ]
+  },
+  "n_chairs9": {
+   "who": "Commodore Aune",
+   "needs": [
+    "house"
+   ],
+   "lines": [
+    ["Commodore Aune", "We have had to buy more chairs, for the club. There are two hundred clerks. They have asked whether there is a form. I said that there was, and that they could throw it away."]
+   ]
+  },
+  "n_lendon": {
+   "who": "Captain Adeyemi",
+   "needs": [
+    "highwater"
+   ],
+   "lines": [
+    ["Captain Adeyemi", "I have lent my reading lamp to a girl on Hollow Station. She is nine. She asked when I would like it back. I said that she would know."]
+   ]
+  },
+  "n_shelfback": {
+   "who": "Ines",
+   "needs": [
+    "lastpage"
+   ],
+   "lines": [
+    ["Ines", "It was not the uncle. I read it. Do not tell Tobin. He is so proud of having worked it out."]
+   ]
   }
  },
  "endings": [
@@ -18566,6 +20790,53 @@
      ]
     }
    ]
+  },
+  {
+   "ends": [
+    "highwater"
+   ],
+   "seen": "sea_seen",
+   "lines": [
+    {
+     "if": [
+      "book_borrowed"
+     ],
+     "lines": [
+      ["Wick", "I have a library card. It has my name on it, and it has a list of what I have borrowed, and next to every one of them it says: returned. I read it before I go to sleep."]
+     ]
+    },
+    {
+     "if": [
+      "book_bid"
+     ],
+     "lines": [
+      ["The Auctioneer", "I have thirty-two plants. I have given away nine of them. I do not know why I ever thought that it was about the last one of something. It is about the next one."]
+     ]
+    },
+    {
+     "if": [
+      "yard"
+     ],
+     "lines": [
+      ["Captain Brandt", "I have borrowed a book about boats that go on the water. On it, Lark One. On the top of it! Whoever thought of that had never met a wave."]
+     ]
+    },
+    {
+     "if": [
+      "seed_ground|seed_home|seed_far"
+     ],
+     "lines": [
+      ["Linnet", "I have asked if the library would like a tree. She said that she could not possibly keep it. I said, no. But you could have a lend of one."]
+     ]
+    },
+    {
+     "lines": [
+      ["Otto Brine", "Day one. I am going to swim all the way round. My wife is coming with me this time. She has a map, and she knows which one left is."],
+      ["The Auctioneer", "I have recorded a new message, for when the library is shut. It says: back in five minutes. I did it in one go. No cold."],
+      ["Captain Adeyemi", "I went and stood at the end of that pier, and the sea came in, and it went out, and it did not want anything back. Go on, Lark One. Somebody out there needs a lend of something."]
+     ]
+    }
+   ]
   }
  ],
  "keeps": [
@@ -18783,6 +21054,15 @@
     "everybody"
    ],
    "line": "Not that one. This is its little brother. Linnet says that it only wants to sit somewhere warm, and listen.",
+   "size": 1.0
+  },
+  {
+   "id": "ticket",
+   "name": "Library card",
+   "needs": [
+    "longwater"
+   ],
+   "line": "Number two. Miss Fenn has number one. It is good for ladders, boats, books, and, if you ask nicely, seas.",
    "size": 1.0
   }
  ],

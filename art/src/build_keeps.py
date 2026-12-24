@@ -155,8 +155,17 @@ def seed(p):
     p.sph(A,(0,0,.36),.11,(1,1,1.25),20)
     for k in range(30):
         a=k*2.4; b=.15+1.1*((k*7)%30)/30; q=[(math.sin(b)*math.cos(a)*r,math.sin(b)*math.sin(a)*r,.44+math.cos(b)*r) for r in(.06,.2,.34+.1*(k%3))]; p.sweep(CREAM,q,.004,.004); p.sph(A,q[-1],.012,seg=6)
+def ticket(p):
+    """a lending card, propped up against an ink stamp"""
+    f=lambda x,z,w,h,m,d=-.035:p.box(m,(x,d-.2*(z-.5)*-1,z),(w,.012,h),rot=(.2,0,0))
+    p.box(CREAM,(0,0,.52),(1.15,.04,.86),rot=(.2,0,0)); f(0,.86,1.15,.12,GREEN); f(-.3,.86,.4,.03,CREAM,-.045)
+    for k in range(5): f(-.1,.7-.1*k,.8,.008,D); f(-.32,.735-.1*k,[.34,.26,.38,.2,.3][k],.028,SKY)
+    for k in range(4): f(.3,.735-.1*k,.18,.034,RED)
+    p.torus(RED,(.36,-.075,.3),.13,.013,axis='Y',seg=32,ms=6)
+    p.box(WOOD,(.05,.3,.12),(.42,.3,.24)); turned_=[(.24,.05),(.34,.06),(.46,.1),(.54,.06)]
+    for (a,b),(c,d) in zip(turned_,turned_[1:]): p.cyl(WOOD,(.05,.3,(a+c)/2),b,d,c-a,'Z',20)
 if __name__=='__main__':
-    names=sys.argv[1:] or 'mug piano pudding cake sack drawing spoon duck tomato pie biscuits cup crown kettle key jar lantern envelope gavel drone leaf feather shell seed'.split()
+    names=sys.argv[1:] or 'mug piano pudding cake sack drawing spoon duck tomato pie biscuits cup crown kettle key jar lantern envelope gavel drone leaf feather shell seed ticket'.split()
     for n in names:
         for o in list(bpy.data.objects): bpy.data.objects.remove(o)
         p=Part('p'); globals()[n](p); finish(p,1,n,.006)

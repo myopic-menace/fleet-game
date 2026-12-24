@@ -46,7 +46,7 @@ func foes(at := "") -> void:
 	var rows := []
 	for w: Dictionary in Grudge.known():
 		var line: String = w.says["friend" if Grudge.at_peace(w.name) else {"won": "won", "lost": "lost", "fled": "fled"}.get(Grudge.past(w.name).last, "meet")][0]
-		rows.append({id = w.name, name = w.name, value = "On your side" if Grudge.at_peace(w.name) else "●".repeat(int(Grudge.past(w.name).beat)) + "○".repeat(Grudge.PEACE - int(Grudge.past(w.name).beat)), about = "%s. %s\n%s" % [w.about, Grudge.story(w.name), line], act = func() -> void: pass})
+		rows.append({id = w.name, name = w.name, value = "On your side" if Grudge.at_peace(w.name) else "●".repeat(int(Grudge.past(w.name).beat)) + "○".repeat(Grudge.PEACE - int(Grudge.past(w.name).beat)), about = "%s. %s\n%s" % [w.about, Grudge.story(w.name), line]})
 	main.list("Old enemies", "Beat somebody three times, and they may see things differently.", rows, open.bind("foes"), at)
 
 func _best(id: String) -> String:
@@ -149,7 +149,7 @@ func setup(id: String, at := "go") -> void:
 		go.about = ", then ".join(d.legs.map(func(l: String) -> String: return Modes.LEG_KINDS[l].to_lower())).capitalize().replace(", Then ", ", then ")
 		var p := int(Records.data.days.get(d.date, 0)) if id == "daily" else int(Records.best("week:%d" % d.week))
 		go.value = "Best %d" % p if p > 0 else ""
-		rows.append({id = "ship", name = "Ship", value = Campaign.SHIPS[d.ship].name, about = "Everybody flies this one", act = func() -> void: pass})
+		rows.append({id = "ship", name = "Ship", value = Campaign.SHIPS[d.ship].name, about = "Everybody flies this one"})
 	elif id != "guns":
 		turn.call("ship", "Ship", ships, ship_names, ship_notes)
 	if id == "race":
@@ -294,7 +294,7 @@ func postcards(at := "") -> void:
 		var c: Dictionary = Wander.cards()[p]
 		for i in Wander.found(p).size():
 			var words: String = c.cards[i]
-			rows.append({id = p + str(i), name = World.PLACES[p].name, value = "%d of %d" % [i + 1, Wander.EACH], about = words, act = func() -> void: pass})
+			rows.append({id = p + str(i), name = World.PLACES[p].name, value = "%d of %d" % [i + 1, Wander.EACH], about = words})
 	main.list("Postcards", "Every one you have found so far.", rows, setup.bind("wander", "cards"), at)
 
 ## Every sight seen so far, each with its picture and what was said about it.
@@ -303,9 +303,9 @@ func sights(at := "") -> void:
 	for p: String in Wander.places(main.campaign):
 		for s: Dictionary in Sight.all()[p]:
 			if Sight.has(s.id):
-				rows.append({id = s.id, name = s.name, value = World.PLACES[p].name, about = "%s: %s" % [s.lines[0][0], s.lines[0][1]], act = func() -> void: pass, seen = func() -> void: main.picture(Art.get_picture("sights/" + s.id))})
+				rows.append({id = s.id, name = s.name, value = World.PLACES[p].name, about = "%s: %s" % [s.lines[0][0], s.lines[0][1]], seen = func() -> void: main.picture(Art.get_picture("sights/" + s.id))})
 			else:
-				rows.append({id = s.id, name = "Not seen yet", value = World.PLACES[p].name, about = "Somewhere in this place", act = func() -> void: pass, seen = func() -> void: main.picture(null)})
+				rows.append({id = s.id, name = "Not seen yet", value = World.PLACES[p].name, about = "Somewhere in this place", seen = func() -> void: main.picture(null)})
 	main.list("Sights", "Everything you have seen so far.", rows, func() -> void:
 		main.picture(null)
 		setup("wander", "sights"), at)

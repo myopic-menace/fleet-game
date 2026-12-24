@@ -52,6 +52,8 @@ const PEOPLE := {
 	"Matron Vane": {skin = Color(0.36, 0.23, 0.17), hair = Color(0.62, 0.62, 0.64), cut = "tied", suit = Color(0.9, 0.94, 0.96), trim = Color(0.95, 0.3, 0.3), wall = Color(0.07, 0.12, 0.16), wears = ["earrings"]},
 	"Captain Brandt": {skin = Color(0.5, 0.33, 0.25), hair = Color(0.82, 0.82, 0.85), cut = "short", suit = Color(0.1, 0.18, 0.36), trim = Color(0.95, 0.8, 0.45), wall = Color(0.05, 0.09, 0.16), wears = ["earrings"]},
 	"Magnus the Enormous": {skin = Color(0.86, 0.6, 0.5), hair = Color(0.85, 0.35, 0.12), cut = "messy", suit = Color(0.7, 0.12, 0.08), trim = Color(1, 0.75, 0.2), wall = Color(0.18, 0.05, 0.04), beard = true, wears = ["moustache"]},
+	"Odile Fenn": {skin = Color(0.4, 0.26, 0.19), hair = Color(0.92, 0.92, 0.94), cut = "tied", suit = Color(0.2, 0.42, 0.38), trim = Color(0.9, 0.72, 0.36), wall = Color(0.16, 0.1, 0.05), wears = ["glasses"]},
+	"Otto Brine": {skin = Color(0.9, 0.68, 0.57), hair = Color(0.93, 0.93, 0.93), cut = "messy", suit = Color(0.16, 0.24, 0.4), trim = Color(1, 0.86, 0.5), wall = Color(0.1, 0.17, 0.2), beard = true},
 	"Raider leader": {mask = true, suit = Color(0.17, 0.15, 0.17), trim = Color(1.0, 0.3, 0.14), wall = Color(0.14, 0.05, 0.05)},
 }
 

@@ -58,16 +58,17 @@ func _one(w: Dictionary, i: int) -> void:
 		var gap := p.position.distance_to(eye)
 		var off := _off(eye, way, far)
 		var right := clampf(1.0 - off / 0.42, 0.0, 1.0)
-		var on := off < 0.14 and p.ahead().angle_to(at - p.position) < 0.45 or soft and not clumsy and gap < 90.0
-		much = clampf(much + (dt / 1.3 if on else -dt), 0.0, 1.0)
+		var there := off < 0.14
+		var on := there and p.ahead().angle_to(at - p.position) < 0.45 or soft and not clumsy and gap < 90.0
+		much = clampf(much + (dt / 1.3 if on else -dt * (0.25 if there else 1.0)), 0.0, 1.0)
 		for n in marks:
 			n.set_instance_shader_parameter("power", 0.6 + right * 1.2 + much * 2.0)
-		battle.goal_point = eye if t > float(s.get("hint", 40.0)) else at
+		battle.goal_point = at if there else eye if t > float(s.get("hint", 40.0)) else at
 		if bot and not clumsy:
 			behind = p.position.distance_to(eye - way * 260.0) < 90.0 or behind and (p.position - eye).dot(way) < 120.0
 			battle.goal_point = at if behind and off < 0.3 else eye if behind else eye - way * 260.0
 			p.kind.speed = 60.0 if p.position.distance_to(battle.goal_point) < 500.0 else 125.0
-		battle.goal_note = "%d of %d    " % [i + 1, s.words.size()] + ("Hold it there" if on else "Lined up %d%%" % int(right * 100.0))
+		battle.goal_note = "%d of %d    " % [i + 1, s.words.size()] + ("Hold it there" if on else "The right place. Now turn to face the letters" if there else "Lined up %d%%" % int(right * 100.0))
 		if t > float(s.get("hint", 40.0)):
 			hear("hint")
 	if battle.over:

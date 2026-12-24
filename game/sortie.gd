@@ -23,6 +23,7 @@ extends Node
 ##   move {model, by, seconds}: a piece of the scene drifts        come_up {name, to, seconds}: a beast moves to a new home
 ##   grove {awake, bare}: how bright the great trees are, and how many leaves are down    seeds: they all let go
 ##   boom [x, y, z]: something goes off, far down    storm: thunder for the rest of the mission
+##   tide {to, seconds}: the sea moves to so many metres above or below where it usually stands
 ##   rain share: clouds come over a place with a ground, and it rains that hard
 ##   "chase": true beside beacons: a skate with something in its tail flies ahead
 ##   look name: the marker points at a beast or a piece of the scene while the step lasts
@@ -51,8 +52,17 @@ var _ropes: Array[Node3D] = []
 var _look: Node3D
 var _joined := false
 var _solid: Array[Dictionary] = []
+var _goal := "" # what was asked for last, also while it is not on the screen
+
+## Steps in which there is something to do, and not only something to hear.
+const DOING := ["clear", "play", "beacons", "escort", "rescue", "sneak", "hold", "scan", "giant", "through", "lamps", "skim", "gather", "follow", "lead"]
+
+static func doing(s: Dictionary) -> bool:
+	return DOING.any(func(k: String) -> bool: return s.has(k))
 
 func begin_at(step: int) -> void:
+	for i in step: # a checkpoint may lie behind the step that said what to do
+		_goal = plan.steps[i].get("goal", _goal)
 	at = step
 
 ## Whether a mission can be picked up at this step: a checkpoint, or what comes after a part that was skipped.
@@ -130,7 +140,7 @@ func fly() -> void:
 	for i in at: # starting again part way: whoever had come is still here
 		var before: Dictionary = plan.steps[i]
 		if campaign == null or campaign.allows(before.get("if", [])):
-			_weather(before)
+			_weather(before, true)
 			_moves(before, true)
 			if before.has("go"):
 				_rope([])
@@ -368,8 +378,11 @@ func _step(s: Dictionary) -> void:
 	if s.has("go"):
 		await _go(s.go)
 	if s.has("goal"):
+		_goal = s.goal
 		battle.goal = s.goal
 		battle.goal_note = ""
+	elif doing(s) and battle.goal == "": # goes on with what was asked for before
+		battle.goal = _goal
 	if s.has("say"):
 		battle.tell(s.say[0], s.say[1])
 	if s.has("music"):
@@ -412,6 +425,8 @@ func _step(s: Dictionary) -> void:
 		await battle.offer(Modes.offers(rng, battle.boons, true, battle.wings.is_empty(), false))
 		await battle.wait(1.0)
 	if s.has("clear"):
+		if battle.goal == _goal and battle.theirs().size() <= int(s.clear) and not s.has("play"): # they are gone already
+			battle.goal = ""
 		await battle._clear_foes(int(s.clear))
 	if s.has("play"): await _play(s)
 	elif s.has("beacons"): await _beacons(s)
@@ -448,6 +463,8 @@ func _step(s: Dictionary) -> void:
 	if not battle.over and not s.has("home"):
 		battle._set_beacon(null)
 		battle.goal_note = ""
+		if doing(s): # done. What is still said must not look as if something were left to do
+			battle.goal = ""
 
 static func v(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
@@ -628,7 +645,7 @@ func _rescue(r: Dictionary) -> void:
 	var pods: Array[Vector3] = []
 	var boats: Array[Pod] = []
 	for p: Array in r.pods:
-		pods.append(v(p))
+		pods.append(battle.world.beside(v(p), 22.0))
 	var air: Array[float] = []
 	for i in pods.size():
 		air.append(float(r.seconds) * battle.room() * (0.75 + 0.5 * i / maxf(pods.size() - 1, 1.0)))
@@ -703,6 +720,7 @@ func _skim(s: Dictionary) -> void:
 	Sound.music("race")
 	var path: Array = s.skim
 	var seen := 0.0
+	var grace := 8.0 * battle.room() # time to get down there first, however high somebody flew while people were talking
 	for i in path.size():
 		var p := v(path[i])
 		var next := v(path[i + 1]) if i + 1 < path.size() else p + (p - v(path[i - 1]))
@@ -711,7 +729,10 @@ func _skim(s: Dictionary) -> void:
 		while not _near(p, 44.0) and not battle.over:
 			var dt: float = await _tick()
 			var high := battle.player.position.y - Ground.RIM
-			# passed over a ring from above: the next one counts too
+			grace = grace - dt if high > 0.0 else 0.0
+			if grace > 0.0:
+				battle.goal_note = "%d of %d    Get down between the walls" % [i + 1, path.size()]
+				continue
 			seen = clampf(seen + (dt / battle.room() * clampf(0.16 + high / 260.0, 0.16, 0.7) if high > 0.0 else -dt * 0.09), 0.0, 1.0)
 			battle.goal_note = "%d of %d    " % [i + 1, path.size()] + ("Hidden" if seen < 0.03 else ("Too high! " if high > 0.0 else "") + "Seen %d%%" % int(seen * 100.0))
 			if seen >= 1.0:
@@ -873,9 +894,10 @@ func _hold(h: Dictionary) -> void:
 func _gather(waves: Array) -> void:
 	var coming := waves.duplicate()
 	var next := 0.0
+	var most := 12 if not battle.mode.is_empty() or battle.level == Battle.LEVELS.hard else 6 if battle.level == Battle.LEVELS.easy or battle.tries() >= 2 else 8 # so many, and the next lot waits
 	while not battle.over:
 		var here := battle.fighters().size()
-		if not coming.is_empty() and here < 12 and (next <= 0.0 or here < 2):
+		if not coming.is_empty() and here < most and (next <= 0.0 or here < 2):
 			_wave(coming.pop_front())
 			next = 7.0
 		next -= await _tick()
@@ -955,9 +977,11 @@ func _siege(s: Dictionary) -> void:
 		n += 1
 
 ## What a step brings into the place itself, and who lives there.
-func _weather(s: Dictionary) -> void:
+func _weather(s: Dictionary, already := false) -> void:
 	if s.has("rain"):
 		battle.world.let_it_rain(s.rain)
+	if s.has("tide") and battle.world.ground:
+		battle.world.ground.tide(s.tide.to, 0.0 if already else float(s.tide.seconds))
 	if s.has("mines"):
 		for f: Dictionary in (s.mines if s.mines is Array else [s.mines]):
 			Mine.field(battle, f)
@@ -1191,8 +1215,8 @@ func _scan(s: Dictionary) -> void:
 		while much < 1.0 and not battle.over:
 			var dt: float = await _tick()
 			var to := p - battle.player.position
-			var looking: bool = to.length() < SCAN_FAR and (battle.robot or battle.player.ahead().angle_to(to) < 0.5)
-			much = clampf(much + (dt / 2.2 if looking else -dt * 0.5), 0.0, 1.0)
+			var looking: bool = to.length() < SCAN_FAR and (battle.robot or to.length() < 85.0 or battle.player.ahead().angle_to(to) < 0.5) # right beside it any way will do
+			much = clampf(much + (dt / 2.2 if looking else -dt * 0.12), 0.0, 1.0)
 			battle.goal_note = "%d of %d" % [i + 1, points.size()] + ("    %d%%" % int(much * 100.0) if much > 0.0 else "")
 		if battle.over:
 			return

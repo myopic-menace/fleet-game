@@ -220,18 +220,29 @@ func posts() -> float:
 	return (0.6 if level == LEVELS.easy else 1.0) * (1.0 - 0.08 * tries()) if mode.is_empty() else 1.0
 
 var _fired := 0.0 # when you last did
+var _downs := 0.0 # when one of theirs last went down, or arrived
 
 ## What a hit of ours on one of their fighters counts for. In the story your own guns bite harder, and friends wound more than
 ## they finish, so that a fight is won by you.
 func bite(on: Ship, from: Target) -> float:
 	if not mode.is_empty() or from == null or not is_instance_valid(from) or from.team != 0:
 		return 1.0
+	var stuck: bool = clock - _downs > 90.0 # nobody has gone down for a long time: end it some day, however badly anybody aims
 	if from == player:
-		return level.bite
+		return level.bite * (1.8 if stuck else 1.0)
+	if stuck:
+		return 1.6
 	if level.help >= 1.0 or tries() >= 3 or on.title == "bomber":
 		return 1.0
 	var idle := clock - _fired > 25.0 # nobody wins it for somebody who only watches
-	return level.help * (0.7 if on.hull < on.hull_max * 0.4 else 1.0) * (0.45 if idle else 1.0)
+	return minf(level.help + 0.06 * tries(), 1.0) * (0.7 if on.hull < on.hull_max * 0.4 else 1.0) * (0.45 if idle else 1.0)
+
+## How many go for you at the same time. The first two chapters are for learning, and so is a second try.
+func hunters() -> int:
+	if not mode.is_empty() or level != LEVELS.normal:
+		return level.hunters
+	var early: bool = sortie == null or int(sortie.plan.get("chapter", 9)) <= 2
+	return 2 if early or tries() >= 2 else 3
 
 ## How often this mission went wrong, as far as it makes things kinder. Whoever wants it hard gets it hard.
 func tries() -> int:
@@ -325,7 +336,10 @@ func _run() -> void:
 func _launch() -> void:
 	goal = ""
 	Sound.music("calm")
-	say("Captain Adeyemi", "Good morning, Lark One. The bay is clear. Take her out gently.")
+	if sortie == null:
+		say("Captain Adeyemi", "Good morning, Lark One. The bay is clear. Take her out gently.")
+	else:
+		call_out("launch", 0.0)
 	await wait(3.4)
 	Sound.play("boost", -4.0)
 	player.throttle = 0.9
@@ -357,12 +371,13 @@ func _patrol() -> void:
 func _scouts() -> void:
 	_quiet_goal()
 	say("Captain Adeyemi", "Contacts ahead, no greeting, weapons warm. Raiders. Larks, keep them off my ship.")
-	await wait(3.0)
+	say("Ines", "Lead your shots. Put the crosshair on the small circle, not on the ship.")
+	await wait(5.0)
 	Sound.music("battle")
 	goal = "Stop the raider scouts"
 	_arrive("raider", 3, Vector3(300, 120, -1700), 0.25)
-	say("Ines", "Lead your shots. Put the crosshair on the small circle, not on the ship.")
 	await _clear_foes()
+	goal = ""
 	if not over:
 		say("Tobin", "They all got out in pods. The carrier will pick them up.")
 		await wait(4.0)
@@ -379,6 +394,7 @@ func _wave() -> void:
 		_arrive("raider", 2, Vector3(200, 700, 1300), 0.5)
 		say("Tobin", "Two more behind the engines!")
 	await _clear_foes()
+	goal = ""
 	await wait(2.0)
 
 func _bombers() -> void:
@@ -392,6 +408,7 @@ func _bombers() -> void:
 		_arrive("bomber", 3, Vector3(-1600, -120, 100), 0.4)
 		_arrive("raider", 2, Vector3(-1650, -40, 200), 0.5)
 	await _clear_foes()
+	goal = ""
 	if not over:
 		say("Captain Adeyemi", "The ring is holding. Thank you, all of you.")
 	await wait(3.5)
@@ -443,6 +460,7 @@ func _the_gunship(shape := {}) -> void:
 		if gunship.open and gunship.dying < 0.0 and _flak <= 0.02 and randf() < 0.5:
 			gunship.hurt(4.0, gunship.position + Vector3(randf_range(-20, 20), 10, randf_range(-60, 60)))
 	gunship = null
+	goal = ""
 	goal_note = ""
 	await wait(2.0)
 
@@ -512,7 +530,7 @@ func _home() -> void:
 		return
 	_set_beacon(null)
 	goal = ""
-	say("Captain Adeyemi", "We have you, Lark One. Hands off, we'll bring you in.")
+	_one_of("welcome")
 	player.free = false
 	player.gliding = true
 	player.fire = false
@@ -535,7 +553,10 @@ func _home() -> void:
 	player.speed = 0.0
 	player.vel = Vector3.ZERO
 	Sound.play("thud", -8.0)
-	say("Ines", "Not bad at all. Breakfast?")
+	if sortie == null and mode.is_empty():
+		say("Ines", "Not bad at all. Breakfast?")
+	else:
+		_one_of("landed_softly" if sortie and sortie.plan.get("hushed", false) else "landed")
 	await wait(3.5)
 
 # ------------------------------------------------------------------ helpers for the stages
@@ -576,6 +597,7 @@ func _clear_foes(until := 0) -> void:
 			return
 
 func _arrive(kind: String, count: int, at: Vector3, sharp: float, called := "") -> void:
+	_downs = clock
 	for i in count:
 		var off := Vector3((i - (count - 1) * 0.5) * 60.0, _rng.randf_range(-20, 20), absf(i - (count - 1) * 0.5) * 40.0)
 		var s := Ship.make(kind, self, 1, called if called != "" else FOE_NAMES[kind])
@@ -663,17 +685,33 @@ func give_order(which: int) -> void:
 				c.target = null
 				c.mode = Pilot.HUNT
 				c._rethink = 0.0
-	call_out("order%d" % which, 0.0)
+	call_out("order%d" % which + ("" if World.with_carrier or which != Order.PROTECT else "far"), 0.0)
 
 ## The same for the frigates.
 func give_fleet_order(which: int) -> void:
 	if over or which == fleet_order and which == Order.FREE:
 		return
 	fleet_order = which as Order
-	call_out("fleet%d" % which, 0.0)
+	call_out("fleet%d" % which + ("" if World.with_carrier or which != Order.PROTECT else "far"), 0.0)
 
 func frigates() -> Array[Capital]:
 	return capitals.filter(func(c: Capital) -> bool: return c.team == 0 and c.alive)
+
+## The orders as they stand on the wheel. Far from the carrier there is something else to protect.
+func order_names(frigates_ := false) -> Array:
+	var words: Array = (FLEET_NAMES if frigates_ else ORDER_NAMES).duplicate()
+	if not World.with_carrier:
+		words[Order.PROTECT] = "Protect the others" if not guests_flying().is_empty() else "Keep them off me"
+	return words
+
+## How far this is from what should be protected.
+func _from_ours(at: Vector3) -> float:
+	if World.with_carrier:
+		return World.carrier_distance(at)
+	var gap := INF
+	for g in guests_flying():
+		gap = minf(gap, g.position.distance_to(at))
+	return gap if gap < INF else player.position.distance_to(at)
 
 ## A short call over the radio, unless someone is already talking or the same kind was heard lately.
 func call_out(kind: String, every: float) -> void:
@@ -684,6 +722,12 @@ func call_out(kind: String, every: float) -> void:
 		return
 	_said[kind] = clock
 	say(c[0], c[1])
+
+## One of several ways to say it, even while somebody else is talking.
+func _one_of(kind: String) -> void:
+	var c := Chatter.pick(kind, _on_air)
+	if not c.is_empty():
+		say(c[0], c[1])
 
 ## A few words between friends, while nothing is happening.
 func small_talk() -> void:
@@ -704,6 +748,7 @@ func _on_air(who: String) -> bool:
 	return not Campaign.WHO.has(who)
 
 func _foe_down(t: Target) -> void:
+	_downs = clock
 	if t is Ship and t.last_from == player and theirs().filter(func(o: Target) -> bool: return o != t).is_empty():
 		slow(0.55) # the last one
 	if not t is Torpedo:
@@ -749,7 +794,7 @@ func carrier_hit(much: float, _at: Vector3, small := false) -> void:
 	if over or stage == Stage.HOME or not World.with_carrier:
 		return
 	if mode.is_empty(): # the easiest level is easy on her as well, and so is every new try
-		much *= (0.6 if small and level == LEVELS.easy else 1.0) * (1.0 - 0.08 * tries())
+		much *= (0.6 if small and level == LEVELS.easy else 0.8 if level == LEVELS.normal else 1.0) * (1.0 - 0.13 * tries())
 	carrier_hull -= much * plating
 	if not small:
 		carrier_alarm = 1.0
@@ -878,7 +923,7 @@ func pick_target(s: Ship) -> Target:
 			for c in t.get_children():
 				if c is Pilot and t != s and c.target == player:
 					on_player += 1
-		if player.alive and player.free and not player.unseen() and on_player < level.hunters + (3 if s.kind.has("drone") else 0):
+		if player.alive and player.free and not player.unseen() and on_player < hunters() + (3 if s.kind.has("drone") else 0):
 			return player
 		var others: Array[Target] = []
 		others.assign(guests_flying())
@@ -904,7 +949,7 @@ func pick_target(s: Ship) -> Target:
 			elif t is Gunship.Core: gap -= 200.0
 			elif t is Capital: gap += 350.0
 		elif order == Order.PROTECT and (t is Ship or t is Torpedo):
-			gap = World.carrier_distance(t.global_position) - (900.0 if t is Torpedo else 0.0)
+			gap = _from_ours(t.global_position) - (900.0 if t is Torpedo else 0.0)
 		elif t is Gunship.Part and (t as Gunship.Part).post and t == player.target and order == Order.FREE: # what you are after
 			gap += 250.0
 		elif not (t is Ship):

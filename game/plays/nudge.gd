@@ -32,10 +32,10 @@ func run() -> void:
 			drift = way.cross(Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1))).normalized()
 			rest = 0.0
 		var to := n.position - p.position
-		var room := 150.0 * (1.4 if soft else 1.0)
+		var room := 150.0 * (1.4 if soft else ease)
 		var close := clampf(1.0 - (to.length() - r) / room, 0.0, 1.0)
 		var push := to - way * to.dot(way)
-		push = push.normalized() * close * 95.0 if not clumsy else Vector3.ZERO
+		push = push.normalized() * close * (95.0 + 12.0 * battle.tries()) if not clumsy else Vector3.ZERO
 		if off.length() < 25.0 and push.dot(off) > 0.0: # no need to push it over to the other side
 			push *= 0.4
 		vel = vel.lerp(way * float(s.get("speed", 84.0)) + drift * (9.0 + off.length() * 0.05) + push, 1.0 - exp(-1.3 * dt))

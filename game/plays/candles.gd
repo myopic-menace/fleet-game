@@ -44,7 +44,7 @@ func run() -> void:
 	for k in many:
 		wax.multimesh.set_instance_transform(k, Transform3D(Basis.IDENTITY, at[k]))
 		fire.multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.22), at[k] + Vector3(0, 9, 0)))
-	var need := roundi(int(s.get("need", many * 3 / 4)) / ease)
+	var need := roundi(int(s.get("need", many * 3 / 4)) / ease * (1.0 - 0.08 * battle.tries()))
 	var left: float = s.get("seconds", 90.0) * ease
 	var count := 0
 	var row := 0
@@ -63,7 +63,7 @@ func run() -> void:
 				row = row + 1 if battle.clock - last < 1.6 else 1
 				last = battle.clock
 				count += 2 if row > 5 else 1
-				left += 0.5
+				left += 0.5 + 0.1 * battle.tries()
 				fire.multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.7), at[k] + Vector3(0, 11, 0)))
 				Sound.play("beacon", -13.0, 0.8 * pow(2.0, [0, 2, 4, 7, 9][row % 5] / 12.0) * (1.0 + 0.5 * mini(row / 5, 2)))
 				if row == 6:

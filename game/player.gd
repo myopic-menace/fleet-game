@@ -178,9 +178,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		cursor = cursor.limit_length(1.0)
 	if not free or robot:
 		return
-	if Controls.hit(e, "orders") and not out:
+	if Controls.hit(e, "orders") and not out and battle.wings.is_empty() and battle.frigates().is_empty():
+		_cannot("Nobody is flying with you")
+	elif Controls.hit(e, "orders") and not out:
 		choosing = true
-		to_fleet = to_fleet and not battle.frigates().is_empty()
+		to_fleet = (to_fleet or battle.wings.is_empty()) and not battle.frigates().is_empty()
 		_push = Vector2.ZERO
 		choice = -1
 		cursor = Vector2.ZERO
@@ -192,7 +194,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		else:
 			battle.give_order(choice)
 	elif choosing and Controls.hit(e, "special"):
-		if not battle.frigates().is_empty():
+		if not battle.frigates().is_empty() and not battle.wings.is_empty():
 			to_fleet = not to_fleet
 			Sound.play("click", -10.0, 1.3)
 	elif choosing and e is InputEventJoypadButton and e.button_index in Controls.DPAD:
@@ -204,14 +206,22 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif Controls.hit(e, "near_target"):
 		pick(false)
 	elif Controls.hit(e, "dart"):
-		if not unarmed:
+		if unarmed:
+			_cannot("No darts on this one")
+		else:
 			launch_dart()
 	elif Controls.hit(e, "special"):
 		use_special()
 
+## A button that has nothing to do just now says why, unless something else is written there.
+func _cannot(why: String) -> void:
+	Sound.play("deny", -10.0)
+	if battle.note_left <= 0.0 and free and not out and not battle.over and not robot:
+		battle.flash_note(why, false)
+
 func use_special() -> void:
 	if power < 1.0 or out or not free or battle.over:
-		Sound.play("deny", -10.0)
+		_cannot("Not ready yet")
 		return
 	power = 0.0
 	battle.stats.tricks = int(battle.stats.get("tricks", 0)) + 1
@@ -315,6 +325,8 @@ func pick(cycle: bool) -> void:
 	var foes := battle.theirs().filter(func(t: Target) -> bool: return t.on_map)
 	if foes.is_empty():
 		target = null
+		if not robot:
+			Sound.play("deny", -14.0)
 		return
 	if cycle and is_instance_valid(target) and target in foes:
 		target = foes[(foes.find(target) + 1) % foes.size()]
@@ -330,9 +342,12 @@ func pick(cycle: bool) -> void:
 	Sound.play("click", -10.0)
 
 func launch_dart() -> void:
-	if darts <= 0 or _dart_cool > 0.0:
+	if darts <= 0:
+		_cannot("No darts left")
 		return
-	if lock < 1.0:
+	if _dart_cool > 0.0:
+		return
+	if lock < 1.0 or not is_instance_valid(target):
 		Sound.play("deny", -10.0)
 		return
 	darts -= 1
@@ -461,12 +476,12 @@ func _taps(dt: float) -> void:
 		_side = 0
 	elif absf(roll) > 0.7 and _side != signi(int(signf(roll))):
 		_side = int(signf(roll))
-		if _side_at > 0.0 and _slip_way == _side:
+		if _side_at > 0.0 and _slip_way == _side and Settings.data.slips:
 			_side_at = 0.0
 			slip(_side)
 		else:
 			_slip_way = _side
-			_side_at = 0.3
+			_side_at = 0.3 if Controls.pad else 0.22 # on a keyboard two small nudges are quickly made
 
 func slip(way: int) -> void:
 	if _slip_rest > 0.0 or energy < SLIP_COSTS or out or not free:
@@ -627,7 +642,7 @@ func _process(dt: float) -> void:
 		return
 	var now := get_global_transform_interpolated()
 	_behind = lerpf(_behind, 1.0 if free and not robot and Input.is_action_pressed("look_back") else 0.0, 1.0 - exp(-14.0 * dt))
-	var goal_fov := (68.0 if cockpit else 62.0) + clampf((speed - kind.speed) / (kind.boost - kind.speed), 0.0, 1.0) * 14.0 + maxf(ride - 1.0, 0.0) * 14.0
+	var goal_fov := (68.0 if cockpit else 62.0) + clampf((speed - kind.speed) / maxf(kind.boost - kind.speed, 1.0), 0.0, 1.0) * 14.0 + maxf(ride - 1.0, 0.0) * 14.0
 	_fov = lerpf(_fov, goal_fov, 1.0 - exp(-4.0 * dt))
 	camera.fov = _fov
 	_sway = _sway.lerp(stick if not out else Vector2.ZERO, 1.0 - exp(-5.0 * dt))
@@ -640,10 +655,10 @@ func _process(dt: float) -> void:
 	else:
 		_look = _look.slerp(now.basis.orthonormalized(), 1.0 - exp(-7.0 * dt)).orthonormalized()
 		var rear := _look * Basis(Vector3.UP, _behind * PI)
-		var back := 21.0 + clampf(speed / kind.boost, 0.0, 1.0) * 5.0
+		var back := 21.0 + clampf(speed / maxf(kind.boost, 1.0), 0.0, 1.0) * 5.0
 		camera.global_transform = Transform3D(rear * Basis.from_euler(Vector3(-0.045 + jig.x * 0.012, jig.y * 0.012, 0)), now.origin + rear * Vector3(_sway.x * 1.6, 5.6 + _sway.y * 1.2, back) + jig * 0.2)
 	if gliding and not out: # the carrier brings us in: a picture from outside, then one from inside the bay
 		_landing(now)
 	battle.fx.dust(camera.global_position, vel)
-	_hum = lerpf(_hum, clampf(speed * ride / kind.boost, 0.0, 1.2), 1.0 - exp(-5.0 * dt))
+	_hum = lerpf(_hum, clampf(speed * ride / maxf(kind.boost, 1.0), 0.0, 1.2), 1.0 - exp(-5.0 * dt))
 	Sound.engine(_hum if not out else 0.0, boosting)

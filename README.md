@@ -25,6 +25,8 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 
 **Before every release:** `tools/check_looks.sh` measures every page and every word in flight on four sizes of screen with small and large words, goes back from every page, tries every setting, and compares numbers shown in two places. GitHub runs it too. Look at real pictures as well (`tests/rooms.tscn -- --words=1.3 --rooms=...`), and open a save from an older version.
 
+**Nothing left behind:** `tests/clean.tscn` leaves every mission halfway and compares the world with how it was before (`--part=1/4` for a quarter of them).
+
 **Pressing anything:** `tests/monkey.tscn -- --seed=3 --presses=4000 --done=40` presses buttons at random on every page and in flight.
 
 **Pictures:** `game/art/` (title, places, patches, medals, nose art) and `game/faces/` (portraits; `-alarmed`, `-focused` and `-relieved` for looks) were painted by ChatGPT and picked by Everett. `game/art.gd` and `game/faces.gd` show them.
@@ -37,7 +39,7 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 
 **Extras:** `feats.gd` is the badges and what they bring, `photo.gd` the photo mode, `friend.gd` a second person on the turret, `gun_seat.gd` the carrier's guns (`"gunner": true` on a mission seats the player there), `wander.gd` flying about and the tins (`cards-SPOILERS.json`), `rival.gd` the ladder (`rivals-SPOILERS.json`), `drifter.gd` and `jellies.gd` the animals, `mine.gd` and `flares.gd` the dangers, `well.gd` the Long Fall and its streams. `film.gd` holds the moving pictures at the start and at the end of a chapter, `ring_maker.gd` lets you put down a race of your own, `hare_run.gd` is "Keep up", and `buddy.gd` is what each wingmate can do. Giants are in `gunship.gd`; `great_beam.gd` and `hammer.gd` are the special things that some of them have.
 
-**Useful arguments** (after `--`): `--stage=N` starts at a stage, `--look=deck|high|ultra`, `--level=easy|normal|hard`, `--robot` lets the robot fly.
+**Useful arguments** (after `--`): `--stage=N` starts at a stage, `--look=deck|high|ultra`, `--level=easy|normal|hard`, `--robot` lets the robot fly, `--sortie=NAME --from=N` starts a mission at step N as after a checkpoint.
 
 **Speed:** `tests/speed.tscn` times the processor through a flight without a picture, and `tests/cost.tscn` counts what the graphics card is given (`--at=20,40c`; add `--gpu-profile` before the scene to see each pass). Copies in a MultiMesh are never simplified with distance, so give them a mesh with few faces: `rock_far.glb` comes from `art/src/build_far_rock.py`. Change the sky's brightness with `World.set_glow()`, because every change to the sky's own material makes its reflections anew.
 

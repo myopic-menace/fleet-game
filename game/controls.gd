@@ -30,6 +30,8 @@ static var _touched := -STEADY
 
 ## Works out what is in the hands now. A Deck's gyro and trackpads move the mouse while the sticks are in use, so for a
 ## moment after the controller was touched, mouse movement alone changes nothing.
+static var warped := -1000 # when the game itself moved the mouse out of the way
+
 static func notice(e: InputEvent) -> void:
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4):
 		pad = true
@@ -37,7 +39,7 @@ static func notice(e: InputEvent) -> void:
 		_touched = Time.get_ticks_msec()
 	elif e is InputEventKey or e is InputEventMouseButton:
 		pad = false
-	elif e is InputEventMouseMotion and e.relative.length() > 6.0 and not (pad and (held() or Time.get_ticks_msec() - _touched < STEADY)):
+	elif e is InputEventMouseMotion and e.relative.length() > 6.0 and Time.get_ticks_msec() - warped > 500 and not (pad and (held() or Time.get_ticks_msec() - _touched < STEADY)):
 		pad = false
 
 ## A stick or trigger held still sends nothing new, but it is in use.
@@ -46,6 +48,16 @@ static func held() -> bool:
 		if mine() >= 0 and absf(Input.get_joy_axis(mine(), a)) > 0.3:
 			return true
 	return false
+
+## Which way a page is being pushed on the pilot's controller, or nothing. Keys repeat by themselves.
+static func leaning() -> String:
+	var i := mine()
+	if i < 0:
+		return ""
+	for w: Array in [["ui_up", JOY_BUTTON_DPAD_UP, JOY_AXIS_LEFT_Y, -1.0], ["ui_down", JOY_BUTTON_DPAD_DOWN, JOY_AXIS_LEFT_Y, 1.0], ["ui_left", JOY_BUTTON_DPAD_LEFT, JOY_AXIS_LEFT_X, -1.0], ["ui_right", JOY_BUTTON_DPAD_RIGHT, JOY_AXIS_LEFT_X, 1.0]]:
+		if Input.is_joy_button_pressed(i, w[1]) or Input.get_joy_axis(i, w[2]) * float(w[3]) > 0.6:
+			return w[0]
+	return ""
 
 ## Gives one controller to a friend, so that its buttons no longer fly the ship. -1 takes it back.
 static func share(with: int) -> void:

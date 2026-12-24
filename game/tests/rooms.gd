@@ -2,13 +2,23 @@ extends Node
 ## Pictures of the map, a briefing, a question, the hangar and a talk, for a made-up saved game.
 ## godot --rendering-driver vulkan res://tests/rooms.tscn -- --rooms=/tmp/out,map,brief,ask,hangar,talk,anvil,face
 
+var _game: Node
+
+## Drawing one picture can take minutes here, and the game takes that for a computer that has been asleep.
+func _process(_dt: float) -> void:
+	if _game:
+		_game._ticks = Time.get_ticks_msec()
+		_game._wall = Time.get_unix_time_from_system()
+
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var spec: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--rooms="):
 			spec = a.get_slice("=", 1).split(",")
 	var m: Node = load("res://main.tscn").instantiate()
 	add_child(m)
+	_game = m
 	for k in range(1, spec.size()):
 		var c := Campaign.new()
 		m.campaign = c
@@ -103,11 +113,20 @@ func _ready() -> void:
 				me.robot = null
 				me.fire = false
 				me.stick = Vector2.ZERO
-				if words[4].begins_with("c"): # c190: from above the river there
+				if words[4] == "back": # back: the wave behind, from a little way in front of it
+					var wave: Node3D = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Play)[0]._wall
+					var eye := Camera3D.new() # its own eye, because the one behind the ship takes a while to turn round
+					wave.add_child(eye)
+					eye.far = 20000.0
+					eye.position = Vector3(60, 45, -260)
+					eye.look_at(wave.global_position + Vector3(0, 25, 0))
+					eye.make_current()
+				elif words[4].begins_with("c"): # c190: from above the river there
 					me.position = m.world.ground.canyon[int(words[4].trim_prefix("c"))] + Vector3(0, 45, 0)
 				else:
 					me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4].trim_prefix("b"))
-				me.look_at(big.position)
+				if words[4] != "back":
+					me.look_at(big.position)
 				me.vel = Vector3.ZERO
 				me.reset_physics_interpolation()
 				for i in 5:
@@ -200,6 +219,11 @@ func _ready() -> void:
 				else:
 					m.show_title_view()
 					m.sim._node(w, "narrows")
+			"first": # the very first briefing
+				m.campaign = Campaign.new()
+				m.map()
+				m.brief_mission("morning")
+			"opening": m.opening()
 			"title": m.title()
 			"map": # map, or map-crates for the table when that mission is next
 				c.finish("haulers")

@@ -249,7 +249,7 @@ func ending(which := 0) -> Array:
 			lines.append_array(part.lines)
 	return lines
 
-const ENDS := ["end_seen", "far_seen", "deep_seen", "fall_seen", "grove_seen", "ice_seen"] # flags kept once an ending has been watched
+const ENDS := ["end_seen", "far_seen", "deep_seen", "fall_seen", "grove_seen", "ice_seen", "sea_seen"] # flags kept once an ending has been watched
 ## The ending that is due now, or -1.
 func next_ending() -> int:
 	if state.asked != "":
@@ -418,7 +418,7 @@ func save(path := Saves.file("campaign.json")) -> bool:
 	return Disk.write(path, JSON.stringify(state))
 
 static func read(path := Saves.file("campaign.json")) -> Campaign:
-	for p in [path, path + ".old"]:
+	for p in Disk.copies(path):
 		if not FileAccess.file_exists(p):
 			continue
 		var got: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))

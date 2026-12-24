@@ -16,7 +16,7 @@ static func open() -> void:
 ## What another folder holds, without taking it.
 static func look(where: String) -> Dictionary:
 	var all := fresh()
-	for p in [where + "records.json", where + "records.json.old"]:
+	for p in Disk.copies(where + "records.json"):
 		if FileAccess.file_exists(p):
 			var got: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
 			if got is Dictionary and int(got.get("format", 0)) == 1:

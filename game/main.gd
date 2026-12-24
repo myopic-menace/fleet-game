@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.38.0"
+const VERSION := "0.39.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"], "Steam Deck is the lightest. High and Ultra want a graphics card of their own."],
 	["window", "Window", ["full", "window"], ["Full screen", "In a window"], "F11 changes this at any time."],
@@ -22,6 +22,7 @@ const HANDS := [ # the top of the controls page
 	["mouse", "Mouse speed", [0.5, 0.75, 1.0, 1.4, 1.9], ["Slowest", "Slow", "Normal", "Fast", "Fastest"], "How quickly the ship answers the mouse."],
 	["boost_once", "How to boost", [false, true], ["Hold", "Press once"], "Press once: it stays on until you press again, or it runs out."],
 	["self_fire", "Guns fire by themselves", [false, true], ["Off", "On"], "On: they fire while your target is in front of you. The button works as well."],
+	["slips", "Slip aside", [true, false], ["Roll twice", "Off"], "Rolling the same way twice, quickly, makes your ship jump aside."],
 	["rumble", "Controller rumble", [true, false], ["On", "Off"], "Feel hits, boosts and explosions in your hands."],
 ]
 
@@ -50,7 +51,7 @@ var mode := {} # the simulator mode in the air, or nothing
 
 const FOOT := 40 # the strip along the bottom that says what the buttons do
 const WIDE := 520 # every page of words and rows
-const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight"]
+const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -74,6 +75,8 @@ func _ready() -> void:
 			_kept.twist = a.get_slice("=", 1)
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
+		elif a.begins_with("--from="): # with --sortie: from this step on, as after a checkpoint
+			_kept.from = int(a.get_slice("=", 1))
 		elif a.begins_with("--ship="):
 			_kept.ship = a.get_slice("=", 1)
 		elif a.begins_with("--flags="): # pretend these story choices were made
@@ -190,12 +193,14 @@ func _point() -> void:
 	var want := Input.MOUSE_MODE_HIDDEN if Controls.pad or _opening else Input.MOUSE_MODE_VISIBLE
 	if not held and Input.mouse_mode != want:
 		Input.mouse_mode = want
-		if Controls.pad:
+		if Controls.pad and Input.mouse_mode == want: # where there is no screen, it never is
+			Controls.warped = Time.get_ticks_msec()
 			Input.warp_mouse(Vector2(get_window().size) - Vector2(2, 2))
 
 func _process(dt: float) -> void:
 	_t += dt
 	_idle = 0.0 if Controls.held() else _idle + dt
+	_go_on(dt)
 	Engine.max_fps = 30 if _resting() else 0
 	_point()
 	if Disk.trouble != _worried:
@@ -209,6 +214,29 @@ func _process(dt: float) -> void:
 		var at := Vector3(cos(a) * 560.0, 120.0 + 40.0 * sin(_t * 0.06), -sin(a) * 760.0 - 60.0)
 		var frame := Transform3D(Basis.IDENTITY, at).looking_at(Vector3(0, 0, -20))
 		title_cam.global_transform = frame.translated_local(Vector3(-150, 0, 0))
+
+var _held := "" # the way that the stick or the cross is held on a page
+var _held_for := 0.0
+
+## Holding the stick or the cross goes on through a list, as holding a key does.
+func _go_on(dt: float) -> void:
+	var way := Controls.leaning() if menu != null and _asking == "" and _watching == null else ""
+	if way != _held:
+		_held = way
+		_held_for = 0.0
+		return
+	if way == "":
+		return
+	_held_for += dt
+	if _held_for > 0.42:
+		_held_for -= 0.1 if way in ["ui_up", "ui_down"] else 0.2
+		var on := get_viewport().gui_get_focus_owner()
+		if on is Button and on.has_meta("last_" + way): # stop at the end, and go round it with a new push
+			return
+		var e := InputEventAction.new()
+		e.action = way
+		e.pressed = true
+		get_viewport().push_input(e)
 
 func _input(e: InputEvent) -> void:
 	Controls.follow(e)
@@ -332,8 +360,16 @@ func show_title_view() -> void:
 	Sound.quiet()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-func title() -> void:
+var _asked_save := 0
+var _away := false
+var _to := "" # the button that the next page begins on
+
+func title(at := "") -> void:
 	battle_off()
+	if _asked_save != Saves.now(): # somebody who has been away for days would like to see the buttons again
+		_asked_save = Saves.now()
+		var last := Saves.last(_asked_save)
+		_away = last > 0 and Time.get_unix_time_from_system() - last > 3.0 * 86400.0
 	world.ask = _changed
 	world.go("home")
 	show_title_view()
@@ -341,13 +377,14 @@ func title() -> void:
 	var items: Array = [["Continue the story", go_on]] if saved else []
 	campaign = saved
 	items.append(["Start the story again" if saved else "Start the story", _new_game])
-	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Saves", saves], ["Credits", credits], ["Quit", get_tree().quit]])
+	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title.bind("Settings"))], ["Badges", badges], ["Saves", saves], ["Credits", credits], ["Quit", get_tree().quit]])
 	picture(Art.get_picture("title"))
+	_to = at
 	_menu("Fleet", ("Save %d\n" % Saves.now() if Saves.now() > 1 or Saves.all().size() > 1 else "") + _so_far(campaign), items, Callable())
 	_note("Version " + VERSION)
 
 func credits() -> void:
-	_menu("Fleet", "A Myopic Menace game", [["Back", title]], title, [["Made by", "Everett"], ["Engine", "Godot"], ["Lettering", "Saira"], ["Ship's cats", "Ash, Margot, Magnus, Chip and Alice"]])
+	_menu("Fleet", "A Myopic Menace game", [["Back", title.bind("Credits")]], title.bind("Credits"), [["Made by", "Everett"], ["Engine", "Godot"], ["Lettering", "Saira"], ["Ship's cats", "Ash, Margot, Magnus, Chip and Alice"]])
 
 ## One for everybody who plays here.
 func saves(at := "") -> void:
@@ -359,7 +396,7 @@ func saves(at := "") -> void:
 		rows.append({id = "new", name = "New save", value = "", about = "For somebody else, or to begin again beside your own. It has its own story, records, badges and ways of flying.", act = _take.bind(empty)})
 	if not Saves.all().is_empty():
 		rows.append({id = "erase", name = "Erase a save", value = "", about = "Choose which one. You are asked once more.", act = _erase_which})
-	list("Saves", "Each save is a game of its own.", rows, title, at if at != "" else str(Saves.now()))
+	list("Saves", "Each save is a game of its own.", rows, title.bind("Saves"), at if at != "" else str(Saves.now()))
 
 func _take(which: int) -> void:
 	if which != Saves.now():
@@ -390,20 +427,21 @@ func _day(t: int) -> String:
 		return "Today"
 	return "%d %s" % [d.day, ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.month - 1]]
 
+const MORE_PARTS := "Flights, stars and the notice board bring them."
+
 ## Everything there is to earn, what it brings, and how far along it is.
 func badges() -> void:
 	Feats.sew(campaign)
 	var rows := []
-	var tick := func() -> void: Sound.play("tick", -8.0)
 	for id: String in Feats.ALL:
 		var f: Dictionary = Feats.ALL[id]
 		var gift := Feats.reward(id)
-		rows.append({id = id, name = f.name, value = "●" if Feats.has(id) else Feats.progress(id) if Feats.progress(id) != "" else "○", about = f.what + (". Brings: " + gift if gift != "" else ""), act = tick,
+		rows.append({id = id, name = f.name, value = "●" if Feats.has(id) else Feats.progress(id) if Feats.progress(id) != "" else "○", about = Feats.told(id, campaign) + (". Brings: " + gift if gift != "" else ""),
 			seen = func() -> void: pin(Art.get_picture("medals/" + Feats.MEDALS[id]), 320.0, Feats.has(id))})
 	for id: String in Feats.PATCHES:
-		rows.append({id = "patch_" + id, name = "Patch: " + Feats.patch_name(id), value = "●" if Feats.wears(id) else "○", about = Feats.patch_what(id), act = tick,
+		rows.append({id = "patch_" + id, name = "Patch: " + Feats.patch_known(id, campaign), value = "●" if Feats.wears(id) else "○", about = Feats.patch_what(id),
 			seen = func() -> void: pin(Art.get_picture("patches/" + id), 320.0, Feats.wears(id))})
-	list("Badges", "%d of %d badges and %d of %d patches earned. Paints and engine colours wait in the hangar." % [Records.data.feats.size(), Feats.ALL.size(), Records.data.patches.size(), Feats.PATCHES.size()], rows, title)
+	list("Badges", "%d of %d badges and %d of %d patches earned. Paints and engine colours wait in the hangar." % [Records.data.feats.size(), Feats.ALL.size(), Records.data.patches.size(), Feats.PATCHES.size()], rows, title.bind("Badges"))
 
 var _news := [] # badges still to be shown
 var _news_box: Label
@@ -551,7 +589,7 @@ func _leave_room() -> void:
 		room = null
 		world.close_up(false)
 
-func map() -> void:
+func map(at := "") -> void:
 	flying = ""
 	_onward = Callable()
 	if Wander.all_old() and not "all_cards" in campaign.state.flags:
@@ -573,8 +611,8 @@ func map() -> void:
 	about.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	about.offset_left = 40
 	about.offset_right = 445
-	about.offset_top = -200
-	about.offset_bottom = -30
+	about.offset_top = -180 - FOOT
+	about.offset_bottom = -FOOT - 10
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	m.looked.connect(func(id: String) -> void:
@@ -588,7 +626,7 @@ func map() -> void:
 	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	row.offset_right = -40
-	row.offset_bottom = -30
+	row.offset_bottom = -FOOT
 	row.add_theme_constant_override("separation", 12)
 	menu.add_child(row)
 	var buttons := [["Hangar" + ("  •" if not campaign.talk().is_empty() or not campaign.new_keeps().is_empty() else ""), hangar], ["Main menu", title]]
@@ -601,10 +639,21 @@ func map() -> void:
 	for it: Array in buttons:
 		row.add_child(_button(it[0], it[1]))
 	var first: Button = m.first()
+	for b: Button in row.get_children():
+		if at != "" and b.text.begins_with(at):
+			first = b
 	if first == null:
 		about.text = "The story is told. The simulator is always open, and a new game can go another way." if campaign.ended() else "That is the story so far. The next chapter comes with an update."
 		first = row.get_child(0)
 	first.grab_focus.call_deferred()
+	menu.set_meta("hint", _corner(Vector2(40, 0), "", 18, Color(0.68, 0.82, 0.93, 0.75)))
+	var hint: Label = menu.get_meta("hint")
+	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	hint.offset_left = 40
+	hint.offset_top = -40
+	hint.offset_bottom = -14
+	menu.set_meta("pad", Controls.pad)
+	hint.text = _hint()
 
 ## What was left undone in earlier chapters.
 func side_jobs() -> void:
@@ -629,7 +678,7 @@ func board(at := "") -> void:
 		board("other")})
 	campaign.save()
 	var done: int = campaign.state.board.count
-	list("Notice board", "Small jobs, paid in parts. %s" % ("Everybody who is healing gets well meanwhile." if done == 0 else "%d done so far." % done), rows, map, at)
+	list("Notice board", "Small jobs, paid in parts. %s" % ("Everybody who is healing gets well meanwhile." if done == 0 else "%d done so far." % done), rows, map.bind("Notice board"), at)
 
 ## Everything flown so far, to fly once more for its stars.
 func again(at := "") -> void:
@@ -640,7 +689,7 @@ func again(at := "") -> void:
 		for i in 3:
 			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.par(id)) if i == 2 else ""))
 		rows.append({id = id, name = Campaign.mission(id).name, value = ("◆ " if campaign.state.twisted.has(id) else "") + "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = brief_mission.bind(id, again.bind(id))})
-	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and a new ship comes at %d and at %d." % ([Campaign.STAR_PARTS] + Campaign.STAR_SHIPS.values()), rows, map, at)
+	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and a new ship comes at %d and at %d." % ([Campaign.STAR_PARTS] + Campaign.STAR_SHIPS.values()), rows, map.bind("Fly again"), at)
 
 ## What the captain wrote down after every flight, newest first, and what you decided then.
 func captains_log(at := "") -> void:
@@ -656,9 +705,9 @@ func captains_log(at := "") -> void:
 				rows.append({id = "end%d" % i, name = "The end of chapter " + CHAPTERS[i + 2], value = "▶", about = "See it again.", act = _again_film.bind(str(i), campaign.ending(i))})
 		var words: String = x.log[1]
 		var chose := campaign.chose(id)
-		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + ".", act = func() -> void: pass})
+		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + "."})
 	rows.append({id = "endstart", name = "The first evening", value = "▶", about = "See it again.", act = _again_film.bind("start", Campaign.story().opening)})
-	list("The captain's log", "Every flight, newest first.", rows, map, at)
+	list("The captain's log", "Every flight, newest first.", rows, map.bind("The log"), at)
 
 func _again_film(which: String, lines: Array) -> void:
 	battle_off()
@@ -720,10 +769,16 @@ func _button(words: String, act: Callable) -> Button:
 	var b := Button.new()
 	b.text = words
 	b.custom_minimum_size.y = 48
-	b.pressed.connect(func() -> void:
-		Sound.play("click", -8.0)
-		act.call())
+	if act.is_valid():
+		b.pressed.connect(func() -> void:
+			Sound.play("click", -8.0)
+			act.call())
+	else: # it only tells something, and the line at the bottom does not promise more
+		b.set_meta("still", true)
 	b.mouse_entered.connect(b.grab_focus)
+	b.focus_entered.connect(func() -> void:
+		if menu and menu.has_meta("hint") and menu.is_ancestor_of(b):
+			menu.get_meta("hint").text = _hint())
 	return b
 
 ## back: the list it was picked from, if it was not the map.
@@ -740,7 +795,7 @@ func brief_mission(id: String, back := Callable()) -> void:
 	if Board.is_job(id):
 		lines[0][1] = Modes.LEG_KINDS[x.job]
 		lines.insert(1, ["Pay", "%d parts" % x.parts])
-	if x.has("first"): # a first flight needs the controls more than the crew list
+	if x.has("first") or _away: # a first flight needs the controls more than the crew list, and so does one after a long break
 		lines = _controls()
 	var ways := [["Launch", launch.bind(id)], ["Hangar", func() -> void:
 		_onward = _rebrief.bind(id, back)
@@ -756,8 +811,11 @@ func brief_mission(id: String, back := Callable()) -> void:
 	_menu(x.name, x.about, ways, back, lines)
 	if Feats.patch_of(x.get("place", "home")) != "":
 		pin(Art.get_picture("patches/" + Feats.patch_of(x.get("place", "home"))), 170.0)
-	if x.has("first"):
+	if x.has("first") or _away:
 		_name_buttons()
+		var dim: TextureRect = menu.get_child(0) # two columns reach further to the right, over the bright rings of the table
+		dim.anchor_right = 1.0
+		((dim.texture as GradientTexture2D).gradient as Gradient).colors = PackedColorArray([Color(0.005, 0.015, 0.035, 0.94), Color(0.005, 0.015, 0.035, 0.9), Color(0.005, 0.015, 0.035, 0.72)])
 
 ## The same flight, but not quite.
 func twists(id: String, back: Callable) -> void:
@@ -829,7 +887,7 @@ func _ending(which: int) -> void:
 		campaign.save()
 		Sound.sting("win")
 		var lines := [["Missions flown", str(campaign.state.flown)], ["Ships in the hangar", str(campaign.state.ships.size())], ["Crew", ", ".join(campaign.state.people)]]
-		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late.", "Somebody is always on the way.", "It will need watering.", "Take an umbrella."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
+		_menu("The end", ["There is a light on the map that was not there before.", "Thank you for flying.", "It is a very good night to be up late.", "Somebody is always on the way.", "It will need watering.", "Take an umbrella.", "Please bring it back when you have finished with it."][which], [["Back to the map", map], ["The simulator", sim.open], ["Main menu", title]], title, lines))
 
 func _answer(i: int) -> void:
 	campaign.answer(i)
@@ -928,7 +986,7 @@ func _bay(h: Hangar, at: String) -> void:
 				again.call(id)
 			else:
 				Sound.play("deny", -8.0)
-				what.text = "Fully fitted already" if cost < 0 else "You need %d more parts" % (cost - int(campaign.state.parts)))
+				what.text = "Fully fitted already" if cost < 0 else "You need %d more parts. %s" % [cost - int(campaign.state.parts), MORE_PARTS])
 	var paints: Array = Feats.paints().keys()
 	var brush := func(by: int) -> void:
 		campaign.state.paint = paints[wrapi(paints.find(campaign.state.paint) + by, 0, paints.size())]
@@ -1041,7 +1099,7 @@ func fleet_page(at := "plain") -> void:
 			else:
 				Sound.play("deny", -8.0)
 				if cost >= 0:
-					(menu.find_child("note", true, false) as Label).text = "You need %d more parts" % (cost - int(campaign.state.parts))
+					(menu.find_child("note", true, false) as Label).text = "You need %d more parts. %s" % [cost - int(campaign.state.parts), MORE_PARTS]
 				return
 			campaign.save()
 			fleet_page(id)})
@@ -1061,9 +1119,6 @@ func _name_buttons() -> void:
 			if l.text == row[0]:
 				(l.get_parent().get_child(l.get_index() + 1) as Label).text = row[1]
 
-func title_menu() -> void:
-	title()
-
 func _controls() -> Array:
 	var k := Controls.names()
 	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Slip aside", "Roll the same way twice"], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Your ship's own trick", k.special], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
@@ -1073,6 +1128,8 @@ func brief() -> void:
 	_name_buttons()
 
 func start(from: int, keep := {}) -> void:
+	if mode.is_empty():
+		_away = false
 	_close()
 	_end_battle()
 	_leave_room()
@@ -1128,7 +1185,7 @@ func start(from: int, keep := {}) -> void:
 		battle.twist = battle.sortie.plan.get("twist", twist)
 		battle.sortie.campaign = c
 		battle.keener = 0.08 * mini(c.state.round - 1, 3) + (0.2 if twist == "sharp" and battle.twist == twist else 0.0)
-		battle.sortie.begin_at(keep.get("step", 0))
+		battle.sortie.begin_at(keep.get("step", _kept.get("from", 0)))
 		battle.add_child(battle.sortie)
 		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
 		battle.fit = c.fit()
@@ -1192,7 +1249,12 @@ func pause() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
 	var again := "Start again" if not mode.is_empty() or _step() == 0 else "Back to the checkpoint"
-	_menu("Paused", battle.stage_name() + _safe_here(), [["Resume", resume], ["What was said", said.bind(pause)], ["Take a picture", photo], [again, retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+	_menu("Paused", battle.stage_name() + _safe_here(), [["Resume", resume], ["What was said", said.bind(pause)], ["Take a picture", photo], [again, retry], ["Buttons", buttons.bind(pause)], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+
+## What every button does, at a glance.
+func buttons(back: Callable) -> void:
+	_menu("Buttons", "To change one, go to Settings, and then Controls.", [["Back", back]], back, _controls())
+	_name_buttons()
 
 ## Menus run at their own speed, and a wheel that was open is shut: nobody hears its button being let go.
 func _let_go() -> void:
@@ -1500,7 +1562,8 @@ func _lost(why: String) -> void:
 			retry()])
 	if battle.stats.retries >= 2 and not Board.is_job(flying): # nobody has to be good at everything to hear how the story goes on
 		ways.append(["Skip this part", skip])
-	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from], ways + [["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
+	var tip := "\nYour guns can fire by themselves, if you like: Settings, Controls." if battle.stats.retries >= 1 and not Settings.data.self_fire and battle.stats.shots > 0 else ""
+	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from] + tip, ways + [["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
 
 func _won(_ok: bool) -> void:
 	var s := battle.stats
@@ -1687,8 +1750,9 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 			(it[1] as Callable).call())
 		b.mouse_entered.connect(b.grab_focus)
 		box.add_child(b)
-		if first == null:
+		if first == null or it[0] == _to:
 			first = b
+	_to = ""
 	if first:
 		first.grab_focus.call_deferred()
 	var hint := Label.new()
@@ -1758,7 +1822,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		into.add_theme_constant_override("separation", 6)
 		pane.add_child(into)
 	for r: Dictionary in rows:
-		var b := _button(r.name, r.act)
+		var b := _button(r.name, r.get("act", Callable()))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(WIDE, 74 if big else 46)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -1788,6 +1852,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 					r.seen.call())
 		if r.has("turn"):
 			menu.set_meta("turns", true)
+			b.set_meta("turn", true)
 			b.gui_input.connect(func(e: InputEvent) -> void:
 				for way in [["ui_left", -1], ["ui_right", 1]]:
 					if e.is_action_pressed(way[0]):
@@ -1822,8 +1887,11 @@ func _gap(h: float) -> Control:
 
 ## What the buttons do on this page.
 func _hint() -> String:
-	var ways: Array[String] = [("%s  choose" % ("A" if Controls.pad else "Enter"))]
-	if menu.get_meta("turns", false):
+	var ways: Array[String] = []
+	var on := get_viewport().gui_get_focus_owner()
+	if on == null or not on.has_meta("still"):
+		ways.append("%s  choose" % ("A" if Controls.pad else "Enter"))
+	if menu.get_meta("turns", false) and (on == null or on.has_meta("turn")):
 		ways.append("Left, right  change")
 	if _back.is_valid():
 		ways.append("%s  back" % ("B" if Controls.pad else "Esc"))
@@ -1837,6 +1905,8 @@ func _join_ends() -> void:
 	if all.size() > 2:
 		all[0].focus_neighbor_top = all[0].get_path_to(all[-1])
 		all[-1].focus_neighbor_bottom = all[-1].get_path_to(all[0])
+		all[0].set_meta("last_ui_up", true)
+		all[-1].set_meta("last_ui_down", true)
 
 func _note(s: String) -> void:
 	var l := Label.new()
@@ -1888,6 +1958,11 @@ func _name_rows() -> void:
 		values[f[0]].text = f[3][_index(f)]
 	for c: Array in Controls.CAN:
 		values[c[0]].text = Controls.button(c[0]) if Controls.can(c[0]) else "Stick"
+		var row: Button = values[c[0]].get_parent()
+		row.visible = Controls.can(c[0]) # on a controller, a stick does some of them
+		if not row.visible and row.has_focus():
+			(values.usual.get_parent() as Button).grab_focus()
+	_join_ends()
 
 func _say(words: String) -> void:
 	(menu.get_meta("note") as Label).text = words

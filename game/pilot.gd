@@ -198,6 +198,9 @@ func steer(to: Vector3, hard: float) -> void:
 		var knock: Hammer = battle.gunship.hammer
 		if knock and knock.wound > 0.05 and ship.team == 0 and off.length() < Hammer.REACH * 1.05: # well away before it strikes
 			push += off.normalized() * 1.6
+		var mouth: Gulp = battle.gunship.gulp
+		if mouth and (mouth.drinking > 0.0 or mouth.warned > 0.0) and ship.team == 0 and ship.position.distance_to(mouth.global_position) < Gulp.FAR * 0.8:
+			push += (ship.position - mouth.global_position).normalized() * 1.5
 	for big: Capital in battle.capitals:
 		var off := ship.position + ship.vel * 0.6 - big.position
 		var gap := off.length() - 95.0

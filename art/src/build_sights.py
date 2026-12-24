@@ -410,8 +410,26 @@ def innsign():
     for k in range(6): x,y=C(TAU_*k/6,.27); p.box(D,(2.15+x,y,5.95),(.035,.035,.6))
     p.box(O,(-.2,-1.0,.35),(.9,.5,.6)); p.box(X,(-.2,-1.27,.45),(.16,.05,.12)); p.box(O,(-.2,-1.0,.73),(.3,.08,.12)) # somebody's case, waiting
     put(p,12,'innsign')
+def cellar():
+    """a round door in a lump of stone, that stood under the sea for a very long time"""
+    p=Part('c'); H,D,G,W,B=M('sail'),M(dark),M('copper'),T('3b4a44'),M('barnacle'); R=random.Random(12)
+    rock(p,(0,1.6,0),4.2,7); rock(p,(-2.7,.5,-.5),1.8,3); rock(p,(2.9,.9,-.6),1.6,5)
+    p.cyl(H,(0,-.35,2.2),2.5,2.5,1.5,'Y',64); p.cyl(D,(0,-1.02,2.2),2.05,2.05,.3,'Y',64); p.cyl(W,(0,-1.16,2.2),1.95,1.95,.12,'Y',64)
+    for k in range(-3,4): p.box(D,(k*.5,-1.235,2.2),(.035,.03,2*math.sqrt(1.9**2-(k*.5)**2)))
+    for z in(1.35,3.05): p.box(G,(0,-1.27,z),(3.4,.07,.28)); [p.sph(G,(x,-1.32,z),.09,seg=12) for x in(-1.4,-.7,0,.7,1.4)]
+    p.torus(G,(0,-1.36,2.2),.42,.07,axis='Y',seg=36,ms=10); p.sph(G,(0,-1.3,2.62),.16,seg=14); p.cyl(G,(1.1,-1.28,2.2),.3,.3,.1,'Y',28); p.box(D,(1.1,-1.34,2.13),(.07,.03,.22)); p.cyl(D,(1.1,-1.34,2.25),.08,.08,.03,'Y',14) # it wants a key
+    for k in range(26):
+        a=TAU_*k/26; x,z=C(a,2.42); p.box(H,(x,-1.1,2.2+z),(.5,.34,.34),rot=(0,-a,0))
+    for k in range(5): p.box(H,(0,-1.7-k*.55,.05-k*.24),(3.2-.1*k,.6,.3))
+    for s in(1,-1): post(p,D,(s*1.95,-2.3,-.3),(s*1.95,-2.3,2.5),.12); lamp(p,(s*1.95,-2.3,2.66),.17)
+    for k in range(150):
+        a=R.uniform(0,TAU_); r=R.uniform(2.2,2.7); x,z=C(a,r)
+        if z>-1.6: p.sph(B,(x,-1.1-R.uniform(0,.2),2.2+z),R.uniform(.05,.15),(1,1,.7),10)
+    for k in range(34): # weed that hangs over the top
+        a=R.uniform(.3,math.pi-.3); x,z=C(a,2.6); l=R.uniform(.5,1.7); y=-1.32-R.uniform(0,.1); p.sweep(T(R.choice(['2c4a2a','3d5a2c','24443a'])),[(x,y+.3,2.2+z),(x,y,2.2+z-.15),(x+R.uniform(-.1,.1),y-.05,2.2+z-l*.6),(x+R.uniform(-.15,.15),y,2.2+z-l)],.12,.03)
+    put(p,8,'cellar')
 if __name__=='__main__':
     want=sys.argv[1:]
-    for f in(lighthouse,busstop,anchor,table,organ,snowman,sundial,theatre,bell,library,kite,forks,carousel,bones,rowboat,windmill,chair,lanterns,clock,hourglass,birdhouse,wateringcan,signpost,telescope,pier,duck,billboard,roomkey,hat,innsign):
+    for f in(lighthouse,busstop,anchor,table,organ,snowman,sundial,theatre,bell,library,kite,forks,carousel,bones,rowboat,windmill,chair,lanterns,clock,hourglass,birdhouse,wateringcan,signpost,telescope,pier,duck,billboard,roomkey,hat,innsign,cellar):
         if want and f.__name__ not in want: continue
         clear(); f()
