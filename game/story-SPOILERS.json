@@ -2492,7 +2492,7 @@
       {
        "name": "Tobin",
        "ship": "swift",
-       "pace": 156,
+       "pace": 150,
        "paint": [0.95, 0.62, 0.16]
       }
      ],
@@ -2532,13 +2532,13 @@
       {
        "name": "Tobin",
        "ship": "swift",
-       "pace": 160,
+       "pace": 154,
        "paint": [0.95, 0.62, 0.16]
       },
       {
        "name": "Ines",
        "ship": "swift",
-       "pace": 156,
+       "pace": 150,
        "paint": [0.3, 0.55, 0.85]
       }
      ],
