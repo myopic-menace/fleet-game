@@ -20,6 +20,9 @@ const KINDS := {
 	"doorstop": {model = "doorstop", name = "The doorstop", hull = 1000.0, post_hull = 120.0, core = 30.0, wide = 130.0, hammer = [0, 0, -72],
 		posts = [[43, 0, -34], [21, 37, -34], [-21, 37, -34], [-43, 0, -34], [-21, -37, -34], [21, -37, -34]], guns = [[0, 26, 22], [0, 24, 52], [0, -26, 22], [0, -24, 52], [53, 9, 64], [-53, 9, 64]],
 		posts_are = "Spring", helpers = "lancer", label = "Wedge", few = 2, say = ["Ines", "That hammer runs on six springs. When it winds up, get well away. In between, break the springs."], goal = "Break its six springs"},
+	"house": {model = "house", name = "Head office", hull = 1000.0, post_hull = 260.0, core = 34.0, wide = 125.0, high = 370.0, gulp = [0, -4, -98],
+		posts = [[59, 0, -46], [-59, 0, -46], [59, 0, 46], [-59, 0, 46]], guns = [[12.6, 38, -41], [-12.6, 38, -41], [0, 38, 45], [0, -33, -22], [0, -33, 34]],
+		posts_are = "Tank", helpers = "wasp", label = "Watchdog", few = 4, say = ["Ines", "It has got a whole sea in those four tanks. When it drinks, it opens the lids. Keep out of its mouth, and hit the tanks then."], goal = "Break its four tanks"},
 }
 const SAWS := [[56, 4, -61, 34], [-56, 4, -61, 34], [0, 21, -92, 26]] # where they turn, and how large
 
@@ -28,11 +31,16 @@ class Part extends Target:
 	var post := false
 	var cool := 2.0
 	var ball: Node3D
+	func take_hit(damage: float, at: Vector3, from: Target) -> void:
+		super(damage * (3.0 if post and ship.gulp and ship.gulp.drinking > 0.0 else 1.0), at, from) # its lids are open then
 	func _die(_from: Target) -> void:
 		battle.fx.explode(global_position, 15.0, ship.vel)
 		Sound.at("boom", global_position, 0.0, 1.2)
 		if ball:
 			ball.queue_free()
+		if post and ship.gulp:
+			var out := Gunship.pour(24.0, 90) # everything in it wants to go home
+			add_child(out)
 		ship.part_lost(self)
 
 class Core extends Target:
@@ -57,6 +65,7 @@ var _glows: Array[Node3D] = []
 var _lights := 0
 var beam: GreatBeam
 var hammer: Hammer
+var gulp: Gulp
 var _brood := 5.0
 var _saws: Array[Node3D] = []
 
@@ -117,6 +126,12 @@ func _ready() -> void:
 		hammer.ship = self
 		hammer.position = Sortie.v(shape.hammer) * _size
 		add_child(hammer)
+	if shape.has("gulp"):
+		gulp = Gulp.new()
+		gulp.battle = battle
+		gulp.ship = self
+		gulp.position = Sortie.v(shape.gulp) * _size
+		add_child(gulp)
 	core = Core.new()
 	(core as Core).ship = self
 	core.battle = battle
@@ -125,6 +140,42 @@ func _ready() -> void:
 	core.radius = shape.get("core", 26.0)
 	core.hittable = false
 	add_child(core)
+
+## Water that falls out of something, in a thick white rope that comes apart on its way down.
+static func pour(wide: float, many: int) -> GPUParticles3D:
+	var n := GPUParticles3D.new()
+	n.amount = many
+	n.lifetime = 2.6
+	n.local_coords = false
+	n.fixed_fps = 60
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = wide * 0.35
+	m.direction = Vector3.DOWN
+	m.spread = 16.0
+	m.initial_velocity_min = 6.0
+	m.initial_velocity_max = 20.0
+	m.gravity = Vector3(0, -46, 0)
+	m.scale_min = wide * 0.5
+	m.scale_max = wide
+	var g := GradientTexture1D.new()
+	g.gradient = Gradient.new()
+	g.gradient.colors = PackedColorArray([Color(0.72, 0.9, 1.0, 0.55), Color(0.85, 0.95, 1.0, 0.0)])
+	m.color_ramp = g
+	n.process_material = m
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE
+	n.draw_pass_1 = q
+	var s := StandardMaterial3D.new()
+	s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	s.vertex_color_use_as_albedo = true
+	s.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	s.albedo_texture = preload("res://textures/soft.png")
+	n.material_override = s
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_aabb = AABB(Vector3(-120, -320, -120), Vector3(240, 380, 240))
+	return n
 
 ## The discs of the mill are pieces of their own, so that they can turn.
 static func saws(on: Node3D) -> Array[Node3D]:
@@ -143,6 +194,8 @@ static func saws(on: Node3D) -> Array[Node3D]:
 ## Where on its circle beside the carrier it should be. Bigger ships keep further away.
 func _beside(a: float) -> Vector3:
 	var far := 1.0 + (_size - 1.0) * 0.7
+	if shape.has("high"): # over islands it stays well above them
+		return Vector3(-620.0 * cos(a) * far, float(shape.high) + 30.0 * sin(a * 1.7), -260.0 - 420.0 * sin(a))
 	return Vector3(-620.0 * cos(a) * far, 90.0 + 40.0 * sin(a * 1.7), -260.0 - 420.0 * sin(a)) + Vector3(0, 60, -200) * (_size - 1.0)
 
 func _spots(key: String, other: Array) -> Array:

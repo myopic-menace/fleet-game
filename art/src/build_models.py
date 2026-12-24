@@ -438,6 +438,44 @@ def mill():
         y=R.uniform(-6,5.4); s=R.choice([1,-1]); p.box(R.choice([X,D]),(s*R.uniform(.98,1.45),y,.93),(R.choice([.08,.16,.3]),R.choice([.1,.24,.5]),R.uniform(.04,.2)))
         p.box(X,(s*1.6,y,R.uniform(-.6,.6)),(.06,R.choice([.1,.2,.4]),R.choice([.06,.12])))
     finish(p,14,'mill',.014)
+def house():
+    """an office that flies: a block of drawers under a steep roof, four tanks of water at its corners, and one large mouth"""
+    p=Part('h'); H,W_,D,G,X,A,B,S=M('paint_2e4a44'),M(win),M(dark),M(gold),M(greeb),M(amber),M(blue),M('stone'); R=random.Random(9)
+    p.box(H,(0,0,0),(3.0,10.0,3.0)); p.box(D,(0,0,-1.62),(3.3,10.3,.26)); p.box(S,(0,0,1.58),(3.36,10.36,.2)); p.box(G,(0,0,1.44),(3.2,10.2,.07))
+    for k in range(6): p.box(D,(0,0,1.76+k*.17),(3.0-k*.46,9.9-k*.34,.18)) # a stepped roof
+    p.box(S,(0,.4,3.0),(.9,1.5,1.2)); p.box(D,(0,.4,3.66),(1.05,1.66,.12)); p.cyl(G,(0,.4,3.98),.05,.09,.6,'Z',12)
+    for s in(1,-1): p.cyl(S,(s*.47,.4,3.05),.42,.42,.06,'X',36); p.cyl(D,(s*.5,.4,3.05),.36,.36,.05,'X',36); p.box(A,(s*.535,.4,3.17),(.02,.035,.26)); p.box(A,(s*.535,.31,3.05),(.02,.2,.035)) # the clock stands at a quarter past nothing
+    for s in(1,-1): # drawers, all the way along, with a light behind some of the labels
+        for i in range(12):
+            for j in range(4):
+                y=-4.4+i*.8; z=-1.08+j*.7; out=.16 if R.random()<.12 else 0
+                p.box(H if (i+j)%5 else S,(s*(1.52+out/2),y,z),(.12+out,.72,.62)); p.box(G,(s*(1.62+out),y,z-.1),(.07,.26,.045)); p.box(A if R.random()<.55 else D,(s*(1.59+out),y,z+.14),(.03,.3,.1))
+        p.box(G,(s*1.56,0,-1.46),(.16,10.1,.08))
+    for x in(-1.05,-.35,.35,1.05): # pillars at the back, where nobody ever came in
+        p.cyl(S,(x,5.2,-.1),.16,.18,2.9,'Z',24); p.box(S,(x,5.2,1.36),(.44,.44,.12)); p.box(S,(x,5.2,-1.5),(.46,.46,.14))
+    p.box(D,(0,5.03,-.2),(1.9,.06,2.3)); p.box(A,(0,5.07,.72),(1.2,.03,.16))
+    p.cyl(D,(0,-5.3,-.25),.95,1.25,1.0,'Y',48) # the mouth
+    for r,y in((1.3,-5.75),(1.75,-6.35),(2.05,-6.75)): p.torus(G,(0,y,-.25),r,.09,axis='Y',seg=64,ms=10)
+    for a in range(16): c,z=math.cos(a*TAU_/16),math.sin(a*TAU_/16); p.sweep(S,[(1.2*c,-5.6,-.25+1.2*z),(1.72*c,-6.3,-.25+1.72*z),(2.04*c,-6.8,-.25+2.04*z)],.22,.05)
+    p.cyl(B,(0,-5.86,-.25),.9,.9,.04,'Y',40)
+    for s in(1,-1):
+        for t in(1,-1):
+            y=t*3.3; x=s*3.15
+            p.cyl(M('drop'),(x,y,0),.93,.93,2.5,'Z',44)
+            for z in(-1.34,1.34): p.cyl(H,(x,y,z),1.08,1.08,.3,'Z',44); p.cyl(G,(x,y,z*1.13),.98,.98,.06,'Z',44)
+            p.sph(H,(x,y,1.42),.95,(1,1,.42),32); p.sph(H,(x,y,-1.42),.95,(1,1,.42),32)
+            for a in range(8): c,q=math.cos(a*TAU_/8+.2),math.sin(a*TAU_/8+.2); p.box(D,(x+.99*c,y+.99*q,0),(.1,.1,2.6))
+            for z in(-.55,.55): p.torus(D,(x,y,z),1.0,.05,axis='Z',seg=44,ms=8)
+            for z in(-.9,.9): p.box(D,(s*1.95,y,z),(1.1,.3,.24))
+            p.sweep(G,[(s*2.0,y-t*.5,-.2),(s*1.7,y-t*1.2,-1.2),(s*.7,-2.6 if t<0 else 1.6,-1.95),(0,-4.7,-1.5)],.16,.16)
+    p.box(X,(0,-1,-1.9),(1.7,6.5,.3))
+    for (x,y) in((.9,-2.9),(-.9,-2.9),(0,3.2)): p.box(D,(x,y,2.35),(.7,.7,.5)) # where the guns stand
+    for y in(-1.6,2.4): p.box(D,(0,y,-2.12),(.7,.7,.3))
+    for s in(1,-1): engine(p,s*.8,5.6,-.95,.36)
+    for k in range(150): p.box(R.choice([X,D]),(R.uniform(-1.3,1.3),R.uniform(-4.9,4.9),-1.78),(R.choice([.1,.2,.4]),R.choice([.1,.3,.6]),R.uniform(.05,.2)))
+    # a very large hammer for a sign, on an arm over the front
+    p.sweep(G,[(0,-4.6,2.0),(0,-5.3,2.7),(0,-6.1,2.8)],.12,.12); p.cyl(S,(0,-6.1,2.35),.36,.36,1.15,'X',28); p.cyl(G,(.5,-6.1,2.35),.385,.385,.09,'X',28); p.cyl(G,(-.5,-6.1,2.35),.385,.385,.09,'X',28); p.cyl(S,(0,-6.1,1.6),.09,.12,1.1,'Z',18)
+    finish(p,14,'house',.014)
 def saw():
     """one disc with teeth, standing across the way it flies"""
     p=Part('s'); D,G=M('copper'),M(dark); n=36; b=p.bm(D); rim=[]
@@ -977,6 +1015,6 @@ def rocks():
 if __name__=='__main__':
     print('battle.gd TURRETS =',[tuple(round(v*40) for v in (-x,z,y)) for x,y,z in TURRETS])
     want=sys.argv[1:]
-    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,crane=crane,mill=mill,doorstop=doorstop,hammer=hammer,icehome=icehome,saw=saw,harvester=harvester,perch=perch,balloon=balloon,mast=mast,pod=pod,crate=crate,village=village,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,goose=goose,gosling=gosling,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
+    for n,f in dict(carrier=carrier,fighter=fighter,raider=raider,bomber=lambda:raider('bomber',True),gunship=gunship,hive=hive,needle=needle,frigate=frigate,cruiser=cruiser,pike=pike,mine=mine,drifter=drifter,jelly=jelly,elder=elder,skate=skate,crane=crane,mill=mill,house=house,doorstop=doorstop,hammer=hammer,icehome=icehome,saw=saw,harvester=harvester,perch=perch,balloon=balloon,mast=mast,pod=pod,crate=crate,village=village,evensong=evensong,gate=gate,bolt=bolt,swift=swift,anvil=anvil,hush=hush,heron=heron,comet=comet,goose=goose,gosling=gosling,wasp=wasp,lancer=lancer,warden=warden,outpost=outpost,colossus=colossus,hauler=hauler,node=node,cockpit=cockpit,rocks=rocks).items():
         if want and n not in want: continue
         clear(); f()

@@ -48,7 +48,7 @@ var mode := {} # the simulator mode in the air, or nothing
 
 const FOOT := 40 # the strip along the bottom that says what the buttons do
 const WIDE := 520 # every page of words and rows
-const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight"]
+const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS

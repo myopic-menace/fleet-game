@@ -15,6 +15,7 @@ var mat := ShaderMaterial.new()
 var heights: PackedFloat32Array
 var canyon: Array[Vector3] = [] # points along the middle of the canyon, a closed loop
 var level := WATER # where the water stands now
+var _river_top: MeshInstance3D
 var _spray: GPUParticles3D
 
 static func _river(a: float) -> Vector3:
@@ -60,6 +61,7 @@ func shape_of_it() -> Dictionary:
 ## The water.
 func _fill() -> void:
 	var water := MeshInstance3D.new()
+	_river_top = water
 	var p := PlaneMesh.new()
 	p.size = Vector2(26000, 26000)
 	water.mesh = p
@@ -171,9 +173,12 @@ static func _patch(h: PackedFloat32Array, n: int, step: float, half: float, cx: 
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
 
-## The sea goes out, or comes back in. Only a sea does that.
-func tide(_to: float, _seconds: float) -> void:
-	pass
+## The water moves to so many metres above or below where it usually stands. In a canyon that is only for the eye.
+func tide(to: float, seconds: float) -> void:
+	if seconds <= 0.0:
+		_river_top.position.y = WATER + to
+	else:
+		create_tween().tween_property(_river_top, "position:y", WATER + to, seconds)
 
 ## Height of the ground or water under a point.
 func height(p: Vector3) -> float:

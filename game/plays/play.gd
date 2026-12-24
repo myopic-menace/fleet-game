@@ -46,6 +46,12 @@ const TIPS := {
 	"touche": "Nobody is hurt here. Hit each of them the agreed number of times, and do not get hit yourself",
 	"thieves": "Go for the ones that are carrying something. They let go when they are shot down",
 	"blow": "Boost past a leaf, close to the hull, and the wind takes it off",
+	"quiet": "The library can hear you. Lead them out over the sea before you shoot, or shoot in short bursts",
+	"hoses": "Fly low, and right through a hose, to cut it. Shooting the tankers does nothing",
+	"bid": "Any movement is a bid. Let go of the stick, unless it is something that belongs to somebody",
+	"pass": "They all go for whoever has the book. Fly close to a wingmate to hand it over, and close again to take it back",
+	"prints": "Stay low and follow the wet footprints. Where they part, look closely before you choose",
+	"surf": "Stay ahead of the water. Close in front of it, your boost comes back quickly",
 	"wrap": "Fly round it in a circle, close in. Either way round will do",
 }
 
@@ -120,6 +126,12 @@ func line(i: int) -> void:
 	var lines: Array = s.get("lines", [])
 	if i < lines.size():
 		battle.tell(lines[i][0], lines[i][1])
+
+## A second number for the last page, next to the one from battle.gain().
+func gain_more(what: String, got: int) -> void:
+	if not battle.stats.has("gains"):
+		battle.stats.gains = {}
+	battle.stats.gains[str(sortie.at) + "b"] = [what, got, 0]
 
 ## For the tests: how near this came to going wrong, 0 to 1.
 func mark(x: float) -> void:
