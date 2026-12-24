@@ -803,6 +803,13 @@ func simulator() -> void:
 	for who: String in ["Captain Adeyemi", "Ines", "Tobin"]:
 		for look: String in ["", "alarmed", "focused", "relieved"]:
 			check(Faces._picture(who, look) != null, who + " has a face for " + look)
+	var people := Faces.PEOPLE.keys().map(func(w: String) -> String: return Faces.file(w))
+	for f in ResourceLoader.list_directory("res://faces"):
+		if f.ends_with(".webp"):
+			var who := f.trim_suffix(".webp")
+			for look: String in ["-alarmed", "-focused", "-relieved"]:
+				who = who.trim_suffix(look)
+			check(who in people, f + " belongs to somebody")
 	var plane: Node3D = load("res://models/fighter.glb").instantiate()
 	add_child(plane)
 	for f: String in Art.NOSES:

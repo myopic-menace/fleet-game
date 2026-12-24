@@ -60,14 +60,17 @@ static func known(who: String) -> bool:
 
 static var _seen := {} # portraits looked up so far
 
+static func file(who: String) -> String:
+	return who.to_lower().replace(" ", "-")
+
 static func _picture(who: String, look := "") -> Texture2D:
-	var file := who.to_lower().replace(" ", "-") + ("-" + look if look != "" else "")
-	if not _seen.has(file):
-		var path := "res://faces/%s.webp" % file
-		_seen[file] = load(path) if ResourceLoader.exists(path) else null
-	if _seen[file] == null and look != "":
+	var wanted := file(who) + ("-" + look if look != "" else "")
+	if not _seen.has(wanted):
+		var path := "res://faces/%s.webp" % wanted
+		_seen[wanted] = load(path) if ResourceLoader.exists(path) else null
+	if _seen[wanted] == null and look != "":
 		return _picture(who)
-	return _seen[file]
+	return _seen[wanted]
 
 const ALARM := "\\b(help|coming|guns|look out|watch out|behind you|torpedo(es)?|break( off| away)?|brace|mayday|losing|burning|falling|sink(ing)?|hit|hurt|down|crash|trap|shooting|coming in|pull up|get out|run|careful|stop|ambush|too (close|fast|many|late))\\b"
 const GLAD := "\\b(home|well done|thank(s| you)?|nice|lovely|beautiful|safe|good (work|shot|shooting|flying|morning|night|man|company|job)|proud|laugh(ed|ing)?|wonderful|we did it|did it|made it|welcome|glad|happy|cake|supper|jam|tea|biscuits?|song|singing|kettle|dance|perfect|hello|friends?|liked?|love[ds]?)\\b"

@@ -129,7 +129,7 @@ func _ready() -> void:
 				wall.draw.connect(func() -> void:
 					var i := 0
 					for w: String in Faces.PEOPLE:
-						Faces.call_screen(wall, Rect2(20 + (i % 6) * 208, 20 + (i / 6) * 192, 200, 184), w, 1.0 + i * 0.3, 0.5 * (i % 2), m.get_theme_default_font() if m is Control else ThemeDB.fallback_font, 14)
+						Faces.call_screen(wall, Rect2(10 + (i % 10) * 126, 10 + (i / 10) * 156, 122, 152), w, 1.0 + i * 0.3, 0.5 * (i % 2), m.get_theme_default_font() if m is Control else ThemeDB.fallback_font, 10)
 						i += 1)
 				m.ui.add_child(wall)
 			"tins":
