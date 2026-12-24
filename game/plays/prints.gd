@@ -28,11 +28,14 @@ func run() -> void:
 	var left := all
 	var on := 0 # the last point reached
 	var off := 0.0
+	var grace := 15.0 * ease # before anything dries: time to get down there
 	var wrong := 0
 	hear("start")
 	while on < trail.size() - 1 and not battle.over:
 		var dt: float = await tick()
-		left -= dt
+		if on > 0 or grace <= 0.0:
+			left -= dt
+		grace -= dt
 		_show(dt)
 		var to := trail[on + 1]
 		var flat := Vector2(p.position.x - to.x, p.position.z - to.z).length()
@@ -60,9 +63,9 @@ func run() -> void:
 		battle.goal_point = null
 		if bot:
 			battle.goal_point = (forks[on].at[-1] if astray else to) + Vector3(0, 16, 0)
-		elif off > 7.0: # they can always be found again
-			battle.goal_point = trail[on] + Vector3(0, 25, 0)
-		battle.goal_note = "%d of %d    Dry in %s" % [on, trail.size() - 1, Sortie.clock_text(left)] + ("    You have lost them" if off > 7.0 else "" if low else "    Too high to see")
+		elif on == 0 or not low or off > 7.0: # nobody has to look for the first one, and they can always be found again
+			battle.goal_point = trail[on if on > 0 or flat > 400.0 else 1] + Vector3(0, 25, 0)
+		battle.goal_note = "%d of %d    Dry in %s" % [on, trail.size() - 1, Sortie.clock_text(left)] + ("    You have lost them" if off > 7.0 else "" if low else "    Go down, they are on the ground")
 		mark(1.0 - left / all)
 		if left <= 0.0:
 			battle._fail("The footprints have dried")

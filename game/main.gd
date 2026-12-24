@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.39.0"
+const VERSION := "0.39.1"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"], "Steam Deck is the lightest. High and Ultra want a graphics card of their own."],
 	["window", "Window", ["full", "window"], ["Full screen", "In a window"], "F11 changes this at any time."],
@@ -194,7 +194,7 @@ func _point() -> void:
 	if not held and Input.mouse_mode != want:
 		Input.mouse_mode = want
 		if Controls.pad and Input.mouse_mode == want: # where there is no screen, it never is
-			Controls.warped = Time.get_ticks_msec()
+			Controls.warped = true
 			Input.warp_mouse(Vector2(get_window().size) - Vector2(2, 2))
 
 func _process(dt: float) -> void:

@@ -30,16 +30,19 @@ static var _touched := -STEADY
 
 ## Works out what is in the hands now. A Deck's gyro and trackpads move the mouse while the sticks are in use, so for a
 ## moment after the controller was touched, mouse movement alone changes nothing.
-static var warped := -1000 # when the game itself moved the mouse out of the way
+static var warped := false # the game itself has moved the mouse out of the way, and the next movement is that
 
 static func notice(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and warped: # it can come much later, after the first slow picture
+		warped = false
+		return
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4):
 		pad = true
 		hand = e.device
 		_touched = Time.get_ticks_msec()
 	elif e is InputEventKey or e is InputEventMouseButton:
 		pad = false
-	elif e is InputEventMouseMotion and e.relative.length() > 6.0 and Time.get_ticks_msec() - warped > 500 and not (pad and (held() or Time.get_ticks_msec() - _touched < STEADY)):
+	elif e is InputEventMouseMotion and e.relative.length() > 6.0 and not (pad and (held() or Time.get_ticks_msec() - _touched < STEADY)):
 		pad = false
 
 ## A stick or trigger held still sends nothing new, but it is in use.

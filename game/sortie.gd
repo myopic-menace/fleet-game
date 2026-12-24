@@ -894,10 +894,10 @@ func _hold(h: Dictionary) -> void:
 func _gather(waves: Array) -> void:
 	var coming := waves.duplicate()
 	var next := 0.0
-	var most := 12 if not battle.mode.is_empty() or battle.level == Battle.LEVELS.hard else 6 if battle.level == Battle.LEVELS.easy or battle.tries() >= 2 else 8 # so many, and the next lot waits
+	var most := 12 if not battle.mode.is_empty() or battle.level == Battle.LEVELS.hard else 7 if battle.level == Battle.LEVELS.easy or battle.tries() >= 2 else 9 # so many at once, and the next lot waits
 	while not battle.over:
 		var here := battle.fighters().size()
-		if not coming.is_empty() and here < most and (next <= 0.0 or here < 2):
+		if not coming.is_empty() and (here < 2 or next <= 0.0 and (here < most if most == 12 else here + int(coming[0].get("count", 2)) <= most)):
 			_wave(coming.pop_front())
 			next = 7.0
 		next -= await _tick()

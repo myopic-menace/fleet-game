@@ -372,7 +372,11 @@ func _scouts() -> void:
 	_quiet_goal()
 	say("Captain Adeyemi", "Contacts ahead, no greeting, weapons warm. Raiders. Larks, keep them off my ship.")
 	say("Ines", "Lead your shots. Put the crosshair on the small circle, not on the ship.")
-	await wait(5.0)
+	await wait(3.0)
+	for k in 480: # whatever was still being said comes first, so that this is heard before the first shot
+		if over or radio.is_empty():
+			break
+		await frame()
 	Sound.music("battle")
 	goal = "Stop the raider scouts"
 	_arrive("raider", 3, Vector3(300, 120, -1700), 0.25)
@@ -923,7 +927,7 @@ func pick_target(s: Ship) -> Target:
 			for c in t.get_children():
 				if c is Pilot and t != s and c.target == player:
 					on_player += 1
-		if player.alive and player.free and not player.unseen() and on_player < hunters() + (3 if s.kind.has("drone") else 0):
+		if player.alive and player.free and not player.unseen() and on_player < hunters() + ((3 if hunters() > 2 or not mode.is_empty() else 1) if s.kind.has("drone") else 0):
 			return player
 		var others: Array[Target] = []
 		others.assign(guests_flying())

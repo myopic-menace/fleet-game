@@ -818,7 +818,9 @@ func deck() -> void:
 	check(Controls.pad, "a gyro that moves the mouse leaves the controller's names")
 	await pad(1, JOY_AXIS_RIGHT_X, 0.0)
 	Controls._touched -= 4000
-	Controls.warped -= 4000
+	Controls.warped = true
+	await slide(900.0)
+	check(Controls.pad, "the game moving the mouse away is nobody's hand on it")
 	await slide(30.0)
 	check(not Controls.pad, "a mouse, once the controller is down, does not")
 	await pad(0, JOY_AXIS_RIGHT_X, 1.0)

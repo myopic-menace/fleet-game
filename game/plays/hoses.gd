@@ -3,7 +3,7 @@ extends Play
 ## Their hulls are too thick for guns, but a hose is only a hose: fly through it. The river goes down for as long as they drink.
 
 const TALL := 132.0 # metres of hose
-const REACH := 17.0 # how close to a hose is close enough to cut it
+const REACH := 26.0 # how close to a hose is close enough to cut it, more on the easiest level and after a try
 
 var _drops: Array[Dictionary] = []
 var river := 1.0
@@ -13,11 +13,12 @@ func run() -> void:
 	var spots := points("spots")
 	var next := 0
 	var cut := 0
-	var drink: float = s.get("drink", 0.0085)
+	var drink: float = float(s.get("drink", 0.0085)) / ease
+	var most := int(s.get("at_once", 3)) if ease < 1.2 else 2 # so many drink at once
 	hear("start")
 	while cut < spots.size() and not battle.over:
 		var dt: float = await tick()
-		while _drops.size() < int(s.get("at_once", 3)) and next < spots.size():
+		while _drops.size() < most and next < spots.size():
 			_come(spots[next], next)
 			next += 1
 		battle.extras.clear()
@@ -29,7 +30,7 @@ func run() -> void:
 			var gap := p.position.distance_to(low)
 			if d.down >= 1.0:
 				river = maxf(river - drink * dt, 0.0)
-			if d.down > 0.35 and gap < REACH * (2.2 if soft else 1.0) and p.position.y < foot.y + TALL and not (bot and clumsy):
+			if d.down > 0.35 and gap < REACH * (1.45 if soft else minf(ease, 1.4)) and p.position.y < foot.y + TALL and not (bot and clumsy):
 				cut += 1
 				_drops.erase(d)
 				_snap(d)
