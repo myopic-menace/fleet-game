@@ -26,6 +26,7 @@ var lead := Vector3.ZERO
 var robot: Pilot
 var hurt_from := Vector3.ZERO
 var hurt_glow := 0.0
+var _sore := 0.0 # when a wall hurts again
 var out := false # shot down
 var twin := 0
 var leech := 0
@@ -553,7 +554,8 @@ func _bump(before: Vector3) -> void:
 	if into > 0.0:
 		vel = vel.slide(n) * 0.92 + n * minf(into * 0.35, 30.0)
 		speed = maxf(speed * 0.72, 20.0)
-		if into > 14.0 and free and not robot:
+		if into > 14.0 and free and not robot and battle.clock >= _sore:
+			_sore = battle.clock + 0.5 # sliding along a wall is one knock, not sixty a second
 			take_hit(into * 0.22, position - n * 3.0, null)
 			battle.shake(clampf(into / 90.0, 0.2, 0.8))
 			Sound.play("thud", -4.0)

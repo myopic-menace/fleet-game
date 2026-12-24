@@ -95,9 +95,9 @@ func _physics_process(dt: float) -> void:
 	var want := home
 	var fast := pace
 	if lead:
-		near = gap < 330.0
+		near = gap < (520.0 if near else 420.0)
 		want = p.position - p.ahead() * (60.0 + REACH * size)
-		fast = clampf((gap - 90.0) * 0.45, 5.0, 78.0) * (1.0 - shy * 0.7) if near else 4.0
+		fast = clampf((gap - 90.0) * 0.45, 5.0, 105.0) * (1.0 - shy * 0.7) if near else 30.0 # slowly after you, even when it has lost you
 	elif not path.is_empty():
 		want = path[0]
 		fast = pace * (1.0 if gap < 420.0 else 0.35) # it waits for you

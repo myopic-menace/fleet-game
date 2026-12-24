@@ -115,7 +115,7 @@ func points(key := "path") -> Array[Vector3]:
 	return found
 
 func near(at: Vector3, far: float) -> bool:
-	return p.position.distance_to(at) < far * (1.7 if soft else 1.0)
+	return p.position.distance_to(at) < far * (1.7 if soft else battle.reach(at))
 
 ## One of the step's own lines, but not again too soon. every 0 means only once.
 func hear(id: String, every := 0.0) -> void:

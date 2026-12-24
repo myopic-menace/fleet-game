@@ -24,7 +24,8 @@ func run() -> void:
 		for q: Vector3 in forks[k].at:
 			_row(from, q, true)
 			from = q
-	var left: float = s.get("seconds", 150.0)
+	var all: float = s.get("seconds", 150.0) * ease
+	var left := all
 	var on := 0 # the last point reached
 	var off := 0.0
 	var wrong := 0
@@ -62,7 +63,7 @@ func run() -> void:
 		elif off > 7.0: # they can always be found again
 			battle.goal_point = trail[on] + Vector3(0, 25, 0)
 		battle.goal_note = "%d of %d    Dry in %s" % [on, trail.size() - 1, Sortie.clock_text(left)] + ("    You have lost them" if off > 7.0 else "" if low else "    Too high to see")
-		mark(1.0 - left / float(s.get("seconds", 150.0)))
+		mark(1.0 - left / all)
 		if left <= 0.0:
 			battle._fail("The footprints have dried")
 	if battle.over:

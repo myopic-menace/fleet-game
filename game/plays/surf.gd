@@ -38,7 +38,7 @@ func run() -> void:
 		k += 1
 	_build()
 	var front := _run[14] - float(s.get("lead", 420.0))
-	var quick: float = s.get("quick", 150.0)
+	var quick: float = s.get("quick", 150.0) / (1.0 + (ease - 1.0) * 0.25)
 	var got := 0
 	var ring := 0
 	var closest := INF
@@ -66,7 +66,7 @@ func run() -> void:
 			elif here > float(rings[ring].run) + 30.0: # missed: the sea does not wait for that
 				ring += 1
 				Sound.play("tick", -8.0, 0.7)
-		if bot:
+		if bot and p.robot != null:
 			p.robot.hurry = not clumsy
 			p.robot.peace = true
 			if clumsy:

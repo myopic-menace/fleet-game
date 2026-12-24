@@ -381,13 +381,16 @@ func _on_dash(pl: Player, q: Vector2, s: Vector2) -> bool:
 
 func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> void:
 	var c := Color(1.0, 0.66, 0.2) if t is Torpedo else FOE
+	var leaves := battle.world.place == "orchard" # everything is that red there
+	if leaves:
+		c = c.lerp(Color.WHITE, 0.55)
 	var p := where(t)
 	var dist := pl.position.distance_to(p)
 	var at: Variant = _spot(p)
 	var inside: bool = at != null and Rect2(Vector2(26, 26), s - Vector2(52, 52)).has_point(at)
 	if not inside:
 		if main or dist < 900.0:
-			_arrow(p, Color(c, 1.0 if main else 0.5), s, mid, 1.0 if main else 0.7)
+			_arrow(p, Color(c, 1.0 if main else 0.8 if leaves else 0.5), s, mid, 1.0 if main else 0.7)
 		return
 	var q: Vector2 = at
 	var r := clampf(t.radius * 1.35 * s.y / (dist * 2.0 * tan(deg_to_rad(pl.camera.fov) * 0.5)), 13.0 if main else 8.0, 150.0)
@@ -396,7 +399,10 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 	for sx in [-1, 1]:
 		for sy in [-1, 1]:
 			var k := q + Vector2(sx, sy) * r
-			draw_polyline(PackedVector2Array([k + Vector2(-sx * r * 0.45, 0), k, k + Vector2(0, -sy * r * 0.45)]), Color(c, a), w, true)
+			var corner := PackedVector2Array([k + Vector2(-sx * r * 0.45, 0), k, k + Vector2(0, -sy * r * 0.45)])
+			if leaves:
+				draw_polyline(corner, Color(0, 0, 0, a * 0.55), w + 2.6, true)
+			draw_polyline(corner, Color(c, 0.9 if leaves else a), w, true)
 	if t is Ship and (t as Ship).marked_until > battle.clock:
 		var g := r + 9.0 + sin(battle.clock * 7.0) * 3.0
 		draw_polyline(PackedVector2Array([q + Vector2(0, -g), q + Vector2(g, 0), q + Vector2(0, g), q + Vector2(-g, 0), q + Vector2(0, -g)]), Color(GOLD, 0.95), 2.0, true)

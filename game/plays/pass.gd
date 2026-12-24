@@ -97,7 +97,7 @@ func _hold(dt: float) -> void:
 					c.mode = Pilot.HUNT
 	if p.position.distance_to(_spot) > AWAY * 1.7:
 		_wait_ahead()
-	heat = clampf(heat + dt * (1.0 + minf(near_by, 4) * 0.15) / HOT, 0.0, 1.0)
+	heat = clampf(heat + dt * (1.0 + minf(near_by, 4) * 0.15) / (HOT * ease), 0.0, 1.0)
 	_rest -= dt
 	_dot.position = holder.position + holder.basis * Vector3(0, 5.5, 2)
 	var best := -1

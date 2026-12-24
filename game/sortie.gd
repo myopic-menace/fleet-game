@@ -479,7 +479,7 @@ func _tick() -> float:
 	return battle.get_physics_process_delta_time()
 
 func _near(p: Vector3, far: float) -> bool:
-	return battle.player.position.distance_to(p) < far * (1.7 if battle.robot else 1.0)
+	return battle.player.position.distance_to(p) < far * (1.7 if battle.robot else battle.reach(p))
 
 static func clock_text(seconds: float) -> String:
 	var s := ceili(maxf(seconds, 0.0))
