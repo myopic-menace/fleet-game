@@ -50,6 +50,7 @@ func _one(w: Dictionary, i: int) -> void:
 			n.basis = look.scaled(Vector3.ONE * deep)
 			marks.append(n)
 	var much := 0.0
+	var there := false # once somebody is in the right place, turning round must not carry them out of it
 	var t := 0.0
 	var behind := false # the robot comes from behind, along the line
 	while much < 1.0 and not battle.over:
@@ -58,9 +59,9 @@ func _one(w: Dictionary, i: int) -> void:
 		var gap := p.position.distance_to(eye)
 		var off := _off(eye, way, far)
 		var right := clampf(1.0 - off / 0.42, 0.0, 1.0)
-		var there := off < 0.14
+		there = off < (0.26 if there else 0.14)
 		var on := there and p.ahead().angle_to(at - p.position) < 0.45 or soft and not clumsy and gap < 90.0
-		much = clampf(much + (dt / 1.3 if on else -dt * (0.25 if there else 1.0)), 0.0, 1.0)
+		much = clampf(much + (dt / 1.3 if on else -dt * 0.2), 0.0, 1.0)
 		for n in marks:
 			n.set_instance_shader_parameter("power", 0.6 + right * 1.2 + much * 2.0)
 		battle.goal_point = at if there else eye if t > float(s.get("hint", 40.0)) else at

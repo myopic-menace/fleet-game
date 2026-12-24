@@ -38,7 +38,8 @@ func run() -> void:
 		k += 1
 	_build()
 	var front := _run[14] - float(s.get("lead", 420.0))
-	var quick: float = s.get("quick", 150.0) / (1.0 + (ease - 1.0) * 0.25)
+	var quick: float = s.get("quick", 150.0) / (1.0 + (ease - 1.0) * 0.25 + battle.tries() * 0.08)
+	var low := 0.7 if battle.level == Battle.LEVELS.hard else 0.52 # how slow it is, close behind somebody
 	var got := 0
 	var ring := 0
 	var closest := INF
@@ -49,7 +50,7 @@ func run() -> void:
 		var gap := here - front
 		closest = minf(closest, gap)
 		# it is patient with somebody slow, and does not let anybody run away from it
-		front += quick * dt * (clampf(remap(gap, 120.0, 700.0, 0.7, 1.32), 0.7, 1.32) if not clumsy else 1.0)
+		front += quick * dt * (clampf(remap(gap, 200.0, 700.0, low, 1.32), low, 1.32) if not clumsy else 1.0)
 		_place(front)
 		var ride := clampf(1.0 - absf(gap - 150.0) / 130.0, 0.0, 1.0)
 		if ride > 0.0:

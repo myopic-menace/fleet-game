@@ -344,7 +344,7 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 		if p != null:
 			var q: Vector2 = p
 			draw_colored_polygon(PackedVector2Array([q + Vector2(-6, -8), q + Vector2(6, -8), q]), Color(BLUE, 0.85))
-			if pl.position.distance_to(w.position) < 420.0 and not _on_dash(pl, q, s) and names.all(func(o: Vector2) -> bool: return absf(o.x - q.x) > 90.0 or absf(o.y - q.y) > 22.0):
+			if pl.position.distance_to(w.position) < 420.0 and not _on_dash(pl, q, s) and not _covered(q, s) and names.all(func(o: Vector2) -> bool: return absf(o.x - q.x) > 90.0 or absf(o.y - q.y) > 22.0):
 				names.append(q)
 				text(q + Vector2(0, -14), w.label, 19, Color(BLUE, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
 	for c in battle.capitals:
@@ -353,7 +353,7 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			if p != null:
 				var q: Vector2 = p
 				draw_colored_polygon(PackedVector2Array([q + Vector2(-8, -10), q + Vector2(8, -10), q]), Color(BLUE, 0.9))
-				if pl.position.distance_to(c.position) < 1300.0 and not _on_dash(pl, q, s):
+				if pl.position.distance_to(c.position) < 1300.0 and not _on_dash(pl, q, s) and not _covered(q, s):
 					text(q + Vector2(0, -22), c.label, 19, Color(BLUE, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
 					bar(q + Vector2(-26, -17), 52, 3, c.hull / c.hull_max, BLUE)
 	if pl.target and is_instance_valid(pl.target):
@@ -374,6 +374,12 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 				text(q + Vector2(0, -20 if marked else 30), e.words, 19, c, HORIZONTAL_ALIGNMENT_CENTER)
 	if battle.goal_point != null:
 		_pointer(battle.goal_point, GOLD, s, mid, "%d m" % int(pl.position.distance_to(battle.goal_point)))
+
+## Behind what is being said, or, from outside, behind the numbers at the bottom.
+func _covered(q: Vector2, s: Vector2) -> bool:
+	if not battle.radio.is_empty() and _said_at.grow(12.0).has_point(q):
+		return true
+	return (not battle.player.cockpit or battle.player.seat != null) and q.y > s.y - 125.0 and (q.x < 340.0 or q.x > s.x - 340.0)
 
 ## Names stay off the cockpit's own screens.
 func _on_dash(pl: Player, q: Vector2, s: Vector2) -> bool:
@@ -419,6 +425,8 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 	if lead != null and absf(lead.x - q.x) > 16.0: # the words stand on the side where the circle to aim at is not
 		_other_side = lead.x > q.x
 	var long := bold.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	if _other_side and absf(q.x - side - long * 0.5 - s.x * 0.5) < long * 0.5 + 26.0 and absf(q.y - s.y * 0.5) < 44.0: # nor over the crosshair
+		_other_side = false
 	if q.x + side + long > s.x - 12.0 or _other_side and q.x - side - long > 12.0: # or there is no room on this side
 		side = -side
 		way = HORIZONTAL_ALIGNMENT_RIGHT

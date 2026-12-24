@@ -17435,7 +17435,7 @@
       "canyon:254:1:20"
      ],
      "at_once": 3,
-     "drink": 0.0062,
+     "drink": 0.0042,
      "waves": [
       {
        "when": 16,
@@ -18499,7 +18499,7 @@
       "canyon:238:30",
       "canyon:226:40"
      ],
-     "seconds": 70,
+     "seconds": 85,
      "back": 5.0,
      "waves": [
       {
