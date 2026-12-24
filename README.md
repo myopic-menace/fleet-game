@@ -19,6 +19,12 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 
 **Saves:** `game/saves.gd` keeps up to six side by side. The first lies in `user://` as it always has, the others in `user://save2/` and on. Everything that belongs to a player is read and written through `Saves.file()`; picture and sound settings belong to the machine.
 
+**Buttons:** `game/controls.gd` knows every action's button, on a controller and on the keyboard and mouse, and what a player changed (kept per save). Ask it for a button's name with `Controls.names()`, never write one into a text.
+
+**The cats:** `game/cat.gd`, with models from `art/src/build_cats.py`. **The studio intro** in `game/studio/` is the same in every Myopic Menace game, so don't change it here alone. It is left out of tests and robot flights.
+
+**Pressing anything:** `tests/monkey.tscn -- --seed=3 --presses=4000 --done=40` presses buttons at random on every page and in flight.
+
 **Pictures:** `game/art/` (title, places, patches, medals, nose art) and `game/faces/` (portraits; `-alarmed`, `-focused` and `-relieved` for looks) were painted by ChatGPT and picked by Everett. `game/art.gd` and `game/faces.gd` show them.
 
 **Simulator:** `game/modes.gd` turns a choice into a mission, `simulator.gd` holds its menus, `records.gd` what is saved. The places are in `world.gd` (`PLACES`), with pictures from `tests/places.tscn`. Fly one with `--mode=siege`, `line`, `race:reef`, `run:fight:5`, `skirmish:wasp:many:dusk`, `war:narrows:4` or `daily:2026-12-25`; `tools/fly_modes.sh` lets the robot fly them.
