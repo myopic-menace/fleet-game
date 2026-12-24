@@ -23,6 +23,7 @@ extends Node
 ##   move {model, by, seconds}: a piece of the scene drifts        come_up {name, to, seconds}: a beast moves to a new home
 ##   grove {awake, bare}: how bright the great trees are, and how many leaves are down    seeds: they all let go
 ##   boom [x, y, z]: something goes off, far down    storm: thunder for the rest of the mission
+##   tide {to, seconds}: the sea moves to so many metres above or below where it usually stands
 ##   rain share: clouds come over a place with a ground, and it rains that hard
 ##   "chase": true beside beacons: a skate with something in its tail flies ahead
 ##   look name: the marker points at a beast or a piece of the scene while the step lasts
@@ -126,7 +127,7 @@ func fly() -> void:
 	for i in at: # starting again part way: whoever had come is still here
 		var before: Dictionary = plan.steps[i]
 		if campaign == null or campaign.allows(before.get("if", [])):
-			_weather(before)
+			_weather(before, true)
 			_moves(before, true)
 			if before.has("go"):
 				_rope([])
@@ -947,9 +948,11 @@ func _siege(s: Dictionary) -> void:
 		n += 1
 
 ## What a step brings into the place itself, and who lives there.
-func _weather(s: Dictionary) -> void:
+func _weather(s: Dictionary, already := false) -> void:
 	if s.has("rain"):
 		battle.world.let_it_rain(s.rain)
+	if s.has("tide") and battle.world.ground:
+		battle.world.ground.tide(s.tide.to, 0.0 if already else float(s.tide.seconds))
 	if s.has("mines"):
 		for f: Dictionary in (s.mines if s.mines is Array else [s.mines]):
 			Mine.field(battle, f)

@@ -16,7 +16,7 @@ const vec4 W[6] = { // direction, length, height
 	vec4(0.7, -0.71, 47.0, 0.42), vec4(-0.2, 0.98, 29.0, 0.24), vec4(0.95, 0.31, 17.0, 0.13)};
 float ground_at(vec2 q) {
 	vec2 u = q / (half * 2.0) + 0.5;
-	return (any(lessThan(u, vec2(0.0))) || any(greaterThan(u, vec2(1.0)))) ? -58.0 : texture(heights, u).r;
+	return (any(lessThan(u, vec2(0.0))) || any(greaterThan(u, vec2(1.0)))) ? -110.0 : texture(heights, u).r;
 }
 vec3 waves(vec2 q, float calm, out vec2 lean, out float pinch) {
 	vec3 o = vec3(0.0); lean = vec2(0.0); pinch = 0.0;

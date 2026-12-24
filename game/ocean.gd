@@ -11,6 +11,8 @@ static var _isles := {} # worked out once and kept
 var sun_dir := Vector3(-0.5, 0.2, -0.8)
 var water := ShaderMaterial.new()
 var _sheet: MeshInstance3D
+var _bed: Array[MeshInstance3D] = [] # the floor of the sea, seen only when the sea goes out
+var _top: StaticBody3D
 
 func route(a: float) -> Vector3:
 	var r := 1450.0 + 260.0 * sin(2.0 * a + 0.4) + 240.0 * sin(5.0 * a + 1.1) + 90.0 * sin(8.0 * a)
@@ -65,27 +67,29 @@ func _islands() -> void:
 			var beach := smoothstep(0.0, 0.1, land) * 47.0
 			var steep := smoothstep(-0.15, 0.25, slow.get_noise_2d(wx, wz)) # some shores are cliffs, others are green slopes
 			var cliff := smoothstep(0.1, lerpf(0.34, 0.135, steep), land - ribs) * lerpf(46.0, 92.0, steep) + smoothstep(0.2, 0.42, land - ribs) * 75.0
-			h[z * N + x] = -58.0 + beach + cliff + f * 24.0 * smoothstep(0.1, 0.22, land)
+			var bed := smoothstep(0.02, 0.0, land) * ((0.45 - f) * 26.0 + (1.0 - edge) * 40.0) # banks and pools, for when the sea is out
+			h[z * N + x] = -58.0 - maxf(bed, 0.0) + beach + cliff + f * 24.0 * smoothstep(0.1, 0.22, land)
 	_isles.h = h
-	var solid := PackedFloat32Array()
+	var solid := PackedFloat32Array() # the water is a flat floor of its own, because it moves
 	solid.resize(N * N)
 	for i in N * N:
-		solid[i] = maxf(h[i], WATER) / STEP
+		solid[i] = h[i] / STEP
 	var s := HeightMapShape3D.new()
 	s.map_width = N
 	s.map_depth = N
 	s.map_data = solid
 	_isles.shape = s
 	var meshes: Array[ArrayMesh] = []
+	var bed: Array[ArrayMesh] = []
 	for cz in range(0, N - 1, CHUNK):
 		for cx in range(0, N - 1, CHUNK):
 			var dry := false
 			for z in range(cz, cz + CHUNK + 1):
 				for x in range(cx, cx + CHUNK + 1):
 					dry = dry or h[z * N + x] > WATER - 6.0
-			if dry: # nobody sees the bottom of the sea
-				meshes.append(_patch(h, N, STEP, HALF, cx, cz, CHUNK))
+			(meshes if dry else bed).append(_patch(h, N, STEP, HALF, cx, cz, CHUNK)) # nobody sees the bottom of the sea, as a rule
 	_isles.meshes = meshes
+	_isles.bed = bed
 	var img := Image.create_from_data(N, N, false, Image.FORMAT_RF, h.to_byte_array())
 	_isles.map = ImageTexture.create_from_image(img)
 	_isles.sheet = _rings()
@@ -132,13 +136,41 @@ func _fill() -> void:
 	_sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_sheet.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_sheet)
+	for m: ArrayMesh in _isles.bed:
+		var n := MeshInstance3D.new()
+		n.mesh = m
+		n.material_override = mat
+		n.visible = false
+		add_child(n)
+		_bed.append(n)
+	_top = StaticBody3D.new()
+	_top.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	cs.shape = WorldBoundaryShape3D.new()
+	_top.add_child(cs)
+	add_child(_top)
+	_stand(WATER)
 	_gulls()
+
+func _stand(at: float) -> void:
+	level = at
+	_top.position.y = at
+	water.set_shader_parameter("level", at)
+	for n in _bed:
+		n.visible = at < WATER - 1.0
+
+## The sea stands this much higher or lower than it usually does.
+func tide(to: float, seconds: float) -> void:
+	if seconds <= 0.0:
+		_stand(WATER + to)
+		return
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_method(_stand, level, WATER + to, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _process(_dt: float) -> void:
 	var c := get_viewport().get_camera_3d()
 	if c:
 		var p := c.global_position
-		_sheet.global_position = Vector3(p.x, WATER, p.z)
+		_sheet.global_position = Vector3(p.x, level, p.z)
 
 ## Towers of rock that stand alone in the sea, on both sides of the way round.
 func _boulders(rock: Material) -> void:
@@ -158,6 +190,14 @@ func _boulders(rock: Material) -> void:
 			_rock(meshes[rng.randi() % 5], at, r, rng, rock)
 			at += Vector3(rng.randf_range(-0.2, 0.2) * r, r * rng.randf_range(1.0, 1.25), rng.randf_range(-0.2, 0.2) * r)
 			r *= rng.randf_range(0.76, 0.95)
+	for n: Node in get_children(): # what stands in the water goes all the way down
+		if n is MeshInstance3D and n.mesh in meshes and n.position.y < WATER + 12.0:
+			var wide: float = n.basis.get_scale().x
+			if height(n.position) <= WATER and wide > 12.0:
+				var y: float = n.position.y - wide
+				while y > -86.0:
+					_rock(n.mesh, Vector3(n.position.x, y, n.position.z), wide * 1.12, rng, rock)
+					y -= wide * 1.1
 
 ## Gulls that circle the towers. Each is two small wings; the shader does the flying.
 func _gulls() -> void:
