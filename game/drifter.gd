@@ -39,7 +39,7 @@ static func make(b: Battle, at: Vector3, big := 1.0, which := "drifter") -> Drif
 	return d
 
 func _ready() -> void:
-	var n: Node3D = load("res://models/%s.glb" % model).instantiate()
+	var n: Node3D = Stock.model(model).instantiate()
 	n.scale = Vector3.ONE * size
 	add_child(n)
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):

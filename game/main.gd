@@ -3,16 +3,17 @@ extends Node3D
 
 const VERSION := "0.36.0"
 const FIELDS := [
-	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
-	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
-	["cockpit", "Start in", [true, false], ["Cockpit", "Outside view"]],
-	["words", "Words in flight", [1.0, 1.15, 1.3], ["Normal", "Larger", "Largest"]],
-	["aim_help", "Aim help", [true, false], ["On", "Off"]],
-	["shake", "Camera shake", [true, false], ["On", "Off"]],
-	["friend", "A friend on the guns", [0, 1, 2], ["Off", "Second controller", "First controller"]],
-	["smooth", "Keep it smooth", [true, false], ["On", "Off"]],
-	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
-	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
+	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"], "Steam Deck is the lightest. High and Ultra want a graphics card of their own."],
+	["window", "Window", ["full", "window"], ["Full screen", "In a window"], "F11 changes this at any time."],
+	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"], "Change it whenever you like. The story is the same."],
+	["cockpit", "Start in", [true, false], ["Cockpit", "Outside view"], "You can switch in flight as well."],
+	["words", "Words in flight", [1.0, 1.15, 1.3], ["Normal", "Larger", "Largest"], "The size of everything written on the screen while you fly."],
+	["aim_help", "Aim help", [true, false], ["On", "Off"], "Your shots bend a little toward what you aim at."],
+	["shake", "Camera shake", [true, false], ["On", "Off"], "Hits and explosions shake the picture."],
+	["friend", "A friend on the guns", [0, 1, 2], ["Off", "Second controller", "First controller"], "Somebody beside you works the turret, and patches your shield. Choose which controller is theirs."],
+	["smooth", "Keep it smooth", [true, false], ["On", "Off"], "Draws a little less sharply while the picture can't keep up."],
+	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"], "Everything you hear."],
+	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"], "Only the music."],
 ]
 const HANDS := [ # the top of the controls page
 	["left_steers", "Steer with", [false, true], ["Right stick", "Left stick"], "The other stick changes speed and rolls."],
@@ -31,6 +32,7 @@ var shade: ColorRect
 var title_cam: Camera3D
 var _t := 0.0
 var _back := Callable()
+var _opened := 0 # when this page came up
 var _robot := false
 var _kept := {}
 var _shots := ""
@@ -42,6 +44,7 @@ var _call: Call
 var sim := Simulator.new()
 var mode := {} # the simulator mode in the air, or nothing
 
+const FOOT := 40 # the strip along the bottom that says what the buttons do
 const WIDE := 520 # every page of words and rows
 const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight"]
 
@@ -80,6 +83,9 @@ func _ready() -> void:
 		elif a.begins_with("--grudge="): # who turns up, and how often they were beaten before: Zero:2
 			Grudge.forced = a.get_slice("=", 1).get_slice(":", 0)
 			_kept.beat = int(a.get_slice("=", 1).get_slice(":", 1))
+	get_viewport().gui_focus_changed.connect(func(_c: Control) -> void:
+		if menu and Time.get_ticks_msec() - _opened > 200: # not for the row that a new page starts on
+			Sound.play("click", -20.0, 1.5))
 	Records.open()
 	if _kept.has("beat"):
 		Records.data.foes[Grudge.forced] = {met = 1, beat = _kept.beat, lost = 0, fled = 0, last = "lost" if _kept.beat > 0 else ""}
@@ -181,8 +187,17 @@ func _input(e: InputEvent) -> void:
 		return
 	if menu and menu.has_meta("pad") and menu.get_meta("pad") != Controls.pad: # the names of the buttons follow whatever is in the hands
 		_name_buttons()
+	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)):
+		Settings.put("window", "window" if Settings.data.window == "full" else "full")
+		if menu and menu.has_meta("values") and menu.get_meta("values").has("window"):
+			menu.get_meta("values").window.text = "Full screen" if Settings.data.window == "full" else "In a window"
+		get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed("pause"):
-		if menu and _back.is_valid():
+		if menu == null and _call and is_instance_valid(_call) and not _call.stay:
+			_call.skip()
+			get_viewport().set_input_as_handled()
+		elif menu and _back.is_valid():
 			_back.call()
 			get_viewport().set_input_as_handled()
 		elif battle and not battle.over and not get_tree().paused:
@@ -963,7 +978,9 @@ func fleet_page(at := "plain") -> void:
 ## Fills in the list of controls on the screen again, for a pad or for a keyboard.
 func _name_buttons() -> void:
 	menu.set_meta("pad", Controls.pad)
-	if menu.has_meta("values"):
+	if menu.has_meta("hint"):
+		menu.get_meta("hint").text = _hint()
+	if menu.has_meta("buttons"):
 		_name_rows()
 		return
 	for l: Label in menu.find_children("*", "Label", true, false):
@@ -1045,6 +1062,7 @@ func start(from: int, keep := {}) -> void:
 	if not keep.is_empty():
 		battle.stats.merge(keep.stats, true)
 		battle.carrier_hull = keep.hull
+	Stock.bring(battle.sortie.plan if battle.sortie else {})
 	Faces.bring([battle.sortie.plan if battle.sortie else {}, battle.crew])
 	add_child(battle)
 	if not mode.is_empty():
@@ -1089,7 +1107,44 @@ func pause() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
 	var again := "Start again" if not mode.is_empty() or _step() == 0 else "Back to the checkpoint"
-	_menu("Paused", battle.stage_name() + _safe_here(), [["Resume", resume], ["Take a picture", photo], [again, retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+	_menu("Paused", battle.stage_name() + _safe_here(), [["Resume", resume], ["What was said", said.bind(pause)], ["Take a picture", photo], [again, retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+
+## Everything that came over the radio on this flight, for whoever was too busy to read it. The newest is at the bottom.
+func said(back: Callable) -> void:
+	var box := _menu("What was said", "", [], back)
+	var pane := ScrollContainer.new()
+	pane.custom_minimum_size = Vector2(WIDE + 60, 520)
+	pane.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(pane)
+	var into := VBoxContainer.new()
+	into.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	into.add_theme_constant_override("separation", 2)
+	pane.add_child(into)
+	for r: Array in battle.heard if not battle.heard.is_empty() else [["", "Nothing yet."]]:
+		for k in 2:
+			var l := Label.new()
+			l.text = r[k]
+			l.visible = r[k] != ""
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.add_theme_font_size_override("font_size", [17, 21][k])
+			l.add_theme_color_override("font_color", [Hud.FOE if r[0] == "Raider leader" else Hud.BLUE, Hud.INK][k])
+			into.add_child(l)
+		into.add_child(_gap(8))
+	var b := _button("Back", back)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(WIDE, 46)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.gui_input.connect(func(e: InputEvent) -> void:
+		for way: Array in [["ui_up", -1], ["ui_down", 1]]:
+			if e.is_action_pressed(way[0], true):
+				pane.scroll_vertical += way[1] * 90
+				b.accept_event())
+	box.add_child(b)
+	b.grab_focus.call_deferred()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(pane):
+		pane.scroll_vertical = 1000000
 
 ## Where trying again starts: a step of the mission, or a stage of the first one.
 func _step() -> int:
@@ -1369,6 +1424,7 @@ func _close() -> void:
 func _menu(head: String, sub: String, items: Array, back: Callable, lines := []) -> VBoxContainer:
 	_close()
 	_back = back
+	_opened = Time.get_ticks_msec()
 	menu = Control.new()
 	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu.theme = _theme()
@@ -1389,6 +1445,7 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 	menu.add_child(dim)
 	var box := VBoxContainer.new()
 	box.anchor_bottom = 1.0
+	box.offset_bottom = -FOOT
 	box.offset_left = 84
 	box.offset_right = 84 + WIDE
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1446,6 +1503,18 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 			first = b
 	if first:
 		first.grab_focus.call_deferred()
+	var hint := Label.new()
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93, 0.75))
+	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	hint.offset_left = 84
+	hint.offset_top = -40
+	hint.offset_bottom = -14
+	menu.add_child(hint)
+	menu.set_meta("hint", hint)
+	menu.set_meta("pad", Controls.pad)
+	hint.text = _hint()
+	_join_ends.call_deferred()
 	return box
 
 ## The largest size a heading can have on one line.
@@ -1476,7 +1545,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 	note.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93))
 	var first: Button = null
 	var into := box
-	var rest := 780.0 - 6.0 * 7 - _tall(head, _fit(head)) - _tall(sub, 24) - 20.0 # what the words around the rows leave free
+	var rest := 740.0 - 6.0 * 7 - _tall(head, _fit(head)) - _tall(sub, 24) - 20.0 # what the words around the rows leave free
 	rest -= (0.0 if big else most + 4.0) + (46.0 if back.is_valid() else 0.0) + (lines.size() * 36.0 + 28.0 if not lines.is_empty() else 0.0)
 	var fits := clampi(floori((rest + 6.0) / 52.0), 4, 9)
 	if not big and rows.size() > fits: # a long list scrolls with the choice
@@ -1518,6 +1587,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 				if r.has("seen"):
 					r.seen.call())
 		if r.has("turn"):
+			menu.set_meta("turns", true)
 			b.gui_input.connect(func(e: InputEvent) -> void:
 				for way in [["ui_left", -1], ["ui_right", 1]]:
 					if e.is_action_pressed(way[0]):
@@ -1539,6 +1609,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		box.add_child(note)
 	if first:
 		first.grab_focus.call_deferred()
+	menu.get_meta("hint").text = _hint()
 	return box
 
 func _gap(h: float) -> Control:
@@ -1546,100 +1617,63 @@ func _gap(h: float) -> Control:
 	c.custom_minimum_size.y = h
 	return c
 
+## What the buttons do on this page.
+func _hint() -> String:
+	var ways: Array[String] = [("%s  choose" % ("A" if Controls.pad else "Enter"))]
+	if menu.get_meta("turns", false):
+		ways.append("Left, right  change")
+	if _back.is_valid():
+		ways.append("%s  back" % ("B" if Controls.pad else "Esc"))
+	return "      ".join(ways)
+
+## From the last row down comes the first one, and the other way round.
+func _join_ends() -> void:
+	if menu == null:
+		return
+	var all := menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not b.is_queued_for_deletion())
+	if all.size() > 2:
+		all[0].focus_neighbor_top = all[0].get_path_to(all[-1])
+		all[-1].focus_neighbor_bottom = all[-1].get_path_to(all[0])
+
 func _note(s: String) -> void:
 	var l := Label.new()
 	l.text = s
 	l.add_theme_font_size_override("font_size", 18)
 	l.modulate.a = 0.6
-	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 0)
-	l.position += Vector2(84, -22)
 	menu.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 0)
+	l.position += Vector2(-40, -14)
 
-func settings(back: Callable) -> void:
-	var box := _menu("Settings", "", [], back)
-	box.add_theme_constant_override("separation", 6)
-	var first: Button = null
-	for f in FIELDS:
-		if f[0] == "level":
-			_door(box, "Controls", controls.bind(settings.bind(back)))
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(WIDE, 42)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.text = f[1]
-		var v := Label.new()
-		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		v.offset_right = -16
-		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		v.add_theme_color_override("font_color", Hud.GOLD)
-		v.add_theme_font_size_override("font_size", 20)
-		b.add_child(v)
+func settings(back: Callable, at := "") -> void:
+	var rows := _choices(FIELDS.filter(func(f: Array) -> bool: return f[0] != "window" or not Settings.is_deck()))
+	rows.insert(1, {id = "controls", name = "Controls", value = "›", about = "Every button, and how the ship answers the stick and the mouse.", act = func() -> void: controls(settings.bind(back, "controls"))})
+	_keep_values(list("Settings", "", rows, back, at))
+
+## Rows for a list, one for each of these settings. Left and right change it, and so does a press.
+func _choices(fields: Array) -> Array:
+	return fields.map(func(f: Array) -> Dictionary:
 		var turn := func(by: int) -> void:
-			var opts: Array = f[2]
-			var i := _index(f)
-			i = wrapi(i + by, 0, opts.size())
-			Settings.put(f[0], opts[i])
-			v.text = f[3][i]
-			Sound.play("click", -8.0)
-		v.text = f[3][_index(f)]
-		b.pressed.connect(turn.bind(1))
-		b.gui_input.connect(func(e: InputEvent) -> void:
-			if e.is_action_pressed("ui_left"):
-				turn.call(-1)
-				b.accept_event()
-			elif e.is_action_pressed("ui_right"):
-				turn.call(1)
-				b.accept_event())
-		b.mouse_entered.connect(b.grab_focus)
-		box.add_child(b)
-		if first == null:
-			first = b
-	var done := Button.new()
-	done.text = "Back"
-	done.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	done.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	done.custom_minimum_size = Vector2(WIDE, 46)
-	done.pressed.connect(back)
-	done.mouse_entered.connect(done.grab_focus)
-	box.add_child(done)
-	first.grab_focus.call_deferred()
+			Settings.put(f[0], f[2][wrapi(_index(f) + by, 0, f[2].size())])
+			menu.get_meta("values")[f[0]].text = f[3][_index(f)]
+		return {id = f[0], name = f[1], value = f[3][_index(f)], about = f[4], act = turn.bind(1), turn = turn})
 
-## A row of the settings that leads to a page of its own.
-func _door(box: Control, words: String, act: Callable) -> void:
-	var b := _button(words, act)
-	b.custom_minimum_size = Vector2(WIDE, 42)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var v := Label.new()
-	v.text = "›"
-	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	v.offset_right = -16
-	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	v.add_theme_color_override("font_color", Hud.GOLD)
-	b.add_child(v)
-	box.add_child(b)
+func _keep_values(box: Control) -> void:
+	menu.set_meta("values", box.get_meta("values"))
+	menu.set_meta("note", box.get_meta("note"))
 
 var _asking := "" # the action that waits for its new button
 
 ## Sticks, speeds, and every button, for whatever is in the hands.
 func controls(back: Callable, at := "") -> void:
-	var rows := []
-	for f: Array in HANDS:
-		var turn := func(by: int) -> void:
-			Settings.put(f[0], f[2][wrapi(_index(f) + by, 0, f[2].size())])
-			_name_rows()
-		rows.append({id = f[0], name = f[1], value = f[3][_index(f)], about = f[4], act = turn.bind(1), turn = turn})
+	var rows := _choices(HANDS)
 	for c: Array in Controls.CAN:
 		rows.append({id = c[0], name = c[1], value = "", about = "Choose this, and then press the button you want.", act = _ask_for.bind(c[0])})
 	rows.append({id = "usual", name = "Back to the usual buttons", value = "", about = "Every button does what it did when the game was new.", act = func() -> void:
 		Settings.put("buttons", {})
 		_name_rows()
 		_say("Every button is back where it was.")})
-	var box := list("Controls", "", rows, back, at)
-	menu.set_meta("values", box.get_meta("values"))
-	menu.set_meta("note", box.get_meta("note"))
+	_keep_values(list("Controls", "", rows, back, at))
+	menu.set_meta("buttons", true)
 	_name_buttons()
 
 ## Fills in the controls page again.

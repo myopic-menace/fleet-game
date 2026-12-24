@@ -156,7 +156,11 @@ static func _patch(h: PackedFloat32Array, n: int, step: float, half: float, cx: 
 	for z in size:
 		for x in size:
 			var a := z * (size + 1) + x
-			ix.append_array(PackedInt32Array([a, a + 1, a + size + 1, a + 1, a + size + 2, a + size + 1]))
+			var i := (cz + z) * n + cx + x
+			if absf(h[i] - h[i + n + 1]) < absf(h[i + 1] - h[i + n]): # each square folds along the wall, not across it, or the shore turns into teeth
+				ix.append_array(PackedInt32Array([a, a + 1, a + size + 2, a, a + size + 2, a + size + 1]))
+			else:
+				ix.append_array(PackedInt32Array([a, a + 1, a + size + 1, a + 1, a + size + 2, a + size + 1]))
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v

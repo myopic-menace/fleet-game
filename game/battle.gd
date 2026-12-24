@@ -48,6 +48,7 @@ var goal_point: Variant = null
 var shade_point: Variant = null # where to hide from the sun
 var flares: Flares
 var radio: Array[Dictionary] = []
+var heard := [] # what came over it on this flight: [who, line]
 var torpedo_damage := 8.0
 var over := false
 var robot := false
@@ -1011,6 +1012,9 @@ func _process(dt: float) -> void:
 		var r := radio[0]
 		if r.new:
 			r.new = false
+			heard.append([r.who, r.line])
+			if heard.size() > 60:
+				heard.pop_front()
 			Sound.play("radio", -14.0)
 		# hurry along a little when more lines are waiting
 		r.left -= dt / maxf(Engine.time_scale, 0.01) * (1.25 if radio.size() > 2 else 1.0)

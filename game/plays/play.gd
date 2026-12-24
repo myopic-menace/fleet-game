@@ -162,7 +162,7 @@ static func facing(way: Vector3) -> Basis:
 	return Basis.looking_at(w, Vector3.UP if absf(w.y) < 0.95 else Vector3.RIGHT)
 
 func model(name_: String, at: Vector3, size := 1.0, panels := [22.0, 5.0]) -> Node3D:
-	var n: Node3D = load("res://models/%s.glb" % name_).instantiate()
+	var n: Node3D = Stock.model(name_).instantiate()
 	ShipMaterials.dress(n, panels[0], panels[1])
 	n.position = at
 	n.scale = Vector3.ONE * size

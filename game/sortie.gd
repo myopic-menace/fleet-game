@@ -182,7 +182,7 @@ func _places(x: Variant) -> void:
 
 ## Something big that stands in the scene. balls: rough round shapes to steer around, each [x, y, z, radius].
 func _piece(p: Dictionary) -> Node3D:
-	var n: Node3D = load("res://models/%s.glb" % p.model).instantiate()
+	var n: Node3D = Stock.model(p.model).instantiate()
 	ShipMaterials.dress(n, 90.0, 18.0, 1.0)
 	if p.model == "mill":
 		Gunship.saws(n)
@@ -209,9 +209,7 @@ func _piece(p: Dictionary) -> Node3D:
 				var body := StaticBody3D.new()
 				body.collision_layer = 1
 				var cs := CollisionShape3D.new()
-				var sh := m.mesh.create_trimesh_shape()
-				sh.backface_collision = true
-				cs.shape = sh
+				cs.shape = Stock.shape(m.mesh)
 				body.add_child(cs)
 				m.add_child(body)
 		for b: Array in p.get("balls", []):

@@ -42,7 +42,7 @@ static func make(what: String, b: Battle, side: int, name_ := "") -> Capital:
 	return c
 
 func _ready() -> void:
-	var m: Node3D = load("res://models/%s.glb" % kind.model).instantiate()
+	var m: Node3D = Stock.model(kind.model).instantiate()
 	ShipMaterials.dress(m, 60.0, 13.0, 1.4)
 	add_child(m)
 	model = m
@@ -55,9 +55,7 @@ func _ready() -> void:
 		if String(n.name).begins_with("glow") or String(n.name).begins_with("greeble"):
 			continue
 		var cs := CollisionShape3D.new()
-		var sh := n.mesh.create_trimesh_shape()
-		sh.backface_collision = true
-		cs.shape = sh
+		cs.shape = Stock.shape(n.mesh)
 		body.add_child(cs)
 	for g in kind.guns.size():
 		_cool.append(randf_range(0.5, 3.0))

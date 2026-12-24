@@ -17,7 +17,7 @@ signal changed
 
 var data := {
 	look = "", level = "normal", words = 1.0, invert_y = false, cockpit = true, aim_help = true, shake = true, rumble = true,
-	stick = 1.0, mouse = 1.0, friend = 0, volume = 0.8, music = 0.6, vsync = true, smooth = true, best = 0.0,
+	stick = 1.0, mouse = 1.0, friend = 0, volume = 0.8, music = 0.6, vsync = true, window = "full", smooth = true, best = 0.0,
 	buttons = {}, left_steers = false, # buttons: only those the player has changed, see controls.gd
 }
 var _usual := data.duplicate()
@@ -114,6 +114,9 @@ func apply() -> void:
 	v.mesh_lod_threshold = 2.0 if q.fsr else 1.0
 	RenderingServer.directional_shadow_atlas_set_size(q.shadow, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if q.fsr else RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	if not is_deck() and full != (data.window == "full"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if data.window == "full" else DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if data.vsync else DisplayServer.VSYNC_DISABLED)
 	changed.emit()
 

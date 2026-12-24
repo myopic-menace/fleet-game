@@ -391,12 +391,13 @@ func pages() -> void:
 	var fits := func(what: String) -> void:
 		await frames(4)
 		var out := []
+		var low: float = m.menu.size.y - (m.FOOT - 6.0 if m.menu.has_meta("hint") else 4.0)
 		for c: Control in m.menu.find_children("*", "Button", true, false) + m.menu.find_children("*", "Label", true, false):
 			var r := c.get_global_rect()
 			var up: Node = c.get_parent()
 			while up != m.menu and not up is ScrollContainer:
 				up = up.get_parent()
-			if up == m.menu and c.is_visible_in_tree() and (r.position.y < 4.0 or r.end.y > m.menu.size.y - 4.0 or r.end.x > m.menu.size.x):
+			if c != m.menu.get_meta("hint", null) and not c.text.begins_with("Version") and up == m.menu and c.is_visible_in_tree() and (r.position.y < 4.0 or r.end.y > low or r.end.x > m.menu.size.x):
 				out.append("%s %s" % [c.text, r])
 		check(out.is_empty(), "%s fits the screen %s" % [what, out])
 	m.settings(m.title)
@@ -667,6 +668,53 @@ func _head() -> String:
 func _on(n: String, pad_: bool) -> Array:
 	Controls.pad = pad_
 	return Controls._codes(n)
+
+## The small things: what was said, skipping a scene, a window, and lists that go round.
+func comforts() -> void:
+	Saves.take(1)
+	m._begin()
+	await frames(6)
+	check(is_instance_valid(m._call) and m._call._i == 0, "a new game opens with a scene")
+	await press(JOY_BUTTON_A)
+	check(m._call._i == 1, "A brings the next line")
+	await press(JOY_BUTTON_START)
+	await frames(6)
+	check(m.room is FleetMap, "Menu skips the rest")
+	m._test_mode("siege:home")
+	for i in 900:
+		if not m.battle.heard.is_empty() and m.battle.player.free:
+			break
+		await frames(1)
+	var line: String = m.battle.heard[-1][1]
+	await press(JOY_BUTTON_START)
+	_row("What was said")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(_head() == "What was said" and m.menu.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == line), "the pause shows what came over the radio")
+	for i in 60:
+		m.battle.heard.append(["Ines", "A line to fill the page, with a few more words so that it needs two rows."])
+	m.said(m.pause)
+	await frames(6)
+	var pane: ScrollContainer = m.menu.find_children("*", "ScrollContainer", true, false)[0]
+	var end := pane.scroll_vertical
+	await press(JOY_BUTTON_DPAD_UP)
+	check(end > 0 and pane.scroll_vertical < end, "it starts at the newest, and scrolls")
+	await press(JOY_BUTTON_B)
+	check(_head() == "Paused", "B goes back to the pause")
+	m.leave()
+	await frames(4)
+	m.settings(m.title)
+	await frames(4)
+	await press(JOY_BUTTON_DPAD_UP)
+	check(get_viewport().gui_get_focus_owner().text == "Back", "above the first row is the last one")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	check(get_viewport().gui_get_focus_owner().text == "Picture", "and below the last one the first")
+	check(m._hint().contains("A  choose") and m._hint().contains("B  back"), "the bottom of the page names the buttons")
+	await key(KEY_F11)
+	check(Settings.data.window == "window" and m.menu.get_meta("values").window.text == "In a window", "F11 changes the window")
+	await key(KEY_F11)
+	check(Settings.data.window == "full" and m._hint().contains("Enter  choose"), "and changes it back")
+	Controls.pad = true
 
 ## Buttons of your own: changing one on the page, what happens to the one that had it, flying with it, and going back.
 func buttons() -> void:
@@ -1150,6 +1198,7 @@ func simulator() -> void:
 	await deck()
 	await pages()
 	await several()
+	await comforts()
 	await buttons()
 	m.title()
 	await frames(12)

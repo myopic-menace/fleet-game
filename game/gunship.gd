@@ -63,7 +63,7 @@ var _saws: Array[Node3D] = []
 func _ready() -> void:
 	hull = shape.get("hull", hull)
 	hull_max = hull
-	var m: Node3D = load("res://models/%s.glb" % shape.get("model", "gunship")).instantiate()
+	var m: Node3D = Stock.model(shape.get("model", "gunship")).instantiate()
 	_size = shape.get("size", 1.0)
 	m.scale = Vector3.ONE * _size
 	ShipMaterials.dress(m, 70.0, 15.0, 1.6)
@@ -80,13 +80,14 @@ func _ready() -> void:
 			_glows.append(n)
 			continue
 		var cs := CollisionShape3D.new()
-		var sh := n.mesh.create_trimesh_shape()
+		var sh := Stock.shape(n.mesh)
 		if _size != 1.0:
 			var faces := sh.get_faces()
 			for i in faces.size():
 				faces[i] *= _size
+			sh = ConcavePolygonShape3D.new()
 			sh.set_faces(faces)
-		sh.backface_collision = true
+			sh.backface_collision = true
 		cs.shape = sh
 		body.add_child(cs)
 	for at: Vector3 in _spots("posts", NODES):

@@ -97,7 +97,7 @@ func _light() -> Color:
 	return ShipMaterials.BLUE if team == 0 else Color(1.0, 0.22, 0.05)
 
 func _ready() -> void:
-	body = load("res://models/%s.glb" % kind.model).instantiate()
+	body = Stock.model(kind.model).instantiate()
 	ShipMaterials.dress(body, kind.panels[0], kind.panels[1])
 	add_child(body)
 	if kind.has("sting"):
