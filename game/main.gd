@@ -118,18 +118,24 @@ func _ready() -> void:
 
 ## Who made it, each time the game is opened. The title is fetched meanwhile, and comes into focus at the end.
 func _studio() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
-	var intro: CanvasLayer = load("res://studio/intro.gd").new()
-	intro.bus = &"Effects"
-	intro.opening.connect(func() -> void:
-		shade.color.a = 0.0
-		title())
-	add_child(intro)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	_opening = true
+	campaign = Campaign.read()
+	world.ask = _changed
 	world.go("home")
 	title_cam.current = true
 	Art.get_picture("title")
+	for i in 3: # so that nothing is left to fetch while it plays: its sound would run ahead of its picture
+		await get_tree().process_frame
+	var intro: CanvasLayer = load("res://studio/intro.gd").new()
+	intro.bus = &"Effects"
+	intro.opening.connect(func() -> void:
+		_opening = false
+		shade.color.a = 0.0
+		title())
+	add_child(intro)
+
+func _changed() -> Dictionary:
+	return campaign.changed() if campaign else {green = false, lamps = false}
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
@@ -156,6 +162,7 @@ func _slept() -> bool:
 func _fade(to: float, time: float) -> void:
 	create_tween().tween_property(shade, "color:a", to, time)
 
+var _opening := false # the studio intro has the screen
 const REST := 5.0
 var _idle := 0.0 # seconds since anything was touched
 
@@ -168,7 +175,7 @@ func _point() -> void:
 	var held := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if Input.emulate_mouse_from_touch == held:
 		Input.emulate_mouse_from_touch = not held
-	var want := Input.MOUSE_MODE_HIDDEN if Controls.pad else Input.MOUSE_MODE_VISIBLE
+	var want := Input.MOUSE_MODE_HIDDEN if Controls.pad or _opening else Input.MOUSE_MODE_VISIBLE
 	if not held and Input.mouse_mode != want:
 		Input.mouse_mode = want
 		if Controls.pad:
@@ -310,7 +317,7 @@ func show_title_view() -> void:
 
 func title() -> void:
 	battle_off()
-	world.ask = func() -> Dictionary: return campaign.changed() if campaign else {green = false, lamps = false}
+	world.ask = _changed
 	world.go("home")
 	show_title_view()
 	var saved := Campaign.read()
