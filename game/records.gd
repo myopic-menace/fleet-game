@@ -2,23 +2,27 @@ class_name Records
 extends RefCounted
 ## What the simulator remembers: best results, medals, ghosts of the best races, opened ships and an unfinished run.
 
-const PATH := "user://records.json"
 const MEDALS := ["", "Bronze", "Silver", "Gold"]
 
 static var data := {}
-static var folder := "user://" # tests use another place
+static var folder := Saves.folder() # tests use another place
 
 static func fresh() -> Dictionary:
 	return {format = 1, best = {}, medal = {}, splits = {}, ships = ["lark"], picks = {}, run = {}, war = {}, days = {}, played = 0, feats = [], known = [], totals = {}, light = "blue", tins = {}, sights = [], foes = {}, own = {}, taught = {}, patches = [], nose = ""}
 
 static func open() -> void:
-	data = fresh()
-	for p in [folder + "records.json", folder + "records.json.old"]:
+	data = look(folder)
+
+## What another folder holds, without taking it.
+static func look(where: String) -> Dictionary:
+	var all := fresh()
+	for p in [where + "records.json", where + "records.json.old"]:
 		if FileAccess.file_exists(p):
 			var got: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
 			if got is Dictionary and int(got.get("format", 0)) == 1:
-				data.merge(got, true)
-				return
+				all.merge(got, true)
+				break
+	return all
 
 ## Things that only turn up in the simulator once the story has been there. They stay, also for a new game.
 static func know(c: Campaign) -> void:

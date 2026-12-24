@@ -122,6 +122,22 @@ func _ready() -> void:
 				Records.data.foes = {"Zero": {met = 2, beat = 1, lost = 0, fled = 1, last = "fled"}}
 				m.sim.open()
 			"setup": m.sim.setup(words[1], words[2] if words.size() > 2 else "go")
+			"saves": # three saves; saves-title: the title with more than one
+				for i in [3, 2, 1]:
+					Saves.take(i)
+					var one := Campaign.new()
+					for j in i * 4:
+						if one.state.asked != "":
+							one.answer(0)
+						one.finish(one.open()[0])
+					one.save()
+				if words.size() > 1 and words[1] == "title":
+					m.title()
+				elif words.size() > 1:
+					m._erase(2)
+				else:
+					m.title()
+					m.saves()
 			"faces":
 				m._close()
 				var wall := Control.new()

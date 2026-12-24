@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.34.0"
+const VERSION := "0.35.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -278,10 +278,51 @@ func title() -> void:
 	var items: Array = [["Continue the story", go_on]] if saved else []
 	campaign = saved
 	items.append(["Start the story again" if saved else "Start the story", _new_game])
-	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Quit", get_tree().quit]])
+	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Saves", saves], ["Quit", get_tree().quit]])
 	picture(Art.get_picture("title"))
-	_menu("Fleet", _so_far(), items, Callable())
+	_menu("Fleet", ("Save %d\n" % Saves.now() if Saves.now() > 1 or Saves.all().size() > 1 else "") + _so_far(campaign), items, Callable())
 	_note("Version " + VERSION)
+
+## One for everybody who plays here.
+func saves(at := "") -> void:
+	var rows := []
+	for i: int in Saves.all():
+		rows.append({id = str(i), name = "Save %d" % i, value = "Playing" if i == Saves.now() else _day(Saves.last(i)), about = _about_save(i), act = _take.bind(i)})
+	var empty := Saves.empty()
+	if empty > 0:
+		rows.append({id = "new", name = "New save", value = "", about = "For somebody else, or to begin again beside your own. It has its own story, records, badges and ways of flying.", act = _take.bind(empty)})
+	if not Saves.all().is_empty():
+		rows.append({id = "erase", name = "Erase a save", value = "", about = "Choose which one. You are asked once more.", act = _erase_which})
+	list("Saves", "Each save is a game of its own.", rows, title, at if at != "" else str(Saves.now()))
+
+func _take(which: int) -> void:
+	if which != Saves.now():
+		Saves.take(which)
+		sim._last = {}
+	title()
+
+func _erase_which() -> void:
+	list("Erase a save", "Which one?", Saves.all().map(func(i: int) -> Dictionary:
+		return {id = str(i), name = "Save %d" % i, value = "Playing" if i == Saves.now() else _day(Saves.last(i)), about = _about_save(i), act = _erase.bind(i)}), saves.bind("erase"))
+
+func _erase(which: int) -> void:
+	_menu("Erase save %d?" % which, _about_save(which) + "\nIts story, records and badges will be gone.", [["Keep it", saves.bind("erase")], ["Erase it", func() -> void:
+		Saves.erase(which)
+		saves()]], saves.bind("erase"))
+
+func _about_save(which: int) -> String:
+	var c := Campaign.read(Saves.file("campaign.json", which))
+	var words := _so_far(c) + "." if c else "The story has not begun."
+	var kept := Records.look(Saves.folder(which))
+	var n: int = kept.feats.size()
+	return words + (" %d %s." % [n, "badge" if n == 1 else "badges"] if n > 0 else "")
+
+func _day(t: int) -> String:
+	var d := Time.get_date_dict_from_unix_time(t + Time.get_time_zone_from_system().bias * 60)
+	var today := Time.get_date_dict_from_system()
+	if d.day == today.day and d.month == today.month and d.year == today.year:
+		return "Today"
+	return "%d %s" % [d.day, ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.month - 1]]
 
 ## Everything there is to earn, what it brings, and how far along it is.
 func badges() -> void:
@@ -370,12 +411,12 @@ func _next_news() -> void:
 		_news_box = null
 		_next_news())
 
-func _so_far() -> String:
-	if campaign == null:
+func _so_far(c: Campaign) -> String:
+	if c == null:
 		return "A carrier, a crew and a long way to go"
-	var n: int = campaign.state.flown
-	var words := "The story: chapter %s, %d %s flown" % [CHAPTERS[campaign.chapter() - 1], n, "mission" if n == 1 else "missions"]
-	var p := campaign.place()
+	var n: int = c.state.flown
+	var words := "The story: chapter %s, %d %s flown" % [CHAPTERS[c.chapter() - 1], n, "mission" if n == 1 else "missions"]
+	var p := c.place()
 	return words if p.is_empty() else words + "\nPartway through: " + Campaign.mission(p.id).name
 
 ## Back to the map, and straight on to a mission that was left halfway.
@@ -388,9 +429,14 @@ func go_on() -> void:
 func _new_game() -> void:
 	if campaign:
 		var ways := [["Keep my game", title], ["Start over", _begin]]
-		var words := "Your saved game will be replaced."
+		var words := "The story in this save will be replaced."
+		var empty := Saves.empty()
+		if empty > 0:
+			ways.insert(1, ["Begin in a new save", func() -> void:
+				_take(empty)
+				_begin()])
 		if campaign.can_go_again():
-			ways.insert(1, ["Fly it again with my ships", _begin.bind(campaign)])
+			ways.insert(ways.size() - 1, ["Fly it again with my ships", _begin.bind(campaign)])
 			words += " Fly it again to keep your ships, parts, colours and stars, against sharper pilots. Other answers open other flights."
 		_menu("Start over?", words, ways, title)
 	else:

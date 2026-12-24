@@ -4,7 +4,6 @@ extends RefCounted
 ## The missions themselves are data, in story-SPOILERS.json.
 
 const STORY := "res://story-SPOILERS.json"
-const PATH := "user://campaign.json"
 const FORMAT := 1
 const HEAL := 2 # missions a shot-down wingmate sits out
 const TOP := 3 # highest level of an upgrade
@@ -377,10 +376,10 @@ func fit() -> Dictionary:
 # ------------------------------------------------------------------ keeping it
 
 ## Written beside the old file first, so losing power halfway never costs a campaign.
-func save(path := PATH) -> bool:
+func save(path := Saves.file("campaign.json")) -> bool:
 	return Disk.write(path, JSON.stringify(state))
 
-static func read(path := PATH) -> Campaign:
+static func read(path := Saves.file("campaign.json")) -> Campaign:
 	for p in [path, path + ".old"]:
 		if not FileAccess.file_exists(p):
 			continue

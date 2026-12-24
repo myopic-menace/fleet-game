@@ -10,12 +10,17 @@ const LOOKS := {
 }
 const LEVELS := {"easy": "Relaxed", "normal": "Normal", "hard": "Hard"}
 
+## Everybody flies in their own way. The rest, picture and sound, belongs to the machine.
+const OWN := ["level", "words", "invert_y", "cockpit", "aim_help", "shake", "rumble", "stick", "mouse", "friend", "best"]
+
 signal changed
 
 var data := {
 	look = "", level = "normal", words = 1.0, invert_y = false, cockpit = true, aim_help = true, shake = true, rumble = true,
 	stick = 1.0, mouse = 1.0, friend = 0, volume = 0.8, music = 0.6, vsync = true, smooth = true, best = 0.0,
 }
+var _usual := data.duplicate()
+var _first := {} # how the first save flies. It is written in the same file as the picture and the sound
 var auto_scale := 1.0
 var _slow := 0.0
 var _fast := 0.0
@@ -25,16 +30,39 @@ var _no_help := false
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
-	var f := ConfigFile.new()
-	if f.load(PATH) == OK or f.load(PATH + ".old") == OK:
-		for k in data:
-			data[k] = f.get_value("s", k, data[k])
+	read()
+
+func read() -> void:
+	data = _usual.duplicate()
+	_fill(PATH, data.keys())
+	for k: String in OWN:
+		_first[k] = data[k]
+		if Saves.now() != 1:
+			data[k] = _usual[k]
+	if Saves.now() != 1:
+		_fill(Saves.file("settings.cfg"), OWN)
 	if not LOOKS.has(data.look):
 		data.look = guess_look()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--look=") and LOOKS.has(a.get_slice("=", 1)):
 			data.look = a.get_slice("=", 1)
 	apply()
+
+func _fill(path: String, keys: Array) -> void:
+	var f := ConfigFile.new()
+	if f.load(path) == OK or f.load(path + ".old") == OK:
+		for k: String in keys:
+			data[k] = f.get_value("s", k, data[k])
+
+## Back to the usual way of flying, for a save that is emptied.
+func forget(which: int) -> void:
+	if which == Saves.now():
+		for k: String in OWN:
+			data[k] = _usual[k]
+	if which == 1:
+		for k: String in OWN:
+			_first[k] = _usual[k]
+	save()
 
 func is_deck() -> bool:
 	if OS.get_environment("SteamDeck") == "1":
@@ -56,10 +84,21 @@ func put(key: String, value: Variant) -> void:
 	apply()
 
 func save() -> void:
+	var all := data.duplicate()
+	if Saves.now() == 1:
+		for k: String in OWN:
+			_first[k] = data[k]
+	var ok := true
+	if Saves.now() != 1:
+		all.merge(_first, true)
+		ok = _put(Saves.file("settings.cfg"), OWN, data)
+	Disk.trouble = not _put(PATH, all.keys(), all) or not ok
+
+func _put(path: String, keys: Array, from: Dictionary) -> bool:
 	var f := ConfigFile.new()
-	for k in data:
-		f.set_value("s", k, data[k])
-	Disk.write(PATH, f.encode_to_text())
+	for k: String in keys:
+		f.set_value("s", k, from[k])
+	return Disk.write(path, f.encode_to_text())
 
 func apply() -> void:
 	var q := look()

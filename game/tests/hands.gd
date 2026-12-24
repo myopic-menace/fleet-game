@@ -463,9 +463,98 @@ func _forget() -> void:
 		push_error("Set XDG_DATA_HOME to an empty folder first")
 		get_tree().quit(1)
 		return
-	for f in [Campaign.PATH, Campaign.PATH + ".old", Records.PATH, Records.PATH + ".old"]:
-		if FileAccess.file_exists(f):
-			DirAccess.remove_absolute(f)
+	for i in range(1, Saves.MOST + 1):
+		for f: String in Saves.FILES.slice(0, 4):
+			if FileAccess.file_exists(Saves.file(f, i)):
+				DirAccess.remove_absolute(Saves.file(f, i))
+
+## Several saves beside each other, and the only one from before there were several.
+func several() -> void:
+	_forget()
+	var old := Campaign.new()
+	for i in 3:
+		old.finish(old.open()[0])
+	Disk.write("user://campaign.json", JSON.stringify(old.state))
+	Disk.write("user://records.json", JSON.stringify({format = 1, best = {hunt = 99.0}, feats = ["morning"]}))
+	Disk.write("user://settings.cfg", "[s]\n\nlook=\"high\"\nlevel=\"hard\"\ninvert_y=true\nmusic=0.2\n")
+	Saves.take(1)
+	m.title()
+	await frames(4)
+	check(m.campaign.state.flown == 3 and Records.best("hunt") == 99.0 and Settings.data.invert_y, "the save from before is the first one")
+	check(not "Save 1" in _words(), "with one save, nothing is said about saves")
+	_row("Saves")
+	await press(JOY_BUTTON_A)
+	check(get_viewport().gui_get_focus_owner().text == "Save 1", "the page starts at the save being played")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	check(get_viewport().gui_get_focus_owner().text == "New save", "a new one is the next choice")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(Saves.now() == 2 and m.campaign == null and get_viewport().gui_get_focus_owner().text == "Start the story", "a new save starts with nothing")
+	check(Records.best("hunt") == 0.0 and Records.data.feats.is_empty(), "no records or badges either")
+	check(Settings.data.level == "normal" and not Settings.data.invert_y and Settings.data.look == "high" and is_equal_approx(Settings.data.music, 0.2), "its own way of flying, and the same picture and sound")
+	Settings.put("level", "easy")
+	Settings.put("music", 0.4)
+	m._begin()
+	m._call.queue_free()
+	await frames(4)
+	m.campaign.finish(m.campaign.open()[0])
+	m.campaign.save()
+	Records.data.best.hunt = 5.0
+	Records.keep_ghost("reef", PackedFloat32Array([1, 2, 3, 4, 5, 6, 7]))
+	Records.save()
+	m.title()
+	await frames(4)
+	check("Save 2" in _words(), "the title says which save it is")
+	Saves.take(1)
+	check(Campaign.read().state.flown == 3 and Records.best("hunt") == 99.0 and Records.ghost("reef").is_empty(), "the first save is as it was")
+	check(Settings.data.level == "hard" and Settings.data.invert_y and is_equal_approx(Settings.data.music, 0.4), "so is its way of flying")
+	Saves._now = 0
+	check(Saves.now() == 1, "the game remembers which one was played")
+	Saves.take(2)
+	check(Campaign.read().state.flown == 1 and Records.best("hunt") == 5.0 and Settings.data.level == "easy" and Records.ghost("reef").size() == 7, "and the second one too")
+	m.title()
+	m._new_game()
+	await frames(4)
+	_row("Begin in a new save")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(Saves.now() == 3 and m.campaign.state.flown == 0 and Saves.all() == [1, 2, 3], "starting over can leave the old story alone")
+	m._call.queue_free()
+	for i in [4, 5, 6]:
+		Saves.take(i)
+		Campaign.new().save()
+	m.saves()
+	await frames(4)
+	check(Saves.empty() == 0 and not "New save" in _words(), "six saves are all there is room for")
+	for c: Control in m.menu.find_children("*", "Button", true, false) + m.menu.find_children("*", "Label", true, false):
+		if c.is_visible_in_tree() and (c.get_global_rect().end.y > m.menu.size.y - 4.0 or c.get_global_rect().position.y < 4.0):
+			check(false, "%s fits on the page of saves" % c.text)
+	_row("Erase a save")
+	await press(JOY_BUTTON_A)
+	_row("Save 2")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(get_viewport().gui_get_focus_owner().text == "Keep it", "keeping it is the first answer")
+	check(Saves.used(2), "nothing is erased yet")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(not Saves.used(2) and Saves.all() == [1, 3, 4, 5, 6] and Saves.now() == 6, "one save is erased, and only that one")
+	Saves.take(2)
+	check(Settings.data.level == "normal" and Records.ghost("reef").is_empty(), "nothing of it is left behind")
+	Saves.erase(1)
+	check(not Saves.used(1) and Settings.data.look == "high", "the first one can be erased as well, and the picture stays")
+	Saves.take(1)
+	check(Settings.data.level == "normal" and Records.best("hunt") == 0.0, "it is empty then")
+	check(not Disk.trouble, "every file could be written")
+	for i in [3, 4, 5, 6]:
+		Saves.erase(i)
+	Settings.put("look", "deck")
+	m.title()
+	await frames(4)
+
+func _words() -> String:
+	return " ".join((m.menu.find_children("*", "Button", true, false) + m.menu.find_children("*", "Label", true, false)).map(func(c: Control) -> String: return c.text))
 
 ## Finishes whatever is being flown in the simulator, without flying it.
 ## A job from the notice board, from the map and back.
@@ -955,6 +1044,7 @@ func simulator() -> void:
 	await small_job()
 	await deck()
 	await pages()
+	await several()
 	m.title()
 	await frames(12)
 	check(World.with_carrier and m.world.place == "home", "and everything is put back")
