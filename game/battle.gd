@@ -52,6 +52,7 @@ var heard := [] # what came over it on this flight: [who, line]
 var torpedo_damage := 8.0
 var over := false
 var robot := false
+var robot_skill := 0.75
 var one_stage := false # for tests: stop after the first stage played
 var carrier_alarm := 0.0
 var stray_time := 0.0
@@ -140,7 +141,7 @@ func _ready() -> void:
 		var r := Pilot.new()
 		r.ship = player
 		r.battle = self
-		r.skill = 0.75
+		r.skill = robot_skill
 		player.robot = r
 		player.add_child(r)
 		r.set_physics_process(false)
@@ -189,11 +190,12 @@ func _score(worth: int, mine: bool) -> void:
 		player.shield = minf(player.shield + 15.0 * player.leech, player.shield_max)
 
 ## A clear sign that a shot of yours brought something down.
-func kill_check(who: Target, _damage: float) -> void:
-	if not who.alive:
-		kill_mark = 1.0
-		Sound.play("down", -3.0)
-		Controls.rumble(0.2, 0.35, 0.12)
+func downed(who: Target) -> void:
+	if who.litter or over:
+		return
+	kill_mark = 1.0
+	Sound.play("down", -3.0)
+	Controls.rumble(0.2, 0.35, 0.12)
 
 ## A breath of slow motion.
 func slow(seconds: float) -> void:
@@ -679,7 +681,7 @@ func _foe_down(t: Target) -> void:
 			if o is Ship and o != t and o.position.distance_to(t.position) < 130.0:
 				o.take_hit(38.0 * player.chain, o.position, player)
 	if t is Torpedo:
-		if t.position.distance_to((t as Torpedo).goal) > 20.0:
+		if not (t as Torpedo).struck:
 			stats.torpedoes += 1
 			_score(60, t.last_from == player)
 	else:

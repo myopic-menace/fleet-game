@@ -37,8 +37,8 @@ class Part extends Target:
 
 class Core extends Target:
 	var ship: Gunship
-	func take_hit(damage: float, at: Vector3, _from: Target) -> void:
-		ship.hurt(damage, at)
+	func take_hit(damage: float, at: Vector3, from: Target) -> void:
+		ship.hurt(damage, at, from)
 
 var shape := {} # another model, with its own posts, guns and strength
 var battle: Battle
@@ -180,7 +180,7 @@ func part_lost(p: Part) -> void:
 		elif posts_left() == posts.size() - 1:
 			battle.say("Ines", "That's one post down." if not shape.has("brood") else "That is one bay shut.")
 
-func body_hit(damage: float, at: Vector3, _by: Target, mine: bool) -> void:
+func body_hit(damage: float, at: Vector3, by: Target, mine: bool) -> void:
 	if dying >= 0.0:
 		return
 	if mine:
@@ -188,11 +188,11 @@ func body_hit(damage: float, at: Vector3, _by: Target, mine: bool) -> void:
 	if open:
 		if mine:
 			battle.stats.hits += 1
-		hurt(damage, at)
+		hurt(damage, at, by)
 	else:
 		battle.fx.shield_glint(at)
 
-func hurt(damage: float, at: Vector3) -> void:
+func hurt(damage: float, at: Vector3, by: Target = null) -> void:
 	hull -= damage
 	core.hull = hull
 	battle.fx.sparks(at, vel)
@@ -201,6 +201,8 @@ func hurt(damage: float, at: Vector3) -> void:
 		core.alive = false
 		for t in turrets:
 			t.alive = false
+		if by != null and by == battle.player:
+			battle.downed(core)
 		battle.gunship_dying()
 
 ## No fire for this one. Its lamps go out one after another, and it drifts.

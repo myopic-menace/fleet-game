@@ -40,6 +40,8 @@ func _physics_process(dt: float) -> void:
 		if to.length() < target.radius + pace * dt + 3.0:
 			target.take_hit(95.0, position, battle.player)
 			battle.stats.missile_hits += int(mine)
+			if mine:
+				battle.hit_mark = 1.0
 			_burst()
 			return
 	vel = dir * pace
