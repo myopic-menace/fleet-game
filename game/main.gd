@@ -85,7 +85,7 @@ func _ready() -> void:
 			_kept.beat = int(a.get_slice("=", 1).get_slice(":", 1))
 	get_viewport().gui_focus_changed.connect(func(_c: Control) -> void:
 		if menu and Time.get_ticks_msec() - _opened > 200: # not for the row that a new page starts on
-			Sound.play("click", -20.0, 1.5))
+			Sound.play("tick", -16.0))
 	Records.open()
 	if _kept.has("beat"):
 		Records.data.foes[Grudge.forced] = {met = 1, beat = _kept.beat, lost = 0, fled = 0, last = "lost" if _kept.beat > 0 else ""}
@@ -111,8 +111,25 @@ func _ready() -> void:
 		_test_mode(_kept.mode)
 	elif _robot or _kept.has("stage") or _kept.has("sortie"):
 		start(_kept.get("stage", 0))
-	else:
+	elif DisplayServer.get_name() != "headless" and get_tree().current_scene == self:
+		_studio()
+	else: # a test opened it
 		title()
+
+## Who made it, each time the game is opened. The title is fetched meanwhile, and comes into focus at the end.
+func _studio() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	var intro: CanvasLayer = load("res://studio/intro.gd").new()
+	intro.bus = &"Effects"
+	intro.opening.connect(func() -> void:
+		shade.color.a = 0.0
+		title())
+	add_child(intro)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	world.go("home")
+	title_cam.current = true
+	Art.get_picture("title")
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
@@ -300,10 +317,13 @@ func title() -> void:
 	var items: Array = [["Continue the story", go_on]] if saved else []
 	campaign = saved
 	items.append(["Start the story again" if saved else "Start the story", _new_game])
-	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Saves", saves], ["Quit", get_tree().quit]])
+	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Saves", saves], ["Credits", credits], ["Quit", get_tree().quit]])
 	picture(Art.get_picture("title"))
 	_menu("Fleet", ("Save %d\n" % Saves.now() if Saves.now() > 1 or Saves.all().size() > 1 else "") + _so_far(campaign), items, Callable())
 	_note("Version " + VERSION)
+
+func credits() -> void:
+	_menu("Fleet", "A Myopic Menace game", [["Back", title]], title, [["Made by", "Everett"], ["Engine", "Godot"], ["Lettering", "Saira"], ["Ship's cats", "Ash, Margot, Magnus, Chip and Alice"]])
 
 ## One for everybody who plays here.
 func saves(at := "") -> void:
@@ -1609,7 +1629,8 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		box.add_child(note)
 	if first:
 		first.grab_focus.call_deferred()
-	menu.get_meta("hint").text = _hint()
+	if menu.has_meta("hint"):
+		menu.get_meta("hint").text = _hint()
 	return box
 
 func _gap(h: float) -> Control:

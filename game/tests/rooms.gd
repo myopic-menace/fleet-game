@@ -407,6 +407,7 @@ func _ready() -> void:
 				else:
 					m._bay(h, "keeps")
 					h._pose = 1.0
+					h._look = h._spots[words[1]]
 			"foes":
 				for w: Dictionary in Grudge.all().slice(0, 6):
 					Records.data.foes[w.name] = {met = 2 + w.name.length() % 3, beat = w.name.length() % 4, lost = w.name.length() % 2, fled = 1, last = "fled"}

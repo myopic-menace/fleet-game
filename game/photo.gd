@@ -84,7 +84,8 @@ func _ready() -> void:
 	_over.add_child(_flash)
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if folder == "":
-		folder = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Fleet")
+		var home := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
+		folder = (home if home != "" else OS.get_user_data_dir()).path_join("Fleet")
 
 func _show(n: Node3D, on: bool) -> void:
 	if n.visible != on:

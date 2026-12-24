@@ -43,7 +43,7 @@ const ALL := {
 	"tins": {name = "Somebody was here", what = "Find ten old tins", tins = 10, light = "amber"},
 	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 50, paint = "ribbon"},
 	"sights": {name = "Somebody should write this down", what = "See ten sights while just flying", sights = 10, paint = "marmalade"},
-	"allsights": {name = "The honest map", what = "See every sight there is", sights = 26, light = "lilac"},
+	"allsights": {name = "The honest map", what = "See every sight there is", sights = 30, light = "lilac"},
 	"jobs": {name = "Somebody has to", what = "Do ten jobs from the notice board", jobs = 10, light = "honey"},
 	"alljobs": {name = "Pinned to the wall", what = "Do fifty jobs from the notice board", jobs = 50},
 	"tales": {name = "Friends in small places", what = "See all six people on the notice board through to their last job", tales = 6, paint = "flour"},

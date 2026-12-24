@@ -356,8 +356,62 @@ def duck():
     p.cyl(W,(0,-1.2,3.08),.74,.86,.36,'Z',36); p.cyl(W,(0,-1.2,3.3),.9,.8,.12,'Z',36); p.cyl(N,(0,-1.2,2.94),.76,.76,.2,'Z',36); p.sph(K,(0,-1.75,2.86),.62,(1,.62,.07),28); p.cyl(G,(0,-1.98,3.06),.15,.15,.05,'Y',20) # the captain
     p.torus(T('a83a2a'),(0,-1.18,1.22),.98,.13,axis='Z',seg=48,ms=10); p.sph(G,(0,-2.2,1.12),.2,seg=20)
     put(p,17,'duck')
+def words(p,m,text,at,size,depth=.05,fat=0.):
+    """raised letters that face the front"""
+    cu=bpy.data.curves.new('t','FONT'); cu.body=text; cu.size=size; cu.extrude=depth; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.offset=fat; cu.space_line=.95
+    cu.font=bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/fonts/Saira.ttf'),check_existing=True)
+    o=link(bpy.data.objects.new('t',cu)); bpy.context.view_layer.update(); me=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    me.transform(Matrix.Translation(at)@Matrix.Rotation(math.pi/2,4,'X')); p.bm(m).from_mesh(me); bpy.data.objects.remove(o)
+# four that wave at the other games
+def billboard():
+    p=Part('b'); D,W,G,A,V=M(dark),T('f1ead6'),T('1f6b4a'),M(warm),M('hull'); rock(p,(0,0,0),2.6,31)
+    for x in(-2.2,2.2): post(p,D,(x,.35,.1),(x,.35,7.2),.13); post(p,D,(x,2.0,.1),(x,.45,4.6),.08)
+    p.box(D,(0,.12,5.3),(7.6,.16,4.0)); p.box(W,(0,.0,5.3),(7.4,.12,3.8)); p.box(G,(0,-.05,5.3),(7.1,.1,3.5))
+    words(p,W,'NEXT EXIT',(-.0,-.12,6.05),1.35,fat=.02); words(p,W,'4 LIGHT YEARS',(-.75,-.12,4.55),.72,fat=.01)
+    p.box(W,(2.55,-.13,4.75),(.9,.07,.26)); [p.box(W,(2.8,-.13,4.75+s*.21),(.68,.07,.26),rot=(0,s*.8,0)) for s in(1,-1)]
+    p.box(D,(0,-.55,3.05),(7.0,.7,.07))
+    for x in(-2.7,-.9,.9,2.7): post(p,D,(x,.0,7.3),(x,-1.0,7.65),.05); p.cyl(V,(x,-1.05,7.6),.3,.12,.26,'Z',20); p.sph(A,(x,-1.05,7.46),.15,seg=14)
+    put(p,11,'billboard')
+def roomkey():
+    p=Part('k'); G,D,R,W,Y=M('gold'),M(dark),T('a8322b'),T('f6ecd2'),T('b98a34')
+    p.torus(Y,(0,0,3.1),1.25,.3,axis='Y',seg=64,ms=16); p.cyl(G,(0,0,1.55),.42,.42,.5,'Z',28); p.cyl(Y,(0,0,-1.6),.26,.26,6.2,'Z',28); p.cyl(G,(0,0,1.1),.4,.4,.16,'Z',28)
+    for z,w in((-4.2,1.25),(-3.55,.8),(-2.9,1.1)): p.box(Y,(w*.5+.1,0,z),(w,.26,.42))
+    p.torus(D,(-1.55,-.1,3.0),.75,.09,axis='Z',seg=48,ms=10)
+    q=[(-.95,0),(-.95,-3.6),(0,-4.5),(.95,-3.6),(.95,0),(.4,.55),(-.4,.55)]; b=p.bm(R); a=[b.verts.new((x-2.45,-.32,z+2.4)) for x,z in q]; c=[b.verts.new((x-2.45,-.02,z+2.4)) for x,z in q]
+    b.faces.new(a); b.faces.new(c[::-1]); [b.faces.new((a[i],a[(i+1)%7],c[(i+1)%7],c[i])) for i in range(7)]
+    words(p,W,'11',(-2.45,-.34,1.35),1.5,fat=.03); words(p,W,'CHECKOUT',(-2.45,-.34,.12),.4,fat=.01); words(p,W,'IS AT ELEVEN',(-2.45,-.34,-.4),.33,fat=.01)
+    put(p,11,'roomkey')
+def hat():
+    p=Part('h'); F,B,S,W=T('7a5636'),T('2a1c14'),T('d5dde6'),T('f6ecd2'); n=120; tip=Euler((-.38,.2,0)).to_matrix()
+    def felt(r,z,a,k=1.):
+        x,y=r*math.cos(a)*.88,r*math.sin(a)*1.08; up=max(0,min(1,(z-.6)/1.9))
+        x*=1-.2*math.exp(-((y+1.25)/.6)**2)*up; z-=.62*k*math.exp(-(x/.36)**2)*math.exp(-(y/1.5)**4)*up**3 # a pinch at the front, and the crease
+        if r>1.75: z+=(.3*(abs(x)/2.7)**2-.26*max(0,-y/3.2)**2)*(r-1.75)/1.3
+        return tip@Vector((x,y,z))
+    def shell(m,prof,wob=0.):
+        b=p.bm(m); rows=[[b.verts.new(felt(r*(1+wob*math.sin(k*TAU_*17/n+i*2.1)),z,TAU_*k/n)) for k in range(n)] for i,(r,z) in enumerate(prof)]
+        for u,v in zip(rows,rows[1:]): [b.faces.new((u[k],u[(k+1)%n],v[(k+1)%n],v[k])) for k in range(n)]
+        b.faces.new(rows[0]); b.faces.new(rows[-1])
+    out=[(.05,2.42),(.3,2.44),(.6,2.47),(.95,2.5),(1.2,2.46),(1.34,2.32),(1.41,2.05),(1.5,1.4),(1.6,.62),(1.68,.32),(1.85,.2),(2.5,.16),(3.0,.22),(3.1,.26)]; inn=[(3.1,.16),(3.0,.12),(2.5,.06),(1.85,.08),(1.56,.2),(1.48,.6),(1.38,1.4),(1.28,2.0),(1.1,2.3),(.6,2.34),(.05,2.3)]
+    shell(F,out+inn); shell(S,[(1.62,-.12),(1.55,.0),(1.5,.2),(1.42,.6),(1.32,1.4),(1.2,1.9),(.6,2.0),(.05,2.0),(.04,1.95),(.5,1.95),(1.15,1.85),(1.27,1.4),(1.36,.6),(1.44,.2),(1.5,-.02),(1.58,-.16)][:1]+[(1.55,.0),(1.5,.2),(1.42,.6),(1.32,1.4),(1.2,1.9),(.6,2.0),(.05,2.0)],.02)
+    b=p.bm(B); q=[[b.verts.new(felt(r,z,TAU_*k/n)) for k in range(n)] for r,z in((1.6,.34),(1.76,.34),(1.63,.95),(1.5,.95))]
+    for u,v in zip(q,q[1:]+q[:1]): [b.faces.new((u[k],u[(k+1)%n],v[(k+1)%n],v[k])) for k in range(n)]
+    at=tip@Vector((1.42,-1.0,1.0)); turn=(tip@Euler((0,-.12,-.62)).to_matrix()).to_euler(); p.box(W,at,(.06,.85,1.1),rot=turn) # a card in the band
+    for k in range(4): p.box(B,at+turn.to_matrix()@Vector((.03,.06*(k%2),.33-.17*k)),(.05,.6-.14*(k%2),.055),rot=turn)
+    put(p,17,'hat')
+def innsign():
+    p=Part('i'); D,W,A,L,O,X=M(dark),T('7a4c2c'),M(warm),M('paper'),T('3a2414'),M('copper'); rock(p,(0,0,0),2.3,17)
+    post(p,O,(-1.7,0,0),(-1.7,0,7.6),.2); p.box(O,(.15,0,7.0),(4.3,.24,.24)); post(p,O,(-1.6,0,5.7),(-.5,0,6.95),.11); p.sph(X,(-1.7,0,7.75),.24,seg=20)
+    for x in(-.55,1.55): post(p,D,(x,0,6.9),(x,0,6.35),.035)
+    p.box(O,(.5,0,5.05),(3.3,.22,2.6)); p.box(W,(.5,-.04,5.05),(3.05,.22,2.35)); words(p,M('paper'),'THE LAST',(.5,-.17,5.62),.62,fat=.01); words(p,M('paper'),'INN',(.5,-.17,4.85),1.05,fat=.02); words(p,L,'one more for supper',(.5,-.17,4.22),.31,fat=.01)
+    for x in(-.35,1.35): post(p,D,(x,0,3.8),(x,0,3.45),.025)
+    p.box(O,(.5,0,3.15),(2.3,.16,.62)); words(p,A,'ROOMS',(.5,-.1,3.15),.48,fat=.01)
+    p.torus(D,(2.15,0,6.55),.12,.03,axis='Y',seg=20,ms=8); p.cyl(X,(2.15,0,6.3),.12,.34,.24,'Z',20); p.sph(A,(2.15,0,5.98),.2,(1,1,1.25),16); p.cyl(X,(2.15,0,5.62),.3,.26,.12,'Z',20)
+    for k in range(6): x,y=C(TAU_*k/6,.27); p.box(D,(2.15+x,y,5.95),(.035,.035,.6))
+    p.box(O,(-.2,-1.0,.35),(.9,.5,.6)); p.box(X,(-.2,-1.27,.45),(.16,.05,.12)); p.box(O,(-.2,-1.0,.73),(.3,.08,.12)) # somebody's case, waiting
+    put(p,12,'innsign')
 if __name__=='__main__':
     want=sys.argv[1:]
-    for f in(lighthouse,busstop,anchor,table,organ,snowman,sundial,theatre,bell,library,kite,forks,carousel,bones,rowboat,windmill,chair,lanterns,clock,hourglass,birdhouse,wateringcan,signpost,telescope,pier,duck):
+    for f in(lighthouse,busstop,anchor,table,organ,snowman,sundial,theatre,bell,library,kite,forks,carousel,bones,rowboat,windmill,chair,lanterns,clock,hourglass,birdhouse,wateringcan,signpost,telescope,pier,duck,billboard,roomkey,hat,innsign):
         if want and f.__name__ not in want: continue
         clear(); f()

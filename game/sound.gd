@@ -1,7 +1,7 @@
 extends Node
 ## All sound: quick effects, sounds out in space, the engine, and music that changes with what is going on.
 
-const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "hammer", "zap", "honk"]
+const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "hammer", "zap", "honk", "meow"]
 ## Loudness of each piece of music. They are set so that all of them sound equally loud.
 const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "sea": -5.0, "well": -6.0, "rise": -5.0, "grand": -7.0,
 	"theme": -4.0, "tea": -3.0, "calm2": -6.0, "calm3": -6.5, "battle2": -5.3, "battle3": -5.1, "battle4": -7.0, "battle5": -6.2, "race2": -7.8, "deep2": -3.0, "grand2": -5.4, "grove": -5.8, "leaves": -5.4, "battle6": -4.5, "calm4": -6.6, "tea2": -5.8, "tail": -6.1}
@@ -72,10 +72,18 @@ func _levels() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Settings.data.volume, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(Settings.data.music, 0.0001)))
 
+## The next player that is silent, so that a long rumble is not cut off by a shot. When all are busy, the one after the last.
+static func _free(all: Array, last: int) -> int:
+	for k in all.size():
+		var i := (last + 1 + k) % all.size()
+		if not all[i].playing:
+			return i
+	return (last + 1) % all.size()
+
 func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	if _mute:
 		return
-	_i = (_i + 1) % _flat.size()
+	_i = _free(_flat, _i)
 	var p := _flat[_i]
 	p.stream = _clips[n]
 	p.volume_db = db
@@ -85,7 +93,7 @@ func play(n: String, db := 0.0, pitch := 1.0) -> void:
 func at(n: String, where: Vector3, db := 0.0, pitch := 1.0) -> void:
 	if _mute:
 		return
-	_j = (_j + 1) % _far.size()
+	_j = _free(_far, _j)
 	var p := _far[_j]
 	p.stream = _clips[n]
 	p.global_position = where
@@ -116,7 +124,7 @@ func rain(much: float) -> void:
 		return
 	if not _rain.playing:
 		_rain.play()
-	_rain.volume_db = lerpf(-34.0, -13.0, sqrt(much))
+	_rain.volume_db = -60.0 if get_tree().paused else lerpf(-34.0, -13.0, sqrt(much))
 
 func quiet() -> void:
 	_rain.stop()
@@ -160,9 +168,10 @@ func _process(dt: float) -> void:
 	for m: String in _tunes:
 		var p: AudioStreamPlayer = _tunes[m]
 		var on := m == _mood
-		p.volume_db = move_toward(p.volume_db, MOODS[m] if on else -60.0, dt * (60.0 if on and p.volume_db < -30.0 else 24.0 if on else 16.0))
+		p.volume_db = move_toward(p.volume_db, MOODS[m] - (7.0 if get_tree().paused else 0.0) if on else -60.0, dt * (60.0 if on and p.volume_db < -30.0 else 24.0 if on else 16.0))
 		if not on and p.volume_db <= -59.0 and p.playing:
 			p.stop()
 	if get_tree().paused:
 		_engine.volume_db = -60.0
 		_burn.volume_db = -60.0
+		_rain.volume_db = -60.0

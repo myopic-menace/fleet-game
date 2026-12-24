@@ -88,6 +88,15 @@ const TALK := [
 	[["Linnet", "I have never been this far from a tree."], ["Captain Adeyemi", "How is it?"], ["Linnet", "Tidy."]],
 	[["Linnet", "How do you people tell what time of year it is?"], ["Ines", "We look at the calendar."], ["Linnet", "And nothing falls on you?"]],
 	[["Rook", "Linnet, is it true that you talk to them?"], ["Linnet", "Every day."], ["Rook", "And do they listen?"], ["Linnet", "Better than most people. They cannot leave."]],
+	[["Captain Adeyemi", "Larks, ignore the call for help on the open channel."], ["Tobin", "Is somebody hurt?"], ["Captain Adeyemi", "It is Margot. Her bowl is half full."]],
+	[["Ines", "There is a cat in my seat."], ["Tobin", "Which one?"], ["Ines", "I stopped to say good morning to Chip. So, Ash."]],
+	[["Captain Adeyemi", "Nobody land, please. Chip has rolled over in the middle of the deck."], ["Tobin", "Can we go round her?"], ["Captain Adeyemi", "We can wait until she is finished."]],
+	[["Tobin", "Somebody has been in the biscuit tin."], ["Ines", "The tin was locked."], ["Tobin", "Alice."], ["Ines", "Alice."]],
+	[["Sefa", "Why is there a cable moving about in the hangar?"], ["Tobin", "Magnus has got the other end."], ["Sefa", "Magnus has got the same end, love. He is going round."]],
+	[["Rook", "A grey cat sat on my report until I looked at him."], ["Ines", "That is Ash."], ["Rook", "He has signed it. With a foot."]],
+	[["Linnet", "The small black cat has taken my glove."], ["Captain Adeyemi", "That is Alice. She will bring you one back."], ["Linnet", "Mine?"], ["Captain Adeyemi", "One."]],
+	[["Tobin", "There is a very old game on the mess computer. It is called Envoy."], ["Ines", "What do you do in it?"], ["Tobin", "You talk to everybody until nobody is cross."], ["Ines", "That sounds harder than this."]],
+	[["Ines", "Captain, your light was on all night."], ["Captain Adeyemi", "It was a puzzle. You colour in the squares until there is a picture."], ["Ines", "What was it?"], ["Captain Adeyemi", "Us."]],
 	[["Sefa", "You two fly like a pair of old gates."], ["Rook", "I have been called worse, by better cooks."], ["Sefa", "No, you have not."]],
 ]
 

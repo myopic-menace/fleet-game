@@ -24,6 +24,13 @@ def honk(s,f0): # a goose: a buzzing reed through a long throat
     t=T(s); f=f0*(1+.16*np.sin(np.pi*np.minimum(t/s*1.25,1))-.1*(t/s)**2); ph=np.cumsum(f)/SR; x=sum(np.sin(2*np.pi*h*ph)/h**.6 for h in range(1,26)); X=np.fft.rfft(x); q=np.fft.rfftfreq(len(x),1/SR)
     return np.tanh(np.fft.irfft(X*sum(a*np.exp(-((q-c)/w)**2) for c,w,a in((620,190,1),(1250,240,.9),(2500,420,.4))),len(x))*.5)*np.minimum(t/.018,1)*np.minimum((s-t)/.06,1)
 h=np.concatenate([honk(.24,330),np.zeros(int(.07*SR)),honk(.42,300),np.zeros(int(.5*SR))]); save('honk',h+sum(np.concatenate([np.zeros(int(d*SR)),h[:len(h)-int(d*SR)]])*a for d,a in((.11,.3),(.19,.2),(.31,.12))))
+def meow(s,f0): # a throat that opens and closes: ee, ah, oo
+    t=T(s); u=t/s; f=f0*(np.interp(u,[0,.18,.5,1],[.82,1.22,1.12,.7])+.012*np.sin(2*np.pi*6.5*t)*u); ph=np.cumsum(f)/SR; x=np.zeros(len(t))
+    F1,F2,F3=(np.interp(u,[0,.2,.5,1],v) for v in([380,780,980,480],[2300,2050,1500,950],[3300,3200,2900,2600]))
+    for h in range(1,16):
+        g=f*h; a=sum(w*np.exp(-((g-c)/b)**2) for c,b,w in((F1,230,1),(F2,330,.55),(F3,500,.2)))+.03; x+=np.sin(2*np.pi*h*ph)*a/h**.35*(g<12000)
+    return (x+.05*hp(lp(noise(s),4500),1500))*np.interp(u,[0,.1,.45,.75,1],[0,.75,1,.6,0])
+m=np.concatenate([meow(.62,520),np.zeros(int(.35*SR))]); save('meow',m+sum(np.concatenate([np.zeros(int(d*SR)),m[:len(m)-int(d*SR)]])*a for d,a in((.09,.22),(.16,.15),(.27,.09))),.7)
 t=T(.05); save('tick',(np.sin(2*np.pi*2300*t)+.6*np.sin(2*np.pi*3450*t))*np.exp(-t*110))
 t=T(.09); save('click',np.sin(2*np.pi*900*t)*np.exp(-t*60)+.4*np.sin(2*np.pi*1800*t)*np.exp(-t*80))
 def beeps(fs,d,gap,soft=30): return np.concatenate([np.concatenate([np.sin(2*np.pi*f*T(d))*np.minimum(1,T(d)*200)*np.exp(-T(d)*soft*.3)+.25*np.sin(4*np.pi*f*T(d))*np.exp(-T(d)*soft),np.zeros(int(gap*SR))]) for f in fs])
