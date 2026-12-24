@@ -38,7 +38,7 @@ static func flight(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> void
 	else:
 		_text(c, f, Vector2(x, y + 16 * k), "Speed", int(18 * k), INK)
 		_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % _steady(p.vel.length()), int(20 * k), INK, true)
-		_bar(c, Rect2(x, y + 23 * k, r.size.x, 6 * k), p.speed * p.ride / float(p.kind.boost), INK)
+		_bar(c, Rect2(x, y + 23 * k, r.size.x, 6 * k), p.speed * p.ride / maxf(float(p.kind.boost), 1.0), INK)
 		_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD)
 	_text(c, f, Vector2(x, y + 53 * k), "Darts", int(18 * k), INK)
 	var step := minf(15 * k, (r.size.x - 56 * k) / p.darts_max)

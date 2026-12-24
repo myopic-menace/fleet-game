@@ -37,10 +37,10 @@ const FILMS := {
 		[Vector3(300, 40, -480), Vector3(180, 90, -560), Vector3(-250, -60, -1350), 50.0],
 		[Vector3(-1500, 420, 200), Vector3(-1700, 480, 420), Vector3(-250, -120, -1350), 52.0],
 		[Vector3(-420, 120, 620), Vector3(-560, 160, 760), Vector3(120, 20, -500), 50.0]]},
-	"6": {place = "ocean", empty = true, things = [["sights/library", "canyon:222:7:185", 0.0, 1.0], ["sights/pier", "canyon:214:13:120", 0.0, 1.0], ["sights/lighthouse", "canyon:229:62:250", 0.0, 1.0]], shots = [
-		["canyon:206:26:20", "canyon:208:30:34", "canyon:214:22:120", 48.0],
-		["canyon:219:44:60", "canyon:220:38:78", "canyon:222:26:185", 50.0],
-		["canyon:203:60:-30", "canyon:199:92:-60", "canyon:221:30:180", 50.0]]},
+	"6": {place = "ocean", empty = true, things = [["sights/library", "canyon:220:7:215", 0.0, 1.0], ["sights/pier", "canyon:216:13:108", 0.0, 1.0], ["sights/lighthouse", "canyon:229:62:250", 0.0, 1.0]], shots = [
+		["canyon:206:26:20", "canyon:208:30:34", "canyon:216:22:108", 48.0],
+		["canyon:218:44:70", "canyon:219:38:96", "canyon:220:24:215", 50.0],
+		["canyon:203:60:-30", "canyon:199:92:-60", "canyon:220:30:205", 50.0]]},
 }
 
 var call_: Call

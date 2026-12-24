@@ -277,10 +277,7 @@ func _show_line() -> void:
 	_line.global_transform = Transform3D(Basis(x * thick, dir * long, x.cross(dir) * thick), from + dir * long * 0.5)
 
 func take_hit(damage: float, at: Vector3, from: Target) -> void:
-	damage *= (0.25 if guarded else 1.0) * (1.5 if marked_until > battle.clock else 1.0)
-	if self in battle.wings: # one heavy shot must not do what the battle never allows: a beaten wingmate falls back
-		damage = minf(damage, maxf(shield, 0.0) + hull - 1.0)
-	super(damage, at, from)
+	super(damage * (0.25 if guarded else 1.0) * (1.5 if marked_until > battle.clock else 1.0), at, from)
 
 func _shield_flash(at: Vector3) -> void:
 	_flash = 1.0

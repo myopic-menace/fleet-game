@@ -626,10 +626,10 @@ func _process(dt: float) -> void:
 	else:
 		_look = _look.slerp(now.basis.orthonormalized(), 1.0 - exp(-7.0 * dt)).orthonormalized()
 		var rear := _look * Basis(Vector3.UP, _behind * PI)
-		var back := 21.0 + clampf(speed / kind.boost, 0.0, 1.0) * 5.0
+		var back := 21.0 + clampf(speed / maxf(kind.boost, 1.0), 0.0, 1.0) * 5.0
 		camera.global_transform = Transform3D(rear * Basis.from_euler(Vector3(-0.045 + jig.x * 0.012, jig.y * 0.012, 0)), now.origin + rear * Vector3(_sway.x * 1.6, 5.6 + _sway.y * 1.2, back) + jig * 0.2)
 	if gliding and not out: # the carrier brings us in: a picture from outside, then one from inside the bay
 		_landing(now)
 	battle.fx.dust(camera.global_position, vel)
-	_hum = lerpf(_hum, clampf(speed * ride / kind.boost, 0.0, 1.2), 1.0 - exp(-5.0 * dt))
+	_hum = lerpf(_hum, clampf(speed * ride / maxf(kind.boost, 1.0), 0.0, 1.2), 1.0 - exp(-5.0 * dt))
 	Sound.engine(_hum if not out else 0.0, boosting)

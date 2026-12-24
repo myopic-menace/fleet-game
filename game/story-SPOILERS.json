@@ -17175,13 +17175,13 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:222:7:185",
+     "at": "canyon:220:7:215",
      "turn": 0,
      "size": 1
     },
     {
      "model": "sights/pier",
-     "at": "canyon:214:13:120",
+     "at": "canyon:216:13:108",
      "size": 1
     },
     {
@@ -17302,7 +17302,7 @@
      "say": ["Ines", "More of them, coming in over the water. I think that they have come for the shelves!"],
      "goal": "Protect the library. Quietly",
      "play": "quiet",
-     "at": "canyon:222:40:185",
+     "at": "canyon:220:40:215",
      "gather": [
       {
        "kind": "raider",
@@ -18092,13 +18092,13 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:222:7:185",
+     "at": "canyon:220:7:215",
      "turn": 0,
      "size": 1
     },
     {
      "model": "sights/pier",
-     "at": "canyon:214:13:120",
+     "at": "canyon:216:13:108",
      "size": 1
     },
     {
@@ -18186,7 +18186,7 @@
     },
     {
      "tide": {
-      "to": -50,
+      "to": -68,
       "seconds": 60
      },
      "music": "battle",
@@ -18311,13 +18311,13 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:222:7:185",
+     "at": "canyon:220:7:215",
      "turn": 0,
      "size": 1
     },
     {
      "model": "sights/pier",
-     "at": "canyon:214:13:120",
+     "at": "canyon:216:13:108",
      "size": 1
     },
     {
@@ -18336,7 +18336,7 @@
    "steps": [
     {
      "tide": {
-      "to": -50,
+      "to": -68,
       "seconds": 0
      },
      "music": "well",
@@ -18502,7 +18502,7 @@
       "canyon:238:30",
       "canyon:226:40"
      ],
-     "seconds": 62,
+     "seconds": 70,
      "back": 5.0,
      "waves": [
       {
@@ -18570,13 +18570,13 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:222:7:185",
+     "at": "canyon:220:7:215",
      "turn": 0,
      "size": 1
     },
     {
      "model": "sights/pier",
-     "at": "canyon:214:13:120",
+     "at": "canyon:216:13:108",
      "size": 1
     },
     {
@@ -18591,7 +18591,7 @@
    "steps": [
     {
      "tide": {
-      "to": -50,
+      "to": -68,
       "seconds": 0
      },
      "music": "deep",
@@ -18713,13 +18713,13 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:222:7:185",
+     "at": "canyon:220:7:215",
      "turn": 0,
      "size": 1
     },
     {
      "model": "sights/pier",
-     "at": "canyon:214:13:120",
+     "at": "canyon:216:13:108",
      "size": 1
     },
     {
@@ -18738,7 +18738,7 @@
    "steps": [
     {
      "tide": {
-      "to": -50,
+      "to": -68,
       "seconds": 0
      },
      "music": "deep",
@@ -18807,11 +18807,11 @@
     {
      "goal": "Get out ahead of the sea",
      "play": "surf",
-     "quick": 148,
+     "quick": 142,
      "every": 9,
      "to": 450,
      "from": 224,
-     "highs": [22, 34, 18, 44, 26, 38],
+     "highs": [36, 50, 32, 60, 40, 54],
      "sides": [0, -26, 22, -10, 30, 0, -28],
      "rider": "sights/duck",
      "rider_size": 0.55,

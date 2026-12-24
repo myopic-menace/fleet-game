@@ -19,8 +19,8 @@ func run() -> void:
 	var wanted := 0
 	var won := 0
 	var silly := 0
-	p.kind.speed = 0.0
-	p.kind.boost = 0.0
+	p.kind.speed = 0.01
+	p.kind.boost = 0.01
 	var way := p.ahead().slide(Vector3.UP).normalized()
 	var stand := p.position + way * 95.0 + Vector3(0, 8, 0)
 	var light := ball(stand + Vector3(0, -24, 0), Color(1.0, 0.8, 0.5), 3.0, 4.0)

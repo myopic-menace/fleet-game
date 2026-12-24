@@ -67,7 +67,7 @@ func _physics_process(dt: float) -> void:
 		if c.ship.position.distance_to(at) < room * 0.62:
 			there += 1
 	if there > 0:
-		shelves = maxf(shelves - dt * 0.0045 * there, 0.0)
+		shelves = maxf(shelves - dt * 0.0038 * there, 0.0)
 		if shelves < 0.5:
 			hear("half")
 	battle.extras.assign([{at = at, words = "Books %d%%" % ceili(shelves * 100.0), hot = there > 0}])
