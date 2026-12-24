@@ -6,7 +6,7 @@ func run() -> void:
 	var pods: Array[Dictionary] = []
 	var where := points("pods")
 	for i in where.size():
-		var air := float(s.seconds) * (0.75 + 0.5 * i / maxf(where.size() - 1, 1.0))
+		var air := float(s.seconds) * ease * (0.75 + 0.5 * i / maxf(where.size() - 1, 1.0))
 		pods.append({at = where[i], air = air, boat = Pod.make(battle, where[i], air)})
 		sortie._things.append(pods[-1].boat)
 	var boats := points("boats")

@@ -20,7 +20,7 @@ func run() -> void:
 	var rest := 0.0
 	var jump := Vector3.ZERO
 	var tired := 0.0 # from dodging: then it flies straight for a while
-	var left: float = s.get("seconds", 120.0)
+	var left: float = s.get("seconds", 120.0) * ease
 	while got < need and not battle.over:
 		var dt: float = await tick()
 		left -= dt

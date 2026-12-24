@@ -56,10 +56,14 @@ var _solid: Array[Dictionary] = []
 func begin_at(step: int) -> void:
 	at = step
 
+## Whether a mission can be picked up at this step: a checkpoint, or what comes after a part that was skipped.
+static func opens(steps: Array, i: int, stats: Dictionary) -> bool:
+	return i > 0 and i < steps.size() and (steps[i].get("check", false) or stats.get("skipped", {}).has(str(i - 1)))
+
 ## The nearest place to start again from.
 func checkpoint() -> int:
 	for i in range(mini(at, plan.steps.size() - 1), 0, -1):
-		if plan.steps[i].get("check", false):
+		if opens(plan.steps, i, battle.stats):
 			return i
 	return 0
 
@@ -149,7 +153,7 @@ func fly() -> void:
 	while at < plan.steps.size() and not battle.over:
 		var s: Dictionary = plan.steps[at]
 		if campaign == null or campaign.allows(s.get("if", [])):
-			if at > 0 and s.get("check", false):
+			if opens(plan.steps, at, battle.stats):
 				battle.reached.emit()
 			await _step(s)
 		if battle.over: # lost: the same part again, not the one after it
@@ -332,6 +336,7 @@ func _arrive_at(g: Dictionary) -> void:
 	_ropes.clear()
 	_solid.clear() # the old place's rocks go with it
 	battle.world.go(g.place, true)
+	battle.tape.start_over()
 	_places(plan) # points along a canyon can be worked out now
 	for piece: Dictionary in g.get("scene", []):
 		_piece(piece)
@@ -341,7 +346,7 @@ func _arrive_at(g: Dictionary) -> void:
 	p.vel = p.ahead() * p.speed
 	p.reset_physics_interpolation()
 	var i := 0
-	for s: Ship in battle.wings + battle.guests:
+	for s: Ship in battle.wings + battle.guests_flying():
 		if is_instance_valid(s):
 			i += 1
 			s.position = p.position + p.basis * Vector3(35.0 * (1 if i % 2 else -1) * ceilf(i / 2.0), 6, 30)
@@ -357,7 +362,7 @@ func _join(s: Dictionary) -> void:
 
 func _step(s: Dictionary) -> void:
 	_join(s)
-	if s.get("check", false) and at > 0:
+	if opens(plan.steps, at, battle.stats):
 		battle._supply()
 	if s.has("go"):
 		await _go(s.go)
@@ -481,7 +486,7 @@ static func clock_text(seconds: float) -> String:
 ## Rings to fly through. With seconds it is a race, and every ring gives some time back.
 func _beacons(s: Dictionary) -> void:
 	var path: Array = s.beacons
-	var left: float = s.get("seconds", 0.0)
+	var left: float = float(s.get("seconds", 0.0)) * battle.room()
 	var race := left > 0.0
 	if race:
 		Sound.music("race")
@@ -500,7 +505,7 @@ func _beacons(s: Dictionary) -> void:
 				battle._fail("Out of time")
 		if battle.over:
 			return
-		left += s.get("back", 0.0)
+		left += float(s.get("back", 0.0)) * battle.room()
 		Sound.play("beacon", -6.0)
 
 ## One skate that will not give it back.
@@ -625,7 +630,7 @@ func _rescue(r: Dictionary) -> void:
 		pods.append(v(p))
 	var air: Array[float] = []
 	for i in pods.size():
-		air.append(float(r.seconds) * (0.75 + 0.5 * i / maxf(pods.size() - 1, 1.0)))
+		air.append(float(r.seconds) * battle.room() * (0.75 + 0.5 * i / maxf(pods.size() - 1, 1.0)))
 		boats.append(Pod.make(battle, pods[i], air[i]))
 	var got := 0
 	var lost := 0
@@ -672,7 +677,7 @@ func _sneak(s: Dictionary) -> void:
 		battle._set_beacon(p, v(path[mini(i + 1, path.size() - 1)]) + Vector3(0, 0, 0.1))
 		while not _near(p, 60.0) and not battle.over:
 			var dt: float = await _tick()
-			seen = clampf(seen + dt * heard(battle.player, eyes) - dt * 0.06, 0.0, 1.0)
+			seen = clampf(seen + dt * heard(battle.player, eyes) / battle.room() - dt * 0.06, 0.0, 1.0)
 			battle.goal_note = "Unseen" if seen < 0.05 else "Noticed %d%%" % int(seen * 100.0)
 			if seen >= 1.0:
 				battle.creep = false
@@ -706,7 +711,7 @@ func _skim(s: Dictionary) -> void:
 			var dt: float = await _tick()
 			var high := battle.player.position.y - Ground.RIM
 			# passed over a ring from above: the next one counts too
-			seen = clampf(seen + (dt * clampf(0.16 + high / 260.0, 0.16, 0.7) if high > 0.0 else -dt * 0.09), 0.0, 1.0)
+			seen = clampf(seen + (dt / battle.room() * clampf(0.16 + high / 260.0, 0.16, 0.7) if high > 0.0 else -dt * 0.09), 0.0, 1.0)
 			battle.goal_note = "%d of %d    " % [i + 1, path.size()] + ("Hidden" if seen < 0.03 else ("Too high! " if high > 0.0 else "") + "Seen %d%%" % int(seen * 100.0))
 			if seen >= 1.0:
 				battle._next_beacon(null, Vector3.ZERO)

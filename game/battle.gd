@@ -11,9 +11,9 @@ signal _taken
 enum Stage {PATROL, SCOUTS, WAVE, BOMBERS, GUNSHIP, ACE, HOME}
 const STAGE_NAMES := ["Patrol", "First contact", "The wave", "Bombers", "The gunship", "Their leader", "Home"]
 const LEVELS := {
-	"easy": {hurt = 0.55, foe_damage = 1.0, foe_rate = 0.75, skill = -0.2, hunters = 2, torpedo = 5.0},
-	"normal": {hurt = 1.0, foe_damage = 1.0, foe_rate = 1.0, skill = 0.0, hunters = 3, torpedo = 8.0},
-	"hard": {hurt = 1.35, foe_damage = 1.15, foe_rate = 1.3, skill = 0.2, hunters = 5, torpedo = 11.0},
+	"easy": {hurt = 0.55, foe_damage = 1.0, foe_rate = 0.75, skill = -0.2, hunters = 2, torpedo = 5.0, room = 1.35},
+	"normal": {hurt = 1.0, foe_damage = 1.0, foe_rate = 1.0, skill = 0.0, hunters = 3, torpedo = 8.0, room = 1.0},
+	"hard": {hurt = 1.35, foe_damage = 1.15, foe_rate = 1.3, skill = 0.2, hunters = 5, torpedo = 11.0, room = 1.0},
 }
 enum Order {FREE = -1, ATTACK, PROTECT, STAY, BACK}
 const ORDER_NAMES := ["Attack my target", "Protect the carrier", "Stay with me", "Fall back"]
@@ -27,6 +27,7 @@ const HANGAR := Vector3(0, -56, -40)
 var world: World
 var fx: Fx
 var bolts: Bolts
+var tape: Tape
 var player: Player
 var wings: Array[Ship] = []
 var targets: Array[Target] = []
@@ -37,6 +38,7 @@ var keener := 0.0 # how much sharper they fly when the story is flown again
 var stage := Stage.PATROL
 var carrier_hull := 100.0
 var clock := 0.0
+static var fate := false # for tests
 var stats := {kills = 0, shots = 0, hits = 0, missiles = 0, missile_hits = 0, torpedoes = 0, time = 0.0, retries = 0, hurt = 0.0}
 var hit_mark := 0.0
 var kill_mark := 0.0
@@ -108,6 +110,9 @@ func _ready() -> void:
 	fx = Fx.new()
 	fx.battle = self
 	add_child(fx)
+	tape = Tape.new()
+	tape.battle = self
+	add_child(tape)
 	bolts = Bolts.new()
 	bolts.battle = self
 	add_child(bolts)
@@ -126,6 +131,7 @@ func _ready() -> void:
 		w.position = Vector3([-70, 70][i], -30, -420)
 		w.set_meta("seat", i)
 		w.damage_scale = 0.55
+		w.spared = true
 		add_child(w)
 		Buddy.dress(w)
 		Buddy.attach(w, step)
@@ -194,6 +200,7 @@ func downed(who: Target) -> void:
 	if who.litter or over:
 		return
 	kill_mark = 1.0
+	tape.mark(3.0 if who is Capital or who is Gunship.Core else 0.6 if who is Torpedo else 0.3 if not who is Ship else 1.0, who if not who is Gunship.Core else gunship)
 	Sound.play("down", -3.0)
 	Controls.rumble(0.2, 0.35, 0.12)
 
@@ -201,6 +208,15 @@ func downed(who: Target) -> void:
 func slow(seconds: float) -> void:
 	if not robot:
 		_slow_left = maxf(_slow_left, seconds)
+
+## How much more time there is on every clock, and how much later anybody notices: on the easiest level, and a little more after
+## every try at a mission that went wrong. The simulator keeps scores, so there it is always the same.
+func room() -> float:
+	return level.room * (1.0 + 0.1 * tries()) if mode.is_empty() else 1.0
+
+## How often this mission went wrong, as far as it makes things kinder. Whoever wants it hard gets it hard.
+func tries() -> int:
+	return mini(int(stats.retries), 4) if level != LEVELS.hard else 0
 
 func times() -> int:
 	return clampi(1 + combo / 3, 1, 5)
@@ -719,6 +735,7 @@ func carrier_hit(much: float, _at: Vector3, small := false) -> void:
 		_fail("The carrier was lost")
 
 func player_down() -> void:
+	tape.lost_at = tape.time
 	_fail("Your ship was shot down")
 
 func _fail(why: String) -> void:
@@ -906,6 +923,10 @@ func _next_beacon(at: Variant, from: Vector3) -> void:
 
 func _physics_process(dt: float) -> void:
 	clock += dt
+	if fate and randf() < dt / 9.0:
+		var who: Target = (_living(0) + _living(1)).pick_random()
+		if who != player and who.hittable:
+			who.take_hit(1.0e5, who.global_position, [player, null].pick_random())
 	if above > 0.0:
 		above_time += (maxf(above * 86400.0 - above_time, 0.0) * 0.2 + above * 260.0) * dt
 	combo_left -= dt

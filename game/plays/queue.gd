@@ -54,7 +54,7 @@ func run() -> void:
 			hear("in")
 			Sound.play("beacon", -6.0)
 		var bad := joined and off > ROOM * (2.6 if soft else 1.35) and not p.unseen()
-		known = clampf(known + (dt * clampf(off / ROOM - 1.0, 0.3, 2.0) * 0.16 if bad else -dt * 0.12) + (dt if p.firing() else 0.0), 0.0, 1.0)
+		known = clampf(known + (dt / ease * clampf(off / ROOM - 1.0, 0.3, 2.0) * 0.16 if bad else -dt * 0.12) + (dt if p.firing() else 0.0), 0.0, 1.0)
 		mark(known)
 		if bad:
 			hear("out", 14.0)

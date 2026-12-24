@@ -142,6 +142,8 @@ const STAR_PARTS := 5 # for each star won for the first time
 
 ## Which of the three stars a flight earned.
 static func earned(id: String, stats: Dictionary, hurt: Array) -> Array:
+	if not stats.get("skipped", {}).is_empty():
+		return [false, false, false]
 	return [hurt.is_empty(), float(stats.hurt) < 220.0 and int(stats.retries) == 0, float(stats.time) <= float(mission(id).get("par", 0))]
 
 func stars(id: String) -> Array:
@@ -449,7 +451,7 @@ func _good(p: Dictionary) -> Dictionary:
 	if p.is_empty() or not story().missions.has(p.id):
 		return {}
 	var steps: Array = mission(p.id).get("steps", [])
-	if int(p.of) != steps.size() or (not steps.is_empty() and not steps[int(p.step)].get("check", false)):
+	if int(p.of) != steps.size() or (not steps.is_empty() and not Sortie.opens(steps, int(p.step), p.stats)):
 		return {}
 	return p if p.id in state.done or p.id in open() else {}
 

@@ -25,12 +25,9 @@ func _physics_process(_dt: float) -> void:
 		_real.hull *= 0.6 # packed in a hurry
 		_other.hull_max *= 2.0
 		_other.hull = _other.hull_max
+		_real.died.connect(func(_who: Target) -> void: battle._fail(s.get("lose", "They got the one that mattered")))
 	if not is_instance_valid(_real) or _real.is_queued_for_deletion():
 		return # through, or lost
-	if not _real.alive:
-		if _real.hull <= 0.0:
-			battle._fail(s.get("lose", "They got the one that mattered"))
-		return
 	_on = _real
 	if is_instance_valid(_other) and _other.alive:
 		var a := p.position.distance_to(_real.position)

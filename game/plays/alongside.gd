@@ -11,7 +11,7 @@ func run() -> void:
 	var leg := 1
 	var held := 0.0
 	var need: float = s.get("need", 5.0)
-	var left: float = s.get("seconds", 110.0)
+	var left: float = s.get("seconds", 110.0) * ease
 	var fast: float = s.get("speed", 128.0)
 	var t := 0.0
 	while held < need and not battle.over:

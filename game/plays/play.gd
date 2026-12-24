@@ -61,6 +61,7 @@ var p: Player
 var s: Dictionary # the step
 var bot := false
 var soft := false # and is forgiven for steering less well than a person
+var ease := 1.0 # how much more time and room there is than usual
 static var strict := false # for tests: it is not
 static var clumsy := false # for tests: the robot breaks the rules, to see that they matter
 var _said := {}
@@ -75,6 +76,7 @@ static func make(b: Battle, step: Dictionary) -> Play:
 	one.s = step
 	one.bot = b.robot
 	one.soft = b.robot and not strict
+	one.ease = b.room()
 	b.player.kind = b.player.kind.duplicate()
 	one._plain = {speed = b.player.kind.speed, boost = b.player.kind.boost}
 	return one
@@ -84,8 +86,9 @@ func run() -> void:
 
 ## Everything as it was.
 func after() -> void:
-	for b in _aside:
-		_come_back(b)
+	for b: Variant in _aside: # one of them may have gone home hurt
+		if is_instance_valid(b):
+			_come_back(b)
 	p.kind.merge(_plain, true)
 	battle.creep = false
 	battle.extras.clear()
@@ -220,8 +223,6 @@ func borrow(name_: String) -> void:
 					c.set_physics_process(false)
 
 func _come_back(b: Ship) -> void:
-	if not is_instance_valid(b):
-		return
 	b.visible = true
 	b.hittable = true
 	b.on_map = true

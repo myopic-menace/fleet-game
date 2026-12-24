@@ -62,7 +62,7 @@ func run() -> void:
 		hurt += maxf(float(full[0]) - p.hull, 0.0) + maxf(float(full[1]) - p.shield, 0.0)
 		p.hull = full[0]
 		p.shield = full[1]
-		if hurt >= TOUCH * (3.0 if soft else 1.35) and rest <= 0.0:
+		if hurt >= TOUCH * (3.0 if soft else 1.35 * ease) and rest <= 0.0:
 			hurt = 0.0
 			rest = 1.6
 			taken += 1

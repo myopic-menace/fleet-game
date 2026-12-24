@@ -45,7 +45,7 @@ func run() -> void:
 		wax.multimesh.set_instance_transform(k, Transform3D(Basis.IDENTITY, at[k]))
 		fire.multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.22), at[k] + Vector3(0, 9, 0)))
 	var need := int(s.get("need", many * 3 / 4))
-	var left: float = s.get("seconds", 90.0)
+	var left: float = s.get("seconds", 90.0) * ease
 	var count := 0
 	var row := 0
 	var last := -10.0

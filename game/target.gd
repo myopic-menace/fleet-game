@@ -18,6 +18,7 @@ var last_hit := -100.0
 var last_from: Target = null # who hit it last
 var hittable := true
 var on_map := true
+var spared := false # never goes down from one blow, however heavy: a wingmate falls back instead
 var litter := false # may be shot, but nobody has to
 
 func take_hit(damage: float, at: Vector3, from: Target) -> void:
@@ -34,6 +35,8 @@ func take_hit(damage: float, at: Vector3, from: Target) -> void:
 		shield = 0.0
 	hull -= damage
 	battle.fx.sparks(at, vel)
+	if spared:
+		hull = maxf(hull, 1.0)
 	if hull <= 0.0:
 		alive = false
 		if from != null and from == battle.player: # a shot, a dart, a trick, or the friend at the turret

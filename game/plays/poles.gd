@@ -4,7 +4,7 @@ extends Play
 func run() -> void:
 	Sound.music("race")
 	var path := points()
-	var left: float = s.get("seconds", 30.0)
+	var left: float = s.get("seconds", 30.0) * ease
 	var cost: float = s.get("wrong", 3.0)
 	var start := p.position
 	var poles: Array[Dictionary] = []
@@ -57,12 +57,12 @@ func run() -> void:
 				var good := by > 0.0 and by < 170.0 and absf(off.y) < 130.0 or soft and not clumsy
 				if good:
 					clean += 1
-					left += float(s.get("back", 4.5)) + (0.6 if by < 34.0 else 0.0)
+					left += float(s.get("back", 4.5)) * ease + (0.6 if by < 34.0 else 0.0)
 					Sound.play("beacon", -6.0, 1.25 if by < 34.0 else 1.0)
 					if by < 34.0 and by > 0.0:
 						battle.flash_note("Close", true)
 				else:
-					left += float(s.get("back", 4.5)) - cost
+					left += float(s.get("back", 4.5)) * ease - cost
 					Sound.play("deny", -4.0)
 					battle.flash_note("Wrong side" if by <= 0.0 else "Too wide", false)
 					hear("wrong", 18.0)

@@ -40,7 +40,7 @@ func run() -> void:
 			battle.flash_note(s.get("no", "They missed it"), false)
 			hear("missed", 20.0)
 		i += 1
-		if i > all * 4:
+		if i > all * 4 * ease:
 			battle._fail(s.get("lose", "The class went in for lunch"))
 	battle.gain(s.get("label", "Poses held for the class"), seen, all)
 
@@ -51,7 +51,7 @@ func _right(ask: String, turned: float) -> bool:
 	match ask:
 		"upside": return up < -0.5
 		"side": return absf(up) < 0.5
-		"slow": return p.vel.length() < 62.0
+		"slow": return p.vel.length() < 62.0 * ease
 		"fast": return p.boosting or p.vel.length() > p.kind.speed * 1.35
 		"roll": return absf(turned) > PI * 1.3
 	return up > 0.6
