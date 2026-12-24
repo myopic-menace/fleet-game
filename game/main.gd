@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.36.0"
+const VERSION := "0.37.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"], "Steam Deck is the lightest. High and Ultra want a graphics card of their own."],
 	["window", "Window", ["full", "window"], ["Full screen", "In a window"], "F11 changes this at any time."],
@@ -37,6 +37,8 @@ var _robot := false
 var _kept := {}
 var _shots := ""
 var campaign: Campaign
+var twist := "none" # what is different about a flight that is flown again
+var _onward := Callable() # where the hangar leads back to, when it was opened from a briefing
 var _keep := {} # what you are looking at on the shelf
 var flying := "" # the campaign mission in the air, or nothing
 var room: Node3D # the map or the hangar
@@ -51,8 +53,10 @@ const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	Controls.setup()
-	Input.joy_connection_changed.connect(func(_which: int, on: bool) -> void:
+	Input.joy_connection_changed.connect(func(which: int, on: bool) -> void:
 		_friend()
+		if not on:
+			Controls.gone(which)
 		if not on and Controls.pad:
 			_hold_still())
 	for a in OS.get_cmdline_user_args():
@@ -64,6 +68,8 @@ func _ready() -> void:
 			Settings.data.level = a.get_slice("=", 1)
 		elif a.begins_with("--stage="):
 			_kept.stage = int(a.get_slice("=", 1))
+		elif a.begins_with("--twist="):
+			_kept.twist = a.get_slice("=", 1)
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
 		elif a.begins_with("--ship="):
@@ -536,6 +542,7 @@ func _leave_room() -> void:
 
 func map() -> void:
 	flying = ""
+	_onward = Callable()
 	if Wander.all_old() and not "all_cards" in campaign.state.flags:
 		campaign.state.flags.append("all_cards")
 	if campaign.state.asked != "":
@@ -593,7 +600,7 @@ func side_jobs() -> void:
 	var rows := []
 	for id in campaign.left_over():
 		var x := Campaign.mission(id)
-		rows.append({id = id, name = x.name, value = FleetMap.KINDS[x.kind], about = x.about, act = brief_mission.bind(id)})
+		rows.append({id = id, name = x.name, value = FleetMap.KINDS[x.kind], about = x.about, act = brief_mission.bind(id, side_jobs)})
 	list("Side jobs", "Nobody has to, and nobody forgets it when you do.", rows, board.bind("side"))
 
 ## Small paid jobs.
@@ -614,15 +621,15 @@ func board(at := "") -> void:
 	list("Notice board", "Small jobs, paid in parts. %s" % ("Everybody who is healing gets well meanwhile." if done == 0 else "%d done so far." % done), rows, map, at)
 
 ## Everything flown so far, to fly once more for its stars.
-func again() -> void:
+func again(at := "") -> void:
 	var rows := []
 	for id: String in campaign.state.done:
 		var s := campaign.stars(id)
 		var lines := []
 		for i in 3:
 			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.mission(id).get("par", 0)) if i == 2 else ""))
-		rows.append({id = id, name = Campaign.mission(id).name, value = "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = launch.bind(id)})
-	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and a new ship comes at %d and at %d." % ([Campaign.STAR_PARTS] + Campaign.STAR_SHIPS.values()), rows, map)
+		rows.append({id = id, name = Campaign.mission(id).name, value = ("◆ " if campaign.state.twisted.has(id) else "") + "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = brief_mission.bind(id, again.bind(id))})
+	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and a new ship comes at %d and at %d." % ([Campaign.STAR_PARTS] + Campaign.STAR_SHIPS.values()), rows, map, at)
 
 ## What the captain wrote down after every flight, newest first, and what you decided then.
 func captains_log(at := "") -> void:
@@ -708,7 +715,12 @@ func _button(words: String, act: Callable) -> Button:
 	b.mouse_entered.connect(b.grab_focus)
 	return b
 
-func brief_mission(id: String) -> void:
+## back: the list it was picked from, if it was not the map.
+func brief_mission(id: String, back := Callable()) -> void:
+	var words := "Back"
+	if not back.is_valid():
+		back = board.bind(id) if Board.is_job(id) else map
+		words = "Back to the board" if Board.is_job(id) else "Back to the map"
 	var x := Campaign.mission(id)
 	var crew := campaign.crew()
 	var lines := [["Mission", FleetMap.KINDS[x.kind]], ["Your ship", Campaign.SHIPS[campaign.state.ship].name], ["On your wing", " and ".join(crew) if not crew.is_empty() else "Nobody is well enough"]]
@@ -719,18 +731,38 @@ func brief_mission(id: String) -> void:
 		lines.insert(1, ["Pay", "%d parts" % x.parts])
 	if x.has("first"): # a first flight needs the controls more than the crew list
 		lines = _controls()
-	var ways := [["Launch", launch.bind(id)], ["Hangar", hangar], ["Back to the map", map] if not Board.is_job(id) else ["Back to the board", board.bind(id)]]
+	var ways := [["Launch", launch.bind(id)], ["Hangar", func() -> void:
+		_onward = _rebrief.bind(id, back)
+		hangar()], [words, back]]
 	var p := campaign.place(id)
 	if not p.is_empty():
-		lines.push_front(["Checkpoint", _part(id, p.step)])
+		lines.push_front(["Checkpoint", _part(id, p.step) + _twist_name(p.stats.get("twist", "none"))])
 		ways[0][0] = "Start from the beginning"
 		ways.push_front(["Carry on from the checkpoint", carry_on.bind(id)])
+	if id in campaign.state.done and not Campaign.twists(id).is_empty():
+		ways.insert(ways.size() - 2, ["With a twist", twists.bind(id, back)])
 	picture(Art.place(x.get("place", "home")))
-	_menu(x.name, x.about, ways, map if not Board.is_job(id) else board.bind(id), lines)
+	_menu(x.name, x.about, ways, back, lines)
 	if Feats.patch_of(x.get("place", "home")) != "":
 		pin(Art.get_picture("patches/" + Feats.patch_of(x.get("place", "home"))), 170.0)
 	if x.has("first"):
 		_name_buttons()
+
+## The same flight, but not quite.
+func twists(id: String, back: Callable) -> void:
+	var won: Array = campaign.state.twisted.get(id, [])
+	var rows := []
+	for t: String in Campaign.twists(id):
+		rows.append({id = t, name = Modes.TWISTS[t].name, value = "◆" if t in won else "", about = Modes.TWISTS[t].what + ".", act = launch.bind(id, t)})
+	list("With a twist", "%s, but not quite as you know it. The first twist you win with here is worth %d parts." % [Campaign.mission(id).name, Campaign.TWIST_PARTS], rows, brief_mission.bind(id, back))
+
+func _twist_name(t: String) -> String:
+	return "" if t == "none" else ", " + String(Modes.TWISTS[t].name).to_lower()
+
+## From the hangar back to the mission that was about to be flown.
+func _rebrief(id: String, back: Callable) -> void:
+	map()
+	brief_mission(id, back)
 
 ## "Part 3 of 5", for a step of a mission, or for a stage of the first one.
 func _part(id: String, step: int) -> String:
@@ -740,14 +772,16 @@ func _part(id: String, step: int) -> String:
 func carry_on(id: String) -> void:
 	var p := campaign.place(id)
 	flying = id
+	twist = p.stats.get("twist", "none")
 	start(0 if Campaign.mission(id).has("steps") else p.step, {stats = p.stats.duplicate(true), hull = maxf(p.hull, 70.0), step = p.step})
 
 func _rest(p: String) -> String:
 	var n: int = campaign.state.healing[p]
 	return "Healing, back in %d %s" % [n, "mission" if n == 1 else "missions"]
 
-func launch(id: String) -> void:
+func launch(id: String, with := "none") -> void:
 	flying = id
+	twist = with
 	start(0)
 
 ## The question a mission ends with. Nothing else opens until it is answered.
@@ -800,7 +834,8 @@ func hangar(at := "ship") -> void:
 ## The list beside the ship. Rows change with left and right, or buy with a press.
 func _bay(h: Hangar, at: String) -> void:
 	_close()
-	_back = map
+	var out := _onward if _onward.is_valid() else map
+	_back = out
 	menu = Control.new()
 	menu.theme = _theme()
 	ui.add_child(menu)
@@ -955,7 +990,7 @@ func _bay(h: Hangar, at: String) -> void:
 		l.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93))
 		box.add_child(l)
 	box.add_child(_gap(6))
-	add.call("map", "To the map", "", "Turn your ship with the right stick, or drag it", map)
+	add.call("map", "Back to the mission" if _onward.is_valid() else "To the map", "", "Turn your ship with the right stick, or drag it", out)
 	what.custom_minimum_size.y = most[0]
 	var tall: float = (720.0 - 50.0 - float(most[0]) - 24.0 - 32.0 * campaign.state.healing.size()) / rows.size() - 4.0 # everything stays on the panel
 	for b: Button in rows.values():
@@ -1074,9 +1109,13 @@ func start(from: int, keep := {}) -> void:
 		battle.sortie = Sortie.new()
 		battle.sortie.battle = battle
 		battle.sortie.plan = Campaign.mission(id) if not Board.is_job(id) else Board.plan(id, world, c)
-		battle.twist = battle.sortie.plan.get("twist", "none")
+		if _kept.has("twist"):
+			twist = _kept.twist
+		if twist == "swarm" and not Board.is_job(id): # a job was drawn up with them already
+			battle.sortie.plan = Campaign.swarmed(battle.sortie.plan)
+		battle.twist = battle.sortie.plan.get("twist", twist)
 		battle.sortie.campaign = c
-		battle.keener = 0.08 * mini(c.state.round - 1, 3)
+		battle.keener = 0.08 * mini(c.state.round - 1, 3) + (0.2 if twist == "sharp" and battle.twist == twist else 0.0)
 		battle.sortie.begin_at(keep.get("step", 0))
 		battle.add_child(battle.sortie)
 		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
@@ -1089,6 +1128,8 @@ func start(from: int, keep := {}) -> void:
 	if not keep.is_empty():
 		battle.stats.merge(keep.stats, true)
 		battle.carrier_hull = keep.hull
+	if mode.is_empty() and battle.twist != "none":
+		battle.stats.twist = battle.twist
 	Stock.bring(battle.sortie.plan if battle.sortie else {})
 	Faces.bring([battle.sortie.plan if battle.sortie else {}, battle.crew])
 	add_child(battle)
@@ -1106,6 +1147,8 @@ func start(from: int, keep := {}) -> void:
 		hud.card = battle.sortie.plan.name
 		var there: String = mode.place if not mode.is_empty() else Campaign.mission(id).get("place", "home")
 		hud.card_note = World.PLACES[there].name if there != "shaft" else ""
+		if battle.stats.has("twist") and hud.card_note != "":
+			hud.card_note += _twist_name(battle.twist)
 		if Feats.patch_of(there) != "":
 			hud.card_patch = Art.get_picture("patches/" + Feats.patch_of(there))
 	hud.set_process(DisplayServer.get_name() != "headless") # nothing to draw on in the test runs
@@ -1130,11 +1173,17 @@ func _end_battle() -> void:
 
 func pause() -> void:
 	get_tree().paused = true
+	_let_go()
 	Controls.calm()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
 	var again := "Start again" if not mode.is_empty() or _step() == 0 else "Back to the checkpoint"
 	_menu("Paused", battle.stage_name() + _safe_here(), [["Resume", resume], ["What was said", said.bind(pause)], ["Take a picture", photo], [again, retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+
+## Menus run at their own speed, and a wheel that was open is shut: nobody hears its button being let go.
+func _let_go() -> void:
+	Engine.time_scale = 1.0
+	battle.player.choosing = false
 
 ## Everything that came over the radio on this flight, for whoever was too busy to read it. The newest is at the bottom.
 func said(back: Callable) -> void:
@@ -1232,6 +1281,10 @@ func leave() -> void:
 				cheer(Feats.one("friend"))
 			cheer(Feats.look(campaign))
 		sim.open(mode.id)
+	elif Board.is_job(flying):
+		var job := flying
+		map()
+		board(job)
 	elif flying != "":
 		map()
 	else:
@@ -1253,6 +1306,7 @@ func fly_mode(m: Dictionary) -> void:
 
 func _offer(options: Array) -> void:
 	get_tree().paused = true
+	_let_go()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
 	sim.offer(options, func(id: String) -> void:
@@ -1339,7 +1393,7 @@ func _lost(why: String) -> void:
 	hud.visible = false
 	Sound.sting("lose")
 	if flying != "" and not campaign.place(flying).is_empty(): # the try counts, also when it is flown tomorrow
-		campaign.state.place.stats.retries = battle.stats.retries + 1
+		campaign.place(flying).stats.retries = battle.stats.retries + 1
 		campaign.save()
 	var from := "from the beginning" if _step() == 0 else "from the last checkpoint" if Board.is_job(flying) else "from the checkpoint, " + _part(flying, _step()).to_lower()
 	var ways := [["Try again", retry]]
@@ -1389,6 +1443,8 @@ func _won(_ok: bool) -> void:
 		var got := Campaign.earned(flying, s, hurt)
 		if not job:
 			campaign.star(flying, got)
+			if s.has("twist"):
+				campaign.twist(flying, s.twist)
 		var close := campaign.trust_levels()
 		campaign.fly_with(battle.crew, hurt)
 		if job:
@@ -1409,6 +1465,8 @@ func _won(_ok: bool) -> void:
 		if int(s.torpedoes) > 0:
 			lines.append(["Torpedoes stopped", str(int(s.torpedoes))])
 		lines.append_array([["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found" if not job else "Paid", str(campaign.state.parts - had)]])
+		if s.has("twist"):
+			lines.append(["With a twist", Modes.TWISTS[s.twist].name])
 		for i in (3 if not job else 0):
 			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
 		if campaign.state.ships.size() > ships:
@@ -1542,7 +1600,19 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 	menu.set_meta("pad", Controls.pad)
 	hint.text = _hint()
 	_join_ends.call_deferred()
+	_squeeze.call_deferred(box)
 	return box
+
+## Closes the rows up on a page that is a little too long for the screen.
+func _squeeze(box: VBoxContainer) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(box) or box.get_combined_minimum_size().y <= get_viewport().get_visible_rect().size.y - FOOT - 12.0:
+		return
+	box.add_theme_constant_override("separation", 3)
+	for b: Button in box.find_children("*", "Button", false, false):
+		b.custom_minimum_size.y = minf(b.custom_minimum_size.y, 46.0)
+	for g: GridContainer in box.find_children("*", "GridContainer", true, false):
+		g.add_theme_constant_override("v_separation", 1)
 
 ## The largest size a heading can have on one line.
 func _fit(head: String) -> int:
@@ -1631,6 +1701,8 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.focus_entered.connect(func() -> void: note.text = "")
 		box.add_child(b)
+		if first == null: # nothing to do here but go back
+			first = b
 	if not big:
 		box.add_child(_gap(4))
 		box.add_child(note)

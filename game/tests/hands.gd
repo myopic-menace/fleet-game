@@ -385,6 +385,77 @@ func halfway() -> void:
 	m.pause()
 	m.leave()
 	await frames(12)
+	# an old mission once more, by way of its briefing and the hangar, with a twist
+	m.again()
+	await frames(4)
+	_row(Campaign.mission("battery").name)
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	_row("Hangar")
+	await press(JOY_BUTTON_A)
+	await frames(12)
+	check(m.room is Hangar, "a briefing leads to the hangar")
+	await press(JOY_BUTTON_B)
+	await frames(12)
+	check(m.room is FleetMap and Campaign.mission("battery").name in _words(), "and the hangar back to the briefing")
+	_row("With a twist")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	_row("Old hands")
+	await press(JOY_BUTTON_A)
+	await frames(30)
+	check(m.battle.twist == "sharp" and m.battle.keener > 0.19 and m.flying == "battery", "a flight can be flown again with a twist")
+	steps = Campaign.mission("battery").steps
+	m.battle.sortie.at = range(1, steps.size()).filter(func(i: int) -> bool: return steps[i].get("check", false))[0]
+	m.battle.reached.emit()
+	check(m.campaign.place("pods").stats.kills == 4 and m.campaign.place("battery").stats.twist == "sharp", "without losing the checkpoint of another")
+	m.battle.player_down()
+	await frames(260)
+	await press(JOY_BUTTON_A)
+	await frames(30)
+	check(m.battle.twist == "sharp" and m.battle.stats.twist == "sharp", "trying again keeps the twist")
+	m.pause()
+	m.leave()
+	await frames(12)
+	await press(JOY_BUTTON_B)
+	await frames(6)
+	check("Partway through: " + Campaign.mission("pods").name in _words(), "the title goes on with the story")
+	m.launch("pods")
+	await frames(30)
+	check(m.battle.twist == "none", "and a new flight has none")
+	m.campaign.drop_place("battery")
+	# a wheel that is open while the game is paused, and an upgrade in the middle of a trick
+	for i in 100:
+		if not m.battle.player.free:
+			await frames(5)
+	var p: Player = m.battle.player
+	var e := InputEventJoypadButton.new()
+	e.button_index = JOY_BUTTON_LEFT_SHOULDER
+	e.pressed = true
+	Input.parse_input_event(e)
+	await frames(4)
+	check(p.choosing, "the wheel is open")
+	m.pause()
+	check(Engine.time_scale == 1.0, "menus don't run in slow motion")
+	e = e.duplicate()
+	e.pressed = false
+	Input.parse_input_event(e)
+	await frames(4)
+	m.resume()
+	await frames(4)
+	check(not p.choosing and Engine.time_scale == 1.0, "a wheel does not stay open after a pause")
+	var rate: float = p.kind.rate
+	p.special = "salvo"
+	p.power = 1.0
+	p.use_special()
+	p.boon("rate")
+	check(is_equal_approx(p.kind.rate, rate * 0.5 * 0.85), "an upgrade counts during a trick")
+	p.special_left = 0.001
+	await frames(4)
+	check(is_equal_approx(p.kind.rate, rate * 0.85), "and after it")
+	m.pause()
+	m.leave()
+	await frames(12)
 
 ## Nothing runs off the screen, however much there is to show, and no two names on the map lie over each other.
 func pages() -> void:
@@ -445,6 +516,16 @@ func pages() -> void:
 	await fits.call("the map near the end")
 	m.captains_log()
 	await fits.call("a full log")
+	c.state.healing = {"Ines": 1, "Tobin": 2}
+	for id: String in c.state.done:
+		c.star(id, [true, true, true])
+		c.twist(id, "glass")
+		m.brief_mission(id, m.again.bind(id))
+		await fits.call("the briefing of " + id)
+	m.again()
+	await fits.call("a full list of old flights")
+	m.twists("battery", m.again)
+	await fits.call("the page of twists")
 	c.state.people = Campaign.WHO.keys()
 	c.state.wing = [c.state.people[0], c.state.people[1]]
 	c.state.healing = {c.state.people[3]: 1, c.state.people[4]: 2}

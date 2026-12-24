@@ -35,7 +35,7 @@ static func count() -> int:
 
 ## Every tin that Juniper and Bo ever left.
 static func all_old() -> bool:
-	return cards().keys().all(func(p: String) -> bool: return p in ["clouds", "well", "orchard", "comet"] or found(p).size() >= EACH)
+	return cards().keys().all(func(p: String) -> bool: return not cards()[p].who in ["Juniper Vale", "Bo"] or found(p).size() >= EACH)
 
 static func total() -> int:
 	return cards().size() * EACH

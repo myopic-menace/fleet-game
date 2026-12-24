@@ -211,6 +211,13 @@ static func follow(e: InputEvent) -> void:
 		_was[which] = _is.get(which, 0.0)
 		_is[which] = e.axis_value
 
+## A controller that is gone holds nothing down any more, or the first pull of a trigger would be missed when it is back.
+static func gone(which: int) -> void:
+	for at: Vector2i in _is.keys():
+		if at.x == which:
+			_is.erase(at)
+			_was.erase(at)
+
 ## Whether this event is the press itself. A trigger sends a new event for every bit it moves, and only one of them counts.
 static func hit(e: InputEvent, n: String) -> bool:
 	if not e.is_action_pressed(n):

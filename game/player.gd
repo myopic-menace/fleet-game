@@ -105,6 +105,12 @@ func _ready() -> void:
 
 ## An upgrade picked up in the simulator, on top of the ship as it is.
 func boon(id: String) -> void:
+	var was := kind.duplicate()
+	_boon(id)
+	for k: String in _plain: # a trick is changing this number just now, and puts the plain one back later
+		_plain[k] *= float(kind[k]) / float(was[k])
+
+func _boon(id: String) -> void:
 	match id:
 		"guns": kind.damage *= 1.2
 		"rate": kind.rate *= 0.85
@@ -343,6 +349,8 @@ func launch_dart() -> void:
 	Controls.rumble(0.3, 0.45, 0.16)
 
 func _physics_process(dt: float) -> void:
+	if choosing and (out or gliding or not free or not Input.is_action_pressed("orders")): # let go where nobody heard it
+		choosing = false
 	if out or gliding:
 		stick = Vector2.ZERO
 		return

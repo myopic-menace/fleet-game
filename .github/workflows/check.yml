@@ -44,3 +44,11 @@ jobs:
       - run: godot --headless --path game --import
       - run: tools/fly_modes.sh
       - run: tools/fly_jobs.sh
+  looks: # every page and every word on four sizes of screen, a way back from everywhere, and numbers that agree
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - run: godot --headless --path game --import
+      - run: tools/check_looks.sh

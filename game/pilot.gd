@@ -43,7 +43,10 @@ func think(dt: float) -> void:
 		return
 	if _rethink <= 0.0 or not is_instance_valid(target) or not target.alive:
 		_rethink = randf_range(1.5, 3.0)
+		var was := target if is_instance_valid(target) else null
 		target = battle.pick_target(ship) if not peace else null
+		if target != was: # a lancer starts over
+			ship.charge = 0.0
 		_wander = Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * (1.0 - skill) * 14.0
 	if mode == BREAK:
 		ship.throttle = 1.0
@@ -53,6 +56,7 @@ func think(dt: float) -> void:
 			mode = HUNT
 		return
 	if target == null:
+		ship.charge = 0.0
 		if hold_at.is_valid():
 			var spot: Vector3 = hold_at.call()
 			var gap := ship.position.distance_to(spot)
@@ -152,6 +156,7 @@ func _guard() -> void:
 
 func break_off(from: Vector3) -> void:
 	mode = BREAK
+	ship.charge = 0.0
 	_timer = randf_range(1.8, 3.2)
 	var side := Vector3(randfn(0, 1), randfn(0, 0.7), randfn(0, 1)).normalized()
 	_way = from + (ship.ahead() + side * 1.4).normalized() * randf_range(420.0, 650.0)

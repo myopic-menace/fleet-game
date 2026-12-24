@@ -26,6 +26,7 @@ const ALL := {
 	"trust": {name = "Thick and thin", what = "Earn a wingmate's full trust"},
 	"stars20": {name = "Twenty stars", what = "Earn 20 stars in the story", stars = 20, paint = "lemon"},
 	"stars60": {name = "Sixty stars", what = "Earn 60 stars in the story", stars = 60, light = "green"},
+	"twists": {name = "Make it interesting", what = "Win ten old flights again with a twist"},
 	"side": {name = "Good neighbour", what = "Do ten side jobs", paint = "moss"},
 	"fleet": {name = "Rather a lot of ships", what = "Mend all four of the old frigates", paint = "brass"},
 	"told": {name = "All the way to the end", what = "See the story through"},
@@ -41,7 +42,7 @@ const ALL := {
 	"days": {name = "Early riser", what = "Fly the patrol of the day on five different days"},
 	"blue": {name = "Blue again", what = "Win back the Reach", paint = "ice"},
 	"tins": {name = "Somebody was here", what = "Find ten old tins", tins = 10, light = "amber"},
-	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 50, paint = "ribbon"},
+	"alltins": {name = "Proper looking", what = "Find every tin there is", tins = 65, paint = "ribbon"},
 	"sights": {name = "Somebody should write this down", what = "See ten sights while just flying", sights = 10, paint = "marmalade"},
 	"allsights": {name = "The honest map", what = "See every sight there is", sights = 30, light = "lilac"},
 	"jobs": {name = "Somebody has to", what = "Do ten jobs from the notice board", jobs = 10, light = "honey"},
@@ -56,7 +57,7 @@ const ALL := {
 }
 
 ## The medal that hangs beside each badge.
-const MEDALS := {"home": "sun", "busy": "flare", "busier": "flare", "busiest": "flare", "sharp": "star", "untouched": "prism", "thread": "torch", "darts": "star", "tricks": "orbit", "big": "anchor", "wing": "wings", "trust": "wings", "stars20": "star", "stars60": "laurels", "side": "torch", "fleet": "anchor", "told": "laurels", "again": "sun", "wave12": "shield", "chair": "anchor", "pods": "torch", "hare": "orbit", "hush": "torch", "line": "shield", "racer": "orbit", "golds": "laurels", "days": "sun", "blue": "compass", "tins": "compass", "alltins": "compass", "sights": "torch", "allsights": "summit", "jobs": "torch", "alljobs": "laurels", "tales": "sun", "friend": "wings", "ladder": "summit", "dark": "star", "peace": "shield", "allpeace": "laurels", "photo": "prism"}
+const MEDALS := {"home": "sun", "busy": "flare", "busier": "flare", "busiest": "flare", "sharp": "star", "untouched": "prism", "thread": "torch", "darts": "star", "tricks": "orbit", "big": "anchor", "wing": "wings", "trust": "wings", "stars20": "star", "stars60": "laurels", "twists": "prism", "side": "torch", "fleet": "anchor", "told": "laurels", "again": "sun", "wave12": "shield", "chair": "anchor", "pods": "torch", "hare": "orbit", "hush": "torch", "line": "shield", "racer": "orbit", "golds": "laurels", "days": "sun", "blue": "compass", "tins": "compass", "alltins": "compass", "sights": "torch", "allsights": "summit", "jobs": "torch", "alljobs": "laurels", "tales": "sun", "friend": "wings", "ladder": "summit", "dark": "star", "peace": "shield", "allpeace": "laurels", "photo": "prism"}
 ## Cloth patches: one for coming home from most places, and a few for the squadron.
 const PATCHES := {
 	"lark": {name = "Lark Squadron", what = "Come home from a flight"},
@@ -169,6 +170,7 @@ static func look(c: Campaign) -> Array:
 		for id: String in ["jobs", "alljobs"]:
 			if int(c.state.board.count) >= ALL[id].jobs: got.append(id)
 		if Board.told(c) >= ALL.tales.tales: got.append("tales")
+		if c.state.twisted.size() >= 10: got.append("twists")
 		if c.ended(): got.append("told")
 		if c.state.fleet.size() == Yard.SHIPS.size(): got.append("fleet")
 		if c.state.round > 1 and Campaign.ENDS[0] in c.state.flags: got.append("again")

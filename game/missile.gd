@@ -48,9 +48,12 @@ func _physics_process(dt: float) -> void:
 	position = next
 	look_at_from_position(position, position + vel, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
 	if hit and hit.collider.has_meta("gunship"):
-		(hit.collider.get_meta("gunship") as Gunship).body_hit(95.0, position, battle.player, true)
+		(hit.collider.get_meta("gunship") as Gunship).body_hit(95.0, position, battle.player, false)
 	if hit and hit.collider.has_meta("capital"):
-		(hit.collider.get_meta("capital") as Capital).body_hit(95.0, position, battle.player, true, 0)
+		(hit.collider.get_meta("capital") as Capital).body_hit(95.0, position, battle.player, false, 0)
+	if hit and mine and (hit.collider.has_meta("gunship") or hit.collider.has_meta("capital")):
+		battle.hit_mark = 1.0 # a dart is no shot, so it does not count as one that was on target
+		battle.stats.missile_hits += 1
 	if hit or _life > 7.0:
 		_burst()
 

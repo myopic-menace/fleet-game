@@ -429,7 +429,7 @@ func _node(w: War, id: String) -> void:
 		Records.save()
 		_node(w, id)
 	if id in w.targets():
-		rows.append({id = "go", name = "Launch", value = "", about = "", act = func() -> void: fly(w.flight(id))})
+		rows.append({id = "go", name = "Launch", value = "", about = "", act = func() -> void: fly(w.flight(id).merged({crew = pair()}, true))})
 	if w.mine(id):
 		if w.s.frigates.any(func(f: Dictionary) -> bool: return f.at == ""):
 			rows.append({id = "post", name = "Post a frigate here", value = "", about = "It holds this place if they come, but it can not fly with you", act = func() -> void:
@@ -607,7 +607,7 @@ func over(won: bool, why: String) -> void:
 					Records.keep_ghost(m.place, s.path)
 				lines = [["Best", "%.2f" % Records.best(key)]]
 				if medal < 3:
-					lines.append([Records.MEDALS[medal + 1] + " needs", "%.1f" % pars[medal]])
+					lines.append([Records.MEDALS[medal + 1] + " needs", "%.2f" % pars[medal]])
 				if medal > 0 and Records.open_ship("swift"):
 					ship = "swift"
 		"hunt":

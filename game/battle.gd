@@ -1008,7 +1008,7 @@ func _process(dt: float) -> void:
 	hit_mark = maxf(hit_mark - dt * 5.0, 0.0)
 	carrier_alarm = maxf(carrier_alarm - dt * 0.4, 0.0)
 	stray_time = maxf(stray_time - dt, 0.0)
-	if not radio.is_empty():
+	if not radio.is_empty() and not player.choosing: # the wheel covers it
 		var r := radio[0]
 		if r.new:
 			r.new = false

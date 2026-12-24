@@ -21,7 +21,7 @@ static func shields(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> voi
 	_text(c, f, Vector2(x, y + 16 * k), "Shield", int(18 * k), INK)
 	_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % ceili(p.shield), int(20 * k), Hud.BLUE, true)
 	_bar(c, Rect2(x, y + 23 * k, r.size.x, 8 * k), p.shield / p.shield_max, Hud.BLUE)
-	var low := p.hull < 35.0
+	var low := p.hull < p.hull_max * 0.35
 	_text(c, f, Vector2(x, y + 53 * k), "Hull", int(18 * k), Hud.FOE if low else INK)
 	_text(c, b, Vector2(r.end.x, y + 53 * k), "%d" % ceili(maxf(p.hull, 0)), int(20 * k), Hud.FOE if low else INK, true)
 	_bar(c, Rect2(x, y + 60 * k, r.size.x, 8 * k), p.hull / p.hull_max, Hud.FOE if low else Color(0.82, 0.9, 0.96))

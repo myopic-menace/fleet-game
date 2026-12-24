@@ -66,7 +66,7 @@ static func story() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {format = FORMAT, done = [], flags = [], asked = "", parts = 0, levels = {}, ships = ["lark"], ship = "lark",
-		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = [], place = {}, fleet = {}, along = [], carrier = {}, board = {up = [], told = {}, count = 0}}
+		people = ["Ines", "Tobin"], wing = ["Ines", "Tobin"], healing = {}, flown = 0, paint = "white", heard = [], stars = {}, trust = {}, round = 1, before = [], shelf = [], place = {}, aside = {}, twisted = {}, fleet = {}, along = [], carrier = {}, board = {up = [], told = {}, count = 0}}
 
 static func mission(id: String) -> Dictionary:
 	if Board.is_job(id):
@@ -105,7 +105,7 @@ func left_over() -> Array[String]:
 ## The same story from the start, for whoever has seen an ending: the ships and what is in them stay, and the answers are open again.
 func again() -> Campaign:
 	var c := Campaign.new()
-	for key: String in ["parts", "levels", "ships", "ship", "paint", "stars", "trust", "fleet", "along", "carrier", "board"]:
+	for key: String in ["parts", "levels", "ships", "ship", "paint", "stars", "twisted", "trust", "fleet", "along", "carrier", "board"]:
 		c.state[key] = state[key].duplicate() if state[key] is Array or state[key] is Dictionary else state[key]
 	c.state.round = int(state.round) + 1
 	c.state.before = state.flags.duplicate()
@@ -172,6 +172,37 @@ func star(id: String, got: Array) -> int:
 		if star_count() >= STAR_SHIPS[ship] and not ship in state.ships:
 			state.ships.append(ship)
 	return fresh_ones
+
+const TWIST_PARTS := 10 # for the first twist on each flight
+
+## What a flight can be flown again with. Only where there is something to shoot at.
+static func twists(id: String) -> Array:
+	if Board.is_job(id) or not mission(id).get("steps", []).any(func(s: Dictionary) -> bool: return ["gather", "wave", "waves", "hold", "giant"].any(func(k: String) -> bool: return s.has(k))):
+		return []
+	var drones := JSON.stringify(mission(id).steps).contains('"kind":"wasp"')
+	return Board.TWISTS.filter(func(t: String) -> bool: return t != "swarm" or drones)
+
+## The same plan with twice as many drones in it.
+static func swarmed(plan: Variant) -> Variant:
+	if plan is Array:
+		return plan.map(swarmed)
+	if not plan is Dictionary:
+		return plan
+	var p := {}
+	for k: String in plan:
+		p[k] = swarmed(plan[k])
+	if p.get("kind") is String and p.kind == "wasp" and p.has("count"):
+		p.count = mini(int(p.count) * 2, 14)
+	return p
+
+## Won with a twist. Returns whether it was the first on this flight.
+func twist(id: String, which: String) -> bool:
+	var had: Array = state.twisted.get(id, [])
+	if not which in had:
+		state.twisted[id] = had + [which]
+	if had.is_empty():
+		state.parts += TWIST_PARTS
+	return had.is_empty()
 
 ## Wingmates you have done a favour fly better for it.
 func bonds() -> Array:
@@ -271,7 +302,8 @@ func changed() -> Dictionary:
 	return {green = "rain" in state.done, lamps = "everybody" in state.done}
 
 func finish(id: String, hurt := []) -> void:
-	if id in state.done:
+	if id in state.done: # flown once more for its stars: no new wounds, but the old ones heal
+		pass_time([])
 		return
 	var m := mission(id)
 	pass_time(hurt)
@@ -393,12 +425,28 @@ static func read(path := Saves.file("campaign.json")) -> Campaign:
 
 ## Remembers the last checkpoint of the mission being flown, so that it survives the game being closed.
 func keep_place(id: String, step: int, stats: Dictionary, hull: float) -> void:
+	var was: Dictionary = state.place
+	if not was.is_empty() and was.id != id: # another mission was left halfway, and waits for its turn
+		state.aside.erase(was.id)
+		state.aside[was.id] = was
+	state.aside.erase(id)
 	state.place = {id = id, step = step, of = mission(id).get("steps", []).size(), stats = stats.duplicate(true), hull = hull}
 
-## The place kept in this mission, or in any. Empty when there is none, or when an update changed the mission.
+## The place kept in this mission, or in any: the last one, but one that has never been finished comes before one that is
+## flown again. Empty when there is none, or when an update changed the mission.
 func place(id := "") -> Dictionary:
-	var p: Dictionary = state.place
-	if p.is_empty() or (id != "" and p.id != id) or not story().missions.has(p.id):
+	if id != "":
+		return _good(state.place if state.place.get("id", "") == id else state.aside.get(id, {}))
+	var kept: Array = state.aside.values() + [state.place]
+	kept.reverse()
+	kept = kept.map(_good).filter(func(p: Dictionary) -> bool: return not p.is_empty())
+	for p: Dictionary in kept:
+		if not p.id in state.done:
+			return p
+	return {} if kept.is_empty() else kept[0]
+
+func _good(p: Dictionary) -> Dictionary:
+	if p.is_empty() or not story().missions.has(p.id):
 		return {}
 	var steps: Array = mission(p.id).get("steps", [])
 	if int(p.of) != steps.size() or (not steps.is_empty() and not steps[int(p.step)].get("check", false)):
@@ -406,6 +454,7 @@ func place(id := "") -> Dictionary:
 	return p if p.id in state.done or p.id in open() else {}
 
 func drop_place(id: String) -> void:
+	state.aside.erase(id)
 	if state.place.get("id", "") == id:
 		state.place = {}
 
@@ -416,8 +465,9 @@ func _tidy() -> void:
 	if state.trust.is_empty() and state.flown > 0: # from before trust was counted
 		for p: String in state.people:
 			state.trust[p] = mini(state.flown / 2, 10)
-	if not state.place.is_empty():
-		var p: Dictionary = state.place
+	for p: Dictionary in [state.place] + state.aside.values():
+		if p.is_empty():
+			continue
 		p.step = int(p.step)
 		for k: String in p.stats:
 			if p.stats[k] is float and not k in ["time", "hurt", "course"]:

@@ -18,6 +18,8 @@ func _ready() -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--flags="):
 				c.state.flags.append_array(a.get_slice("=", 1).split(","))
+			elif a.begins_with("--words="): # the size of the words in flight
+				Settings.data.words = float(a.get_slice("=", 1))
 			elif a.begins_with("--nose="): # the picture on the ship
 				Records.data.nose = a.get_slice("=", 1)
 		var words := spec[k].split("-") # fly-reef-12c-race:reef: a mode, after so many seconds, c for cockpit
