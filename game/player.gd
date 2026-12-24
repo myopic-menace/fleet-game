@@ -411,10 +411,22 @@ func _sticks(dt: float) -> void:
 	roll = Input.get_axis("roll_left", "roll_right")
 	_taps(dt)
 	throttle = clampf(throttle + Input.get_axis("slower", "faster") * dt * 0.9, 0.12, 1.0)
-	want_boost = Input.is_action_pressed("boost")
-	fire = not unarmed and Input.is_action_pressed("fire")
+	if not Settings.data.boost_once:
+		want_boost = Input.is_action_pressed("boost")
+	elif Input.is_action_just_pressed("boost"):
+		want_boost = not want_boost
+	elif winded:
+		want_boost = false
+	fire = not unarmed and (Input.is_action_pressed("fire") or Settings.data.self_fire and _on_target())
 	if want_boost and energy > 0.02:
 		Controls.rumble(0.16, 0.05, 0.1)
+
+## For whoever lets the guns fire by themselves: one of theirs is right in front of them, and nobody is trying to be quiet.
+func _on_target() -> bool:
+	if battle.creep or not is_instance_valid(target) or not target.alive or target.team == team or target.litter or in_cloud or special == "veil" and special_left > 0.0:
+		return false
+	var dist := position.distance_to(lead)
+	return dist < 850.0 and ahead().angle_to(lead - position) < 0.05 + target.radius / maxf(dist, 1.0)
 
 ## What the ship makes of the stick: gentle near the middle, and pushed all the way always the tightest turn there is.
 static func answer(pad: Vector2, quick: float) -> Vector2:

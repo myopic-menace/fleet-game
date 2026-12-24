@@ -57,7 +57,7 @@ func run() -> void:
 			leg += 1
 			Sound.play("tick", -8.0)
 		var wide: float = s.get("wide", 210.0)
-		out = clampf(out + (dt / 5.0 if off.length() > wide else -dt / 3.0), 0.0, 1.0)
+		out = clampf(out + (dt / 5.0 / ease if off.length() > wide else -dt / 3.0), 0.0, 1.0)
 		mark(out)
 		if off.length() > wide:
 			hear("wide", 9.0)

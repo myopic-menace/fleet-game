@@ -75,6 +75,8 @@ func run() -> void:
 			piece.position += by
 			for r in own:
 				r.at += by
+			if fmod(battle.clock, 0.5) < dt:
+				battle.world.stir()
 			for k in pads.size():
 				pads[k] += by
 				rings[k].position = pads[k]

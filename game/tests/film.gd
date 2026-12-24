@@ -22,6 +22,8 @@ func _ready() -> void:
 	var b: Battle = m.battle
 	while not b.over:
 		await get_tree().process_frame
+		RenderingServer.render_loop_enabled = false
+		get_viewport().disable_3d = true # drawing without a graphics card is slow
 		if ask.has("fall") and b.clock > 45.0:
 			b.player.take_hit(1.0e5, b.player.position, null)
 	if ask.has("fall"):
@@ -39,6 +41,7 @@ func _ready() -> void:
 	for i in 40:
 		await get_tree().process_frame
 	RenderingServer.render_loop_enabled = screen
+	get_viewport().disable_3d = not screen
 	var r: Replay = m._reel
 	for c in r.clips:
 		print("%5.1f to %5.1f  %s" % [c.from, c.to, c.view])
@@ -60,6 +63,7 @@ func _ready() -> void:
 			next = t + float(ask.every)
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("%s_%02d_%s.jpg" % [ask.out, n, r.clips[r.on].view], 0.85)
+			print("picture ", n, " ", r.clips[r.on].view, " ship on the screen at ", r._cam.unproject_position(r.tape.me.body.global_position), " ", r._cam.global_position.distance_to(r.tape.me.body.global_position), " m, shown ", r.tape.me.body.is_visible_in_tree())
 			n += 1
 	print("FILM ", "PASSED" if bad == 0 else "FAILED")
 	get_tree().quit(bad)

@@ -51,6 +51,7 @@ var stick := Vector2.ZERO # x right, y up
 var roll := 0.0
 var throttle := 0.6
 var want_boost := false
+var winded := false # the boost ran out with the button held: it has to fill a little first
 var fire := false
 var aim_at := Vector3.ZERO # where the guns converge; zero means straight ahead
 
@@ -188,18 +189,27 @@ func ahead() -> Vector3:
 	return -basis.z
 
 func fly(dt: float) -> void:
-	boosting = want_boost and energy > 0.02
+	if not want_boost or energy >= 0.3:
+		winded = false
+	elif energy <= 0.02 and not winded:
+		winded = true
+		if self is Player:
+			Sound.play("down", -14.0, 1.5)
+	boosting = want_boost and not winded and energy > 0.02
 	if boosting:
 		energy = maxf(energy - dt * 0.22 * boost_share, 0.0)
-	elif not want_boost:
-		energy = minf(energy + dt * 0.14, 1.0)
+	else: # it comes back while the button is held too, only slower
+		energy = minf(energy + dt * (0.08 if want_boost else 0.14), 1.0)
 	var goal: float = kind.boost if boosting else kind.speed * clampf(throttle, 0.0, 1.0)
 	speed = move_toward(speed, goal, dt * (190.0 if boosting else 80.0))
-	# ships turn best at middling speed
-	var ease: float = lerpf(1.0, 0.62, clampf((speed - kind.speed * 0.65) / (kind.boost - kind.speed * 0.65), 0.0, 1.0))
+	# ships turn best at half speed: slow down to come round, speed up to get away
+	var quick: float = speed / kind.speed
+	var ease: float = lerpf(1.12, 0.9, clampf((quick - 0.55) / 0.45, 0.0, 1.0)) if quick < 1.0 else lerpf(0.9, 0.62, clampf((speed - kind.speed) / (kind.boost - kind.speed), 0.0, 1.0))
 	var s := stick.limit_length(1.0)
 	var t: Vector3 = kind.turn
-	spin = spin.lerp(Vector3(s.y * t.x * ease, -s.x * t.y * ease, -clampf(roll, -1, 1) * t.z), 1.0 - exp(-6.0 * dt))
+	var turn := Vector3(s.y * t.x * ease, -s.x * t.y * ease, -clampf(roll, -1, 1) * t.z)
+	for i in 3: # it starts softly, and stops where you let go
+		spin[i] = lerpf(spin[i], turn[i], 1.0 - exp((-6.0 if absf(turn[i]) > absf(spin[i]) and turn[i] * spin[i] >= 0.0 else -13.0) * dt))
 	var angle := spin.length() * dt
 	if angle > 0.00001:
 		basis = (basis * Basis(spin.normalized(), angle)).orthonormalized()
@@ -243,6 +253,11 @@ func _process(dt: float) -> void:
 		_flash = 0.3
 	if kind.has("lance"):
 		_show_line()
+	if _struck > 0.0:
+		_struck -= dt
+		if _struck <= 0.0:
+			for m: MeshInstance3D in _plating:
+				m.material_overlay = null
 	if _flash > 0.0:
 		_flash = maxf(_flash - dt * 2.6, 0.0)
 		_shell.visible = _flash > 0.0 and body.visible
@@ -277,7 +292,28 @@ func _show_line() -> void:
 	_line.global_transform = Transform3D(Basis(x * thick, dir * long, x.cross(dir) * thick), from + dir * long * 0.5)
 
 func take_hit(damage: float, at: Vector3, from: Target) -> void:
-	super(damage * (0.25 if guarded else 1.0) * (1.5 if marked_until > battle.clock else 1.0), at, from)
+	super(damage * (0.25 if guarded else 1.0) * (1.5 if marked_until > battle.clock else 1.0) * (battle.bite(self, from) if team == 1 else 1.0), at, from)
+	if alive and shield <= 0.0 and team == 1 and from != null and from == battle.player:
+		_light_hull()
+		battle.fx.sparks(at.lerp(global_position, 0.5), vel * 1.05)
+
+var _struck := 0.0 # just hit on the bare hull, which lights up for a moment
+var _plating: Array = []
+static var _struck_mat: StandardMaterial3D
+
+func _light_hull() -> void:
+	if _struck_mat == null:
+		_struck_mat = StandardMaterial3D.new()
+		_struck_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_struck_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_struck_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_struck_mat.albedo_color = Color(1.0, 0.42, 0.16, 0.7)
+	if _plating.is_empty():
+		_plating = body.find_children("*", "MeshInstance3D", true, false).filter(func(m: Node) -> bool: return not m in _plumes)
+	if _struck <= 0.0:
+		for m: MeshInstance3D in _plating:
+			m.material_overlay = _struck_mat
+	_struck = 0.09
 
 func _shield_flash(at: Vector3) -> void:
 	_flash = 1.0

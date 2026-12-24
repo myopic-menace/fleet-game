@@ -20,6 +20,11 @@ func run() -> void:
 	var all := 0
 	for w: Dictionary in s.gather:
 		all += int(w.get("count", 1))
+	if battle.level == Battle.LEVELS.easy or battle.tries() >= 2: # one at a time
+		groups.clear()
+		for w: Dictionary in s.gather:
+			for i in int(w.get("count", 1)):
+				groups.append(w.merged({count = 1}, true))
 	while out < all and not battle.over:
 		var dt: float = await tick()
 		rest -= dt

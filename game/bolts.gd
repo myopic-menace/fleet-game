@@ -96,7 +96,7 @@ func _physics_process(dt: float) -> void:
 				else:
 					battle.stats.hits += 1
 					battle.hit_mark = 1.0
-				Sound.play("tick", -8.0, randf_range(0.95, 1.05) * (1.35 if who.shield > 0.0 else 1.0)) # lighter on a shield
+				_ring(who)
 			var had := who.shield
 			who.take_hit(b.damage, a.lerp(z, minf(best, 1.0)), by)
 			if b.mine and had > 0.0 and who.shield <= 0.0 and who.alive: # and now it hurts them
@@ -116,6 +116,17 @@ func _physics_process(dt: float) -> void:
 			_b.remove_at(i)
 		else:
 			b.at = z
+
+## What a hit of yours sounds like: a flat click where a warden takes the sting out of it, a light ring on a shield, a knock on the hull.
+func _ring(who: Target) -> void:
+	var p := randf_range(0.95, 1.05)
+	if who is Ship and (who as Ship).guarded:
+		Sound.play("click", -9.0, 0.7 * p)
+	elif who.shield > 0.0:
+		Sound.play("tick", -8.0, 1.5 * p)
+	else:
+		Sound.play("tick", -7.0, 0.85 * p)
+		Sound.play("hull_hit", -20.0, 1.5 * p)
 
 func _process(_dt: float) -> void:
 	var lead := Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second * SPEED - SPEED / Engine.physics_ticks_per_second

@@ -256,6 +256,7 @@ func _settle() -> void:
 	_here = Node3D.new()
 	add_child(_here)
 	rocks.clear()
+	stir()
 	sun_dir = (p.sun as Vector3).normalized()
 	_sky_mat.set_shader_parameter("sun_dir", sun_dir)
 	_sky_mat.set_shader_parameter("turn", p.turn)
@@ -558,6 +559,27 @@ static func hull_distance(p: Vector3) -> float:
 	var ring := Vector2(flat_r, p.z - RING_Z).length() - 40.0
 	return minf(minf(hull, bay), ring)
 
+const CELL := 180.0
+const REACH := 120.0
+var _cells := {} # box of space: the rocks that matter there. Looking at every rock for every ship is slow
+var _counted := 0
+
+func _rocks_by(q: Vector3) -> Array:
+	if rocks.size() != _counted:
+		_cells.clear()
+		_counted = rocks.size()
+	var key := Vector3i((q / CELL).floor())
+	if not _cells.has(key):
+		if _cells.size() > 6000:
+			_cells.clear()
+		var mid := (Vector3(key) + Vector3.ONE * 0.5) * CELL
+		_cells[key] = rocks.filter(func(r: Dictionary) -> bool: return mid.distance_to(r.at) < float(r.r) + REACH + CELL * 0.87)
+	return _cells[key]
+
+## Some of the rocks have moved.
+func stir() -> void:
+	_cells.clear()
+
 ## A push away from anything solid near p, for pilots: zero in open space, up to 1 long close by.
 func avoid(p: Vector3, ahead: Vector3, margin: float) -> Vector3:
 	var push := Vector3.ZERO
@@ -567,7 +589,7 @@ func avoid(p: Vector3, ahead: Vector3, margin: float) -> Vector3:
 			var e := 6.0
 			var g := Vector3(carrier_distance(q + Vector3(e, 0, 0)) - d, carrier_distance(q + Vector3(0, e, 0)) - d, carrier_distance(q + Vector3(0, 0, e)) - d)
 			push += g.normalized() * (1.0 - maxf(d, 0.0) / margin)
-		for r in rocks:
+		for r: Dictionary in (_rocks_by(q) if margin * 0.6 <= REACH else rocks):
 			var off: Vector3 = q - (r.at as Vector3)
 			var gap: float = off.length() - r.r
 			if gap < margin * 0.6:

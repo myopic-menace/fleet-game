@@ -48,8 +48,8 @@
       [350, 160, 900],
       [-300, 60, 1000]
      ],
-     "seconds": 32,
-     "back": 6
+     "seconds": 50,
+     "back": 9
     },
     {
      "say": ["Ines", "Battery is in. And, there it goes. Light."],
@@ -2492,7 +2492,7 @@
       {
        "name": "Tobin",
        "ship": "swift",
-       "pace": 165,
+       "pace": 156,
        "paint": [0.95, 0.62, 0.16]
       }
      ],
@@ -2532,13 +2532,13 @@
       {
        "name": "Tobin",
        "ship": "swift",
-       "pace": 170,
+       "pace": 160,
        "paint": [0.95, 0.62, 0.16]
       },
       {
        "name": "Ines",
        "ship": "swift",
-       "pace": 165,
+       "pace": 156,
        "paint": [0.3, 0.55, 0.85]
       }
      ],
@@ -4938,8 +4938,8 @@
       [-350, 60, -1050],
       [-900, 120, -600]
      ],
-     "seconds": 26,
-     "back": 4.4
+     "seconds": 38,
+     "back": 5.2
     },
     {
      "say": ["Pell", "They have opened it! They have a whole family round the table! It says: please ignore my last letter."],
@@ -5127,7 +5127,7 @@
       {
        "name": "Pell's cousin",
        "ship": "swift",
-       "pace": 164,
+       "pace": 154,
        "paint": [0.75, 0.2, 0.3]
       }
      ],
@@ -8700,8 +8700,8 @@
       [-900, 280, 900],
       [-1380, 300, 250]
      ],
-     "seconds": 30,
-     "back": 5.2
+     "seconds": 34,
+     "back": 6
     },
     {
      "check": true,
@@ -10001,8 +10001,8 @@
       [1500, 40, -300]
      ],
      "many": 160,
-     "need": 120,
-     "seconds": 95,
+     "need": 110,
+     "seconds": 125,
      "lines": [
       ["Wim", "That is the one for being four! I had a fish that year!"],
       ["Wim", "Now you are at a hundred! I was asleep for that one! I was asleep for all of these!"],
@@ -10028,8 +10028,8 @@
       [-300, 120, -900],
       [400, 100, -1000]
      ],
-     "seconds": 30,
-     "back": 6
+     "seconds": 38,
+     "back": 7
     },
     {
      "check": true,
@@ -12167,8 +12167,8 @@
       [100, 260, -1150],
       [700, 160, -850]
      ],
-     "seconds": 24,
-     "back": 4.4
+     "seconds": 31,
+     "back": 5.2
     },
     {
      "check": true,
@@ -16041,7 +16041,7 @@
       "label": "Tobin's cousin"
      },
      "rescue": {
-      "seconds": 70,
+      "seconds": 90,
       "keep": 6,
       "pods": [
        [400, 120, -900],
@@ -16904,7 +16904,7 @@
     },
     {
      "check": true,
-     "refit": 0.45,
+     "refit": 0.65,
      "goal": "",
      "music": "calm",
      "say": ["Captain Brandt", "So Sorry has just apologised to a cruiser. In writing. Patch her up, everybody, there is another line behind this one."],
@@ -16916,7 +16916,7 @@
      "ships": [
       {
        "kind": "cruiser",
-       "count": 3,
+       "count": 2,
        "at": [-1600, 200, -1400],
        "label": "Buyer"
       }
@@ -16944,7 +16944,7 @@
     },
     {
      "check": true,
-     "refit": 0.45,
+     "refit": 0.65,
      "goal": "",
      "music": "deep",
      "say": ["Tobin", "Kettle On is handing out biscuits between the lines. I went past twice. I went past three times."],
