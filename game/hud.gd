@@ -153,7 +153,7 @@ func _draw() -> void:
 		draw_style_box(_pill(0.62 * a), Rect2(mid.x - w * 0.5, y - 27, w, 40))
 		text(Vector2(mid.x, y), hint, 21, Color(INK, a), HORIZONTAL_ALIGNMENT_CENTER)
 	if _told > 0.0:
-		text(Vector2(34, 104), "Checkpoint saved", 20, Color(GOLD, minf(_told, 1.0)))
+		text(Vector2(34, 104 if battle.above > 0.0 else 74), "Checkpoint saved", 20, Color(GOLD, minf(_told, 1.0)))
 	if battle.stray_time > 0.0:
 		text(Vector2(mid.x, s.y * 0.3), "Too far out. Turning you back", 24, FOE, HORIZONTAL_ALIGNMENT_CENTER, bold)
 
