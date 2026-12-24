@@ -219,6 +219,30 @@ func shots() -> void:
 	b.bolts.shoot(b.player, Vector3(0, 2000, 0), Vector3.UP, 1.0)
 	check(b.bolts._b.size() == Bolts.MAX and b.bolts._b[-1].by == b.player, "however many shots there are, the player's still leaves the gun")
 	b.bolts.clear()
+	# rolling twice slips aside, once does not
+	for k in 200:
+		if not b.player.free:
+			await frames(5)
+	var p := b.player
+	p.energy = 1.0
+	await axis(JOY_AXIS_LEFT_X, 1.0)
+	await frames(6)
+	await axis(JOY_AXIS_LEFT_X, 0.0)
+	check(not b.stats.has("slips"), "one roll is a roll")
+	await frames(4)
+	var to_right := p.basis.x
+	await axis(JOY_AXIS_LEFT_X, 1.0)
+	await frames(3)
+	check(b.stats.get("slips", 0) == 1 and p.vel.dot(to_right) > 120.0 and p.energy < 0.95, "two quick ones throw the ship aside")
+	await axis(JOY_AXIS_LEFT_X, 0.0)
+	await frames(60)
+	check(absf(p.body.rotation.z) < 0.6 and p._turned == 0.0, "and it comes out level")
+	for way in [-1.0, 1.0]: # there and back is steering
+		await axis(JOY_AXIS_LEFT_X, way)
+		await frames(3)
+	await axis(JOY_AXIS_LEFT_X, 0.0)
+	check(b.stats.slips == 1, "one way and then the other is not twice")
+	check(is_equal_approx(Player.answer(Vector2(1, 0), 0.6).x, 1.0) and Player.answer(Vector2(0.5, 0), 0.6).x < 0.15 and Player.answer(Vector2(0.5, 0), 1.5).x > 0.35 and Player.answer(Vector2.ZERO, 1.0) == Vector2.ZERO, "a stick pushed all the way turns as tightly as the ship can, at any speed setting")
 
 ## Parts of a mission that are lost while something is under way, and a part that nobody can get past.
 func rounds() -> void:
@@ -843,6 +867,7 @@ func comforts() -> void:
 	await frames(6)
 	check(m.room is FleetMap, "Menu skips the rest")
 	m._test_mode("siege:home")
+	m.battle.tell("Ines", "Here we go again.")
 	for i in 900:
 		if not m.battle.heard.is_empty() and m.battle.player.free:
 			break
@@ -938,6 +963,7 @@ func buttons() -> void:
 	Saves.take(1)
 	check(_on("boost", true) == [JOY_BUTTON_B], "and yours come back with yours")
 	m._test_mode("siege:home")
+	m.battle.tell("Ines", "Here we go again.")
 	for i in 900:
 		if m.battle.player.free:
 			break

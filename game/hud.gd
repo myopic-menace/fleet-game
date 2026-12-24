@@ -96,6 +96,7 @@ func tips(step: String) -> Array:
 		["boost", "Hold %s to boost    %s to roll" % [k.boost, k.roll], battle.stage == Battle.Stage.PATROL and _hints_shown.has("steer")],
 		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
 		["fire", "%s to fire    %s to target what is ahead of you" % [k.fire, k.near_target], battle.stage == Battle.Stage.SCOUTS and not battle.theirs().is_empty()],
+		["slip", "Roll the same way twice, quickly, to slip aside", battle.player.shield < battle.player.shield_max * 0.7 and not battle.theirs().is_empty() and battle.stage >= Battle.Stage.WAVE],
 		["orders", "Hold %s to give your wingmates an order" % k.orders, battle.stage == Battle.Stage.WAVE and _hints_shown.has("fire")],
 		["stream", "The bright streams carry you along, and fill your boost", battle.world.well != null],
 		["fleet", "Hold %s, then press %s, to give the frigates an order" % [k.orders, k.special], not battle.frigates().is_empty() and not battle.theirs().is_empty()],

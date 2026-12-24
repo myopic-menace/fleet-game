@@ -27,6 +27,7 @@ const HANGAR := Vector3(0, -56, -40)
 var world: World
 var fx: Fx
 var bolts: Bolts
+var tape: Tape
 var player: Player
 var wings: Array[Ship] = []
 var targets: Array[Target] = []
@@ -109,6 +110,9 @@ func _ready() -> void:
 	fx = Fx.new()
 	fx.battle = self
 	add_child(fx)
+	tape = Tape.new()
+	tape.battle = self
+	add_child(tape)
 	bolts = Bolts.new()
 	bolts.battle = self
 	add_child(bolts)
@@ -196,6 +200,7 @@ func downed(who: Target) -> void:
 	if who.litter or over:
 		return
 	kill_mark = 1.0
+	tape.mark(3.0 if who is Capital or who is Gunship.Core else 0.6 if who is Torpedo else 0.3 if not who is Ship else 1.0, who if not who is Gunship.Core else gunship)
 	Sound.play("down", -3.0)
 	Controls.rumble(0.2, 0.35, 0.12)
 
@@ -730,6 +735,7 @@ func carrier_hit(much: float, _at: Vector3, small := false) -> void:
 		_fail("The carrier was lost")
 
 func player_down() -> void:
+	tape.lost_at = tape.time
 	_fail("Your ship was shot down")
 
 func _fail(why: String) -> void:
@@ -918,8 +924,8 @@ func _next_beacon(at: Variant, from: Vector3) -> void:
 func _physics_process(dt: float) -> void:
 	clock += dt
 	if fate and randf() < dt / 9.0:
-		var who: Target = targets.pick_random()
-		if is_instance_valid(who) and who != player and who.hittable:
+		var who: Target = (_living(0) + _living(1)).pick_random()
+		if who != player and who.hittable:
 			who.take_hit(1.0e5, who.global_position, [player, null].pick_random())
 	if above > 0.0:
 		above_time += (maxf(above * 86400.0 - above_time, 0.0) * 0.2 + above * 260.0) * dt

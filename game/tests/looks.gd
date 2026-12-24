@@ -545,6 +545,25 @@ func flight(on: String) -> void:
 			await look(what + ", lost")
 			m._won(true)
 			await look(what + ", won")
+			b.gone.clear()
+			var longest := ["", ""]
+			for kind: String in Debrief.LINES:
+				for w: String in Debrief.LINES[kind]:
+					for l: String in Debrief.LINES[kind][w]:
+						if l.length() > longest[1].length():
+							longest = [w, l]
+			m._won(true)
+			var word: Debrief = m.menu.find_children("*", "Debrief", true, false).pop_back()
+			if word == null:
+				word = m.menu.get_children().filter(func(n: Node) -> bool: return n is Debrief)[0]
+			var big := Debrief.new(longest[0], longest[1])
+			word.offset_left = -big.size.x - 56.0
+			word.offset_top = -big.size.y - 52.0
+			big.free()
+			await frames(3)
+			for c: Control in m.menu.find_children("*", "Button", true, false) + m.menu.find_children("*", "GridContainer", true, false) + m.menu.find_children("*", "TextureRect", false, false):
+				if c.is_visible_in_tree() and c.size.x < 900.0 and c.get_global_rect().intersects(word.get_global_rect()):
+					wrong(what + ", won: what a wingmate says lies over %s %s %s" % [c.name, c.get_global_rect(), word.get_global_rect()])
 	m.title()
 	await frames(3)
 

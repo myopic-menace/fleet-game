@@ -335,6 +335,7 @@ func _arrive_at(g: Dictionary) -> void:
 	_ropes.clear()
 	_solid.clear() # the old place's rocks go with it
 	battle.world.go(g.place, true)
+	battle.tape.start_over()
 	_places(plan) # points along a canyon can be worked out now
 	for piece: Dictionary in g.get("scene", []):
 		_piece(piece)

@@ -80,8 +80,9 @@ func run() -> void:
 
 ## Everything as it was.
 func after() -> void:
-	for b in _aside:
-		_come_back(b)
+	for b: Variant in _aside: # one of them may have gone home hurt
+		if is_instance_valid(b):
+			_come_back(b)
 	p.kind.merge(_plain, true)
 	battle.creep = false
 	battle.extras.clear()
@@ -210,8 +211,6 @@ func borrow(name_: String) -> void:
 					c.set_physics_process(false)
 
 func _come_back(b: Ship) -> void:
-	if not is_instance_valid(b):
-		return
 	b.visible = true
 	b.hittable = true
 	b.on_map = true

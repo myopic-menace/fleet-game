@@ -210,6 +210,7 @@ func _pick(what: String, size: int) -> int:
 	return _next[what]
 
 func explode(at: Vector3, size: float, drift: Vector3) -> void:
+	battle.tape.bang(&"explode", [at, size, drift])
 	var b := _booms[_pick("b", _booms.size())]
 	for k in ["fire", "bits"]:
 		var p: GPUParticles3D = b[k]
@@ -222,7 +223,7 @@ func explode(at: Vector3, size: float, drift: Vector3) -> void:
 		shards(at, size, drift)
 	_flash(at, size, Color(1.0, 0.58, 0.28))
 	if size > 13.0:
-		shock(at, size * 3.4)
+		_ring(at, size * 3.4)
 	if battle.player and is_instance_valid(battle.player):
 		var gap := battle.player.position.distance_to(at)
 		battle.shake(clampf(size * 1.6 / maxf(gap, 10.0), 0.0, 0.8))
@@ -237,6 +238,10 @@ func _flash(at: Vector3, size: float, c: Color) -> void:
 	l.visible = true
 
 func shock(at: Vector3, size: float) -> void:
+	battle.tape.bang(&"shock", [at, size])
+	_ring(at, size)
+
+func _ring(at: Vector3, size: float) -> void:
 	var r := _rings[_pick("r", _rings.size())]
 	r.global_position = at
 	r.basis = Basis.from_euler(Vector3(randf_range(-0.6, 0.6) + PI / 2, randf() * TAU, 0)).scaled(Vector3.ONE * size)
@@ -245,6 +250,7 @@ func shock(at: Vector3, size: float) -> void:
 	r.visible = true
 
 func sparks(at: Vector3, drift: Vector3) -> void:
+	battle.tape.bang(&"sparks", [at, drift])
 	var p := _sparks[_pick("s", _sparks.size())]
 	p.global_position = at
 	p.set_meta("drift", drift)
@@ -252,6 +258,7 @@ func sparks(at: Vector3, drift: Vector3) -> void:
 
 ## Lightning from one place to another, gone in a moment.
 func bolt(from: Vector3, to: Vector3) -> void:
+	battle.tape.bang(&"bolt", [from, to])
 	var holder := Node3D.new()
 	add_child(holder)
 	var last := from
@@ -283,6 +290,7 @@ func bolt(from: Vector3, to: Vector3) -> void:
 	t.tween_callback(holder.queue_free).set_delay(0.05)
 
 func shield_glint(at: Vector3) -> void:
+	battle.tape.bang(&"shield_glint", [at])
 	var g := _glints[_pick("g", _glints.size())]
 	g.global_position = at
 	g.set_meta("a", 1.0)

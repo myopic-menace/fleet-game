@@ -219,6 +219,11 @@ func _input(e: InputEvent) -> void:
 	if _asking != "":
 		_hear(e)
 		return
+	if _watching != null:
+		if e.is_pressed() and not e.is_echo() and (not e is InputEventJoypadMotion or absf(e.axis_value) > 0.6):
+			_unwatch()
+		get_viewport().set_input_as_handled()
+		return
 	if menu and menu.has_meta("pad") and menu.get_meta("pad") != Controls.pad: # the names of the buttons follow whatever is in the hands
 		_name_buttons()
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)):
@@ -1059,7 +1064,7 @@ func title_menu() -> void:
 
 func _controls() -> Array:
 	var k := Controls.names()
-	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Your ship's own trick", k.special], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
+	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Slip aside", "Roll the same way twice"], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Your ship's own trick", k.special], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
 
 func brief() -> void:
 	_menu("Practice patrol", "This is practice, and not part of the story. You fly escort for a carrier. Launch, fly the morning circuit, and bring everyone home.", [["Launch", start.bind(0)], ["Back", sim.open.bind("patrol")]], sim.open.bind("patrol"), _controls())
@@ -1171,6 +1176,8 @@ func _end_battle() -> void:
 		hud.queue_free()
 		hud = null
 	Controls.share(-1)
+	if is_instance_valid(_reel) and not _reel.is_inside_tree(): # the page was left before it began
+		_reel.free()
 	if battle:
 		battle.over = true
 		battle.queue_free()
@@ -1358,13 +1365,83 @@ func _test_mode(words: String) -> void:
 			m.place = w[3] if w.size() > 3 else "home"
 	sim.fly(m)
 
+## The flight again, behind the page that ends it. fall: only the last few seconds of a ship that was shot down.
+func _film_it(dark: float, fall := false) -> void:
+	if battle == null or _robot or not Replay.worth(battle):
+		_fade(dark, 1.2)
+		return
+	if is_instance_valid(_reel):
+		return
+	_reel = Replay.new()
+	_reel.battle = battle
+	_reel.fall = fall
+	var t := battle.create_tween()
+	t.tween_property(shade, "color:a", 1.0, 0.3)
+	t.tween_callback(battle.add_child.bind(_reel))
+	t.tween_property(shade, "color:a", 0.0, 0.5)
+
+## What one of those who flew along has to say about it. Not after a flight that nobody jokes about.
+func _word() -> void:
+	if battle == null or battle.sortie != null and battle.sortie.plan.get("hushed", false):
+		return
+	var one := Debrief.pick(battle.stats, battle.crew.filter(func(w: String) -> bool: return not w in battle.gone))
+	if one.is_empty():
+		return
+	var d := Debrief.new(one[0], one[1])
+	menu.add_child(d)
+	d.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	d.offset_left = -d.size.x - 56.0
+	d.offset_top = -d.custom_minimum_size.y - 52.0
+	d.offset_right = -56.0
+	d.offset_bottom = -52.0
+
+var _reel: Replay
+var _watching: Label # says how to go back, while there is nothing but the film
+
+## The row that every such page has, if there is something to see.
+func _film_row() -> Array:
+	return [["Watch the flight", watch]] if not _robot and Replay.worth(battle) else []
+
+func watch() -> void:
+	if not is_instance_valid(_reel) or not _reel.is_inside_tree():
+		return
+	menu.visible = false
+	_reel.loud = true
+	_reel.on = -1
+	_reel._next()
+	_watching = Label.new()
+	_watching.text = "Any button  back"
+	_watching.theme = _theme()
+	_watching.add_theme_font_size_override("font_size", 19)
+	_watching.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0, 0.8))
+	_watching.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_watching.add_theme_constant_override("shadow_outline_size", 6)
+	ui.add_child(_watching)
+	_watching.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 26)
+
+func _unwatch() -> void:
+	_watching.queue_free()
+	_watching = null
+	if is_instance_valid(_reel):
+		_reel.loud = false
+	if menu:
+		menu.visible = true
+		_row_of("Watch the flight").grab_focus()
+
+func _row_of(words: String) -> Button:
+	for b: Button in menu.find_children("*", "Button", true, false):
+		if b.text == words:
+			return b
+	return menu.find_children("*", "Button", true, false)[0]
+
 func result(head: String, sub: String, items: Array, lines: Array) -> void:
-	_fade(0.6, 1.0)
+	_film_it(0.6)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
 	if hud:
 		hud.visible = false
-	_menu(head, sub, items, Callable(), lines)
+	_menu(head, sub, items + _film_row(), Callable(), lines)
+	_word()
 
 func retry() -> void:
 	if not mode.is_empty():
@@ -1407,6 +1484,8 @@ func _lost(why: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
 	hud.visible = false
+	if battle.player.out:
+		_film_it(0.0, true)
 	Sound.sting("lose")
 	if flying != "" and not campaign.place(flying).is_empty(): # the try counts, also when it is flown tomorrow
 		campaign.place(flying).stats.retries = battle.stats.retries + 1
@@ -1439,7 +1518,7 @@ func _won(_ok: bool) -> void:
 			get_tree().quit()
 		return
 	cheer(Feats.flight(battle, true))
-	_fade(0.75, 1.2)
+	_film_it(0.75)
 	Sound.sting("win")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
@@ -1500,11 +1579,13 @@ func _won(_ok: bool) -> void:
 			lines.append([p, _rest(p)])
 		for id: String in battle.sunk:
 			lines.append([Yard.SHIPS[id].name, Yard.rest(campaign, id)])
-		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, [["Another job", board], ["Back to the map", map]] if job else [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
+		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, ([["Another job", board], ["Back to the map", map]] if job else [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]]) + _film_row(), Callable(), lines)
 		if Feats.patch_of(world.place) != "":
 			pin(Art.get_picture("patches/" + Feats.patch_of(world.place)), 200.0)
+		_word()
 		return
-	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["The simulator", sim.open.bind("patrol")], ["Main menu", title]], Callable(), lines)
+	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["The simulator", sim.open.bind("patrol")], ["Main menu", title]] + _film_row(), Callable(), lines)
+	_word()
 
 func _robot_mode(won: bool) -> void:
 	var s := battle.stats.duplicate()
