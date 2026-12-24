@@ -105,8 +105,11 @@ func prepare() -> void:
 		var been := []
 		var next := []
 		for i: int in plan.steps.size():
-			for key: String in ["skim", "beacons", "lamps"]:
+			for key: String in ["skim", "beacons", "lamps", "trail", "spots"]:
 				(been if i < at else next).append_array(plan.steps[i].get(key, []))
+			if plan.steps[i].get("play", "") == "surf": # it carries us a long way round
+				for k: int in range(plan.steps[i].from + 2, plan.steps[i].to + 1, 4):
+					(been if i < at else next).append(list(battle.world.ground.canyon[k % 360] + Vector3(0, Ground.WATER + 30.0, 0)))
 			if plan.steps[i].has("scan"):
 				(been if i < at else next).append_array(plan.steps[i].scan.points)
 			if plan.steps[i].has("go"):
@@ -513,6 +516,8 @@ func _beacons(s: Dictionary) -> void:
 	for i in path.size():
 		var p := v(path[i])
 		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - (v(path[i - 1]) if i > 0 else battle.player.position)))
+		var on := (p - v(path[i - 1]) if i > 0 else v(path[1]) - p if path.size() > 1 else Vector3.ZERO).normalized()
+		var missed := false
 		while not _near(p, 42.0 * (battle.room() if race else 1.0)) and not battle.over: # whoever has trouble with it need not be so exact
 			var dt: float = await _tick()
 			left -= dt
@@ -521,8 +526,16 @@ func _beacons(s: Dictionary) -> void:
 			battle.goal_note = "%d of %d" % [i + 1, path.size()] + ("    " + clock_text(left) if race else "")
 			if race and left <= 0.0:
 				battle._fail("Out of time")
+			var past := battle.player.position - p
+			if race and battle.mode.is_empty() and battle.world.ground and past.dot(on) > 30.0 and past.length() < 320.0: # there is no room to turn round in a canyon: on to the next one
+				missed = true
+				break
 		if battle.over:
 			return
+		if missed: # it gives only half of its time back
+			left += float(s.get("back", 0.0)) * 0.5 * battle.room()
+			Sound.play("tick", -8.0, 0.7)
+			continue
 		left += float(s.get("back", 0.0)) * battle.room()
 		Sound.play("beacon", -6.0)
 

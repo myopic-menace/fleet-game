@@ -14171,21 +14171,21 @@
      "gather": [
       {
        "kind": "raider",
-       "count": 4,
+       "count": 3,
        "at": [900, 700, -900],
        "sharp": 0.5,
        "label": "Magpie"
       },
       {
        "kind": "pike",
-       "count": 4,
+       "count": 3,
        "at": [-900, 750, 700],
        "sharp": 0.5,
        "label": "Magpie"
       },
       {
        "kind": "raider",
-       "count": 5,
+       "count": 2,
        "at": [-700, 700, -1100],
        "sharp": 0.55,
        "label": "Magpie"
