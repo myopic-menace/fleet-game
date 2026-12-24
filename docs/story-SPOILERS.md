@@ -120,6 +120,20 @@ Commodore once signed for a machine that strikes large things until they are sma
 moved, icehome, thaw (rescue; mend the crack), shed (sneak; CHOICE: put the old stars back, or teach them the new ones), stand or teach,
 shoulder (hold; everybody pushes), doorstop (giant), rain (it rains in the canyon). Side jobs: snowball, letters9.
 
+## Act nine: what counts (the sea in the ice was lent)
+**The truth.** Everything that the Reach was started with was borrowed from a lending house on a world that is all sea: the first lamps, the
+ring, and the river in the ice. Nobody ever kept a debt there; Odile Fenn only writes down who has what. The old Auctioneer's firm has gone on
+by itself since he left it, run by a recording of his own voice, and it has got hold of the book. It pumps the sea out to sell it. That uncovers
+the cellar, and the last line of the rule: "or, if you meet somebody who is thirstier, lend it to them. That counts." So nobody owes anything.
+
+**New people.** Odile Fenn (keeps the lending house, will not be hurried), Otto Brine (her husband, a strong swimmer who mixes up left and
+right), "A recording" (the firm, in the Auctioneer's voice, with pauses in the wrong places; it has no face).
+
+bucket (what is at the bottom of the tank), longwater (hidden; keep quiet near the shelves), overdue (hold; cut the hoses), smallprint
+(CHOICE: borrow the book, or bid for it), borrowback (sneak; the book goes from hand to hand) or lastlot (an auction where moving is bidding),
+tideout (the sea goes out), swimmer (footprints on the sea bed), house (giant that drinks; hit its tanks while its mouth is open),
+highwater (the cellar, and the sea comes back behind you). Side jobs: lastpage, returns.
+
 ## Forks: side jobs that open by an earlier answer (story_fork)
 Pairs, one for each answer: oldwing or answer, firstwarm or latecore, volunteers or quietword, resign or turncoats, sightseers or
 mayorboat, piano or berth, blankets or rumour. For everybody: dayoff (Rook joins the wing), holiday (Linnet joins the wing).

@@ -72,6 +72,8 @@ func _ready() -> void:
 			_kept.twist = a.get_slice("=", 1)
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
+		elif a.begins_with("--from="): # with --sortie: from this step on, as after a checkpoint
+			_kept.from = int(a.get_slice("=", 1))
 		elif a.begins_with("--ship="):
 			_kept.ship = a.get_slice("=", 1)
 		elif a.begins_with("--flags="): # pretend these story choices were made
@@ -1119,7 +1121,7 @@ func start(from: int, keep := {}) -> void:
 		battle.twist = battle.sortie.plan.get("twist", twist)
 		battle.sortie.campaign = c
 		battle.keener = 0.08 * mini(c.state.round - 1, 3) + (0.2 if twist == "sharp" and battle.twist == twist else 0.0)
-		battle.sortie.begin_at(keep.get("step", 0))
+		battle.sortie.begin_at(keep.get("step", _kept.get("from", 0)))
 		battle.add_child(battle.sortie)
 		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
 		battle.fit = c.fit()

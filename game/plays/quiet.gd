@@ -34,7 +34,7 @@ func _physics_process(dt: float) -> void:
 		p.fire = p.fire and (not inside or loud < 0.72)
 	var much := 0.0
 	if _away <= 0.0 and inside:
-		much += 0.26 if p.firing() else 0.0
+		much += 0.4 if p.firing() else 0.0
 		much += 0.07 if p.boosting else 0.0
 		if p.darts < _darts:
 			loud += 0.2
@@ -67,7 +67,7 @@ func _physics_process(dt: float) -> void:
 		if c.ship.position.distance_to(at) < room * 0.62:
 			there += 1
 	if there > 0:
-		shelves = maxf(shelves - dt * 0.006 * there, 0.0)
+		shelves = maxf(shelves - dt * 0.0045 * there, 0.0)
 		if shelves < 0.5:
 			hear("half")
 	battle.extras.assign([{at = at, words = "Books %d%%" % ceili(shelves * 100.0), hot = there > 0}])

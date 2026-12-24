@@ -113,11 +113,14 @@ func _ready() -> void:
 				me.robot = null
 				me.fire = false
 				me.stick = Vector2.ZERO
-				if words[4].begins_with("c"): # c190: from above the river there
+				if words[4] == "back": # back: what is behind, such as a wave
+					me.look_at(me.position - me.ahead().slide(Vector3.UP) * 100.0)
+				elif words[4].begins_with("c"): # c190: from above the river there
 					me.position = m.world.ground.canyon[int(words[4].trim_prefix("c"))] + Vector3(0, 45, 0)
 				else:
 					me.position = big.position + Vector3(0.75, 0.3, 0.6).normalized() * float(words[4].trim_prefix("b"))
-				me.look_at(big.position)
+				if words[4] != "back":
+					me.look_at(big.position)
 				me.vel = Vector3.ZERO
 				me.reset_physics_interpolation()
 				for i in 5:

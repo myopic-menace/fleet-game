@@ -17159,7 +17159,7 @@
    "parts": 50,
    "log": ["Captain Adeyemi", "I have been told that we owe somebody a sea. I have looked in the petty cash."],
    "done": "The tank has been swept, and there was a small brass plate at the bottom of it.",
-   "par": 250
+   "par": 310
   },
   "longwater": {
    "chapter": 9,
@@ -17367,7 +17367,7 @@
    "parts": 50,
    "log": ["Captain Adeyemi", "There is a woman out there who will lend anything to anybody. She lent me an umbrella. I have never been so frightened of losing something in my life."],
    "done": "You found the Lending House, and it was not very quiet for a while.",
-   "par": 300
+   "par": 330
   },
   "overdue": {
    "chapter": 9,
@@ -17541,7 +17541,7 @@
    "parts": 50,
    "log": ["Captain Adeyemi", "They came to take away the rain. I had not known how fond of it I was. I have been complaining about it for weeks."],
    "done": "The river stays where it is, and so does the rain.",
-   "par": 300
+   "par": 390
   },
   "smallprint": {
    "chapter": 9,
@@ -17675,7 +17675,7 @@
    "parts": 50,
    "log": ["Captain Adeyemi", "I have seen the page with my own name on it. One chance, lent to a girl of nineteen by a harbour master. I had always thought that I had paid that back."],
    "done": "You have read the book, and everybody is in it.",
-   "par": 290
+   "par": 400
   },
   "borrowback": {
    "chapter": 9,
@@ -17816,11 +17816,11 @@
    "parts": 50,
    "log": ["Captain Adeyemi", "It was not a robbery. There was a form, and a card, and a date to bring it back by. I have checked twice. It was not a robbery."],
    "done": "The book has been borrowed, and there is a date on the card.",
-   "par": 270
+   "par": 400
   },
   "lastlot": {
    "chapter": 9,
-   "name": "Going, going",
+   "name": "Lot ten",
    "kind": "escort",
    "place": "rings",
    "needs": ["smallprint", "book_bid"],
@@ -18076,7 +18076,7 @@
    "parts": 50,
    "log": ["Captain Adeyemi", "He had one thing in the whole world, and he put it on the table. I was a captain for forty years before I saw anybody do anything as brave as that."],
    "done": "The book has been bought, fairly, for one plant.",
-   "par": 300
+   "par": 480
   },
   "tideout": {
    "chapter": 9,
@@ -18295,7 +18295,7 @@
    "parts": 50,
    "log": ["Captain Adeyemi", "I have stood on a great many bridges, and watched a great many things go wrong. I have never before watched the sea leave."],
    "done": "The sea went out, and there was a door under it.",
-   "par": 330
+   "par": 375
   },
   "swimmer": {
    "chapter": 9,
@@ -18502,7 +18502,7 @@
       "canyon:238:30",
       "canyon:226:40"
      ],
-     "seconds": 50,
+     "seconds": 62,
      "back": 5.0,
      "waves": [
       {
@@ -18553,7 +18553,7 @@
    "parts": 50,
    "log": ["Captain Adeyemi", "Mister Brine set off to swim round the world, and got back to his own front door eleven times. I have had years like that."],
    "done": "You found Mister Brine. He was walking.",
-   "par": 270
+   "par": 380
   },
   "house": {
    "chapter": 9,
@@ -18890,7 +18890,7 @@
    ],
    "log": ["Captain Adeyemi", "I have copied out the last line, and put it up over the door of the mess. Tobin has already lent my chair to somebody."],
    "done": "The sea came back in, and nobody owes anybody anything.",
-   "par": 240
+   "par": 265
   },
   "lastpage": {
    "chapter": 9,
@@ -19002,7 +19002,7 @@
    ],
    "log": ["Captain Adeyemi", "There is a reading room in the Quiet Place that has been one shelf short for a hundred years. We put it back. Nobody was there to see it, and I think that it was the best thing that we did this week."],
    "done": "The missing shelf is back where it belongs.",
-   "par": 210
+   "par": 200
   },
   "returns": {
    "chapter": 9,
@@ -19107,7 +19107,7 @@
    ],
    "log": ["Captain Adeyemi", "I returned a pencil. It has been on my conscience since I was twelve."],
    "done": "Everybody has brought something back.",
-   "par": 250
+   "par": 200
   }
  },
  "talks": {
