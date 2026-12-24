@@ -196,6 +196,7 @@ func _point() -> void:
 func _process(dt: float) -> void:
 	_t += dt
 	_idle = 0.0 if Controls.held() else _idle + dt
+	_go_on(dt)
 	Engine.max_fps = 30 if _resting() else 0
 	_point()
 	if Disk.trouble != _worried:
@@ -209,6 +210,29 @@ func _process(dt: float) -> void:
 		var at := Vector3(cos(a) * 560.0, 120.0 + 40.0 * sin(_t * 0.06), -sin(a) * 760.0 - 60.0)
 		var frame := Transform3D(Basis.IDENTITY, at).looking_at(Vector3(0, 0, -20))
 		title_cam.global_transform = frame.translated_local(Vector3(-150, 0, 0))
+
+var _held := "" # the way that the stick or the cross is held on a page
+var _held_for := 0.0
+
+## Holding the stick or the cross goes on through a list, as holding a key does.
+func _go_on(dt: float) -> void:
+	var way := Controls.leaning() if menu != null and _asking == "" and _watching == null else ""
+	if way != _held:
+		_held = way
+		_held_for = 0.0
+		return
+	if way == "":
+		return
+	_held_for += dt
+	if _held_for > 0.42:
+		_held_for -= 0.1 if way in ["ui_up", "ui_down"] else 0.2
+		var on := get_viewport().gui_get_focus_owner()
+		if on is Button and on.has_meta("last_" + way): # stop at the end, and go round it with a new push
+			return
+		var e := InputEventAction.new()
+		e.action = way
+		e.pressed = true
+		get_viewport().push_input(e)
 
 func _input(e: InputEvent) -> void:
 	Controls.follow(e)
@@ -390,18 +414,19 @@ func _day(t: int) -> String:
 		return "Today"
 	return "%d %s" % [d.day, ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.month - 1]]
 
+const MORE_PARTS := "Flights, stars and the notice board bring them."
+
 ## Everything there is to earn, what it brings, and how far along it is.
 func badges() -> void:
 	Feats.sew(campaign)
 	var rows := []
-	var tick := func() -> void: Sound.play("tick", -8.0)
 	for id: String in Feats.ALL:
 		var f: Dictionary = Feats.ALL[id]
 		var gift := Feats.reward(id)
-		rows.append({id = id, name = f.name, value = "●" if Feats.has(id) else Feats.progress(id) if Feats.progress(id) != "" else "○", about = f.what + (". Brings: " + gift if gift != "" else ""), act = tick,
+		rows.append({id = id, name = f.name, value = "●" if Feats.has(id) else Feats.progress(id) if Feats.progress(id) != "" else "○", about = Feats.told(id, campaign) + (". Brings: " + gift if gift != "" else ""),
 			seen = func() -> void: pin(Art.get_picture("medals/" + Feats.MEDALS[id]), 320.0, Feats.has(id))})
 	for id: String in Feats.PATCHES:
-		rows.append({id = "patch_" + id, name = "Patch: " + Feats.patch_name(id), value = "●" if Feats.wears(id) else "○", about = Feats.patch_what(id), act = tick,
+		rows.append({id = "patch_" + id, name = "Patch: " + Feats.patch_known(id, campaign), value = "●" if Feats.wears(id) else "○", about = Feats.patch_what(id),
 			seen = func() -> void: pin(Art.get_picture("patches/" + id), 320.0, Feats.wears(id))})
 	list("Badges", "%d of %d badges and %d of %d patches earned. Paints and engine colours wait in the hangar." % [Records.data.feats.size(), Feats.ALL.size(), Records.data.patches.size(), Feats.PATCHES.size()], rows, title)
 
@@ -656,7 +681,7 @@ func captains_log(at := "") -> void:
 				rows.append({id = "end%d" % i, name = "The end of chapter " + CHAPTERS[i + 2], value = "▶", about = "See it again.", act = _again_film.bind(str(i), campaign.ending(i))})
 		var words: String = x.log[1]
 		var chose := campaign.chose(id)
-		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + ".", act = func() -> void: pass})
+		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + "."})
 	rows.append({id = "endstart", name = "The first evening", value = "▶", about = "See it again.", act = _again_film.bind("start", Campaign.story().opening)})
 	list("The captain's log", "Every flight, newest first.", rows, map, at)
 
@@ -720,10 +745,16 @@ func _button(words: String, act: Callable) -> Button:
 	var b := Button.new()
 	b.text = words
 	b.custom_minimum_size.y = 48
-	b.pressed.connect(func() -> void:
-		Sound.play("click", -8.0)
-		act.call())
+	if act.is_valid():
+		b.pressed.connect(func() -> void:
+			Sound.play("click", -8.0)
+			act.call())
+	else: # it only tells something, and the line at the bottom does not promise more
+		b.set_meta("still", true)
 	b.mouse_entered.connect(b.grab_focus)
+	b.focus_entered.connect(func() -> void:
+		if menu and menu.has_meta("hint") and menu.is_ancestor_of(b):
+			menu.get_meta("hint").text = _hint())
 	return b
 
 ## back: the list it was picked from, if it was not the map.
@@ -928,7 +959,7 @@ func _bay(h: Hangar, at: String) -> void:
 				again.call(id)
 			else:
 				Sound.play("deny", -8.0)
-				what.text = "Fully fitted already" if cost < 0 else "You need %d more parts" % (cost - int(campaign.state.parts)))
+				what.text = "Fully fitted already" if cost < 0 else "You need %d more parts. %s" % [cost - int(campaign.state.parts), MORE_PARTS])
 	var paints: Array = Feats.paints().keys()
 	var brush := func(by: int) -> void:
 		campaign.state.paint = paints[wrapi(paints.find(campaign.state.paint) + by, 0, paints.size())]
@@ -1041,7 +1072,7 @@ func fleet_page(at := "plain") -> void:
 			else:
 				Sound.play("deny", -8.0)
 				if cost >= 0:
-					(menu.find_child("note", true, false) as Label).text = "You need %d more parts" % (cost - int(campaign.state.parts))
+					(menu.find_child("note", true, false) as Label).text = "You need %d more parts. %s" % [cost - int(campaign.state.parts), MORE_PARTS]
 				return
 			campaign.save()
 			fleet_page(id)})
@@ -1758,7 +1789,7 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		into.add_theme_constant_override("separation", 6)
 		pane.add_child(into)
 	for r: Dictionary in rows:
-		var b := _button(r.name, r.act)
+		var b := _button(r.name, r.get("act", Callable()))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(WIDE, 74 if big else 46)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -1822,7 +1853,10 @@ func _gap(h: float) -> Control:
 
 ## What the buttons do on this page.
 func _hint() -> String:
-	var ways: Array[String] = [("%s  choose" % ("A" if Controls.pad else "Enter"))]
+	var ways: Array[String] = []
+	var on := get_viewport().gui_get_focus_owner()
+	if on == null or not on.has_meta("still"):
+		ways.append("%s  choose" % ("A" if Controls.pad else "Enter"))
 	if menu.get_meta("turns", false):
 		ways.append("Left, right  change")
 	if _back.is_valid():
@@ -1837,6 +1871,8 @@ func _join_ends() -> void:
 	if all.size() > 2:
 		all[0].focus_neighbor_top = all[0].get_path_to(all[-1])
 		all[-1].focus_neighbor_bottom = all[-1].get_path_to(all[0])
+		all[0].set_meta("last_ui_up", true)
+		all[-1].set_meta("last_ui_down", true)
 
 func _note(s: String) -> void:
 	var l := Label.new()

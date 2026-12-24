@@ -222,7 +222,26 @@ func _ready() -> void:
 	h.save(file)
 	FileAccess.open(file, FileAccess.WRITE).store_string("{broken")
 	check(Campaign.read(file) != null, "a broken save falls back")
+	# a battery that dies can empty whatever was written last, and the copy before it too
 	for f in [file, file + ".old"]:
+		DirAccess.remove_absolute(f)
+	h.save(file)
+	DirAccess.rename_absolute(file, file + ".safe")
+	h.save(file)
+	h.save(file)
+	for f in [file, file + ".old"]:
+		FileAccess.open(f, FileAccess.WRITE).close()
+	check(Campaign.read(file) != null and Campaign.read(file).state.flown == h.state.flown, "two empty files leave the older copy")
+	h.save(file)
+	check(FileAccess.get_file_as_string(file + ".safe") != "" and Campaign.read(file) != null, "and an empty one never takes its place")
+	Disk.write("user://t.cfg", "[s]\n\nlook=\"high\"\nmusic=0.2\n")
+	Disk.write("user://t.cfg", "[s]\n\nlook=\"high\"\nmusic=0.3\n")
+	FileAccess.open("user://t.cfg", FileAccess.WRITE).close()
+	var loud: float = Settings.data.music
+	Settings._fill("user://t.cfg", ["music"])
+	check(is_equal_approx(Settings.data.music, 0.2), "settings that lost their words come from the copy")
+	Settings.data.music = loud
+	for f in Disk.copies(file) + Disk.copies("user://t.cfg"):
 		DirAccess.remove_absolute(f)
 	print("CAMPAIGN PASSED" if bad == 0 else "CAMPAIGN FAILED %d" % bad)
 	get_tree().quit(bad)

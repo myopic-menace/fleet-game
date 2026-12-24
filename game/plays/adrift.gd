@@ -38,10 +38,7 @@ func run() -> void:
 			boat.position += to * dt
 			if round_ != 0.0:
 				boat.position = boat.position.rotated(Vector3.UP, round_ * dt)
-			for r in battle.world.rocks: # round a rock, not through it
-				var off: Vector3 = boat.position - (r.at as Vector3)
-				if off.length() < float(r.r) + 22.0:
-					boat.position = r.at + off.normalized() * (float(r.r) + 22.0)
+			boat.position = battle.world.beside(boat.position, 22.0) # round a rock, not through it
 			var now := (boat.position - was) / maxf(dt, 0.0001)
 			d.air -= dt
 			boat.air = d.air

@@ -822,6 +822,39 @@ func deck() -> void:
 	await pad(0, JOY_AXIS_RIGHT_X, 1.0)
 	await pad(0, JOY_AXIS_RIGHT_X, 0.0)
 	check(Controls.pad and Controls.mine() == 0, "and back again")
+	Controls.pretend = [0] as Array[int]
+	m.badges()
+	await frames(6)
+	var on: Array = [get_viewport().gui_get_focus_owner()]
+	check(not "choose" in m.menu.get_meta("hint").text, "a row that only tells something does not say that it can be chosen")
+	for stick in 2:
+		var n := 0
+		var e: InputEvent = InputEventJoypadMotion.new() if stick else InputEventJoypadButton.new()
+		if stick:
+			e.axis = JOY_AXIS_LEFT_Y
+			e.axis_value = 1.0
+		else:
+			e.button_index = JOY_BUTTON_DPAD_DOWN
+			e.pressed = true
+		Input.parse_input_event(e)
+		for i in 90:
+			await get_tree().process_frame
+			if get_viewport().gui_get_focus_owner() != on[0]:
+				on[0] = get_viewport().gui_get_focus_owner()
+				n += 1
+		e = e.duplicate()
+		if stick:
+			e.axis_value = 0.0
+		else:
+			e.pressed = false
+		Input.parse_input_event(e)
+		await frames(3)
+		check(n in range(8, 16), "holding %s goes on through a list: %d rows" % ["the stick" if stick else "the cross", n])
+		on[0] = get_viewport().gui_get_focus_owner()
+		await frames(40)
+		check(get_viewport().gui_get_focus_owner() == on[0], "and stops when it is let go")
+	m.title()
+	await frames(4)
 	Controls.pretend = []
 	await axis(JOY_AXIS_RIGHT_X, 0.1)
 	await axis(JOY_AXIS_RIGHT_Y, 0.1)

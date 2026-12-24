@@ -418,7 +418,7 @@ func save(path := Saves.file("campaign.json")) -> bool:
 	return Disk.write(path, JSON.stringify(state))
 
 static func read(path := Saves.file("campaign.json")) -> Campaign:
-	for p in [path, path + ".old"]:
+	for p in Disk.copies(path):
 		if not FileAccess.file_exists(p):
 			continue
 		var got: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))

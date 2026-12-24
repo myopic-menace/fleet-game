@@ -580,6 +580,14 @@ func _rocks_by(q: Vector3) -> Array:
 func stir() -> void:
 	_cells.clear()
 
+## The same place, or the nearest one that is not inside a rock.
+func beside(p: Vector3, gap: float) -> Vector3:
+	for r: Dictionary in _rocks_by(p):
+		var off: Vector3 = p - (r.at as Vector3)
+		if off.length() < float(r.r) + gap:
+			p = r.at + (off.normalized() if off.length() > 0.1 else Vector3.UP) * (float(r.r) + gap)
+	return p
+
 ## A push away from anything solid near p, for pilots: zero in open space, up to 1 long close by.
 func avoid(p: Vector3, ahead: Vector3, margin: float) -> Vector3:
 	var push := Vector3.ZERO

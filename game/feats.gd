@@ -50,7 +50,7 @@ const ALL := {
 	"tales": {name = "Friends in small places", what = "See all six people on the notice board through to their last job", tales = 6, paint = "flour"},
 	"friend": {name = "Good company", what = "Make a friend while just flying", light = "sea"},
 	"ladder": {name = "Top of the wall", what = "Beat everybody on the ladder", light = "chalk"},
-	"dark": {name = "Lights out", what = "Be there on the night when everybody puts out their lamps", paint = "deep"},
+	"dark": {name = "Lights out", what = "Be there on the night when everybody puts out their lamps", after = "goodnight", paint = "deep"},
 	"peace": {name = "No hard feelings", what = "Turn an old enemy into a friend"},
 	"allpeace": {name = "Everybody round for tea", what = "Make friends with every old enemy"},
 	"photo": {name = "Hold still", what = "Take a picture"},
@@ -69,6 +69,18 @@ const PATCHES := {
 
 static func patch_name(id: String) -> String:
 	return PATCHES[id].name if PATCHES[id].has("name") else World.PLACES[PATCHES[id].place].name
+
+## What is written about a badge. What the story has not come to yet stays unsaid.
+static func told(id: String, c: Campaign) -> String:
+	var after: String = ALL[id].get("after", "")
+	if after == "" or has(id) or c and (c.ended() or after in c.state.done):
+		return ALL[id].what
+	return "Something later in the story"
+
+static func patch_known(id: String, c: Campaign) -> String:
+	if PATCHES[id].has("name") or wears(id) or Wander.LATE.get(PATCHES[id].place, "") == "" or c and Wander.LATE[PATCHES[id].place] in c.state.done:
+		return patch_name(id)
+	return "a place you have not seen yet"
 
 static func patch_what(id: String) -> String:
 	return PATCHES[id].what if PATCHES[id].has("what") else "Win a flight there"

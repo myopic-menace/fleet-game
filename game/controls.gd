@@ -47,6 +47,16 @@ static func held() -> bool:
 			return true
 	return false
 
+## Which way a page is being pushed on the pilot's controller, or nothing. Keys repeat by themselves.
+static func leaning() -> String:
+	var i := mine()
+	if i < 0:
+		return ""
+	for w: Array in [["ui_up", JOY_BUTTON_DPAD_UP, JOY_AXIS_LEFT_Y, -1.0], ["ui_down", JOY_BUTTON_DPAD_DOWN, JOY_AXIS_LEFT_Y, 1.0], ["ui_left", JOY_BUTTON_DPAD_LEFT, JOY_AXIS_LEFT_X, -1.0], ["ui_right", JOY_BUTTON_DPAD_RIGHT, JOY_AXIS_LEFT_X, 1.0]]:
+		if Input.is_joy_button_pressed(i, w[1]) or Input.get_joy_axis(i, w[2]) * float(w[3]) > 0.6:
+			return w[0]
+	return ""
+
 ## Gives one controller to a friend, so that its buttons no longer fly the ship. -1 takes it back.
 static func share(with: int) -> void:
 	if with == friend:

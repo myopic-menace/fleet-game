@@ -217,6 +217,8 @@ func fly(dt: float) -> void:
 		_ride(dt)
 	vel = vel.lerp(ahead() * speed * ride, 1.0 - exp(-kind.grip * dt))
 	position += vel * dt
+	if not self is Player: # they fly round rocks, and whoever cuts a corner slides off it
+		position = position.move_toward(battle.world.beside(position, 1.0), 90.0 * dt)
 	# lean into turns
 	body.rotation.z = lerpf(body.rotation.z, -s.x * 0.5, 1.0 - exp(-4.0 * dt))
 	body.rotation.x = lerpf(body.rotation.x, s.y * 0.12, 1.0 - exp(-4.0 * dt))

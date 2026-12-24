@@ -628,7 +628,7 @@ func _rescue(r: Dictionary) -> void:
 	var pods: Array[Vector3] = []
 	var boats: Array[Pod] = []
 	for p: Array in r.pods:
-		pods.append(v(p))
+		pods.append(battle.world.beside(v(p), 22.0))
 	var air: Array[float] = []
 	for i in pods.size():
 		air.append(float(r.seconds) * battle.room() * (0.75 + 0.5 * i / maxf(pods.size() - 1, 1.0)))

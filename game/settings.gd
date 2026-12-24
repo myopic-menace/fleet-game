@@ -50,10 +50,12 @@ func read() -> void:
 	apply()
 
 func _fill(path: String, keys: Array) -> void:
-	var f := ConfigFile.new()
-	if f.load(path) == OK or f.load(path + ".old") == OK:
-		for k: String in keys:
-			data[k] = f.get_value("s", k, data[k])
+	for p in Disk.copies(path):
+		var f := ConfigFile.new()
+		if f.load(p) == OK and f.has_section("s"): # one that lost its words to a dead battery still opens, but is empty
+			for k: String in keys:
+				data[k] = f.get_value("s", k, data[k])
+			return
 
 ## Back to the usual way of flying, for a save that is emptied.
 func forget(which: int) -> void:
