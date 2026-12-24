@@ -268,6 +268,12 @@ func rounds() -> void:
 	m.start(0)
 	await frames(30)
 	check(is_equal_approx(m.battle.room(), Battle.LEVELS.normal.room), "the first try is as it was meant")
+	var spot: Vector3 = m.battle.player.position + Vector3(0, 90, 0)
+	check(is_equal_approx(m.battle.reach(spot), 1.0), "a place starts at its own size")
+	for i in 60 * 30:
+		m.battle.reach(spot)
+	check(is_equal_approx(m.battle.reach(spot), 1.6), "and grows for whoever goes round and round it")
+	check(is_equal_approx(m.battle.reach(spot + Vector3(900, 0, 0)), 1.0), "but not from far off")
 	var ways := func() -> Array: return m.menu.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
 	for i in 3:
 		for k in 200:

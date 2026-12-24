@@ -11,7 +11,7 @@ signal _taken
 enum Stage {PATROL, SCOUTS, WAVE, BOMBERS, GUNSHIP, ACE, HOME}
 const STAGE_NAMES := ["Patrol", "First contact", "The wave", "Bombers", "The gunship", "Their leader", "Home"]
 const LEVELS := {
-	"easy": {hurt = 0.55, foe_damage = 1.0, foe_rate = 0.75, skill = -0.2, hunters = 2, torpedo = 5.0, room = 1.6, help = 1.0, bite = 1.3},
+	"easy": {hurt = 0.55, foe_damage = 1.0, foe_rate = 0.75, skill = -0.2, hunters = 2, torpedo = 5.0, room = 1.8, help = 1.0, bite = 1.3},
 	"normal": {hurt = 1.0, foe_damage = 1.0, foe_rate = 1.0, skill = 0.0, hunters = 3, torpedo = 8.0, room = 1.1, help = 0.8, bite = 1.3},
 	"hard": {hurt = 1.35, foe_damage = 1.15, foe_rate = 1.3, skill = 0.2, hunters = 5, torpedo = 11.0, room = 1.0, help = 0.7, bite = 1.15},
 }
@@ -90,6 +90,7 @@ var _back_time := 0.0
 var _beacon: MeshInstance3D
 var _after: MeshInstance3D
 var _flak := 0.0
+var _round := {} # how long we have been close to a place we should fly to
 var plating := 1.0 # what the carrier takes from a hit
 var gunners := 1.0 # how fast its guns fire
 var sunk: Array[String] = [] # frigates of our own that went down
@@ -235,6 +236,14 @@ func bite(on: Ship, from: Target) -> float:
 ## How often this mission went wrong, as far as it makes things kinder. Whoever wants it hard gets it hard.
 func tries() -> int:
 	return mini(int(stats.retries), 4) if level != LEVELS.hard else 0
+
+## Whoever flies round and round a place finds it a little wider after a while: 1 to 1.6 times.
+func reach(at: Vector3) -> float:
+	if _round.size() > 64: # places that move are new ones every time
+		_round.clear()
+	if player.position.distance_to(at) < 220.0:
+		_round[at] = float(_round.get(at, 0.0)) + get_physics_process_delta_time()
+	return 1.0 + clampf((float(_round.get(at, 0.0)) - 8.0) / 12.0, 0.0, 0.6)
 
 func times() -> int:
 	return clampi(1 + combo / 3, 1, 5)
@@ -739,6 +748,8 @@ func ring_point(id: int) -> Vector3:
 func carrier_hit(much: float, _at: Vector3, small := false) -> void:
 	if over or stage == Stage.HOME or not World.with_carrier:
 		return
+	if mode.is_empty(): # the easiest level is easy on her as well, and so is every new try
+		much *= (0.6 if small and level == LEVELS.easy else 1.0) * (1.0 - 0.08 * tries())
 	carrier_hull -= much * plating
 	if not small:
 		carrier_alarm = 1.0
