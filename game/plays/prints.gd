@@ -103,7 +103,7 @@ func _row(a: Vector3, b: Vector3, back: bool) -> void:
 		var at := a + flat * (i + 0.5) / many + side * (3.6 if i % 2 else -3.6)
 		at.y = g.height(at)
 		var up := g.slope(at)
-		at += up * 0.35
+		at += up * 1.1
 		var face := (way * (-1.0 if back else 1.0)).slide(up).normalized()
 		mm.set_instance_transform(i, Transform3D(Basis.looking_at(face, up).rotated(up, 0.16 * (-1.0 if i % 2 else 1.0)), at))
 	var n := MultiMeshInstance3D.new()

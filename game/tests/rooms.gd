@@ -115,8 +115,12 @@ func _ready() -> void:
 				me.stick = Vector2.ZERO
 				if words[4] == "back": # back: the wave behind, from a little way in front of it
 					var wave: Node3D = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Play)[0]._wall
-					me.position = wave.global_position - wave.global_basis.z * 260.0 + Vector3(0, 40, 0)
-					me.look_at(wave.global_position + Vector3(0, 5, 0))
+					var eye := Camera3D.new() # its own eye, because the one behind the ship takes a while to turn round
+					wave.add_child(eye)
+					eye.far = 20000.0
+					eye.position = Vector3(60, 45, -260)
+					eye.look_at(wave.global_position + Vector3(0, 25, 0))
+					eye.make_current()
 				elif words[4].begins_with("c"): # c190: from above the river there
 					me.position = m.world.ground.canyon[int(words[4].trim_prefix("c"))] + Vector3(0, 45, 0)
 				else:
