@@ -49,7 +49,7 @@ func run() -> void:
 		var gap := here - front
 		closest = minf(closest, gap)
 		# it is patient with somebody slow, and does not let anybody run away from it
-		front += quick * dt * (clampf(remap(gap, 120.0, 700.0, 0.74, 1.32), 0.74, 1.32) if not clumsy else 1.0)
+		front += quick * dt * (clampf(remap(gap, 120.0, 700.0, 0.7, 1.32), 0.7, 1.32) if not clumsy else 1.0)
 		_place(front)
 		var ride := clampf(1.0 - absf(gap - 150.0) / 130.0, 0.0, 1.0)
 		if ride > 0.0:

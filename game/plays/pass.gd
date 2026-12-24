@@ -61,6 +61,10 @@ func run() -> void:
 		return
 	battle.goal_note = ""
 	battle.extras.clear()
+	battle.goal_point = null
+	if bot:
+		p.robot.peace = false
+		p.robot.hurry = false
 	battle.gain("Times that the %s changed hands" % s.get("what", "book"), _passed)
 	await battle._clear_foes()
 

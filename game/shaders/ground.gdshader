@@ -36,13 +36,22 @@ void fragment() {
 	if (green > 0.0) {
 		float patch_ = texture(noise, p.xz / 210.0).r * 0.55 + texture(noise, p.xz / 47.0 + 0.3).g * 0.45;
 		float low = 1.0 - smoothstep(water + 60.0, water + 420.0, p.y);
-		float grows = smoothstep(0.66 - green * 0.42, 0.8 - green * 0.36, patch_ + low * 0.22) * smoothstep(0.26, 0.62, m.y + (near.r - 0.5) * 0.12);
+		float grows = smoothstep(0.66 - green * 0.42, 0.8 - green * 0.36, patch_ + low * 0.22) * smoothstep(0.26, 0.62, m.y + (near.r - 0.5) * 0.12) * (1.0 - chalk * (1.0 - smoothstep(water - 6.0, water + 3.0, p.y)));
 		vec3 moss = mix(vec3(0.05, 0.13, 0.035), vec3(0.2, 0.32, 0.07), near.g * 0.7 + patch_ * 0.4);
 		c = mix(c, moss * (0.55 + near.r * 1.1), grows * 0.92);
 	}
 	float damp = smoothstep(water + 14.0, water + 1.0, p.y);
-	ALBEDO = c * mix(1.0, 0.4, damp);
-	ROUGHNESS = mix(0.95, 0.35, damp);
+	float under = chalk * (1.0 - smoothstep(water - 12.0, water - 1.0, p.y)); // the floor of a sea, for when it is out: wet sand, weed and ripples
+	float ripple = 0.0;
+	if (under > 0.0) {
+		float weed = smoothstep(0.5, 0.68, texture(noise, p.xz / 330.0 + 0.7).r * 0.6 + texture(noise, p.xz / 61.0).g * 0.4) * smoothstep(0.55, 0.85, m.y);
+		vec3 sand = mix(vec3(0.34, 0.27, 0.2), vec3(0.74, 0.62, 0.45), smoothstep(0.3, 0.7, texture(noise, p.xz / 140.0).g)) * (0.6 + near.r * 0.8);
+		sand = mix(sand, vec3(0.05, 0.09, 0.075) * (0.6 + near.g), weed * 0.75);
+		c = mix(c, mix(c * vec3(0.75, 0.8, 0.8), sand, smoothstep(0.55, 0.85, m.y)), under);
+		ripple = sin((p.x * 0.8 + p.z * 0.6) * 1.15 + wob * 40.0) * under * flat_ * (1.0 - weed) * (1.0 - smoothstep(120.0, 420.0, length(VERTEX)));
+	}
+	ALBEDO = c * mix(1.0, mix(0.4, 0.72, under), damp);
+	ROUGHNESS = mix(0.95, mix(0.35, 0.42, under), damp);
 	SPECULAR = 0.35;
 	vec2 x = texture(rock_n, p.zy / 23.0).xy * 2.0 - 1.0; vec2 y = texture(rock_n, p.xz / 23.0).xy * 2.0 - 1.0; vec2 z = texture(rock_n, p.xy / 23.0).xy * 2.0 - 1.0;
 	vec3 bump = vec3(0, -x.y, x.x) * w.x + vec3(y.x, 0, -y.y) * w.y + vec3(z.x, -z.y, 0) * w.z;
@@ -53,5 +62,6 @@ void fragment() {
 		vec3 crag = vec3(0.0, one.x - one.z, one.x - one.y) * w.x + vec3(two.x - two.y, two.x - two.z, 0.0) * w.z;
 		bump = bump * 1.3 + crag / e.x * (1.0 - flat_);
 	}
+	bump += vec3(0.8, 0.0, 0.6) * ripple * 0.22;
 	NORMAL = normalize(mat3(VIEW_MATRIX) * normalize(m + bump));
 }

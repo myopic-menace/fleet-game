@@ -17175,8 +17175,7 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:220:7:215",
-     "turn": 0,
+     "at": "canyon:218:7:-190",
      "size": 1
     },
     {
@@ -17231,7 +17230,7 @@
      "check": true,
      "goal": "Look for somebody to talk to",
      "scan": {
-      "points": ["canyon:214:58:60", "canyon:227:60:170"],
+      "points": ["canyon:216:50:55", "canyon:227:60:170"],
       "lines": [
        ["Ines", "It is a pier. There is a ticket booth on the end, and a sign. It says: back in five minutes."],
        ["Tobin", "And that is the biggest reading lamp I have ever seen. Captain, somebody has put out a chair for us."]
@@ -17302,7 +17301,7 @@
      "say": ["Ines", "More of them, coming in over the water. I think that they have come for the shelves!"],
      "goal": "Protect the library. Quietly",
      "play": "quiet",
-     "at": "canyon:220:40:215",
+     "at": "canyon:218:40:-190",
      "gather": [
       {
        "kind": "raider",
@@ -18092,8 +18091,7 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:220:7:215",
-     "turn": 0,
+     "at": "canyon:218:7:-190",
      "size": 1
     },
     {
@@ -18311,8 +18309,7 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:220:7:215",
-     "turn": 0,
+     "at": "canyon:218:7:-190",
      "size": 1
     },
     {
@@ -18570,8 +18567,7 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:220:7:215",
-     "turn": 0,
+     "at": "canyon:218:7:-190",
      "size": 1
     },
     {
@@ -18713,8 +18709,7 @@
    "scene": [
     {
      "model": "sights/library",
-     "at": "canyon:220:7:215",
-     "turn": 0,
+     "at": "canyon:218:7:-190",
      "size": 1
     },
     {
@@ -18807,7 +18802,7 @@
     {
      "goal": "Get out ahead of the sea",
      "play": "surf",
-     "quick": 142,
+     "quick": 134,
      "every": 9,
      "to": 450,
      "from": 224,

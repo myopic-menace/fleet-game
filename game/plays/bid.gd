@@ -32,15 +32,15 @@ func run() -> void:
 	lamp.omni_range = 90.0
 	lamp.position = stand - way * 34.0 + Vector3(0, 34, 0)
 	keep(lamp)
-	var gavel := model("keeps/gavel", stand + way.cross(Vector3.UP) * 46.0 + Vector3(0, 4, 0), 26.0, [3.0, 1.0])
-	gavel.basis = facing(way).scaled(Vector3.ONE * 26.0)
+	var gavel := model("keeps/gavel", stand + way.cross(Vector3.UP) * 40.0 + Vector3(0, -12, 0), 17.0, [3.0, 1.0])
+	gavel.basis = facing(way).scaled(Vector3.ONE * 17.0)
 	var rest := gavel.basis
 	var twitch := 0.0
 	for i in s.lots.size():
 		var lot: Dictionary = s.lots[i]
 		wanted += int(lot.get("mine", false))
 		var thing := model(lot.model, stand + Vector3(0, 30, 0), 0.01, [3.0, 1.0])
-		var big: float = lot.get("size", 17.0)
+		var big: float = lot.get("size", 17.0) * 0.72
 		battle.tell(s.get("who", "A recording"), lot.say)
 		Sound.play("tick", -4.0, 0.8)
 		var t := 0.0
@@ -52,7 +52,7 @@ func run() -> void:
 			var dt: float = await tick()
 			t += dt
 			thing.scale = Vector3.ONE * big * smoothstep(0.0, 0.7, t)
-			thing.position = stand + Vector3(0, -8.0 + 38.0 * (1.0 - smoothstep(0.0, 0.7, t)), 0)
+			thing.position = stand + Vector3(0, -15.0 + 38.0 * (1.0 - smoothstep(0.0, 0.7, t)), 0)
 			thing.rotation.y = t * 0.8
 			if bot:
 				p.stick = Vector2.ZERO

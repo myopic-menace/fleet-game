@@ -113,8 +113,10 @@ func _ready() -> void:
 				me.robot = null
 				me.fire = false
 				me.stick = Vector2.ZERO
-				if words[4] == "back": # back: what is behind, such as a wave
-					me.look_at(me.position - me.ahead().slide(Vector3.UP) * 100.0)
+				if words[4] == "back": # back: the wave behind, from a little way in front of it
+					var wave: Node3D = m.battle.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Play)[0]._wall
+					me.position = wave.global_position - wave.global_basis.z * 260.0 + Vector3(0, 40, 0)
+					me.look_at(wave.global_position + Vector3(0, 5, 0))
 				elif words[4].begins_with("c"): # c190: from above the river there
 					me.position = m.world.ground.canyon[int(words[4].trim_prefix("c"))] + Vector3(0, 45, 0)
 				else:
