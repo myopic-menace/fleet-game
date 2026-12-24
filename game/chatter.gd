@@ -4,6 +4,12 @@ extends RefCounted
 ## Nothing is said again until most of the rest has been heard.
 
 const CALLS := {
+	"launch": [["Captain Adeyemi", "Good morning, Lark One. The bay is clear. Take her out gently."], ["Captain Adeyemi", "The doors are open, Lark One. Mind the edges."], ["Captain Adeyemi", "You have the bay to yourself. Off you go."], ["Captain Adeyemi", "Clear ahead, Lark One. We will keep a light on."], ["Captain Adeyemi", "All lamps green. Fly well."]],
+	"welcome": [["Captain Adeyemi", "We have you, Lark One. Hands off, we'll bring you in."], ["Captain Adeyemi", "Let go of the stick, Lark One. The deck has you."], ["Captain Adeyemi", "There you are. Sit back, we will do the last bit."], ["Captain Adeyemi", "Welcome back. The bay is yours."], ["Captain Adeyemi", "Caught you, Lark One. Nice and slow."], ["Captain Adeyemi", "Home again. Hands off, please."]],
+	"landed": [["Ines", "Not bad at all. Breakfast?"], ["Ines", "All in one piece. I will tell the deck crew to look disappointed."], ["Ines", "That was a tidy landing. I am not jealous."], ["Tobin", "Home! I can smell toast. Is that toast?"], ["Tobin", "I call the good chair!"], ["Tobin", "Nobody move. I want to remember this parking."],
+		["Wick", "Engines off. I like that sound."], ["Wick", "Quiet deck, warm lamps. That will do."], ["Sefa", "Boots off before the carpet, everybody."], ["Sefa", "There. Now somebody put the kettle on."], ["Rook", "I have landed on worse. I have been asked to leave better."], ["Rook", "Down. My knees thank you."], ["Linnet", "Is it always this bright in here? I love it."], ["Linnet", "We are back! Who do I tell that we are back?"],
+		["Captain Adeyemi", "Down and safe. Get something to eat, Lark One."], ["Captain Adeyemi", "Good flying. The deck crew will take it from here."], ["Captain Adeyemi", "Lamps out in ten minutes, Lark One. Well done."]],
+	"landed_softly": [["Captain Adeyemi", "You are home. Take your time getting out."], ["Captain Adeyemi", "Down safe. That is enough for one day."], ["Captain Adeyemi", "Get some rest, Lark One."]],
 	"kill": [["Ines", "Got one."], ["Ines", "That is another."], ["Ines", "Down. Next."], ["Ines", "One less."], ["Ines", "Mine, thank you."],
 		["Tobin", "Woo! Got him!"], ["Tobin", "I hit it! I actually hit it!"], ["Tobin", "And stay down! Please!"], ["Tobin", "Somebody write that one down!"], ["Tobin", "That was on purpose!"],
 		["Wick", "That one is done."], ["Wick", "Sorry. Not very sorry."], ["Wick", "I used to teach that move."], ["Wick", "He never did look up."],

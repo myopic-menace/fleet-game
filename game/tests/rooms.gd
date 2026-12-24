@@ -219,6 +219,11 @@ func _ready() -> void:
 				else:
 					m.show_title_view()
 					m.sim._node(w, "narrows")
+			"first": # the very first briefing
+				m.campaign = Campaign.new()
+				m.map()
+				m.brief_mission("morning")
+			"opening": m.opening()
 			"title": m.title()
 			"map": # map, or map-crates for the table when that mission is next
 				c.finish("haulers")

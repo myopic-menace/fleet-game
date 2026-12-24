@@ -10001,7 +10001,7 @@
       [1500, 40, -300]
      ],
      "many": 160,
-     "need": 110,
+     "need": 96,
      "seconds": 125,
      "lines": [
       ["Wim", "That is the one for being four! I had a fish that year!"],
@@ -10028,7 +10028,7 @@
       [-300, 120, -900],
       [400, 100, -1000]
      ],
-     "seconds": 38,
+     "seconds": 46,
      "back": 7
     },
     {
@@ -12944,14 +12944,14 @@
      "gather": [
       {
        "kind": "pike",
-       "count": 5,
+       "count": 4,
        "at": [1900, 400, 1200],
        "sharp": 0.5,
        "label": "Clerk"
       },
       {
        "kind": "pike",
-       "count": 4,
+       "count": 3,
        "at": [-700, 500, 1700],
        "sharp": 0.55,
        "label": "Clerk"

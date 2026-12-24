@@ -347,7 +347,7 @@ func launch_dart() -> void:
 		return
 	if _dart_cool > 0.0:
 		return
-	if lock < 1.0:
+	if lock < 1.0 or not is_instance_valid(target):
 		Sound.play("deny", -10.0)
 		return
 	darts -= 1
@@ -476,12 +476,12 @@ func _taps(dt: float) -> void:
 		_side = 0
 	elif absf(roll) > 0.7 and _side != signi(int(signf(roll))):
 		_side = int(signf(roll))
-		if _side_at > 0.0 and _slip_way == _side:
+		if _side_at > 0.0 and _slip_way == _side and Settings.data.slips:
 			_side_at = 0.0
 			slip(_side)
 		else:
 			_slip_way = _side
-			_side_at = 0.3
+			_side_at = 0.3 if Controls.pad else 0.22 # on a keyboard two small nudges are quickly made
 
 func slip(way: int) -> void:
 	if _slip_rest > 0.0 or energy < SLIP_COSTS or out or not free:

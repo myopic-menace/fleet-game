@@ -14,8 +14,8 @@ const LOOKS := {
 	"Silver": {sat = 0.0, con = 1.28},
 }
 const FAR := 420.0 # as far from the ship as the camera goes
-const HELP_PAD := "Left stick: move    Right stick: look    LT RT: down and up    LB RB: tilt    Up Down: zoom    Left Right: colours    X: blur    A: take it    B: back"
-const HELP_KEYS := "W A S D: move    Mouse: look    Q E: down and up    Z X: tilt    Wheel: zoom    F: colours    G: blur    Click: take it    Esc: back"
+const HELP_PAD := "Left stick: move    Right stick: look    LT RT: down and up    LB RB: tilt    Up Down: zoom    Left Right: colours    X: blur    A: take it    B: back"
+const HELP_KEYS := "W A S D: move    Mouse: look    Q E: down and up    Z X: tilt    Wheel: zoom    F: colours    G: blur    Click: take it    Esc: back"
 
 var battle: Battle
 var world: World

@@ -7,7 +7,7 @@ extends Node3D
 
 const FILMS := {
 	"start": {place = "home", things = [["outpost", Vector3(1500, 180, -2300), 30.0, 1.0], ["swift", Vector3(-240, 26, 520), 180.0, 1.0, Vector3(-150, 14, -150)], ["fighter", Vector3(-196, 14, 470), 180.0, 1.0, Vector3(-120, 6, -190)]], shots = [
-		[Vector3(2600, 420, 2300), Vector3(2200, 360, 1700), Vector3(-1900, -700, -3000), 50.0],
+		[Vector3(2800, 520, 2140), Vector3(2400, 460, 1540), Vector3(-1900, -700, -3000), 50.0], # from here no rock stands before the carrier
 		[Vector3(1230, 170, -2010), Vector3(1180, 230, -2080), Vector3(1500, 180, -2300), 46.0],
 		[Vector3(-420, -60, -640), Vector3(-300, -30, -720), Vector3(0, 20, 0), 48.0],
 		[Vector3(120, 95, -330), Vector3(90, 80, -250), Vector3(0, 25, 60), 50.0],

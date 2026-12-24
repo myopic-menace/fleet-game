@@ -64,7 +64,8 @@ func _ready() -> void:
 	check(Settings.data.look == was, "and change back")
 	await press(JOY_BUTTON_B)
 	await frames(5)
-	await press(JOY_BUTTON_DPAD_DOWN)
+	check(get_viewport().gui_get_focus_owner().text == "Settings", "back from the settings, on the button that led there")
+	await press(JOY_BUTTON_DPAD_UP)
 	await press(JOY_BUTTON_A)
 	await frames(5)
 	_row("Practice patrol")
@@ -817,6 +818,7 @@ func deck() -> void:
 	check(Controls.pad, "a gyro that moves the mouse leaves the controller's names")
 	await pad(1, JOY_AXIS_RIGHT_X, 0.0)
 	Controls._touched -= 4000
+	Controls.warped -= 4000
 	await slide(30.0)
 	check(not Controls.pad, "a mouse, once the controller is down, does not")
 	await pad(0, JOY_AXIS_RIGHT_X, 1.0)

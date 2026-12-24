@@ -16,7 +16,8 @@ func run() -> void:
 	var full := [p.hull, p.shield]
 	var darts := p.darts
 	var each := int(s.get("each", 2))
-	var may := int(s.get("may", 6))
+	var may := int(s.get("may", 6)) + 2 * battle.tries()
+	var long := 0.0 # since the last one went out
 	var all := 0
 	for w: Dictionary in s.gather:
 		all += int(w.get("count", 1))
@@ -28,6 +29,10 @@ func run() -> void:
 	while out < all and not battle.over:
 		var dt: float = await tick()
 		rest -= dt
+		long += dt
+		if long > 110.0 and each > 1: # some are better at this than others
+			long = 0.0
+			each -= 1
 		if foes.is_empty() and not groups.is_empty() and battle.fighters().is_empty():
 			sortie._wave(groups.pop_front())
 		for t in battle.fighters(): # they arrive one after the other
@@ -54,6 +59,7 @@ func run() -> void:
 					foes.erase(f)
 					line(out)
 					out += 1
+					long = 0.0
 					battle.flash_note("%s is out" % h.label, true)
 					battle.stats.kills += 1
 					h.alive = false
