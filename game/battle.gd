@@ -11,9 +11,9 @@ signal _taken
 enum Stage {PATROL, SCOUTS, WAVE, BOMBERS, GUNSHIP, ACE, HOME}
 const STAGE_NAMES := ["Patrol", "First contact", "The wave", "Bombers", "The gunship", "Their leader", "Home"]
 const LEVELS := {
-	"easy": {hurt = 0.55, foe_damage = 1.0, foe_rate = 0.75, skill = -0.2, hunters = 2, torpedo = 5.0},
-	"normal": {hurt = 1.0, foe_damage = 1.0, foe_rate = 1.0, skill = 0.0, hunters = 3, torpedo = 8.0},
-	"hard": {hurt = 1.35, foe_damage = 1.15, foe_rate = 1.3, skill = 0.2, hunters = 5, torpedo = 11.0},
+	"easy": {hurt = 0.55, foe_damage = 1.0, foe_rate = 0.75, skill = -0.2, hunters = 2, torpedo = 5.0, room = 1.8, help = 1.0, bite = 1.3},
+	"normal": {hurt = 1.0, foe_damage = 1.0, foe_rate = 1.0, skill = 0.0, hunters = 3, torpedo = 8.0, room = 1.1, help = 0.8, bite = 1.3},
+	"hard": {hurt = 1.35, foe_damage = 1.15, foe_rate = 1.3, skill = 0.2, hunters = 5, torpedo = 11.0, room = 1.0, help = 0.7, bite = 1.15},
 }
 enum Order {FREE = -1, ATTACK, PROTECT, STAY, BACK}
 const ORDER_NAMES := ["Attack my target", "Protect the carrier", "Stay with me", "Fall back"]
@@ -27,6 +27,7 @@ const HANGAR := Vector3(0, -56, -40)
 var world: World
 var fx: Fx
 var bolts: Bolts
+var tape: Tape
 var player: Player
 var wings: Array[Ship] = []
 var targets: Array[Target] = []
@@ -37,6 +38,7 @@ var keener := 0.0 # how much sharper they fly when the story is flown again
 var stage := Stage.PATROL
 var carrier_hull := 100.0
 var clock := 0.0
+static var fate := false # for tests
 var stats := {kills = 0, shots = 0, hits = 0, missiles = 0, missile_hits = 0, torpedoes = 0, time = 0.0, retries = 0, hurt = 0.0}
 var hit_mark := 0.0
 var kill_mark := 0.0
@@ -48,9 +50,11 @@ var goal_point: Variant = null
 var shade_point: Variant = null # where to hide from the sun
 var flares: Flares
 var radio: Array[Dictionary] = []
+var heard := [] # what came over it on this flight: [who, line]
 var torpedo_damage := 8.0
 var over := false
 var robot := false
+var robot_skill := 0.75
 var one_stage := false # for tests: stop after the first stage played
 var carrier_alarm := 0.0
 var stray_time := 0.0
@@ -86,6 +90,7 @@ var _back_time := 0.0
 var _beacon: MeshInstance3D
 var _after: MeshInstance3D
 var _flak := 0.0
+var _round := {} # how long we have been close to a place we should fly to
 var plating := 1.0 # what the carrier takes from a hit
 var gunners := 1.0 # how fast its guns fire
 var sunk: Array[String] = [] # frigates of our own that went down
@@ -106,6 +111,9 @@ func _ready() -> void:
 	fx = Fx.new()
 	fx.battle = self
 	add_child(fx)
+	tape = Tape.new()
+	tape.battle = self
+	add_child(tape)
 	bolts = Bolts.new()
 	bolts.battle = self
 	add_child(bolts)
@@ -124,6 +132,7 @@ func _ready() -> void:
 		w.position = Vector3([-70, 70][i], -30, -420)
 		w.set_meta("seat", i)
 		w.damage_scale = 0.55
+		w.spared = true
 		add_child(w)
 		Buddy.dress(w)
 		Buddy.attach(w, step)
@@ -139,7 +148,7 @@ func _ready() -> void:
 		var r := Pilot.new()
 		r.ship = player
 		r.battle = self
-		r.skill = 0.75
+		r.skill = robot_skill
 		player.robot = r
 		player.add_child(r)
 		r.set_physics_process(false)
@@ -188,16 +197,53 @@ func _score(worth: int, mine: bool) -> void:
 		player.shield = minf(player.shield + 15.0 * player.leech, player.shield_max)
 
 ## A clear sign that a shot of yours brought something down.
-func kill_check(who: Target, _damage: float) -> void:
-	if not who.alive:
-		kill_mark = 1.0
-		Sound.play("down", -3.0)
-		Controls.rumble(0.2, 0.35, 0.12)
+func downed(who: Target) -> void:
+	if who.litter or over:
+		return
+	kill_mark = 1.0
+	tape.mark(3.0 if who is Capital or who is Gunship.Core else 0.6 if who is Torpedo else 0.3 if not who is Ship else 1.0, who if not who is Gunship.Core else gunship)
+	Sound.play("down", -3.0)
+	Controls.rumble(0.2, 0.35, 0.12)
 
 ## A breath of slow motion.
 func slow(seconds: float) -> void:
 	if not robot:
 		_slow_left = maxf(_slow_left, seconds)
+
+## How much more time there is on every clock, and how much later anybody notices: on the easiest level, and a little more after
+## every try at a mission that went wrong. The simulator keeps scores, so there it is always the same.
+func room() -> float:
+	return level.room * (1.0 + 0.1 * tries()) if mode.is_empty() else 1.0
+
+## How strong the working parts of the big ships are: less on the easiest level, and for whoever has tried before.
+func posts() -> float:
+	return (0.6 if level == LEVELS.easy else 1.0) * (1.0 - 0.08 * tries()) if mode.is_empty() else 1.0
+
+var _fired := 0.0 # when you last did
+
+## What a hit of ours on one of their fighters counts for. In the story your own guns bite harder, and friends wound more than
+## they finish, so that a fight is won by you.
+func bite(on: Ship, from: Target) -> float:
+	if not mode.is_empty() or from == null or not is_instance_valid(from) or from.team != 0:
+		return 1.0
+	if from == player:
+		return level.bite
+	if level.help >= 1.0 or tries() >= 3 or on.title == "bomber":
+		return 1.0
+	var idle := clock - _fired > 25.0 # nobody wins it for somebody who only watches
+	return level.help * (0.7 if on.hull < on.hull_max * 0.4 else 1.0) * (0.45 if idle else 1.0)
+
+## How often this mission went wrong, as far as it makes things kinder. Whoever wants it hard gets it hard.
+func tries() -> int:
+	return mini(int(stats.retries), 4) if level != LEVELS.hard else 0
+
+## Whoever flies round and round a place finds it a little wider after a while: 1 to 1.6 times.
+func reach(at: Vector3) -> float:
+	if _round.size() > 64: # places that move are new ones every time
+		_round.clear()
+	if player.position.distance_to(at) < 220.0:
+		_round[at] = float(_round.get(at, 0.0)) + get_physics_process_delta_time()
+	return 1.0 + clampf((float(_round.get(at, 0.0)) - 8.0) / 12.0, 0.0, 0.6)
 
 func times() -> int:
 	return clampi(1 + combo / 3, 1, 5)
@@ -644,7 +690,7 @@ func small_talk() -> void:
 	if over or not radio.is_empty() or not theirs().is_empty():
 		return
 	for c: Array in Chatter.small_talk(_on_air):
-		radio.append({who = c[0], line = c[1], pitch = 1.0, left = 2.4 + c[1].length() * 0.052, new = true, spoken = false, chat = true})
+		radio.append({who = c[0], line = c[1], left = reading_time(c[1]), new = true, chat = true})
 	_said.talk = clock
 
 ## Whatever was still to be said can wait.
@@ -678,7 +724,7 @@ func _foe_down(t: Target) -> void:
 			if o is Ship and o != t and o.position.distance_to(t.position) < 130.0:
 				o.take_hit(38.0 * player.chain, o.position, player)
 	if t is Torpedo:
-		if t.position.distance_to((t as Torpedo).goal) > 20.0:
+		if not (t as Torpedo).struck:
 			stats.torpedoes += 1
 			_score(60, t.last_from == player)
 	else:
@@ -702,6 +748,8 @@ func ring_point(id: int) -> Vector3:
 func carrier_hit(much: float, _at: Vector3, small := false) -> void:
 	if over or stage == Stage.HOME or not World.with_carrier:
 		return
+	if mode.is_empty(): # the easiest level is easy on her as well, and so is every new try
+		much *= (0.6 if small and level == LEVELS.easy else 1.0) * (1.0 - 0.08 * tries())
 	carrier_hull -= much * plating
 	if not small:
 		carrier_alarm = 1.0
@@ -716,6 +764,7 @@ func carrier_hit(much: float, _at: Vector3, small := false) -> void:
 		_fail("The carrier was lost")
 
 func player_down() -> void:
+	tape.lost_at = tape.time
 	_fail("Your ship was shot down")
 
 func _fail(why: String) -> void:
@@ -747,9 +796,13 @@ func say(who: String, line: String) -> void:
 	tell(who, line)
 
 ## Radio from anyone, wherever they are.
-func tell(who: String, line: String, pitch := 1.0) -> void:
+func tell(who: String, line: String) -> void:
 	_hush()
-	radio.append({who = who, line = line, pitch = pitch, left = 2.4 + line.length() * 0.052, new = true, spoken = false})
+	radio.append({who = who, line = line, left = reading_time(line), new = true})
+
+## How many seconds a line stays up: enough to read it with half an eye on the fight.
+static func reading_time(line: String) -> float:
+	return 2.4 + line.length() * 0.052
 
 func ray(a: Vector3, b: Vector3) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
@@ -852,6 +905,8 @@ func pick_target(s: Ship) -> Target:
 			elif t is Capital: gap += 350.0
 		elif order == Order.PROTECT and (t is Ship or t is Torpedo):
 			gap = World.carrier_distance(t.global_position) - (900.0 if t is Torpedo else 0.0)
+		elif t is Gunship.Part and (t as Gunship.Part).post and t == player.target and order == Order.FREE: # what you are after
+			gap += 250.0
 		elif not (t is Ship):
 			continue
 		elif order == Order.STAY:
@@ -899,6 +954,10 @@ func _next_beacon(at: Variant, from: Vector3) -> void:
 
 func _physics_process(dt: float) -> void:
 	clock += dt
+	if fate and randf() < dt / 9.0:
+		var who: Target = (_living(0) + _living(1)).pick_random()
+		if who != player and who.hittable:
+			who.take_hit(1.0e5, who.global_position, [player, null].pick_random())
 	if above > 0.0:
 		above_time += (maxf(above * 86400.0 - above_time, 0.0) * 0.2 + above * 260.0) * dt
 	combo_left -= dt
@@ -906,6 +965,8 @@ func _physics_process(dt: float) -> void:
 		combo = 0
 	if not over:
 		stats.time += dt
+		if player.firing():
+			_fired = clock
 	targets = _living(0) + _living(1)
 	if not theirs().is_empty():
 		if _quiet > 0.0:
@@ -1003,16 +1064,15 @@ func _process(dt: float) -> void:
 	hit_mark = maxf(hit_mark - dt * 5.0, 0.0)
 	carrier_alarm = maxf(carrier_alarm - dt * 0.4, 0.0)
 	stray_time = maxf(stray_time - dt, 0.0)
-	if not radio.is_empty():
+	if not radio.is_empty() and not player.choosing: # the wheel covers it
 		var r := radio[0]
 		if r.new:
 			r.new = false
+			heard.append([r.who, r.line])
+			if heard.size() > 60:
+				heard.pop_front()
 			Sound.play("radio", -14.0)
-			var long := Sound.speak(r.who, r.line, r.pitch)
-			if long > 0.0:
-				r.left = long + 0.55
-				r.spoken = true
-		# hurry along when silent lines are waiting
-		r.left -= dt / maxf(Engine.time_scale, 0.01) * (1.5 if radio.size() > 2 and not r.spoken else 1.0)
+		# hurry along a little when more lines are waiting
+		r.left -= dt / maxf(Engine.time_scale, 0.01) * (1.25 if radio.size() > 2 else 1.0)
 		if r.left <= 0.0:
 			radio.pop_front()

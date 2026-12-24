@@ -1,7 +1,7 @@
 extends Node
 ## All sound: quick effects, sounds out in space, the engine, and music that changes with what is going on.
 
-const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "hammer", "zap", "honk"]
+const NAMES := ["alarm", "beacon", "boom", "boost", "charge", "click", "dart", "deny", "down", "explode", "flare", "hull_hit", "jump", "lance", "laser", "laser_far", "lock", "ping", "radio", "shield_hit", "song", "thud", "tick", "warn", "whiz", "hammer", "zap", "honk", "meow"]
 ## Loudness of each piece of music. They are set so that all of them sound equally loud.
 const MOODS := {"calm": -7.0, "battle": -8.0, "race": -9.0, "deep": -5.0, "drift": -6.0, "sea": -5.0, "well": -6.0, "rise": -5.0, "grand": -7.0,
 	"theme": -4.0, "tea": -3.0, "calm2": -6.0, "calm3": -6.5, "battle2": -5.3, "battle3": -5.1, "battle4": -7.0, "battle5": -6.2, "race2": -7.8, "deep2": -3.0, "grand2": -5.4, "grove": -5.8, "leaves": -5.4, "battle6": -4.5, "calm4": -6.6, "tea2": -5.8, "tail": -6.1}
@@ -18,8 +18,6 @@ var _rain: AudioStreamPlayer
 var _burn: AudioStreamPlayer
 var _tunes := {}
 var _sting: AudioStreamPlayer
-var _voice: AudioStreamPlayer
-var _duck := 0.0
 var _mood := ""
 var _burning := false
 ## Test runs fly many times faster than life. Godot's sound mixer frees volume settings after two frames, and
@@ -30,7 +28,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	for n in NAMES:
 		_clips[n] = load("res://audio/%s.wav" % n)
-	for b in ["Music", "Effects", "Voices"]:
+	for b in ["Music", "Effects"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
 	var lim := AudioEffectHardLimiter.new()
@@ -49,9 +47,6 @@ func _ready() -> void:
 		p.attenuation_filter_cutoff_hz = 9000.0
 		add_child(p)
 		_far.append(p)
-	_voice = AudioStreamPlayer.new()
-	_voice.bus = "Voices"
-	add_child(_voice)
 	_engine = _loop("engine", "Effects")
 	_burn = _loop("burn", "Effects")
 	_rain = _loop("rain", "Effects")
@@ -76,42 +71,29 @@ func _loop(n: String, bus: String) -> AudioStreamPlayer:
 func _levels() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Settings.data.volume, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(Settings.data.music, 0.0001)))
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Voices"), linear_to_db(maxf(Settings.data.voices, 0.0001)))
+
+## The next player that is silent, so that a long rumble is not cut off by a shot. When all are busy, the one after the last.
+static func _free(all: Array, last: int) -> int:
+	for k in all.size():
+		var i := (last + 1 + k) % all.size()
+		if not all[i].playing:
+			return i
+	return (last + 1) % all.size()
 
 func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	if _mute:
 		return
-	_i = (_i + 1) % _flat.size()
+	_i = _free(_flat, _i)
 	var p := _flat[_i]
 	p.stream = _clips[n]
 	p.volume_db = db
 	p.pitch_scale = pitch
 	p.play()
 
-## Speaks a line if there is a recording of it. Returns its length in seconds, or 0.
-func speak(who: String, line: String, pitch := 1.0) -> float:
-	var path := "res://voices/%s.ogg" % (who + "|" + line).md5_text().substr(0, 12)
-	if who == "" or not ResourceLoader.exists(path):
-		return 0.0
-	if _mute:
-		return (load(path) as AudioStream).get_length()
-	_voice.stream_paused = false
-	_voice.pitch_scale = pitch
-	_voice.stream = load(path)
-	_voice.play()
-	return _voice.stream.get_length() / pitch
-
-## Somebody stops in the middle of a word while the flight is paused, and then goes on.
-func hold(on: bool) -> void:
-	_voice.stream_paused = on
-
-func hush() -> void:
-	_voice.stop()
-
 func at(n: String, where: Vector3, db := 0.0, pitch := 1.0) -> void:
 	if _mute:
 		return
-	_j = (_j + 1) % _far.size()
+	_j = _free(_far, _j)
 	var p := _far[_j]
 	p.stream = _clips[n]
 	p.global_position = where
@@ -142,12 +124,11 @@ func rain(much: float) -> void:
 		return
 	if not _rain.playing:
 		_rain.play()
-	_rain.volume_db = lerpf(-34.0, -13.0, sqrt(much))
+	_rain.volume_db = -60.0 if get_tree().paused else lerpf(-34.0, -13.0, sqrt(much))
 
 func quiet() -> void:
 	_rain.stop()
 	_engine.stop()
-	_voice.stop()
 	_burn.stop()
 
 func music(mood: String) -> void:
@@ -184,17 +165,13 @@ func sting(n: String) -> void:
 	_sting.play()
 
 func _process(dt: float) -> void:
-	_voice.stream_paused = get_tree().paused
-	# the music and the engine step back while someone talks
-	_duck = move_toward(_duck, 1.0 if _voice.playing and not get_tree().paused else 0.0, dt * 4.0)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(Settings.data.music, 0.0001)) - 7.0 * _duck)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Effects"), -4.0 * _duck)
 	for m: String in _tunes:
 		var p: AudioStreamPlayer = _tunes[m]
 		var on := m == _mood
-		p.volume_db = move_toward(p.volume_db, MOODS[m] if on else -60.0, dt * (60.0 if on and p.volume_db < -30.0 else 24.0 if on else 16.0))
+		p.volume_db = move_toward(p.volume_db, MOODS[m] - (7.0 if get_tree().paused else 0.0) if on else -60.0, dt * (60.0 if on and p.volume_db < -30.0 else 24.0 if on else 16.0))
 		if not on and p.volume_db <= -59.0 and p.playing:
 			p.stop()
 	if get_tree().paused:
 		_engine.volume_db = -60.0
 		_burn.volume_db = -60.0
+		_rain.volume_db = -60.0

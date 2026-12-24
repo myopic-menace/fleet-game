@@ -124,7 +124,8 @@ func _ready() -> void:
 		Input.parse_input_event(e)
 		await frames(4)
 		check(not p.choosing and Engine.time_scale == 1.0 and int(m.battle.order) == k, "order given: " + Battle.ORDER_NAMES[k])
-	check(Sound.speak("Ines", "On your wing.") > 0.3, "lines are spoken")
+	check(Battle.reading_time("Two behind you. Break left, and keep turning.") > 4.0, "there is time to read the radio")
+	check(Faces.mouth("On your wing.", 0.1) > 0.0 and Faces.mouth("On your wing.", 3.0) == 0.0, "a mouth moves while a line is new, and then rests")
 	await press(JOY_BUTTON_START)
 	check(get_tree().paused and m.menu != null, "pause")
 	await press(JOY_BUTTON_B)
@@ -187,10 +188,121 @@ func _ready() -> void:
 	m.title()
 	m._kept.erase("sortie")
 	await frames(30)
+	await shots()
+	await rounds()
 	await rooms()
 	await simulator()
 	print("HANDS ", "PASSED" if bad == 0 else "FAILED %d" % bad)
 	get_tree().quit(bad)
+
+## What the player hears and feels about a ship that goes down, and whose shots count.
+func shots() -> void:
+	m._kept.sortie = "battery"
+	m.start(0)
+	await frames(30)
+	var b: Battle = m.battle
+	var foe := func(at: Vector3) -> Ship:
+		var s := Ship.make("wasp", b, 1, "Drone")
+		s.position = at
+		b.add_child(s)
+		b.targets.append(s)
+		s.died.connect(b._foe_down)
+		return s
+	b.kill_mark = 0.0
+	foe.call(b.player.position + Vector3(0, 900, 0)).take_hit(500.0, Vector3.ZERO, b.wings[0])
+	check(b.kill_mark == 0.0, "a wingmate's shot is not the player's")
+	foe.call(b.player.position + Vector3(0, 900, 0)).take_hit(500.0, Vector3.ZERO, b.player)
+	check(b.kill_mark > 0.9, "a ship brought down gives a clear sign")
+	b.bolts.clear()
+	for i in Bolts.MAX:
+		b.bolts.shoot(b.wings[0], Vector3(0, 2000, 0), Vector3.UP, 1.0)
+	b.bolts.shoot(b.player, Vector3(0, 2000, 0), Vector3.UP, 1.0)
+	check(b.bolts._b.size() == Bolts.MAX and b.bolts._b[-1].by == b.player, "however many shots there are, the player's still leaves the gun")
+	b.bolts.clear()
+	# rolling twice slips aside, once does not
+	for k in 200:
+		if not b.player.free:
+			await frames(5)
+	var p := b.player
+	p.energy = 1.0
+	await axis(JOY_AXIS_LEFT_X, 1.0)
+	await frames(6)
+	await axis(JOY_AXIS_LEFT_X, 0.0)
+	check(not b.stats.has("slips"), "one roll is a roll")
+	await frames(4)
+	var to_right := p.basis.x
+	await axis(JOY_AXIS_LEFT_X, 1.0)
+	await frames(3)
+	check(b.stats.get("slips", 0) == 1 and p.vel.dot(to_right) > 120.0 and p.energy < 0.95, "two quick ones throw the ship aside")
+	await axis(JOY_AXIS_LEFT_X, 0.0)
+	await frames(60)
+	check(absf(p.body.rotation.z) < 0.6 and p._turned == 0.0, "and it comes out level")
+	for way in [-1.0, 1.0]: # there and back is steering
+		await axis(JOY_AXIS_LEFT_X, way)
+		await frames(3)
+	await axis(JOY_AXIS_LEFT_X, 0.0)
+	check(b.stats.slips == 1, "one way and then the other is not twice")
+	check(is_equal_approx(Player.answer(Vector2(1, 0), 0.6).x, 1.0) and Player.answer(Vector2(0.5, 0), 0.6).x < 0.15 and Player.answer(Vector2(0.5, 0), 1.5).x > 0.35 and Player.answer(Vector2.ZERO, 1.0) == Vector2.ZERO, "a stick pushed all the way turns as tightly as the ship can, at any speed setting")
+
+## Parts of a mission that are lost while something is under way, and a part that nobody can get past.
+func rounds() -> void:
+	for id: String in ["courier", "latecore"]: # somebody we look after is shot down in the middle of it
+		m._kept.sortie = id
+		var steps: Array = Campaign.mission(id).steps
+		m.start(0, {stats = {}, hull = 100.0, step = range(steps.size()).filter(func(i: int) -> bool: return steps[i].get("play", "") in ["tow", "bluff"])[0]})
+		for i in 200:
+			if m.battle.guests_flying().is_empty():
+				await frames(5)
+		await frames(10)
+		var all: Array[Ship] = m.battle.guests_flying()
+		var one: Ship = all[0]
+		for g in all:
+			if g.label == "Potatoes":
+				one = g
+		if id == "latecore":
+			one = (m.battle.sortie.get_parent().find_children("*", "Node", true, false).filter(func(n: Node) -> bool: return n is Play)[0])._real
+		one.take_hit(1.0e5, one.position, null)
+		await frames(20)
+		check(m.battle.over, "losing the ship that matters loses the mission: " + id)
+	m._kept.sortie = "slalom"
+	m.start(0)
+	await frames(30)
+	check(is_equal_approx(m.battle.room(), Battle.LEVELS.normal.room), "the first try is as it was meant")
+	var spot: Vector3 = m.battle.player.position + Vector3(0, 90, 0)
+	check(is_equal_approx(m.battle.reach(spot), 1.0), "a place starts at its own size")
+	for i in 60 * 30:
+		m.battle.reach(spot)
+	check(is_equal_approx(m.battle.reach(spot), 1.6), "and grows for whoever goes round and round it")
+	check(is_equal_approx(m.battle.reach(spot + Vector3(900, 0, 0)), 1.0), "but not from far off")
+	var ways := func() -> Array: return m.menu.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+	for i in 3:
+		for k in 200:
+			if m.battle.sortie.task() != "play_poles":
+				await frames(5)
+		m.battle._fail("Out of time")
+		await frames(200)
+		check(("Skip this part" in ways.call()) == (i == 2), "try %d: %s" % [i + 1, ways.call()])
+		if i < 2:
+			await press(JOY_BUTTON_A)
+			await frames(30)
+	check(m.battle.room() > 1.15, "every try leaves a little more time")
+	var at: int = m.battle.sortie.at
+	_row("Skip this part")
+	await press(JOY_BUTTON_A)
+	await frames(60)
+	check(not m.battle.over and m.battle.sortie.at > at and m.battle.sortie.checkpoint() > at, "a part can be left out, and is not asked for again")
+	check(Campaign.earned("slalom", m.battle.stats, []) == [false, false, false], "that earns no stars")
+	var c := Campaign.new()
+	c.state.done = Campaign.story().missions.keys()
+	c.keep_place("slalom", at + 1, m.battle.stats, 100.0)
+	c.state = JSON.parse_string(JSON.stringify(c.state))
+	c._tidy()
+	check(not c.place("slalom").is_empty(), "and it is still left out tomorrow")
+	c.state.place.stats.erase("skipped")
+	check(c.place("slalom").is_empty() == not Campaign.mission("slalom").steps[at + 1].get("check", false), "a place that is no checkpoint is not one")
+	m.title()
+	m._kept.erase("sortie")
+	await frames(30)
 
 func mouse() -> void:
 	m.start(Battle.Stage.SCOUTS)
@@ -344,7 +456,7 @@ func halfway() -> void:
 	await frames(2)
 	var air: String = m.battle.goal_note
 	await frames(60 * 30)
-	check(air.contains("of air") and m.battle.goal_note == air, "nobody runs out of air while the game is paused")
+	check(air.contains("left") and m.battle.goal_note == air, "nobody runs out of air while the game is paused")
 	m.photo()
 	await frames(120)
 	check(m.battle.goal_note == air, "nor while a picture is taken")
@@ -384,17 +496,296 @@ func halfway() -> void:
 	m.pause()
 	m.leave()
 	await frames(12)
+	# an old mission once more, by way of its briefing and the hangar, with a twist
+	m.again()
+	await frames(4)
+	_row(Campaign.mission("battery").name)
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	_row("Hangar")
+	await press(JOY_BUTTON_A)
+	await frames(12)
+	check(m.room is Hangar, "a briefing leads to the hangar")
+	await press(JOY_BUTTON_B)
+	await frames(12)
+	check(m.room is FleetMap and Campaign.mission("battery").name in _words(), "and the hangar back to the briefing")
+	_row("With a twist")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	_row("Old hands")
+	await press(JOY_BUTTON_A)
+	await frames(30)
+	check(m.battle.twist == "sharp" and m.battle.keener > 0.19 and m.flying == "battery", "a flight can be flown again with a twist")
+	steps = Campaign.mission("battery").steps
+	m.battle.sortie.at = range(1, steps.size()).filter(func(i: int) -> bool: return steps[i].get("check", false))[0]
+	m.battle.reached.emit()
+	check(m.campaign.place("pods").stats.kills == 4 and m.campaign.place("battery").stats.twist == "sharp", "without losing the checkpoint of another")
+	m.battle.player_down()
+	await frames(260)
+	await press(JOY_BUTTON_A)
+	await frames(30)
+	check(m.battle.twist == "sharp" and m.battle.stats.twist == "sharp", "trying again keeps the twist")
+	m.pause()
+	m.leave()
+	await frames(12)
+	await press(JOY_BUTTON_B)
+	await frames(6)
+	check("Partway through: " + Campaign.mission("pods").name in _words(), "the title goes on with the story")
+	m.launch("pods")
+	await frames(30)
+	check(m.battle.twist == "none", "and a new flight has none")
+	m.campaign.drop_place("battery")
+	# a wheel that is open while the game is paused, and an upgrade in the middle of a trick
+	for i in 100:
+		if not m.battle.player.free:
+			await frames(5)
+	var p: Player = m.battle.player
+	var e := InputEventJoypadButton.new()
+	e.button_index = JOY_BUTTON_LEFT_SHOULDER
+	e.pressed = true
+	Input.parse_input_event(e)
+	await frames(4)
+	check(p.choosing, "the wheel is open")
+	m.pause()
+	check(Engine.time_scale == 1.0, "menus don't run in slow motion")
+	e = e.duplicate()
+	e.pressed = false
+	Input.parse_input_event(e)
+	await frames(4)
+	m.resume()
+	await frames(4)
+	check(not p.choosing and Engine.time_scale == 1.0, "a wheel does not stay open after a pause")
+	var rate: float = p.kind.rate
+	p.special = "salvo"
+	p.power = 1.0
+	p.use_special()
+	p.boon("rate")
+	check(is_equal_approx(p.kind.rate, rate * 0.5 * 0.85), "an upgrade counts during a trick")
+	p.special_left = 0.001
+	await frames(4)
+	check(is_equal_approx(p.kind.rate, rate * 0.85), "and after it")
+	m.pause()
+	m.leave()
+	await frames(12)
+
+## Nothing runs off the screen, however much there is to show, and no two names on the map lie over each other.
+func pages() -> void:
+	var fits := func(what: String) -> void:
+		await frames(4)
+		var out := []
+		var low: float = m.menu.size.y - (m.FOOT - 6.0 if m.menu.has_meta("hint") else 4.0)
+		for c: Control in m.menu.find_children("*", "Button", true, false) + m.menu.find_children("*", "Label", true, false):
+			var r := c.get_global_rect()
+			var up: Node = c.get_parent()
+			while up != m.menu and not up is ScrollContainer:
+				up = up.get_parent()
+			if c != m.menu.get_meta("hint", null) and not c.text.begins_with("Version") and up == m.menu and c.is_visible_in_tree() and (r.position.y < 4.0 or r.end.y > low or r.end.x > m.menu.size.x):
+				out.append("%s %s" % [c.text, r])
+		check(out.is_empty(), "%s fits the screen %s" % [what, out])
+	m.settings(m.title)
+	await fits.call("settings")
+	m.controls(m.title)
+	await fits.call("the controls")
+	m.badges()
+	await fits.call("the list of badges")
+	m.sim.open()
+	await fits.call("the simulator")
+	for id: String in Modes.KINDS:
+		m.sim.setup(id)
+		await fits.call("the page of " + id)
+	Records.data.tins = {}
+	for p: String in Wander.cards():
+		Records.data.tins[p] = range(Wander.EACH)
+	m.sim.postcards()
+	await fits.call("a full page of postcards")
+	Records.data.sights = []
+	for p: String in Sight.all():
+		for s: Dictionary in Sight.all()[p]:
+			Records.data.sights.append(s.id)
+	m.sim.sights()
+	await fits.call("a full page of sights")
+	Records.data.feats = Feats.ALL.keys()
+	var c := Campaign.new()
+	m.campaign = c
+	for i in 200:
+		while c.state.asked != "":
+			c.answer(0)
+		if c.open().is_empty():
+			break
+		if i % 6 == 5:
+			c.state.flags.append_array(Campaign.ENDS)
+			m.map()
+			await frames(4)
+			var taken := []
+			for n: Dictionary in (m.room as FleetMap)._names:
+				var a: Rect2 = n.node.get_rect()
+				if n.node.visible and taken.any(func(o: Rect2) -> bool: return o.intersects(a)):
+					check(false, "the name %s has a place of its own on the map after %d flights" % [n.node.text, i])
+				if n.node.visible:
+					taken.append(a)
+		c.finish(c.open()[0])
+	await fits.call("the map near the end")
+	m.captains_log()
+	await fits.call("a full log")
+	c.state.healing = {"Ines": 1, "Tobin": 2}
+	for id: String in c.state.done:
+		c.star(id, [true, true, true])
+		c.twist(id, "glass")
+		m.brief_mission(id, m.again.bind(id))
+		await fits.call("the briefing of " + id)
+	m.again()
+	await fits.call("a full list of old flights")
+	m.twists("battery", m.again)
+	await fits.call("the page of twists")
+	c.state.people = Campaign.WHO.keys()
+	c.state.wing = [c.state.people[0], c.state.people[1]]
+	c.state.healing = {c.state.people[3]: 1, c.state.people[4]: 2}
+	c.state.ships = Campaign.SHIPS.keys()
+	c.state.heard = []
+	m.hangar()
+	await fits.call("a hangar with everything in it")
+	var panel: Control = m.menu.find_children("*", "Panel", true, false)[0]
+	check(m.menu.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return panel.get_global_rect().grow(-10).encloses(b.get_global_rect())), "and its rows stay on the panel")
+	var top: float = m.menu.find_children("*", "Button", true, false)[0].global_position.y
+	for b: Button in m.menu.find_children("*", "Button", true, false):
+		b.grab_focus()
+		await frames(2)
+		if not is_equal_approx(m.menu.find_children("*", "Button", true, false)[0].global_position.y, top):
+			check(false, "the rows stand still at " + b.text)
 
 func _forget() -> void:
 	if OS.get_environment("XDG_DATA_HOME") == "" and OS.get_environment("CI") == "": # never touch a real saved game
 		push_error("Set XDG_DATA_HOME to an empty folder first")
 		get_tree().quit(1)
 		return
-	for f in [Campaign.PATH, Campaign.PATH + ".old", Records.PATH, Records.PATH + ".old"]:
-		if FileAccess.file_exists(f):
-			DirAccess.remove_absolute(f)
+	for i in range(1, Saves.MOST + 1):
+		for f: String in Saves.FILES.slice(0, 4):
+			if FileAccess.file_exists(Saves.file(f, i)):
+				DirAccess.remove_absolute(Saves.file(f, i))
+
+## Several saves beside each other, and the only one from before there were several.
+func several() -> void:
+	_forget()
+	var old := Campaign.new()
+	for i in 3:
+		old.finish(old.open()[0])
+	Disk.write("user://campaign.json", JSON.stringify(old.state))
+	Disk.write("user://records.json", JSON.stringify({format = 1, best = {hunt = 99.0}, feats = ["morning"]}))
+	Disk.write("user://settings.cfg", "[s]\n\nlook=\"high\"\nlevel=\"hard\"\ninvert_y=true\nmusic=0.2\n")
+	Saves.take(1)
+	m.title()
+	await frames(4)
+	check(m.campaign.state.flown == 3 and Records.best("hunt") == 99.0 and Settings.data.invert_y, "the save from before is the first one")
+	check(not "Save 1" in _words(), "with one save, nothing is said about saves")
+	_row("Saves")
+	await press(JOY_BUTTON_A)
+	check(get_viewport().gui_get_focus_owner().text == "Save 1", "the page starts at the save being played")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	check(get_viewport().gui_get_focus_owner().text == "New save", "a new one is the next choice")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(Saves.now() == 2 and m.campaign == null and get_viewport().gui_get_focus_owner().text == "Start the story", "a new save starts with nothing")
+	check(Records.best("hunt") == 0.0 and Records.data.feats.is_empty(), "no records or badges either")
+	check(Settings.data.level == "normal" and not Settings.data.invert_y and Settings.data.look == "high" and is_equal_approx(Settings.data.music, 0.2), "its own way of flying, and the same picture and sound")
+	Settings.put("level", "easy")
+	Settings.put("music", 0.4)
+	m._begin()
+	m._call.queue_free()
+	await frames(4)
+	m.campaign.finish(m.campaign.open()[0])
+	m.campaign.save()
+	Records.data.best.hunt = 5.0
+	Records.keep_ghost("reef", PackedFloat32Array([1, 2, 3, 4, 5, 6, 7]))
+	Records.save()
+	m.title()
+	await frames(4)
+	check("Save 2" in _words(), "the title says which save it is")
+	Saves.take(1)
+	check(Campaign.read().state.flown == 3 and Records.best("hunt") == 99.0 and Records.ghost("reef").is_empty(), "the first save is as it was")
+	check(Settings.data.level == "hard" and Settings.data.invert_y and is_equal_approx(Settings.data.music, 0.4), "so is its way of flying")
+	Saves._now = 0
+	check(Saves.now() == 1, "the game remembers which one was played")
+	Saves.take(2)
+	check(Campaign.read().state.flown == 1 and Records.best("hunt") == 5.0 and Settings.data.level == "easy" and Records.ghost("reef").size() == 7, "and the second one too")
+	m.title()
+	m._new_game()
+	await frames(4)
+	_row("Begin in a new save")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(Saves.now() == 3 and m.campaign.state.flown == 0 and Saves.all() == [1, 2, 3], "starting over can leave the old story alone")
+	m._call.queue_free()
+	for i in [4, 5, 6]:
+		Saves.take(i)
+		Campaign.new().save()
+	m.saves()
+	await frames(4)
+	check(Saves.empty() == 0 and not "New save" in _words(), "six saves are all there is room for")
+	for c: Control in m.menu.find_children("*", "Button", true, false) + m.menu.find_children("*", "Label", true, false):
+		if c.is_visible_in_tree() and (c.get_global_rect().end.y > m.menu.size.y - 4.0 or c.get_global_rect().position.y < 4.0):
+			check(false, "%s fits on the page of saves" % c.text)
+	_row("Erase a save")
+	await press(JOY_BUTTON_A)
+	_row("Save 2")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(get_viewport().gui_get_focus_owner().text == "Keep it", "keeping it is the first answer")
+	check(Saves.used(2), "nothing is erased yet")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(not Saves.used(2) and Saves.all() == [1, 3, 4, 5, 6] and Saves.now() == 6, "one save is erased, and only that one")
+	Saves.take(2)
+	check(Settings.data.level == "normal" and Records.ghost("reef").is_empty(), "nothing of it is left behind")
+	Saves.erase(1)
+	check(not Saves.used(1) and Settings.data.look == "high", "the first one can be erased as well, and the picture stays")
+	Saves.take(1)
+	check(Settings.data.level == "normal" and Records.best("hunt") == 0.0, "it is empty then")
+	check(not Disk.trouble, "every file could be written")
+	for i in [3, 4, 5, 6]:
+		Saves.erase(i)
+	Settings.put("look", "deck")
+	m.title()
+	await frames(4)
+
+func _words() -> String:
+	return " ".join((m.menu.find_children("*", "Button", true, false) + m.menu.find_children("*", "Label", true, false)).map(func(c: Control) -> String: return c.text))
 
 ## Finishes whatever is being flown in the simulator, without flying it.
+## A job from the notice board, from the map and back.
+func small_job() -> void:
+	m.campaign = Campaign.new()
+	m.campaign.state.done = Campaign.story().missions.keys().slice(0, 30)
+	m.campaign.state.flags = Campaign.ENDS.duplicate()
+	m.mode = {}
+	m.campaign.state.healing = {"Tobin": 1}
+	var story: int = m.campaign.state.done.size()
+	m.map()
+	await frames(4)
+	_row("Notice board")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	var id: String = m.campaign.state.board.up[0]
+	check(get_viewport().gui_get_focus_owner().text == Board.notice(id).name, "the first notice is ready to be read")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	await press(JOY_BUTTON_A)
+	await frames(60)
+	check(m.battle != null and m.flying == id and m.battle.sortie.plan.name == Board.notice(id).name, "and to be flown")
+	var had: int = m.campaign.state.parts
+	await _end(true)
+	check(m.campaign.state.parts == had + Board.pay(id) and m.campaign.state.done.size() == story and m.campaign.state.healing.is_empty(), "a job is paid, and is no part of the story")
+	check(m.campaign.state.place.is_empty() and not id in m.campaign.state.board.up, "its notice comes down")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(m.campaign.state.board.up.size() == Board.SPOTS, "and another one goes up")
+	m.launch(m.campaign.state.board.up[1])
+	await frames(60)
+	await _end(false)
+	check(m.menu != null and m.campaign.state.board.count == 1, "a lost job can be tried again")
+	m.leave()
+	await frames(4)
+
 func _end(won: bool) -> void:
 	await frames(20)
 	m.battle.over = true
@@ -462,6 +853,158 @@ func deck() -> void:
 	m.world.set_glow(0.2)
 	m.world.go("comet")
 	check(is_equal_approx(m.world.glow(), 1.0), "a sky that a mission darkened is bright again for the next try")
+
+func _head() -> String:
+	return (m.menu.find_children("*", "Label", true, false)[0] as Label).text
+
+func _on(n: String, pad_: bool) -> Array:
+	Controls.pad = pad_
+	return Controls._codes(n)
+
+## The small things: what was said, skipping a scene, a window, and lists that go round.
+func comforts() -> void:
+	Saves.take(1)
+	m._begin()
+	await frames(6)
+	check(is_instance_valid(m._call) and m._call._i == 0, "a new game opens with a scene")
+	await press(JOY_BUTTON_A)
+	check(m._call._i == 1, "A brings the next line")
+	await press(JOY_BUTTON_START)
+	await frames(6)
+	check(m.room is FleetMap, "Menu skips the rest")
+	m._test_mode("siege:home")
+	m.battle.tell("Ines", "Here we go again.")
+	for i in 900:
+		if not m.battle.heard.is_empty() and m.battle.player.free:
+			break
+		await frames(1)
+	var line: String = m.battle.heard[-1][1]
+	await press(JOY_BUTTON_START)
+	_row("What was said")
+	await press(JOY_BUTTON_A)
+	await frames(4)
+	check(_head() == "What was said" and m.menu.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == line), "the pause shows what came over the radio")
+	for i in 60:
+		m.battle.heard.append(["Ines", "A line to fill the page, with a few more words so that it needs two rows."])
+	m.said(m.pause)
+	await frames(6)
+	var pane: ScrollContainer = m.menu.find_children("*", "ScrollContainer", true, false)[0]
+	var end := pane.scroll_vertical
+	await press(JOY_BUTTON_DPAD_UP)
+	check(end > 0 and pane.scroll_vertical < end, "it starts at the newest, and scrolls")
+	await press(JOY_BUTTON_B)
+	check(_head() == "Paused", "B goes back to the pause")
+	m.leave()
+	await frames(4)
+	m.settings(m.title)
+	await frames(4)
+	await press(JOY_BUTTON_DPAD_UP)
+	check(get_viewport().gui_get_focus_owner().text == "Back", "above the first row is the last one")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	check(get_viewport().gui_get_focus_owner().text == "Picture", "and below the last one the first")
+	check(m._hint().contains("A  choose") and m._hint().contains("B  back"), "the bottom of the page names the buttons")
+	await key(KEY_F11)
+	check(Settings.data.window == "window" and m.menu.get_meta("values").window.text == "In a window", "F11 changes the window")
+	await key(KEY_F11)
+	check(Settings.data.window == "full" and m._hint().contains("Enter  choose"), "and changes it back")
+	Controls.pad = true
+
+## Buttons of your own: changing one on the page, what happens to the one that had it, flying with it, and going back.
+func buttons() -> void:
+	Saves.take(1)
+	var usual := {}
+	for c: Array in Controls.CAN:
+		usual[c[0]] = [_on(c[0], true), _on(c[0], false)]
+	Controls.pad = true
+	m.settings(m.title)
+	await frames(4)
+	_row("Controls")
+	await press(JOY_BUTTON_A)
+	check(_head() == "Controls", "the settings have a page for the controls")
+	_row("Boost")
+	await press(JOY_BUTTON_A)
+	check(m._asking == "boost", "a row waits for its new button")
+	await press(JOY_BUTTON_B)
+	check(m._asking == "" and _head() == "Controls", "a button that means Back elsewhere is only heard here")
+	check(_on("boost", true) == [JOY_BUTTON_B] and _on("next_target", true) == [JOY_BUTTON_A], "boost has the new button, and what had it takes the old one")
+	check(Controls.names().boost == "B" and m.menu.get_meta("values").boost.text == "B" and m.menu.get_meta("values").next_target.text == "A", "every page calls them by their new names")
+	check(_on("boost", false) == usual.boost[1], "the keyboard keeps its own")
+	Controls.pad = true
+	_row("Switch view")
+	await press(JOY_BUTTON_A)
+	await axis(JOY_AXIS_TRIGGER_LEFT, 0.3)
+	check(m._asking == "view", "a trigger that is only touched is no answer")
+	await axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	await axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	check(_on("view", true) == [Controls.TRIGGER + JOY_AXIS_TRIGGER_LEFT] and _on("dart", true) == [JOY_BUTTON_Y], "a trigger can be a button too")
+	Controls.pad = true
+	_row("Fire")
+	await press(JOY_BUTTON_A)
+	await press(JOY_BUTTON_START)
+	check(m._asking == "" and _head() == "Controls" and _on("fire", true) == usual.fire[0], "Menu leaves it as it was")
+	Controls.pad = true
+	_row("Orders to your wingmates")
+	await press(JOY_BUTTON_A)
+	await press(JOY_BUTTON_DPAD_UP)
+	check(_on("orders", true) == usual.orders[0], "the D-pad stays free for the orders")
+	Controls.pad = false
+	_row("Fire")
+	await key(KEY_ENTER)
+	await key(KEY_V)
+	check(_on("fire", false) == [KEY_V] and _on("view", false) == [-MOUSE_BUTTON_LEFT], "a key and a mouse button can change places")
+	_row("Roll left")
+	await key(KEY_ENTER)
+	await key(KEY_LEFT)
+	check(_on("roll_left", false) == [KEY_A], "the arrows go on steering")
+	_row("Roll left")
+	await key(KEY_ENTER)
+	await key(KEY_Z)
+	Controls.pad = false
+	check(Controls.names().roll == "Z and D" and Controls.names().speed == "W and S", "rolling is called by both of its keys")
+	Settings.data.buttons = {}
+	Settings.read()
+	check(_on("boost", true) == [JOY_BUTTON_B] and _on("fire", false) == [KEY_V], "they are still there the next time")
+	Saves.take(2)
+	check(_on("boost", true) == usual.boost[0] and _on("fire", false) == usual.fire[1], "somebody else's save has the usual ones")
+	Saves.take(1)
+	check(_on("boost", true) == [JOY_BUTTON_B], "and yours come back with yours")
+	m._test_mode("siege:home")
+	m.battle.tell("Ines", "Here we go again.")
+	for i in 900:
+		if m.battle.player.free:
+			break
+		await frames(1)
+	var p: Player = m.battle.player
+	var inside := p.cockpit
+	for v: float in [0.3, 0.6, 0.8, 1.0, 0.8, 0.6, 0.2, 0.0]:
+		await axis(JOY_AXIS_TRIGGER_LEFT, v)
+	check(p.cockpit != inside, "one pull of a trigger switches the view once")
+	await axis(JOY_AXIS_RIGHT_X, 1.0)
+	check(p.stick.x > 0.5 and absf(p.roll) < 0.1, "the right stick steers")
+	Settings.put("left_steers", true)
+	await axis(JOY_AXIS_RIGHT_X, 1.0)
+	await axis(JOY_AXIS_LEFT_X, 0.0)
+	await frames(3)
+	check(absf(p.stick.x) < 0.1 and p.roll > 0.5, "with the sticks changed over, it rolls")
+	Controls.pad = true
+	check(Controls.names().steer == "Left stick", "and the pages say so")
+	await axis(JOY_AXIS_RIGHT_X, 0.0)
+	Settings.put("left_steers", false)
+	m.leave()
+	await frames(4)
+	m.controls(m.title)
+	await frames(4)
+	_row("Back to the usual buttons")
+	await press(JOY_BUTTON_A)
+	var back := true
+	for c: Array in Controls.CAN:
+		back = back and _on(c[0], true) == usual[c[0]][0] and _on(c[0], false) == usual[c[0]][1]
+	check(back, "every button goes back")
+	Settings.data.buttons = {"pad": {"fire": 9999, "nonsense": 3, "faster": 1}, "keys": {"fire": KEY_ESCAPE}}
+	Controls.arrange()
+	check(_on("fire", true) == usual.fire[0] and _on("fire", false) == usual.fire[1] and _on("faster", false) == usual.faster[1], "a broken file changes nothing")
+	Settings.put("buttons", {})
+	Controls.pad = true
 
 ## Two controllers: the second one works the turret, and only the turret.
 func friend() -> void:
@@ -696,6 +1239,13 @@ func simulator() -> void:
 	for who: String in ["Captain Adeyemi", "Ines", "Tobin"]:
 		for look: String in ["", "alarmed", "focused", "relieved"]:
 			check(Faces._picture(who, look) != null, who + " has a face for " + look)
+	var people := Faces.PEOPLE.keys().map(func(w: String) -> String: return Faces.file(w))
+	for f in ResourceLoader.list_directory("res://faces"):
+		if f.ends_with(".webp"):
+			var who := f.trim_suffix(".webp")
+			for look: String in ["-alarmed", "-focused", "-relieved"]:
+				who = who.trim_suffix(look)
+			check(who in people, f + " belongs to somebody")
 	var plane: Node3D = load("res://models/fighter.glb").instantiate()
 	add_child(plane)
 	for f: String in Art.NOSES:
@@ -838,7 +1388,12 @@ func simulator() -> void:
 		var two: PackedStringArray = big.twist.split("+")
 		if two.size() != 2 or two[0] == two[1] or big.legs.size() != 5 or not World.PLACES.has(big.place):
 			check(false, "week %d" % i)
+	await small_job()
 	await deck()
+	await pages()
+	await several()
+	await comforts()
+	await buttons()
 	m.title()
 	await frames(12)
 	check(World.with_carrier and m.world.place == "home", "and everything is put back")

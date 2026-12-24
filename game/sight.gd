@@ -9,7 +9,7 @@ const FILE := "res://sights-SPOILERS.json"
 const NEAR := 1250.0 # from here somebody notices that there is something
 const LOOK := 1.5 # seconds
 ## How fast it goes round, where it isn't the usual drift, and what a loose part turns about: axle, middle and speed.
-const SPINS := {"carousel": 0.22, "lighthouse": 0.0, "windmill": 0.0, "chair": 0.0, "busstop": 0.0, "rowboat": 0.02}
+const SPINS := {"carousel": 0.22, "lighthouse": 0.0, "windmill": 0.0, "chair": 0.0, "busstop": 0.0, "rowboat": 0.02, "pier": 0.0}
 const LOOSE := {"lighthouse": [Vector3.UP, Vector3.ZERO, 0.45], "windmill": [Vector3.BACK, Vector3(0, 60.6, -19.0), 0.5]}
 const TALL := {"canyon": 105.0, "clouds": 190.0} # where the heights are not free
 
@@ -59,7 +59,14 @@ static func spots(world: World, taken: Array[Vector3]) -> Array[Vector3]:
 	rng.seed = hash("sights " + world.place)
 	for i in all().get(world.place, []).size():
 		if world.ground:
-			var p: Vector3 = world.ground.canyon[(75 + i * 170) % 360]
+			var way := world.ground.canyon
+			var k: int = (75 + i * 170) % 360
+			var p := way[k]
+			var d: Dictionary = all()[world.place][i]
+			if d.has("up"): # stands or floats in the sea, beside the way round
+				var side := (way[(k + 3) % 360] - p).normalized().cross(Vector3.UP) * float(d.aside)
+				out.append(Vector3(p.x + side.x, Ground.WATER + float(d.up), p.z + side.z))
+				continue
 			out.append(Vector3(p.x, TALL.canyon if i == 0 else 235.0, p.z)) # the second one floats over the rim
 			continue
 		var best := Vector3.ZERO

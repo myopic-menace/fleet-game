@@ -20,7 +20,7 @@ func run() -> void:
 		var w: Dictionary = s.who[i]
 		var r := Racer.new()
 		r.name = w.name
-		r.pace = float(w.get("pace", 150.0)) * (1.0 + (float(battle.level.foe_rate) - 1.0) * 0.3) # kinder on Relaxed
+		r.pace = float(w.get("pace", 150.0)) * (0.76 if battle.level == Battle.LEVELS.easy else 1.0) * (1.0 - 0.07 * battle.tries()) # kinder on Relaxed, and to whoever has lost to them before
 		r.wide = Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9))
 		borrow(r.name)
 		r.ship = craft("fighter", p.position + side * (70.0 * (i + 1) * (1 if i % 2 else -1)) + way * 30.0, course[0], r.name, 0, w.get("ship", ""))
@@ -46,7 +46,7 @@ func run() -> void:
 	while at < course.size() and not battle.over:
 		battle._set_beacon(course[at], course[at + 1] if at + 1 < course.size() else course[at] * 2.0 - course[at - 1])
 		battle._next_beacon(course[at + 1] if at + 1 < course.size() else null, course[at])
-		while not near(course[at], 50.0) and not battle.over:
+		while not near(course[at], 50.0 * ease) and not battle.over:
 			var dt: float = await tick()
 			var mine := _far(course, at, p.position)
 			place = 1
@@ -61,7 +61,7 @@ func run() -> void:
 				if r.at + 1 < course.size() and r.ship.position.distance_to(goal) < 260.0:
 					turn = 1.0 - 0.3 * clampf(r.ship.ahead().angle_to(course[r.at + 1] - course[r.at]) / 1.6, 0.0, 1.0)
 				# far ahead they look round for you, far behind they find some more
-				var mood := 1.0 - clampf(ahead / 1300.0, -0.3, 0.38)
+				var mood := 1.0 - clampf(ahead / 900.0, -0.1, 0.4)
 				fly_to(r.ship, goal, dt, r.pace * turn * mood, 2.6, clampf(3.0 - r.late / 4.0, 0.0, 1.0))
 				r.late += dt
 				if r.ship.position.distance_to(goal) < 55.0:

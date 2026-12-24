@@ -1,6 +1,6 @@
 class_name Faces
 ## Who is talking: a painted portrait from game/faces/<name>.webp when there is one, or a drawn stand-in.
-## Drawn in a box 100 wide and 100 high, then scaled. Eyes blink, and the mouth follows the voice.
+## Drawn in a box 100 wide and 100 high, then scaled. Eyes blink, and the mouth moves while a line is new.
 
 const PEOPLE := {
 	"Captain Adeyemi": {skin = Color(0.36, 0.22, 0.15), hair = Color(0.78, 0.8, 0.83), cut = "short", suit = Color(0.9, 0.94, 0.98), trim = Color(1.0, 0.76, 0.35), beard = true, wall = Color(0.05, 0.16, 0.26)},
@@ -44,6 +44,12 @@ const PEOPLE := {
 	"Hesper": {skin = Color(0.92, 0.82, 0.77), hair = Color(0.95, 0.96, 0.98), cut = "tied", suit = Color(0.3, 0.4, 0.55), trim = Color(0.75, 0.92, 1), wall = Color(0.08, 0.12, 0.18), wears = ["glasses", "earrings"]},
 	"Dita": {skin = Color(0.5, 0.33, 0.23), hair = Color(0.2, 0.09, 0.08), cut = "bob", suit = Color(0.45, 0.16, 0.14), trim = Color(1, 0.62, 0.25), wall = Color(0.16, 0.08, 0.06), wears = ["goggles", "earrings"]},
 	"Perrin": {skin = Color(0.88, 0.68, 0.56), hair = Color(0.42, 0.26, 0.14), cut = "tied", suit = Color(0.4, 0.46, 0.4), trim = Color(0.98, 0.82, 0.5), wall = Color(0.1, 0.13, 0.11), wears = ["freckles", "scarf"]},
+	"Hanne Rolfe": {skin = Color(0.93, 0.76, 0.66), hair = Color(0.82, 0.6, 0.3), cut = "tied", suit = Color(0.93, 0.9, 0.84), trim = Color(1, 0.62, 0.35), wall = Color(0.19, 0.12, 0.07), wears = ["freckles", "earrings"]},
+	"Casimir Thorn": {skin = Color(0.84, 0.68, 0.58), hair = Color(0.88, 0.88, 0.86), cut = "messy", suit = Color(0.25, 0.2, 0.16), trim = Color(0.9, 0.7, 0.3), wall = Color(0.12, 0.09, 0.05), wears = ["glasses", "moustache"]},
+	"Nell": {skin = Color(0.66, 0.46, 0.34), hair = Color(0.16, 0.09, 0.07), cut = "bob", suit = Color(0.95, 0.72, 0.2), trim = Color(0.4, 0.85, 1), wall = Color(0.07, 0.14, 0.19), wears = ["freckles"]},
+	"Hob Marrow": {skin = Color(0.8, 0.58, 0.47), hair = Color(0.5, 0.48, 0.46), cut = "bald", suit = Color(0.3, 0.2, 0.18), trim = Color(1, 0.5, 0.25), wall = Color(0.15, 0.08, 0.05), beard = true, wears = ["earrings", "scarf"]},
+	"Doctor Lund": {skin = Color(0.9, 0.74, 0.64), hair = Color(0.76, 0.66, 0.44), cut = "messy", suit = Color(0.4, 0.5, 0.44), trim = Color(0.6, 1, 0.8), wall = Color(0.06, 0.13, 0.11), wears = ["glasses", "scarf"]},
+	"Matron Vane": {skin = Color(0.36, 0.23, 0.17), hair = Color(0.62, 0.62, 0.64), cut = "tied", suit = Color(0.9, 0.94, 0.96), trim = Color(0.95, 0.3, 0.3), wall = Color(0.07, 0.12, 0.16), wears = ["earrings"]},
 	"Captain Brandt": {skin = Color(0.5, 0.33, 0.25), hair = Color(0.82, 0.82, 0.85), cut = "short", suit = Color(0.1, 0.18, 0.36), trim = Color(0.95, 0.8, 0.45), wall = Color(0.05, 0.09, 0.16), wears = ["earrings"]},
 	"Magnus the Enormous": {skin = Color(0.86, 0.6, 0.5), hair = Color(0.85, 0.35, 0.12), cut = "messy", suit = Color(0.7, 0.12, 0.08), trim = Color(1, 0.75, 0.2), wall = Color(0.18, 0.05, 0.04), beard = true, wears = ["moustache"]},
 	"Raider leader": {mask = true, suit = Color(0.17, 0.15, 0.17), trim = Color(1.0, 0.3, 0.14), wall = Color(0.14, 0.05, 0.05)},
@@ -54,14 +60,31 @@ static func known(who: String) -> bool:
 
 static var _seen := {} # portraits looked up so far
 
+static func file(who: String) -> String:
+	return who.to_lower().replace(" ", "-")
+
+const LOOKS := ["", "alarmed", "focused", "relieved"]
+
+## Loads the portraits of everybody named anywhere in a mission, while the screen is dark, so that nothing halts when they first speak.
+static func bring(from: Variant) -> void:
+	if from is Dictionary:
+		for k: Variant in from:
+			bring(from[k])
+	elif from is Array:
+		for x: Variant in from:
+			bring(x)
+	elif from is String and known(from):
+		for look: String in LOOKS:
+			_picture(from, look)
+
 static func _picture(who: String, look := "") -> Texture2D:
-	var file := who.to_lower().replace(" ", "-") + ("-" + look if look != "" else "")
-	if not _seen.has(file):
-		var path := "res://faces/%s.webp" % file
-		_seen[file] = load(path) if ResourceLoader.exists(path) else null
-	if _seen[file] == null and look != "":
+	var wanted := file(who) + ("-" + look if look != "" else "")
+	if not _seen.has(wanted):
+		var path := "res://faces/%s.webp" % wanted
+		_seen[wanted] = load(path) if ResourceLoader.exists(path) else null
+	if _seen[wanted] == null and look != "":
 		return _picture(who)
-	return _seen[file]
+	return _seen[wanted]
 
 const ALARM := "\\b(help|coming|guns|look out|watch out|behind you|torpedo(es)?|break( off| away)?|brace|mayday|losing|burning|falling|sink(ing)?|hit|hurt|down|crash|trap|shooting|coming in|pull up|get out|run|careful|stop|ambush|too (close|fast|many|late))\\b"
 const GLAD := "\\b(home|well done|thank(s| you)?|nice|lovely|beautiful|safe|good (work|shot|shooting|flying|morning|night|man|company|job)|proud|laugh(ed|ing)?|wonderful|we did it|did it|made it|welcome|glad|happy|cake|supper|jam|tea|biscuits?|song|singing|kettle|dance|perfect|hello|friends?|liked?|love[ds]?)\\b"
@@ -92,17 +115,19 @@ static func mood(line: String, tense := false) -> String:
 			_look = "focused" if tense or serious else ""
 	return _look
 
-## open: how far the mouth is open, 0 to 1. t: seconds, for blinking and breathing.
-static func draw(c: CanvasItem, box: Rect2, who: String, t: float, open := 0.0, look := "") -> void:
+## open: how far the mouth is open, 0 to 1. t: seconds, for blinking and breathing. there: 1, or less while it fades away.
+static func draw(c: CanvasItem, box: Rect2, who: String, t: float, open := 0.0, look := "", there := 1.0) -> void:
 	var p: Dictionary = PEOPLE[who]
-	c.draw_rect(box, p.wall)
-	var side := maxf(box.size.x, box.size.y)
 	var pic := _picture(who, look)
+	if pic == null and there < 0.6: # a drawn one has too many parts to fade
+		return
+	c.draw_rect(box, Color(p.wall, there if pic == null else there * there))
+	var side := maxf(box.size.x, box.size.y)
 	if pic: # leans and nods a little while talking
 		var all := Vector2(pic.get_size())
 		var crop := all * box.size / side * (0.95 - open * 0.012)
 		var at := (all - crop) * Vector2(0.5, 0.25) + all * Vector2(sin(t * 0.7) * 0.006, sin(t * 1.3) * 0.005 - open * 0.008)
-		c.draw_texture_rect_region(pic, box, Rect2(at.clamp(Vector2.ZERO, all - crop), crop))
+		c.draw_texture_rect_region(pic, box, Rect2(at.clamp(Vector2.ZERO, all - crop), crop), Color(1, 1, 1, there))
 		return
 	var k := minf(box.size.x, box.size.y) / 100.0
 	var sway := Vector2(sin(t * 0.7) * 0.6, sin(t * 1.3) * 0.5 - open * 0.8)
@@ -286,13 +311,14 @@ static func _mask(c: CanvasItem, p: Dictionary, sway: Vector2, t: float, open: f
 	var glow: Color = p.trim
 	c.draw_line(at + Vector2(-13, -1), at + Vector2(13, -1), Color(glow, 0.35), 6.0, true)
 	c.draw_line(at + Vector2(-12, -1), at + Vector2(12, -1), glow.lightened(0.3), 2.0 + 0.4 * sin(t * 2.0), true)
-	for i in 5: # the grille lights up with the voice
+	for i in 5: # the grille lights up with the words
 		c.draw_line(at + Vector2(-8 + i * 4, 14), at + Vector2(-8 + i * 4, 21), Color(glow, 0.25 + 0.75 * clampf(open * 1.8 - absf(i - 2.0) * 0.25, 0.0, 1.0)), 1.7, true)
 
-## How loud the voice is now, as a mouth.
-static func voice() -> float:
-	var db := AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Voices"), 0)
-	return clampf((db + 34.0 - linear_to_db(maxf(Settings.data.voices, 0.01))) / 26.0, 0.0, 1.0)
+## How far open the mouth is, this many seconds into a line. It stops a little before the words go.
+static func mouth(line: String, since: float) -> float:
+	if since < 0.0 or since > 0.4 + line.length() * 0.045:
+		return 0.0
+	return clampf(0.35 + 0.4 * sin(since * 17.0) + 0.3 * sin(since * 7.3), 0.0, 1.0)
 
 ## The screen of a video call: the face, faint lines, and the name along the bottom.
 static func call_screen(c: CanvasItem, box: Rect2, who: String, t: float, open: float, f: Font, size_: int, look := "") -> void:

@@ -15,7 +15,6 @@ extends Node
 ##   go {place, start, face, scene}: a flash, and we are somewhere else
 ##   refit share: our large ships get that much hull back, and full shields    boon seed: an upgrade to choose
 ##   rope [points]: a long chain with lights on it    above days: a clock for everybody at home, on its way to this many
-##   pitch, beside say: how high the voice comes over
 ##   mines {at, spread, count}: old mines, asleep until somebody comes close
 ##   flares {every, burn}: a sun that burns whatever it can see, now and then ("every": 0 calms it)
 ##   beast {name, at, size, round}: a large animal    follow {name, path}: fly beside it to the end of its way
@@ -56,10 +55,14 @@ var _solid: Array[Dictionary] = []
 func begin_at(step: int) -> void:
 	at = step
 
+## Whether a mission can be picked up at this step: a checkpoint, or what comes after a part that was skipped.
+static func opens(steps: Array, i: int, stats: Dictionary) -> bool:
+	return i > 0 and i < steps.size() and (steps[i].get("check", false) or stats.get("skipped", {}).has(str(i - 1)))
+
 ## The nearest place to start again from.
 func checkpoint() -> int:
 	for i in range(mini(at, plan.steps.size() - 1), 0, -1):
-		if plan.steps[i].get("check", false):
+		if opens(plan.steps, i, battle.stats):
 			return i
 	return 0
 
@@ -149,7 +152,7 @@ func fly() -> void:
 	while at < plan.steps.size() and not battle.over:
 		var s: Dictionary = plan.steps[at]
 		if campaign == null or campaign.allows(s.get("if", [])):
-			if at > 0 and s.get("check", false):
+			if opens(plan.steps, at, battle.stats):
 				battle.reached.emit()
 			await _step(s)
 		if battle.over: # lost: the same part again, not the one after it
@@ -160,6 +163,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(battle.world):
 		for r in _solid:
 			battle.world.rocks.erase(r)
+		battle.world.stir()
 
 ## Turns points written in words into numbers, once the world is there.
 func _places(x: Variant) -> void:
@@ -183,7 +187,7 @@ func _places(x: Variant) -> void:
 
 ## Something big that stands in the scene. balls: rough round shapes to steer around, each [x, y, z, radius].
 func _piece(p: Dictionary) -> Node3D:
-	var n: Node3D = load("res://models/%s.glb" % p.model).instantiate()
+	var n: Node3D = Stock.model(p.model).instantiate()
 	ShipMaterials.dress(n, 90.0, 18.0, 1.0)
 	if p.model == "mill":
 		Gunship.saws(n)
@@ -210,15 +214,14 @@ func _piece(p: Dictionary) -> Node3D:
 				var body := StaticBody3D.new()
 				body.collision_layer = 1
 				var cs := CollisionShape3D.new()
-				var sh := m.mesh.create_trimesh_shape()
-				sh.backface_collision = true
-				cs.shape = sh
+				cs.shape = Stock.shape(m.mesh)
 				body.add_child(cs)
 				m.add_child(body)
 		for b: Array in p.get("balls", []):
 			var one := {at = n.transform * Vector3(b[0], b[1], b[2]), r = float(b[3]) * n.scale.x}
 			_solid.append(one)
 			battle.world.rocks.append(one)
+			battle.world.stir()
 	return n
 
 ## A chain from point to point, with a small light every so often.
@@ -334,6 +337,7 @@ func _arrive_at(g: Dictionary) -> void:
 	_ropes.clear()
 	_solid.clear() # the old place's rocks go with it
 	battle.world.go(g.place, true)
+	battle.tape.start_over()
 	_places(plan) # points along a canyon can be worked out now
 	for piece: Dictionary in g.get("scene", []):
 		_piece(piece)
@@ -343,7 +347,7 @@ func _arrive_at(g: Dictionary) -> void:
 	p.vel = p.ahead() * p.speed
 	p.reset_physics_interpolation()
 	var i := 0
-	for s: Ship in battle.wings + battle.guests:
+	for s: Ship in battle.wings + battle.guests_flying():
 		if is_instance_valid(s):
 			i += 1
 			s.position = p.position + p.basis * Vector3(35.0 * (1 if i % 2 else -1) * ceilf(i / 2.0), 6, 30)
@@ -359,7 +363,7 @@ func _join(s: Dictionary) -> void:
 
 func _step(s: Dictionary) -> void:
 	_join(s)
-	if s.get("check", false) and at > 0:
+	if opens(plan.steps, at, battle.stats):
 		battle._supply()
 	if s.has("go"):
 		await _go(s.go)
@@ -367,7 +371,7 @@ func _step(s: Dictionary) -> void:
 		battle.goal = s.goal
 		battle.goal_note = ""
 	if s.has("say"):
-		battle.tell(s.say[0], s.say[1], s.get("pitch", 1.0))
+		battle.tell(s.say[0], s.say[1])
 	if s.has("music"):
 		Sound.music(s.music)
 	if s.has("friends"):
@@ -474,7 +478,7 @@ func _tick() -> float:
 	return battle.get_physics_process_delta_time()
 
 func _near(p: Vector3, far: float) -> bool:
-	return battle.player.position.distance_to(p) < far * (1.7 if battle.robot else 1.0)
+	return battle.player.position.distance_to(p) < far * (1.7 if battle.robot else battle.reach(p))
 
 static func clock_text(seconds: float) -> String:
 	var s := ceili(maxf(seconds, 0.0))
@@ -483,7 +487,7 @@ static func clock_text(seconds: float) -> String:
 ## Rings to fly through. With seconds it is a race, and every ring gives some time back.
 func _beacons(s: Dictionary) -> void:
 	var path: Array = s.beacons
-	var left: float = s.get("seconds", 0.0)
+	var left: float = float(s.get("seconds", 0.0)) * battle.room()
 	var race := left > 0.0
 	if race:
 		Sound.music("race")
@@ -492,7 +496,7 @@ func _beacons(s: Dictionary) -> void:
 	for i in path.size():
 		var p := v(path[i])
 		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - (v(path[i - 1]) if i > 0 else battle.player.position)))
-		while not _near(p, 42.0) and not battle.over:
+		while not _near(p, 42.0 * (battle.room() if race else 1.0)) and not battle.over: # whoever has trouble with it need not be so exact
 			var dt: float = await _tick()
 			left -= dt
 			if thief:
@@ -502,7 +506,7 @@ func _beacons(s: Dictionary) -> void:
 				battle._fail("Out of time")
 		if battle.over:
 			return
-		left += s.get("back", 0.0)
+		left += float(s.get("back", 0.0)) * battle.room()
 		Sound.play("beacon", -6.0)
 
 ## One skate that will not give it back.
@@ -627,7 +631,7 @@ func _rescue(r: Dictionary) -> void:
 		pods.append(v(p))
 	var air: Array[float] = []
 	for i in pods.size():
-		air.append(float(r.seconds) * (0.75 + 0.5 * i / maxf(pods.size() - 1, 1.0)))
+		air.append(float(r.seconds) * battle.room() * (0.75 + 0.5 * i / maxf(pods.size() - 1, 1.0)))
 		boats.append(Pod.make(battle, pods[i], air[i]))
 	var got := 0
 	var lost := 0
@@ -653,9 +657,9 @@ func _rescue(r: Dictionary) -> void:
 				boats[i].air = air[i]
 		if best >= 0: # always point at the one with the least air
 			battle.goal_point = pods[best]
-			battle.goal_note = "%d of %d aboard    %s of air" % [got, pods.size(), clock_text(air[best])]
+			battle.goal_note = "%d of %d aboard    %s left" % [got, pods.size(), clock_text(air[best])]
 		if pods.size() - lost < int(r.get("keep", 1)):
-			battle._fail("The pods ran out of air")
+			battle._fail(r.get("fail", "The pods ran out of air"))
 	battle.stats.saved = int(battle.stats.get("saved", 0)) + got
 	battle.gain("Pods brought in", got, pods.size())
 
@@ -674,7 +678,7 @@ func _sneak(s: Dictionary) -> void:
 		battle._set_beacon(p, v(path[mini(i + 1, path.size() - 1)]) + Vector3(0, 0, 0.1))
 		while not _near(p, 60.0) and not battle.over:
 			var dt: float = await _tick()
-			seen = clampf(seen + dt * heard(battle.player, eyes) - dt * 0.06, 0.0, 1.0)
+			seen = clampf(seen + dt * heard(battle.player, eyes) / battle.room() - dt * 0.06, 0.0, 1.0)
 			battle.goal_note = "Unseen" if seen < 0.05 else "Noticed %d%%" % int(seen * 100.0)
 			if seen >= 1.0:
 				battle.creep = false
@@ -708,7 +712,7 @@ func _skim(s: Dictionary) -> void:
 			var dt: float = await _tick()
 			var high := battle.player.position.y - Ground.RIM
 			# passed over a ring from above: the next one counts too
-			seen = clampf(seen + (dt * clampf(0.16 + high / 260.0, 0.16, 0.7) if high > 0.0 else -dt * 0.09), 0.0, 1.0)
+			seen = clampf(seen + (dt / battle.room() * clampf(0.16 + high / 260.0, 0.16, 0.7) if high > 0.0 else -dt * 0.09), 0.0, 1.0)
 			battle.goal_note = "%d of %d    " % [i + 1, path.size()] + ("Hidden" if seen < 0.03 else ("Too high! " if high > 0.0 else "") + "Seen %d%%" % int(seen * 100.0))
 			if seen >= 1.0:
 				battle._next_beacon(null, Vector3.ZERO)
@@ -808,6 +812,7 @@ func _moves(s: Dictionary, already := false) -> void:
 					battle.create_tween().tween_property(n, "position", by, s.move.seconds).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 				for r in near_:
 					r.at += by * (1.0 if already else 0.5)
+				battle.world.stir()
 	if s.has("come_up"):
 		for c: Dictionary in (s.come_up if s.come_up is Array else [s.come_up]):
 			var b: Drifter = _beasts[c.name]

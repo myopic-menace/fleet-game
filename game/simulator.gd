@@ -46,10 +46,8 @@ func foes(at := "") -> void:
 	var rows := []
 	for w: Dictionary in Grudge.known():
 		var line: String = w.says["friend" if Grudge.at_peace(w.name) else {"won": "won", "lost": "lost", "fled": "fled"}.get(Grudge.past(w.name).last, "meet")][0]
-		rows.append({id = w.name, name = w.name, value = "On your side" if Grudge.at_peace(w.name) else "●".repeat(int(Grudge.past(w.name).beat)) + "○".repeat(Grudge.PEACE - int(Grudge.past(w.name).beat)), about = "%s. %s" % [w.about, Grudge.story(w.name)], act = func() -> void: Sound.speak(w.name, line)})
-	main.list("Old enemies", "Beat somebody three times, and they may see things differently. Choose one to hear from them.", rows, func() -> void:
-		Sound.hush()
-		open("foes"), at)
+		rows.append({id = w.name, name = w.name, value = "On your side" if Grudge.at_peace(w.name) else "●".repeat(int(Grudge.past(w.name).beat)) + "○".repeat(Grudge.PEACE - int(Grudge.past(w.name).beat)), about = "%s. %s\n%s" % [w.about, Grudge.story(w.name), line], act = func() -> void: pass})
+	main.list("Old enemies", "Beat somebody three times, and they may see things differently.", rows, open.bind("foes"), at)
 
 func _best(id: String) -> String:
 	match id:
@@ -289,17 +287,15 @@ func _ladder(at: String, turn: Callable, ships: Array, names: Array, notes: Arra
 			fly({id = "ladder", rung = i, place = w.place, carrier = false, ship = pick("ladder", "ship", "lark"), crew = []})})
 	main.list(Modes.KINDS.ladder.name, Modes.KINDS.ladder.what if open_ < Rival.all().size() else "Your name is at the top. Anybody may ask for a rematch.", rows, open.bind("ladder"), at)
 
-## Every postcard found so far, to read and hear again.
+## Every postcard found so far, to read again.
 func postcards(at := "") -> void:
 	var rows := []
 	for p: String in Wander.cards():
 		var c: Dictionary = Wander.cards()[p]
 		for i in Wander.found(p).size():
 			var words: String = c.cards[i]
-			rows.append({id = p + str(i), name = World.PLACES[p].name, value = "%d of %d" % [i + 1, Wander.EACH], about = words, act = func() -> void: Sound.speak(c.who, words)})
-	main.list("Postcards", "Choose one to hear it.", rows, func() -> void:
-		Sound.hush()
-		setup("wander", "cards"), at)
+			rows.append({id = p + str(i), name = World.PLACES[p].name, value = "%d of %d" % [i + 1, Wander.EACH], about = words, act = func() -> void: pass})
+	main.list("Postcards", "Every one you have found so far.", rows, setup.bind("wander", "cards"), at)
 
 ## Every sight seen so far, each with its picture and what was said about it.
 func sights(at := "") -> void:
@@ -307,11 +303,10 @@ func sights(at := "") -> void:
 	for p: String in Wander.places(main.campaign):
 		for s: Dictionary in Sight.all()[p]:
 			if Sight.has(s.id):
-				rows.append({id = s.id, name = s.name, value = World.PLACES[p].name, about = "%s: %s" % [s.lines[0][0], s.lines[0][1]], act = func() -> void: Sound.speak(s.lines[0][0], s.lines[0][1]), seen = func() -> void: main.picture(Art.get_picture("sights/" + s.id))})
+				rows.append({id = s.id, name = s.name, value = World.PLACES[p].name, about = "%s: %s" % [s.lines[0][0], s.lines[0][1]], act = func() -> void: pass, seen = func() -> void: main.picture(Art.get_picture("sights/" + s.id))})
 			else:
 				rows.append({id = s.id, name = "Not seen yet", value = World.PLACES[p].name, about = "Somewhere in this place", act = func() -> void: pass, seen = func() -> void: main.picture(null)})
-	main.list("Sights", "Choose one to hear about it.", rows, func() -> void:
-		Sound.hush()
+	main.list("Sights", "Everything you have seen so far.", rows, func() -> void:
 		main.picture(null)
 		setup("wander", "sights"), at)
 
@@ -434,7 +429,7 @@ func _node(w: War, id: String) -> void:
 		Records.save()
 		_node(w, id)
 	if id in w.targets():
-		rows.append({id = "go", name = "Launch", value = "", about = "", act = func() -> void: fly(w.flight(id))})
+		rows.append({id = "go", name = "Launch", value = "", about = "", act = func() -> void: fly(w.flight(id).merged({crew = pair()}, true))})
 	if w.mine(id):
 		if w.s.frigates.any(func(f: Dictionary) -> bool: return f.at == ""):
 			rows.append({id = "post", name = "Post a frigate here", value = "", about = "It holds this place if they come, but it can not fly with you", act = func() -> void:
@@ -612,7 +607,7 @@ func over(won: bool, why: String) -> void:
 					Records.keep_ghost(m.place, s.path)
 				lines = [["Best", "%.2f" % Records.best(key)]]
 				if medal < 3:
-					lines.append([Records.MEDALS[medal + 1] + " needs", "%.1f" % pars[medal]])
+					lines.append([Records.MEDALS[medal + 1] + " needs", "%.2f" % pars[medal]])
 				if medal > 0 and Records.open_ship("swift"):
 					ship = "swift"
 		"hunt":

@@ -28,6 +28,8 @@ class Part extends Target:
 	var post := false
 	var cool := 2.0
 	var ball: Node3D
+	func take_hit(damage: float, at: Vector3, from: Target) -> void: # friends only scratch the posts: they are yours to break
+		super(damage * (0.4 if from is Ship and from.team == 0 and from != battle.player else 1.0), at, from)
 	func _die(_from: Target) -> void:
 		battle.fx.explode(global_position, 15.0, ship.vel)
 		Sound.at("boom", global_position, 0.0, 1.2)
@@ -37,8 +39,8 @@ class Part extends Target:
 
 class Core extends Target:
 	var ship: Gunship
-	func take_hit(damage: float, at: Vector3, _from: Target) -> void:
-		ship.hurt(damage, at)
+	func take_hit(damage: float, at: Vector3, from: Target) -> void:
+		ship.hurt(damage, at, from)
 
 var shape := {} # another model, with its own posts, guns and strength
 var battle: Battle
@@ -63,7 +65,7 @@ var _saws: Array[Node3D] = []
 func _ready() -> void:
 	hull = shape.get("hull", hull)
 	hull_max = hull
-	var m: Node3D = load("res://models/%s.glb" % shape.get("model", "gunship")).instantiate()
+	var m: Node3D = Stock.model(shape.get("model", "gunship")).instantiate()
 	_size = shape.get("size", 1.0)
 	m.scale = Vector3.ONE * _size
 	ShipMaterials.dress(m, 70.0, 15.0, 1.6)
@@ -80,17 +82,18 @@ func _ready() -> void:
 			_glows.append(n)
 			continue
 		var cs := CollisionShape3D.new()
-		var sh := n.mesh.create_trimesh_shape()
+		var sh := Stock.shape(n.mesh)
 		if _size != 1.0:
 			var faces := sh.get_faces()
 			for i in faces.size():
 				faces[i] *= _size
+			sh = ConcavePolygonShape3D.new()
 			sh.set_faces(faces)
-		sh.backface_collision = true
+			sh.backface_collision = true
 		cs.shape = sh
 		body.add_child(cs)
 	for at: Vector3 in _spots("posts", NODES):
-		var p := _part(shape.get("posts_are", "Shield post"), at, 9.0, shape.get("post_hull", 150.0))
+		var p := _part(shape.get("posts_are", "Shield post"), at, 9.0, shape.get("post_hull", 150.0) * battle.posts())
 		p.post = true
 		p.ball = preload("res://models/shield_node.glb").instantiate()
 		ShipMaterials.dress(p.ball, 20.0, 6.0)
@@ -179,7 +182,7 @@ func part_lost(p: Part) -> void:
 		elif posts_left() == posts.size() - 1:
 			battle.say("Ines", "That's one post down." if not shape.has("brood") else "That is one bay shut.")
 
-func body_hit(damage: float, at: Vector3, _by: Target, mine: bool) -> void:
+func body_hit(damage: float, at: Vector3, by: Target, mine: bool) -> void:
 	if dying >= 0.0:
 		return
 	if mine:
@@ -187,11 +190,11 @@ func body_hit(damage: float, at: Vector3, _by: Target, mine: bool) -> void:
 	if open:
 		if mine:
 			battle.stats.hits += 1
-		hurt(damage, at)
+		hurt(damage, at, by)
 	else:
 		battle.fx.shield_glint(at)
 
-func hurt(damage: float, at: Vector3) -> void:
+func hurt(damage: float, at: Vector3, by: Target = null) -> void:
 	hull -= damage
 	core.hull = hull
 	battle.fx.sparks(at, vel)
@@ -200,6 +203,8 @@ func hurt(damage: float, at: Vector3) -> void:
 		core.alive = false
 		for t in turrets:
 			t.alive = false
+		if by != null and by == battle.player:
+			battle.downed(core)
 		battle.gunship_dying()
 
 ## No fire for this one. Its lamps go out one after another, and it drifts.

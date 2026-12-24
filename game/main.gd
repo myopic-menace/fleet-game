@@ -1,23 +1,28 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.30.0"
+const VERSION := "0.38.0"
 const FIELDS := [
-	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
-	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
-	["cockpit", "Start in", [true, false], ["Cockpit", "Outside view"]],
-	["words", "Words in flight", [1.0, 1.15, 1.3], ["Normal", "Larger", "Largest"]],
-	["aim_help", "Aim help", [true, false], ["On", "Off"]],
-	["invert_y", "Flip up and down", [false, true], ["Off", "On"]],
-	["stick", "Stick speed", [0.6, 0.8, 1.0, 1.25, 1.5], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
-	["mouse", "Mouse speed", [0.5, 0.75, 1.0, 1.4, 1.9], ["Slowest", "Slow", "Normal", "Fast", "Fastest"]],
-	["shake", "Camera shake", [true, false], ["On", "Off"]],
-	["rumble", "Controller rumble", [true, false], ["On", "Off"]],
-	["friend", "A friend on the guns", [0, 1, 2], ["Off", "Second controller", "First controller"]],
-	["smooth", "Keep it smooth", [true, false], ["On", "Off"]],
-	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
-	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
-	["voices", "Voices", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"]],
+	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"], "Steam Deck is the lightest. High and Ultra want a graphics card of their own."],
+	["window", "Window", ["full", "window"], ["Full screen", "In a window"], "F11 changes this at any time."],
+	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"], "Change it whenever you like. The story is the same."],
+	["cockpit", "Start in", [true, false], ["Cockpit", "Outside view"], "You can switch in flight as well."],
+	["words", "Words in flight", [1.0, 1.15, 1.3], ["Normal", "Larger", "Largest"], "The size of everything written on the screen while you fly."],
+	["aim_help", "Aim help", [true, false], ["On", "Off"], "Your shots bend a little toward what you aim at."],
+	["shake", "Camera shake", [true, false], ["On", "Off"], "Hits and explosions shake the picture."],
+	["friend", "A friend on the guns", [0, 1, 2], ["Off", "Second controller", "First controller"], "Somebody beside you works the turret, and patches your shield. Choose which controller is theirs."],
+	["smooth", "Keep it smooth", [true, false], ["On", "Off"], "Draws a little less sharply while the picture can't keep up."],
+	["volume", "Volume", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"], "Everything you hear."],
+	["music", "Music", [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], ["Off", "20%", "40%", "60%", "80%", "100%"], "Only the music."],
+]
+const HANDS := [ # the top of the controls page
+	["left_steers", "Steer with", [false, true], ["Right stick", "Left stick"], "The other stick changes speed and rolls."],
+	["invert_y", "Flip up and down", [false, true], ["Off", "On"], "On: pull back to climb, like in an airplane."],
+	["stick", "Stick speed", [0.6, 0.8, 1.0, 1.25, 1.5], ["Slowest", "Slow", "Normal", "Fast", "Fastest"], "How quickly the ship answers the stick."],
+	["mouse", "Mouse speed", [0.5, 0.75, 1.0, 1.4, 1.9], ["Slowest", "Slow", "Normal", "Fast", "Fastest"], "How quickly the ship answers the mouse."],
+	["boost_once", "How to boost", [false, true], ["Hold", "Press once"], "Press once: it stays on until you press again, or it runs out."],
+	["self_fire", "Guns fire by themselves", [false, true], ["Off", "On"], "On: they fire while your target is in front of you. The button works as well."],
+	["rumble", "Controller rumble", [true, false], ["On", "Off"], "Feel hits, boosts and explosions in your hands."],
 ]
 
 var world: World
@@ -29,10 +34,13 @@ var shade: ColorRect
 var title_cam: Camera3D
 var _t := 0.0
 var _back := Callable()
+var _opened := 0 # when this page came up
 var _robot := false
 var _kept := {}
 var _shots := ""
 var campaign: Campaign
+var twist := "none" # what is different about a flight that is flown again
+var _onward := Callable() # where the hangar leads back to, when it was opened from a briefing
 var _keep := {} # what you are looking at on the shelf
 var flying := "" # the campaign mission in the air, or nothing
 var room: Node3D # the map or the hangar
@@ -40,13 +48,17 @@ var _call: Call
 var sim := Simulator.new()
 var mode := {} # the simulator mode in the air, or nothing
 
+const FOOT := 40 # the strip along the bottom that says what the buttons do
+const WIDE := 520 # every page of words and rows
 const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight"]
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	Controls.setup()
-	Input.joy_connection_changed.connect(func(_which: int, on: bool) -> void:
+	Input.joy_connection_changed.connect(func(which: int, on: bool) -> void:
 		_friend()
+		if not on:
+			Controls.gone(which)
 		if not on and Controls.pad:
 			_hold_still())
 	for a in OS.get_cmdline_user_args():
@@ -58,14 +70,20 @@ func _ready() -> void:
 			Settings.data.level = a.get_slice("=", 1)
 		elif a.begins_with("--stage="):
 			_kept.stage = int(a.get_slice("=", 1))
+		elif a.begins_with("--twist="):
+			_kept.twist = a.get_slice("=", 1)
 		elif a.begins_with("--sortie="):
 			_kept.sortie = a.get_slice("=", 1)
 		elif a.begins_with("--ship="):
 			_kept.ship = a.get_slice("=", 1)
 		elif a.begins_with("--flags="): # pretend these story choices were made
 			_kept.flags = a.get_slice("=", 1).split(",")
+		elif a.begins_with("--sharp="): # how well it flies: 0 is somebody on their first day, 0.75 the usual
+			_kept.sharp = float(a.get_slice("=", 1))
 		elif a == "--clumsy": # the robot does it wrong, to see that it matters
 			Play.clumsy = true
+		elif a == "--fate": # every so often somebody is shot down who was not meant to be, to see that nothing falls over
+			Battle.fate = true
 		elif a == "--strict": # it gets no more room than a person
 			Play.strict = true
 		elif a == "--friend": # the robot sits at the turret too
@@ -77,6 +95,9 @@ func _ready() -> void:
 		elif a.begins_with("--grudge="): # who turns up, and how often they were beaten before: Zero:2
 			Grudge.forced = a.get_slice("=", 1).get_slice(":", 0)
 			_kept.beat = int(a.get_slice("=", 1).get_slice(":", 1))
+	get_viewport().gui_focus_changed.connect(func(_c: Control) -> void:
+		if menu and Time.get_ticks_msec() - _opened > 200: # not for the row that a new page starts on
+			Sound.play("tick", -16.0))
 	Records.open()
 	if _kept.has("beat"):
 		Records.data.foes[Grudge.forced] = {met = 1, beat = _kept.beat, lost = 0, fled = 0, last = "lost" if _kept.beat > 0 else ""}
@@ -102,8 +123,31 @@ func _ready() -> void:
 		_test_mode(_kept.mode)
 	elif _robot or _kept.has("stage") or _kept.has("sortie"):
 		start(_kept.get("stage", 0))
-	else:
+	elif DisplayServer.get_name() != "headless" and get_tree().current_scene == self:
+		_studio()
+	else: # a test opened it
 		title()
+
+## Who made it, each time the game is opened. The title is fetched meanwhile, and comes into focus at the end.
+func _studio() -> void:
+	_opening = true
+	campaign = Campaign.read()
+	world.ask = _changed
+	world.go("home")
+	title_cam.current = true
+	Art.get_picture("title")
+	for i in 3: # so that nothing is left to fetch while it plays: its sound would run ahead of its picture
+		await get_tree().process_frame
+	var intro: CanvasLayer = load("res://studio/intro.gd").new()
+	intro.bus = &"Effects"
+	intro.opening.connect(func() -> void:
+		_opening = false
+		shade.color.a = 0.0
+		title())
+	add_child(intro)
+
+func _changed() -> Dictionary:
+	return campaign.changed() if campaign else {green = false, lamps = false}
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
@@ -130,6 +174,7 @@ func _slept() -> bool:
 func _fade(to: float, time: float) -> void:
 	create_tween().tween_property(shade, "color:a", to, time)
 
+var _opening := false # the studio intro has the screen
 const REST := 5.0
 var _idle := 0.0 # seconds since anything was touched
 
@@ -142,7 +187,7 @@ func _point() -> void:
 	var held := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if Input.emulate_mouse_from_touch == held:
 		Input.emulate_mouse_from_touch = not held
-	var want := Input.MOUSE_MODE_HIDDEN if Controls.pad else Input.MOUSE_MODE_VISIBLE
+	var want := Input.MOUSE_MODE_HIDDEN if Controls.pad or _opening else Input.MOUSE_MODE_VISIBLE
 	if not held and Input.mouse_mode != want:
 		Input.mouse_mode = want
 		if Controls.pad:
@@ -166,16 +211,34 @@ func _process(dt: float) -> void:
 		title_cam.global_transform = frame.translated_local(Vector3(-150, 0, 0))
 
 func _input(e: InputEvent) -> void:
+	Controls.follow(e)
 	if Controls.friend >= 0 and menu == null and e.device == Controls.friend and (e is InputEventJoypadButton or e is InputEventJoypadMotion):
 		pass # not the pilot's
 	else:
 		Controls.notice(e)
 	if not e is InputEventJoypadMotion or absf(e.axis_value) > 0.2:
 		_idle = 0.0
+	if _asking != "":
+		_hear(e)
+		return
+	if _watching != null:
+		if e.is_pressed() and not e.is_echo() and (not e is InputEventJoypadMotion or absf(e.axis_value) > 0.6):
+			_unwatch()
+		get_viewport().set_input_as_handled()
+		return
 	if menu and menu.has_meta("pad") and menu.get_meta("pad") != Controls.pad: # the names of the buttons follow whatever is in the hands
 		_name_buttons()
+	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)):
+		Settings.put("window", "window" if Settings.data.window == "full" else "full")
+		if menu and menu.has_meta("values") and menu.get_meta("values").has("window"):
+			menu.get_meta("values").window.text = "Full screen" if Settings.data.window == "full" else "In a window"
+		get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed("pause"):
-		if menu and _back.is_valid():
+		if menu == null and _call and is_instance_valid(_call) and not _call.stay:
+			_call.skip()
+			get_viewport().set_input_as_handled()
+		elif menu and _back.is_valid():
 			_back.call()
 			get_viewport().set_input_as_handled()
 		elif battle and not battle.over and not get_tree().paused:
@@ -271,17 +334,61 @@ func show_title_view() -> void:
 
 func title() -> void:
 	battle_off()
-	world.ask = func() -> Dictionary: return campaign.changed() if campaign else {green = false, lamps = false}
+	world.ask = _changed
 	world.go("home")
 	show_title_view()
 	var saved := Campaign.read()
 	var items: Array = [["Continue the story", go_on]] if saved else []
 	campaign = saved
 	items.append(["Start the story again" if saved else "Start the story", _new_game])
-	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Quit", get_tree().quit]])
+	items.append_array([["The simulator", sim.open], ["Settings", settings.bind(title_menu)], ["Badges", badges], ["Saves", saves], ["Credits", credits], ["Quit", get_tree().quit]])
 	picture(Art.get_picture("title"))
-	_menu("Fleet", _so_far(), items, Callable())
+	_menu("Fleet", ("Save %d\n" % Saves.now() if Saves.now() > 1 or Saves.all().size() > 1 else "") + _so_far(campaign), items, Callable())
 	_note("Version " + VERSION)
+
+func credits() -> void:
+	_menu("Fleet", "A Myopic Menace game", [["Back", title]], title, [["Made by", "Everett"], ["Engine", "Godot"], ["Lettering", "Saira"], ["Ship's cats", "Ash, Margot, Magnus, Chip and Alice"]])
+
+## One for everybody who plays here.
+func saves(at := "") -> void:
+	var rows := []
+	for i: int in Saves.all():
+		rows.append({id = str(i), name = "Save %d" % i, value = "Playing" if i == Saves.now() else _day(Saves.last(i)), about = _about_save(i), act = _take.bind(i)})
+	var empty := Saves.empty()
+	if empty > 0:
+		rows.append({id = "new", name = "New save", value = "", about = "For somebody else, or to begin again beside your own. It has its own story, records, badges and ways of flying.", act = _take.bind(empty)})
+	if not Saves.all().is_empty():
+		rows.append({id = "erase", name = "Erase a save", value = "", about = "Choose which one. You are asked once more.", act = _erase_which})
+	list("Saves", "Each save is a game of its own.", rows, title, at if at != "" else str(Saves.now()))
+
+func _take(which: int) -> void:
+	if which != Saves.now():
+		Saves.take(which)
+		sim._last = {}
+	title()
+
+func _erase_which() -> void:
+	list("Erase a save", "Which one?", Saves.all().map(func(i: int) -> Dictionary:
+		return {id = str(i), name = "Save %d" % i, value = "Playing" if i == Saves.now() else _day(Saves.last(i)), about = _about_save(i), act = _erase.bind(i)}), saves.bind("erase"))
+
+func _erase(which: int) -> void:
+	_menu("Erase save %d?" % which, _about_save(which) + "\nIts story, records and badges will be gone.", [["Keep it", saves.bind("erase")], ["Erase it", func() -> void:
+		Saves.erase(which)
+		saves()]], saves.bind("erase"))
+
+func _about_save(which: int) -> String:
+	var c := Campaign.read(Saves.file("campaign.json", which))
+	var words := _so_far(c) + "." if c else "The story has not begun."
+	var kept := Records.look(Saves.folder(which))
+	var n: int = kept.feats.size()
+	return words + (" %d %s." % [n, "badge" if n == 1 else "badges"] if n > 0 else "")
+
+func _day(t: int) -> String:
+	var d := Time.get_date_dict_from_unix_time(t + Time.get_time_zone_from_system().bias * 60)
+	var today := Time.get_date_dict_from_system()
+	if d.day == today.day and d.month == today.month and d.year == today.year:
+		return "Today"
+	return "%d %s" % [d.day, ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.month - 1]]
 
 ## Everything there is to earn, what it brings, and how far along it is.
 func badges() -> void:
@@ -370,12 +477,12 @@ func _next_news() -> void:
 		_news_box = null
 		_next_news())
 
-func _so_far() -> String:
-	if campaign == null:
+func _so_far(c: Campaign) -> String:
+	if c == null:
 		return "A carrier, a crew and a long way to go"
-	var n: int = campaign.state.flown
-	var words := "The story: chapter %s, %d %s flown" % [CHAPTERS[campaign.chapter() - 1], n, "mission" if n == 1 else "missions"]
-	var p := campaign.place()
+	var n: int = c.state.flown
+	var words := "The story: chapter %s, %d %s flown" % [CHAPTERS[c.chapter() - 1], n, "mission" if n == 1 else "missions"]
+	var p := c.place()
 	return words if p.is_empty() else words + "\nPartway through: " + Campaign.mission(p.id).name
 
 ## Back to the map, and straight on to a mission that was left halfway.
@@ -388,9 +495,14 @@ func go_on() -> void:
 func _new_game() -> void:
 	if campaign:
 		var ways := [["Keep my game", title], ["Start over", _begin]]
-		var words := "Your saved game will be replaced."
+		var words := "The story in this save will be replaced."
+		var empty := Saves.empty()
+		if empty > 0:
+			ways.insert(1, ["Begin in a new save", func() -> void:
+				_take(empty)
+				_begin()])
 		if campaign.can_go_again():
-			ways.insert(1, ["Fly it again with my ships", _begin.bind(campaign)])
+			ways.insert(ways.size() - 1, ["Fly it again with my ships", _begin.bind(campaign)])
 			words += " Fly it again to keep your ships, parts, colours and stars, against sharper pilots. Other answers open other flights."
 		_menu("Start over?", words, ways, title)
 	else:
@@ -422,6 +534,7 @@ func _enter(r: Node3D) -> void:
 	_leave_room()
 	room = r
 	world.go("home")
+	world.close_up(r is Hangar)
 	add_child(room)
 	Sound.quiet()
 	Sound.music("tea")
@@ -436,9 +549,11 @@ func _leave_room() -> void:
 	if room:
 		room.queue_free()
 		room = null
+		world.close_up(false)
 
 func map() -> void:
 	flying = ""
+	_onward = Callable()
 	if Wander.all_old() and not "all_cards" in campaign.state.flags:
 		campaign.state.flags.append("all_cards")
 	if campaign.state.asked != "":
@@ -481,8 +596,8 @@ func map() -> void:
 		buttons.insert(1, ["Fly again", again])
 		buttons.insert(2, ["The log", captains_log])
 		_corner(Vector2(40, 96), "%d of %d stars" % [campaign.star_count(), campaign.star_most()], 18, Color(0.68, 0.82, 0.93))
-	if not campaign.left_over().is_empty():
-		buttons.insert(1, ["Side jobs  %d" % campaign.left_over().size(), side_jobs])
+	if Board.open(campaign):
+		buttons.insert(1, ["Notice board", board])
 	for it: Array in buttons:
 		row.add_child(_button(it[0], it[1]))
 	var first: Button = m.first()
@@ -496,19 +611,36 @@ func side_jobs() -> void:
 	var rows := []
 	for id in campaign.left_over():
 		var x := Campaign.mission(id)
-		rows.append({id = id, name = x.name, value = FleetMap.KINDS[x.kind], about = x.about, act = brief_mission.bind(id)})
-	list("Side jobs", "Nobody has to, and nobody forgets it when you do.", rows, map)
+		rows.append({id = id, name = x.name, value = FleetMap.KINDS[x.kind], about = x.about, act = brief_mission.bind(id, side_jobs)})
+	list("Side jobs", "Nobody has to, and nobody forgets it when you do.", rows, board.bind("side"))
+
+## Small paid jobs.
+func board(at := "") -> void:
+	var rows := []
+	for id: String in Board.up(campaign):
+		var n := Board.notice(id)
+		rows.append({id = id, name = n.name, value = "%d parts" % Board.pay(id), about = "%s, %s: %s" % [n.who, Modes.LEG_KINDS[n.kind].to_lower(), n.text],
+			act = brief_mission.bind(id)})
+	if not campaign.left_over().is_empty():
+		rows.append({id = "side", name = "Side jobs from before", value = str(campaign.left_over().size()), about = "Parts of the story that nobody has flown yet, from earlier chapters.", act = side_jobs})
+	rows.append({id = "other", name = "Other notices", value = "", about = "Turn over whatever you do not like the look of.", act = func() -> void:
+		Board.shuffle(campaign)
+		campaign.save()
+		board("other")})
+	campaign.save()
+	var done: int = campaign.state.board.count
+	list("Notice board", "Small jobs, paid in parts. %s" % ("Everybody who is healing gets well meanwhile." if done == 0 else "%d done so far." % done), rows, map, at)
 
 ## Everything flown so far, to fly once more for its stars.
-func again() -> void:
+func again(at := "") -> void:
 	var rows := []
 	for id: String in campaign.state.done:
 		var s := campaign.stars(id)
 		var lines := []
 		for i in 3:
-			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.mission(id).get("par", 0)) if i == 2 else ""))
-		rows.append({id = id, name = Campaign.mission(id).name, value = "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = launch.bind(id)})
-	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and a new ship comes at %d and at %d." % ([Campaign.STAR_PARTS] + Campaign.STAR_SHIPS.values()), rows, map)
+			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.par(id)) if i == 2 else ""))
+		rows.append({id = id, name = Campaign.mission(id).name, value = ("◆ " if campaign.state.twisted.has(id) else "") + "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = brief_mission.bind(id, again.bind(id))})
+	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and a new ship comes at %d and at %d." % ([Campaign.STAR_PARTS] + Campaign.STAR_SHIPS.values()), rows, map, at)
 
 ## What the captain wrote down after every flight, newest first, and what you decided then.
 func captains_log(at := "") -> void:
@@ -524,12 +656,9 @@ func captains_log(at := "") -> void:
 				rows.append({id = "end%d" % i, name = "The end of chapter " + CHAPTERS[i + 2], value = "▶", about = "See it again.", act = _again_film.bind(str(i), campaign.ending(i))})
 		var words: String = x.log[1]
 		var chose := campaign.chose(id)
-		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + ".", act = func() -> void: Sound.speak(x.log[0], words)})
+		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + ".", act = func() -> void: pass})
 	rows.append({id = "endstart", name = "The first evening", value = "▶", about = "See it again.", act = _again_film.bind("start", Campaign.story().opening)})
-	var box := list("The captain's log", "Choose a day to hear it.", rows, func() -> void:
-		Sound.hush()
-		map(), at)
-	(box.get_meta("note") as Label).custom_minimum_size.y = 118
+	list("The captain's log", "Every flight, newest first.", rows, map, at)
 
 func _again_film(which: String, lines: Array) -> void:
 	battle_off()
@@ -561,6 +690,19 @@ func table_screen(m: FleetMap) -> void:
 	low.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	low.anchor_top = 1.0
 	low.offset_top = -190
+	var corner := TextureRect.new() # and the ones at the top left over the planet
+	var soft := GradientTexture2D.new()
+	soft.gradient = Gradient.new()
+	soft.gradient.colors = PackedColorArray([Color(0.004, 0.012, 0.025, 0.86), Color(0.004, 0.012, 0.025, 0.7), Color(0.004, 0.012, 0.025, 0.0)])
+	soft.gradient.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2.ZERO
+	soft.fill_to = Vector2(1, 0)
+	corner.texture = soft
+	corner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.size = Vector2(620, 290)
+	menu.add_child(corner)
 	menu.add_child(m.pills)
 	m.pills.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -584,26 +726,54 @@ func _button(words: String, act: Callable) -> Button:
 	b.mouse_entered.connect(b.grab_focus)
 	return b
 
-func brief_mission(id: String) -> void:
+## back: the list it was picked from, if it was not the map.
+func brief_mission(id: String, back := Callable()) -> void:
+	var words := "Back"
+	if not back.is_valid():
+		back = board.bind(id) if Board.is_job(id) else map
+		words = "Back to the board" if Board.is_job(id) else "Back to the map"
 	var x := Campaign.mission(id)
 	var crew := campaign.crew()
 	var lines := [["Mission", FleetMap.KINDS[x.kind]], ["Your ship", Campaign.SHIPS[campaign.state.ship].name], ["On your wing", " and ".join(crew) if not crew.is_empty() else "Nobody is well enough"]]
 	for p: String in campaign.state.healing:
 		lines.append([p, _rest(p)])
+	if Board.is_job(id):
+		lines[0][1] = Modes.LEG_KINDS[x.job]
+		lines.insert(1, ["Pay", "%d parts" % x.parts])
 	if x.has("first"): # a first flight needs the controls more than the crew list
 		lines = _controls()
-	var ways := [["Launch", launch.bind(id)], ["Hangar", hangar], ["Back to the map", map]]
+	var ways := [["Launch", launch.bind(id)], ["Hangar", func() -> void:
+		_onward = _rebrief.bind(id, back)
+		hangar()], [words, back]]
 	var p := campaign.place(id)
 	if not p.is_empty():
-		lines.push_front(["Checkpoint", _part(id, p.step)])
+		lines.push_front(["Checkpoint", _part(id, p.step) + _twist_name(p.stats.get("twist", "none"))])
 		ways[0][0] = "Start from the beginning"
 		ways.push_front(["Carry on from the checkpoint", carry_on.bind(id)])
+	if id in campaign.state.done and not Campaign.twists(id).is_empty():
+		ways.insert(ways.size() - 2, ["With a twist", twists.bind(id, back)])
 	picture(Art.place(x.get("place", "home")))
-	_menu(x.name, x.about, ways, map, lines)
+	_menu(x.name, x.about, ways, back, lines)
 	if Feats.patch_of(x.get("place", "home")) != "":
 		pin(Art.get_picture("patches/" + Feats.patch_of(x.get("place", "home"))), 170.0)
 	if x.has("first"):
 		_name_buttons()
+
+## The same flight, but not quite.
+func twists(id: String, back: Callable) -> void:
+	var won: Array = campaign.state.twisted.get(id, [])
+	var rows := []
+	for t: String in Campaign.twists(id):
+		rows.append({id = t, name = Modes.TWISTS[t].name, value = "◆" if t in won else "", about = Modes.TWISTS[t].what + ".", act = launch.bind(id, t)})
+	list("With a twist", "%s, but not quite as you know it. The first twist you win with here is worth %d parts." % [Campaign.mission(id).name, Campaign.TWIST_PARTS], rows, brief_mission.bind(id, back))
+
+func _twist_name(t: String) -> String:
+	return "" if t == "none" else ", " + String(Modes.TWISTS[t].name).to_lower()
+
+## From the hangar back to the mission that was about to be flown.
+func _rebrief(id: String, back: Callable) -> void:
+	map()
+	brief_mission(id, back)
 
 ## "Part 3 of 5", for a step of a mission, or for a stage of the first one.
 func _part(id: String, step: int) -> String:
@@ -613,14 +783,16 @@ func _part(id: String, step: int) -> String:
 func carry_on(id: String) -> void:
 	var p := campaign.place(id)
 	flying = id
+	twist = p.stats.get("twist", "none")
 	start(0 if Campaign.mission(id).has("steps") else p.step, {stats = p.stats.duplicate(true), hull = maxf(p.hull, 70.0), step = p.step})
 
 func _rest(p: String) -> String:
 	var n: int = campaign.state.healing[p]
 	return "Healing, back in %d %s" % [n, "mission" if n == 1 else "missions"]
 
-func launch(id: String) -> void:
+func launch(id: String, with := "none") -> void:
 	flying = id
+	twist = with
 	start(0)
 
 ## The question a mission ends with. Nothing else opens until it is answered.
@@ -635,8 +807,13 @@ func _ask() -> void:
 		items.append([q.options[i].name + ("   (last time)" if campaign.said_before(q.options[i]) else ""), _answer.bind(i)])
 	var box := _menu("", "", items, Callable())
 	box.add_theme_constant_override("separation", 12)
-	box.offset_top = 240
+	box.alignment = BoxContainer.ALIGNMENT_BEGIN
+	box.offset_top = _under_call()
 	_call = Call.open(menu, [q.say], true)
+
+## Where the answers start, right below the words of a question.
+func _under_call() -> float:
+	return get_viewport().get_visible_rect().size.y * 0.5 - 300.0 + 196.0 + 20.0
 
 ## The last words, over the lights of the Reach, and then the names of everybody who flew.
 func _ending(which: int) -> void:
@@ -657,7 +834,6 @@ func _ending(which: int) -> void:
 func _answer(i: int) -> void:
 	campaign.answer(i)
 	campaign.save()
-	Sound.hush()
 	map()
 
 func hangar(at := "ship") -> void:
@@ -669,7 +845,8 @@ func hangar(at := "ship") -> void:
 ## The list beside the ship. Rows change with left and right, or buy with a press.
 func _bay(h: Hangar, at: String) -> void:
 	_close()
-	_back = map
+	var out := _onward if _onward.is_valid() else map
+	_back = out
 	menu = Control.new()
 	menu.theme = _theme()
 	ui.add_child(menu)
@@ -691,16 +868,19 @@ func _bay(h: Hangar, at: String) -> void:
 	menu.add_child(side)
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 4)
 	side.add_child(box)
-	var parts := _corner(Vector2.ZERO, "", 20, Hud.GOLD)
+	var parts := _corner(Vector2.ZERO, "", 22, Hud.GOLD)
 	var what := _corner(Vector2.ZERO, "", 19, Color(0.78, 0.89, 0.97))
 	var head := _corner(Vector2.ZERO, "The hangar", 32)
-	for l: Label in [head, parts, what]:
-		l.reparent(box)
+	head.reparent(box)
+	parts.reparent(head) # on the same line, at the right
+	parts.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parts.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	parts.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	what.reparent(box)
 	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	what.custom_minimum_size.y = 78
+	var most := [84.0] # room for the longest of these, so that the rows stay where they are
 	var rows := {}
 	var again := func(id: String) -> void: _bay(h, id)
 	var add := func(id: String, words: String, value: String, about: String, act: Callable, turn := Callable()) -> void:
@@ -728,6 +908,7 @@ func _bay(h: Hangar, at: String) -> void:
 						turn.call(way[1]))
 		box.add_child(b)
 		rows[id] = b
+		most[0] = maxf(most[0], _tall(about, 19, 384.0))
 	var ships: Array = campaign.state.ships
 	var other := func(by: int) -> void:
 		campaign.pick_ship(ships[wrapi(ships.find(campaign.state.ship) + by, 0, ships.size())])
@@ -820,10 +1001,14 @@ func _bay(h: Hangar, at: String) -> void:
 		l.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93))
 		box.add_child(l)
 	box.add_child(_gap(6))
-	add.call("map", "To the map", "", "Turn your ship with the right stick, or drag it", map)
-	if rows.size() > 11: # everything stays on the screen
-		for b: Button in rows.values():
-			b.custom_minimum_size.y = 37
+	add.call("map", "Back to the mission" if _onward.is_valid() else "To the map", "", "Turn your ship with the right stick, or drag it", out)
+	what.custom_minimum_size.y = most[0]
+	var tall: float = (720.0 - 50.0 - float(most[0]) - 24.0 - 32.0 * campaign.state.healing.size()) / rows.size() - 4.0 # everything stays on the panel
+	for b: Button in rows.values():
+		b.custom_minimum_size.y = clampf(tall, 28.0, 44.0)
+		if tall < 40.0:
+			b.add_theme_font_size_override("font_size", 21 if tall > 35.0 else 18)
+			(b.get_child(0) as Label).add_theme_font_size_override("font_size", 19 if tall > 35.0 else 17)
 	parts.text = "%d parts" % campaign.state.parts
 	(rows.get(at, rows.ship) as Button).grab_focus.call_deferred()
 
@@ -866,6 +1051,11 @@ func fleet_page(at := "plain") -> void:
 ## Fills in the list of controls on the screen again, for a pad or for a keyboard.
 func _name_buttons() -> void:
 	menu.set_meta("pad", Controls.pad)
+	if menu.has_meta("hint"):
+		menu.get_meta("hint").text = _hint()
+	if menu.has_meta("buttons"):
+		_name_rows()
+		return
 	for l: Label in menu.find_children("*", "Label", true, false):
 		for row: Array in _controls():
 			if l.text == row[0]:
@@ -876,7 +1066,7 @@ func title_menu() -> void:
 
 func _controls() -> Array:
 	var k := Controls.names()
-	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Your ship's own trick", k.special], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
+	return [["Steer", k.steer], ["Speed", k.speed], ["Roll", k.roll], ["Slip aside", "Roll the same way twice"], ["Boost", k.boost], ["Fire", k.fire], ["Dart, once locked", k.dart], ["Your ship's own trick", k.special], ["Target ahead", k.near_target], ["Orders to your wingmates", "Hold " + k.orders], ["Switch view", k.view]]
 
 func brief() -> void:
 	_menu("Practice patrol", "This is practice, and not part of the story. You fly escort for a carrier. Launch, fly the morning circuit, and bring everyone home.", [["Launch", start.bind(0)], ["Back", sim.open.bind("patrol")]], sim.open.bind("patrol"), _controls())
@@ -892,6 +1082,7 @@ func start(from: int, keep := {}) -> void:
 	battle.process_mode = Node.PROCESS_MODE_PAUSABLE
 	battle.world = world
 	battle.robot = _robot
+	battle.robot_skill = _kept.get("sharp", 0.75)
 	battle.one_stage = _kept.has("one")
 	battle.stage = from as Battle.Stage
 	var id: String = _kept.get("sortie", flying)
@@ -929,9 +1120,14 @@ func start(from: int, keep := {}) -> void:
 	elif id != "":
 		battle.sortie = Sortie.new()
 		battle.sortie.battle = battle
-		battle.sortie.plan = Campaign.mission(id)
+		battle.sortie.plan = Campaign.mission(id) if not Board.is_job(id) else Board.plan(id, world, c)
+		if _kept.has("twist"):
+			twist = _kept.twist
+		if twist == "swarm" and not Board.is_job(id): # a job was drawn up with them already
+			battle.sortie.plan = Campaign.swarmed(battle.sortie.plan)
+		battle.twist = battle.sortie.plan.get("twist", twist)
 		battle.sortie.campaign = c
-		battle.keener = 0.08 * mini(c.state.round - 1, 3)
+		battle.keener = 0.08 * mini(c.state.round - 1, 3) + (0.2 if twist == "sharp" and battle.twist == twist else 0.0)
 		battle.sortie.begin_at(keep.get("step", 0))
 		battle.add_child(battle.sortie)
 		battle.crew = c.crew() if not Campaign.mission(id).get("alone", false) else []
@@ -944,6 +1140,10 @@ func start(from: int, keep := {}) -> void:
 	if not keep.is_empty():
 		battle.stats.merge(keep.stats, true)
 		battle.carrier_hull = keep.hull
+	if mode.is_empty() and battle.twist != "none":
+		battle.stats.twist = battle.twist
+	Stock.bring(battle.sortie.plan if battle.sortie else {})
+	Faces.bring([battle.sortie.plan if battle.sortie else {}, battle.crew])
 	add_child(battle)
 	if not mode.is_empty():
 		sim.undress(battle)
@@ -959,6 +1159,8 @@ func start(from: int, keep := {}) -> void:
 		hud.card = battle.sortie.plan.name
 		var there: String = mode.place if not mode.is_empty() else Campaign.mission(id).get("place", "home")
 		hud.card_note = World.PLACES[there].name if there != "shaft" else ""
+		if battle.stats.has("twist") and hud.card_note != "":
+			hud.card_note += _twist_name(battle.twist)
 		if Feats.patch_of(there) != "":
 			hud.card_patch = Art.get_picture("patches/" + Feats.patch_of(there))
 	hud.set_process(DisplayServer.get_name() != "headless") # nothing to draw on in the test runs
@@ -970,14 +1172,14 @@ func start(from: int, keep := {}) -> void:
 	_fade(0.0, 1.2)
 
 func _end_battle() -> void:
-	if get_tree().paused and battle: # left from the pause menu: nobody finishes that sentence
-		Sound.hush()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	if hud:
 		hud.queue_free()
 		hud = null
 	Controls.share(-1)
+	if is_instance_valid(_reel) and not _reel.is_inside_tree(): # the page was left before it began
+		_reel.free()
 	if battle:
 		battle.over = true
 		battle.queue_free()
@@ -985,12 +1187,54 @@ func _end_battle() -> void:
 
 func pause() -> void:
 	get_tree().paused = true
+	_let_go()
 	Controls.calm()
-	Sound.hold(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
 	var again := "Start again" if not mode.is_empty() or _step() == 0 else "Back to the checkpoint"
-	_menu("Paused", battle.stage_name() + _safe_here(), [["Resume", resume], ["Take a picture", photo], [again, retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+	_menu("Paused", battle.stage_name() + _safe_here(), [["Resume", resume], ["What was said", said.bind(pause)], ["Take a picture", photo], [again, retry], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+
+## Menus run at their own speed, and a wheel that was open is shut: nobody hears its button being let go.
+func _let_go() -> void:
+	Engine.time_scale = 1.0
+	battle.player.choosing = false
+
+## Everything that came over the radio on this flight, for whoever was too busy to read it. The newest is at the bottom.
+func said(back: Callable) -> void:
+	var box := _menu("What was said", "", [], back)
+	var pane := ScrollContainer.new()
+	pane.custom_minimum_size = Vector2(WIDE + 60, 520)
+	pane.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(pane)
+	var into := VBoxContainer.new()
+	into.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	into.add_theme_constant_override("separation", 2)
+	pane.add_child(into)
+	for r: Array in battle.heard if not battle.heard.is_empty() else [["", "Nothing yet."]]:
+		for k in 2:
+			var l := Label.new()
+			l.text = r[k]
+			l.visible = r[k] != ""
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.add_theme_font_size_override("font_size", [17, 21][k])
+			l.add_theme_color_override("font_color", [Hud.FOE if r[0] == "Raider leader" else Hud.BLUE, Hud.INK][k])
+			into.add_child(l)
+		into.add_child(_gap(8))
+	var b := _button("Back", back)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(WIDE, 46)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.gui_input.connect(func(e: InputEvent) -> void:
+		for way: Array in [["ui_up", -1], ["ui_down", 1]]:
+			if e.is_action_pressed(way[0], true):
+				pane.scroll_vertical += way[1] * 90
+				b.accept_event())
+	box.add_child(b)
+	b.grab_focus.call_deferred()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(pane):
+		pane.scroll_vertical = 1000000
 
 ## Where trying again starts: a step of the mission, or a stage of the first one.
 func _step() -> int:
@@ -1000,13 +1244,15 @@ func _step() -> int:
 func _safe_here() -> String:
 	if flying == "":
 		return ""
+	if Board.is_job(flying):
+		return "\nThe notice stays on the board if you leave."
 	if campaign.place(flying).is_empty():
 		return "\nNo checkpoint yet. If you leave now, this mission starts from the beginning."
 	return "\nCheckpoint saved: %s. You can leave now, and carry on from there later." % _part(flying, campaign.place(flying).step).to_lower()
 
 ## A checkpoint goes straight to the disk, in case the battery runs out or the game is closed.
 func _reached() -> void:
-	if flying == "" or not mode.is_empty() or _robot or battle.over:
+	if flying == "" or Board.is_job(flying) or not mode.is_empty() or _robot or battle.over:
 		return
 	campaign.keep_place(flying, _step(), battle.stats, battle.carrier_hull)
 	campaign.save()
@@ -1049,6 +1295,10 @@ func leave() -> void:
 				cheer(Feats.one("friend"))
 			cheer(Feats.look(campaign))
 		sim.open(mode.id)
+	elif Board.is_job(flying):
+		var job := flying
+		map()
+		board(job)
 	elif flying != "":
 		map()
 	else:
@@ -1060,7 +1310,6 @@ func resume() -> void:
 	_friend()
 	hud.visible = true
 	get_tree().paused = false
-	Sound.hold(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 ## The simulator's own way in.
@@ -1071,6 +1320,7 @@ func fly_mode(m: Dictionary) -> void:
 
 func _offer(options: Array) -> void:
 	get_tree().paused = true
+	_let_go()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
 	sim.offer(options, func(id: String) -> void:
@@ -1117,13 +1367,83 @@ func _test_mode(words: String) -> void:
 			m.place = w[3] if w.size() > 3 else "home"
 	sim.fly(m)
 
+## The flight again, behind the page that ends it. fall: only the last few seconds of a ship that was shot down.
+func _film_it(dark: float, fall := false) -> void:
+	if battle == null or _robot or not Replay.worth(battle):
+		_fade(dark, 1.2)
+		return
+	if is_instance_valid(_reel):
+		return
+	_reel = Replay.new()
+	_reel.battle = battle
+	_reel.fall = fall
+	var t := battle.create_tween()
+	t.tween_property(shade, "color:a", 1.0, 0.3)
+	t.tween_callback(battle.add_child.bind(_reel))
+	t.tween_property(shade, "color:a", 0.0, 0.5)
+
+## What one of those who flew along has to say about it. Not after a flight that nobody jokes about.
+func _word() -> void:
+	if battle == null or battle.sortie != null and battle.sortie.plan.get("hushed", false):
+		return
+	var one := Debrief.pick(battle.stats, battle.crew.filter(func(w: String) -> bool: return not w in battle.gone))
+	if one.is_empty():
+		return
+	var d := Debrief.new(one[0], one[1])
+	menu.add_child(d)
+	d.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	d.offset_left = -d.size.x - 56.0
+	d.offset_top = -d.custom_minimum_size.y - 52.0
+	d.offset_right = -56.0
+	d.offset_bottom = -52.0
+
+var _reel: Replay
+var _watching: Label # says how to go back, while there is nothing but the film
+
+## The row that every such page has, if there is something to see.
+func _film_row() -> Array:
+	return [["Watch the flight", watch]] if not _robot and Replay.worth(battle) else []
+
+func watch() -> void:
+	if not is_instance_valid(_reel) or not _reel.is_inside_tree():
+		return
+	menu.visible = false
+	_reel.loud = true
+	_reel.on = -1
+	_reel._next()
+	_watching = Label.new()
+	_watching.text = "Any button  back"
+	_watching.theme = _theme()
+	_watching.add_theme_font_size_override("font_size", 19)
+	_watching.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0, 0.8))
+	_watching.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_watching.add_theme_constant_override("shadow_outline_size", 6)
+	ui.add_child(_watching)
+	_watching.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 26)
+
+func _unwatch() -> void:
+	_watching.queue_free()
+	_watching = null
+	if is_instance_valid(_reel):
+		_reel.loud = false
+	if menu:
+		menu.visible = true
+		_row_of("Watch the flight").grab_focus()
+
+func _row_of(words: String) -> Button:
+	for b: Button in menu.find_children("*", "Button", true, false):
+		if b.text == words:
+			return b
+	return menu.find_children("*", "Button", true, false)[0]
+
 func result(head: String, sub: String, items: Array, lines: Array) -> void:
-	_fade(0.6, 1.0)
+	_film_it(0.6)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
 	if hud:
 		hud.visible = false
-	_menu(head, sub, items, Callable(), lines)
+	_menu(head, sub, items + _film_row(), Callable(), lines)
+	_word()
 
 func retry() -> void:
 	if not mode.is_empty():
@@ -1135,6 +1455,17 @@ func retry() -> void:
 	if battle.sortie:
 		keep.step = battle.sortie.checkpoint()
 	start(0 if battle.sortie else battle.stage, keep)
+
+## On to the next part, without having won this one. It costs the stars of this flight.
+func skip() -> void:
+	var s := battle.stats
+	s.retries += 1
+	var hull := maxf(battle.carrier_hull, 70.0)
+	if battle.sortie == null:
+		start(mini(battle.stage + 1, Battle.Stage.HOME), {stats = s, hull = hull})
+		return
+	s.get_or_add("skipped", {})[str(battle.sortie.at)] = true
+	start(0, {stats = s, hull = hull, step = battle.sortie.at + 1})
 
 func _lost(why: String) -> void:
 	if _robot:
@@ -1155,16 +1486,20 @@ func _lost(why: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
 	hud.visible = false
+	if battle.player.out:
+		_film_it(0.0, true)
 	Sound.sting("lose")
 	if flying != "" and not campaign.place(flying).is_empty(): # the try counts, also when it is flown tomorrow
-		campaign.state.place.stats.retries = battle.stats.retries + 1
+		campaign.place(flying).stats.retries = battle.stats.retries + 1
 		campaign.save()
-	var from := "from the beginning" if _step() == 0 else "from the checkpoint, " + _part(flying, _step()).to_lower()
+	var from := "from the beginning" if _step() == 0 else "from the last checkpoint" if Board.is_job(flying) else "from the checkpoint, " + _part(flying, _step()).to_lower()
 	var ways := [["Try again", retry]]
 	if battle.stats.retries >= 1 and Settings.data.level != "easy": # the second time down
 		ways.append(["Try again, a little easier", func() -> void:
 			Settings.put("level", "normal" if Settings.data.level == "hard" else "easy")
 			retry()])
+	if battle.stats.retries >= 2 and not Board.is_job(flying): # nobody has to be good at everything to hear how the story goes on
+		ways.append(["Skip this part", skip])
 	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from], ways + [["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
 
 func _won(_ok: bool) -> void:
@@ -1185,7 +1520,7 @@ func _won(_ok: bool) -> void:
 			get_tree().quit()
 		return
 	cheer(Feats.flight(battle, true))
-	_fade(0.75, 1.2)
+	_film_it(0.75)
 	Sound.sting("win")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sound.quiet()
@@ -1203,11 +1538,18 @@ func _won(_ok: bool) -> void:
 		var ships: int = campaign.state.ships.size()
 		var before := campaign.stars(flying)
 		var shelf := campaign.keeps().size()
+		var job := Board.is_job(flying)
 		var got := Campaign.earned(flying, s, hurt)
-		campaign.star(flying, got)
+		if not job:
+			campaign.star(flying, got)
+			if s.has("twist"):
+				campaign.twist(flying, s.twist)
 		var close := campaign.trust_levels()
 		campaign.fly_with(battle.crew, hurt)
-		campaign.finish(flying, hurt)
+		if job:
+			Board.finish(campaign, flying, hurt)
+		else:
+			campaign.finish(flying, hurt)
 		campaign.drop_place(flying)
 		Yard.after(campaign, battle.sunk)
 		campaign.save()
@@ -1221,9 +1563,13 @@ func _won(_ok: bool) -> void:
 			lines.append(["Stopped by your gunner", str(gunner)])
 		if int(s.torpedoes) > 0:
 			lines.append(["Torpedoes stopped", str(int(s.torpedoes))])
-		lines.append_array([["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found", str(campaign.state.parts - had)]])
-		for i in 3:
-			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
+		lines.append_array([["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found" if not job else "Paid", str(campaign.state.parts - had)]])
+		if not s.get("skipped", {}).is_empty():
+			lines.append(["Parts skipped", "%d, so no stars this time" % s.skipped.size()])
+		if s.has("twist"):
+			lines.append(["With a twist", Modes.TWISTS[s.twist].name])
+		for i in (3 if not job else 0):
+			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.par(flying)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
 		if campaign.state.ships.size() > ships:
 			lines.append(["New ship", "The %s is in your hangar" % Campaign.SHIPS[campaign.state.ships[-1]].name])
 		for p: String in battle.crew:
@@ -1235,11 +1581,13 @@ func _won(_ok: bool) -> void:
 			lines.append([p, _rest(p)])
 		for id: String in battle.sunk:
 			lines.append([Yard.SHIPS[id].name, Yard.rest(campaign, id)])
-		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]], Callable(), lines)
+		_menu("Everyone home" if hurt.is_empty() else "Home again", Campaign.mission(flying).name + "\n" + Campaign.mission(flying).done, ([["Another job", board], ["Back to the map", map]] if job else [["Go on", map], ["Fly it again", launch.bind(flying)]] if campaign.state.asked == "" else [["Go on", map]]) + _film_row(), Callable(), lines)
 		if Feats.patch_of(world.place) != "":
 			pin(Art.get_picture("patches/" + Feats.patch_of(world.place)), 200.0)
+		_word()
 		return
-	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["The simulator", sim.open.bind("patrol")], ["Main menu", title]], Callable(), lines)
+	_menu("Everyone home", "The carrier is safe.", [["Fly again", brief], ["The simulator", sim.open.bind("patrol")], ["Main menu", title]] + _film_row(), Callable(), lines)
+	_word()
 
 func _robot_mode(won: bool) -> void:
 	var s := battle.stats.duplicate()
@@ -1259,10 +1607,12 @@ func _close() -> void:
 		menu.queue_free()
 		menu = null
 	_back = Callable()
+	_asking = ""
 
 func _menu(head: String, sub: String, items: Array, back: Callable, lines := []) -> VBoxContainer:
 	_close()
 	_back = back
+	_opened = Time.get_ticks_msec()
 	menu = Control.new()
 	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu.theme = _theme()
@@ -1272,7 +1622,8 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 	var dim := TextureRect.new()
 	var g := GradientTexture2D.new()
 	g.gradient = Gradient.new()
-	g.gradient.colors = PackedColorArray([Color(0.005, 0.015, 0.035, 0.92), Color(0.005, 0.015, 0.035, 0.74), Color(0.005, 0.015, 0.035, 0.0)])
+	var deep := 0.9 if battle else 0.74 # the cockpit has bright screens of its own
+	g.gradient.colors = PackedColorArray([Color(0.005, 0.015, 0.035, 0.94), Color(0.005, 0.015, 0.035, deep), Color(0.005, 0.015, 0.035, 0.0)])
 	g.gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
 	dim.texture = g
 	dim.stretch_mode = TextureRect.STRETCH_SCALE
@@ -1282,17 +1633,20 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 	menu.add_child(dim)
 	var box := VBoxContainer.new()
 	box.anchor_bottom = 1.0
+	box.offset_bottom = -FOOT
 	box.offset_left = 84
-	box.offset_right = 84 + 520
+	box.offset_right = 84 + WIDE
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 8)
 	menu.add_child(box)
 	var h := Label.new()
 	h.text = head
 	h.add_theme_font_override("font", Hud.face(560))
-	h.add_theme_font_size_override("font_size", 64 if head.length() < 12 else 46)
+	h.add_theme_font_size_override("font_size", _fit(head))
+	h.add_theme_constant_override("line_spacing", -14) # two lines of one heading stay together
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(h)
+	if head != "":
+		box.add_child(h)
 	if sub != "":
 		var l := Label.new()
 		l.text = sub
@@ -1337,7 +1691,42 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 			first = b
 	if first:
 		first.grab_focus.call_deferred()
+	var hint := Label.new()
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93, 0.75))
+	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	hint.offset_left = 84
+	hint.offset_top = -40
+	hint.offset_bottom = -14
+	menu.add_child(hint)
+	menu.set_meta("hint", hint)
+	menu.set_meta("pad", Controls.pad)
+	hint.text = _hint()
+	_join_ends.call_deferred()
+	_squeeze.call_deferred(box)
 	return box
+
+## Closes the rows up on a page that is a little too long for the screen.
+func _squeeze(box: VBoxContainer) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(box) or box.get_combined_minimum_size().y <= get_viewport().get_visible_rect().size.y - FOOT - 12.0:
+		return
+	box.add_theme_constant_override("separation", 3)
+	for b: Button in box.find_children("*", "Button", false, false):
+		b.custom_minimum_size.y = minf(b.custom_minimum_size.y, 46.0)
+	for g: GridContainer in box.find_children("*", "GridContainer", true, false):
+		g.add_theme_constant_override("v_separation", 1)
+
+## The largest size a heading can have on one line.
+func _fit(head: String) -> int:
+	for big: int in [64, 46] if head.length() < 12 else [46, 40]:
+		if Hud.face(560).get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x <= WIDE:
+			return big
+	return 46
+
+## How high a text stands once it is broken into lines.
+func _tall(words: String, big: int, wide := WIDE) -> float:
+	return _theme().default_font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, wide, big).y + 2.0 if words != "" else 0.0
 
 ## A page of rows with a value on the right. rows: {id, name, value, about, act, optional turn}.
 ## big shows each row's about under its name, for choices that need reading.
@@ -1346,15 +1735,22 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 	box.add_theme_constant_override("separation", 6)
 	var note := Label.new()
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.y = 62
+	var most := 62.0 # room for the longest of them, so that nothing moves while you choose
+	for r: Dictionary in rows:
+		most = maxf(most, _tall(r.about, 20))
+	note.custom_minimum_size.y = most
 	box.set_meta("note", note)
+	box.set_meta("values", {})
 	note.add_theme_font_size_override("font_size", 20)
 	note.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93))
 	var first: Button = null
 	var into := box
-	if rows.size() > 9: # a long list scrolls with the choice
+	var rest := 740.0 - 6.0 * 7 - _tall(head, _fit(head)) - _tall(sub, 24) - 20.0 # what the words around the rows leave free
+	rest -= (0.0 if big else most + 4.0) + (46.0 if back.is_valid() else 0.0) + (lines.size() * 36.0 + 28.0 if not lines.is_empty() else 0.0)
+	var fits := clampi(floori((rest + 6.0) / 52.0), 4, 9)
+	if not big and rows.size() > fits: # a long list scrolls with the choice
 		var pane := ScrollContainer.new()
-		pane.custom_minimum_size = Vector2(540, 410)
+		pane.custom_minimum_size = Vector2(WIDE + 20, fits * 52 - 6)
 		pane.follow_focus = true
 		pane.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		box.add_child(pane)
@@ -1364,7 +1760,8 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 	for r: Dictionary in rows:
 		var b := _button(r.name, r.act)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(520, 74 if big else 46)
+		b.custom_minimum_size = Vector2(WIDE, 74 if big else 46)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		if big:
 			b.text = ""
 			for i in 2:
@@ -1383,12 +1780,14 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 		v.add_theme_font_size_override("font_size", 20)
 		v.add_theme_color_override("font_color", Hud.GOLD)
 		b.add_child(v)
+		box.get_meta("values")[r.id] = v
 		if not big:
 			b.focus_entered.connect(func() -> void:
 				note.text = r.about
 				if r.has("seen"):
 					r.seen.call())
 		if r.has("turn"):
+			menu.set_meta("turns", true)
 			b.gui_input.connect(func(e: InputEvent) -> void:
 				for way in [["ui_left", -1], ["ui_right", 1]]:
 					if e.is_action_pressed(way[0]):
@@ -1401,14 +1800,19 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 	if back.is_valid():
 		var b := _button("Back", back)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(520, 46)
+		b.custom_minimum_size = Vector2(WIDE, 46)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.focus_entered.connect(func() -> void: note.text = "")
 		box.add_child(b)
+		if first == null: # nothing to do here but go back
+			first = b
 	if not big:
 		box.add_child(_gap(4))
 		box.add_child(note)
 	if first:
 		first.grab_focus.call_deferred()
+	if menu.has_meta("hint"):
+		menu.get_meta("hint").text = _hint()
 	return box
 
 func _gap(h: float) -> Control:
@@ -1416,61 +1820,103 @@ func _gap(h: float) -> Control:
 	c.custom_minimum_size.y = h
 	return c
 
+## What the buttons do on this page.
+func _hint() -> String:
+	var ways: Array[String] = [("%s  choose" % ("A" if Controls.pad else "Enter"))]
+	if menu.get_meta("turns", false):
+		ways.append("Left, right  change")
+	if _back.is_valid():
+		ways.append("%s  back" % ("B" if Controls.pad else "Esc"))
+	return "      ".join(ways)
+
+## From the last row down comes the first one, and the other way round.
+func _join_ends() -> void:
+	if menu == null:
+		return
+	var all := menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not b.is_queued_for_deletion())
+	if all.size() > 2:
+		all[0].focus_neighbor_top = all[0].get_path_to(all[-1])
+		all[-1].focus_neighbor_bottom = all[-1].get_path_to(all[0])
+
 func _note(s: String) -> void:
 	var l := Label.new()
 	l.text = s
 	l.add_theme_font_size_override("font_size", 18)
-	l.modulate.a = 0.6
-	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 0)
-	l.position += Vector2(84, -22)
+	l.add_theme_color_override("font_color", Color(0.75, 0.8, 0.86)) # the picture behind can be bright there
+	l.add_theme_constant_override("outline_size", 7)
+	l.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.04, 0.8))
 	menu.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 0)
+	l.position += Vector2(-40, -14)
 
-func settings(back: Callable) -> void:
-	var box := _menu("Settings", "", [], back)
-	box.add_theme_constant_override("separation", 2)
-	var first: Button = null
-	for f in FIELDS:
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(500, 33)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.text = f[1]
-		var v := Label.new()
-		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		v.offset_right = -18
-		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		v.add_theme_color_override("font_color", Color(1.0, 0.8, 0.48))
-		b.add_child(v)
+func settings(back: Callable, at := "") -> void:
+	var rows := _choices(FIELDS.filter(func(f: Array) -> bool: return f[0] != "window" or not Settings.is_deck()))
+	rows.insert(1, {id = "controls", name = "Controls", value = "›", about = "Every button, and how the ship answers the stick and the mouse.", act = func() -> void: controls(settings.bind(back, "controls"))})
+	_keep_values(list("Settings", "", rows, back, at))
+
+## Rows for a list, one for each of these settings. Left and right change it, and so does a press.
+func _choices(fields: Array) -> Array:
+	return fields.map(func(f: Array) -> Dictionary:
 		var turn := func(by: int) -> void:
-			var opts: Array = f[2]
-			var i := _index(f)
-			i = wrapi(i + by, 0, opts.size())
-			Settings.put(f[0], opts[i])
-			v.text = f[3][i]
-			Sound.play("click", -8.0)
-		v.text = f[3][_index(f)]
-		b.pressed.connect(turn.bind(1))
-		b.gui_input.connect(func(e: InputEvent) -> void:
-			if e.is_action_pressed("ui_left"):
-				turn.call(-1)
-				b.accept_event()
-			elif e.is_action_pressed("ui_right"):
-				turn.call(1)
-				b.accept_event())
-		b.mouse_entered.connect(b.grab_focus)
-		box.add_child(b)
-		if first == null:
-			first = b
-	box.add_child(_gap(2))
-	var done := Button.new()
-	done.text = "Back"
-	done.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	done.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	done.custom_minimum_size = Vector2(320, 40)
-	done.pressed.connect(back)
-	done.mouse_entered.connect(done.grab_focus)
-	box.add_child(done)
-	first.grab_focus.call_deferred()
+			Settings.put(f[0], f[2][wrapi(_index(f) + by, 0, f[2].size())])
+			menu.get_meta("values")[f[0]].text = f[3][_index(f)]
+		return {id = f[0], name = f[1], value = f[3][_index(f)], about = f[4], act = turn.bind(1), turn = turn})
+
+func _keep_values(box: Control) -> void:
+	menu.set_meta("values", box.get_meta("values"))
+	menu.set_meta("note", box.get_meta("note"))
+
+var _asking := "" # the action that waits for its new button
+
+## Sticks, speeds, and every button, for whatever is in the hands.
+func controls(back: Callable, at := "") -> void:
+	var rows := _choices(HANDS)
+	for c: Array in Controls.CAN:
+		rows.append({id = c[0], name = c[1], value = "", about = "Choose this, and then press the button you want.", act = _ask_for.bind(c[0])})
+	rows.append({id = "usual", name = "Back to the usual buttons", value = "", about = "Every button does what it did when the game was new.", act = func() -> void:
+		Settings.put("buttons", {})
+		_name_rows()
+		_say("Every button is back where it was.")})
+	_keep_values(list("Controls", "", rows, back, at))
+	menu.set_meta("buttons", true)
+	_name_buttons()
+
+## Fills in the controls page again.
+func _name_rows() -> void:
+	var values: Dictionary = menu.get_meta("values")
+	for f: Array in HANDS:
+		values[f[0]].text = f[3][_index(f)]
+	for c: Array in Controls.CAN:
+		values[c[0]].text = Controls.button(c[0]) if Controls.can(c[0]) else "Stick"
+
+func _say(words: String) -> void:
+	(menu.get_meta("note") as Label).text = words
+
+func _ask_for(n: String) -> void:
+	if not Controls.can(n):
+		_say("On a controller, a stick does this.")
+		return
+	_asking = n
+	menu.get_meta("values")[n].text = "Press a button"
+	_say("Press the new button now. %s leaves it as it is." % Controls.names().pause)
+
+## The next press is the new button, whatever it does elsewhere.
+func _hear(e: InputEvent) -> void:
+	var b: Variant = Controls.pressed(e)
+	if not e is InputEventMouseMotion:
+		get_viewport().set_input_as_handled()
+	if b == null:
+		return
+	var n := _asking
+	_asking = ""
+	if e.is_action_pressed("pause"):
+		_name_rows()
+		_say("Nothing has changed.")
+		return
+	Sound.play("click", -8.0)
+	var said := Controls.change(n, b) if Controls.can(n) else "On a controller, a stick does this."
+	_name_buttons()
+	_say(said)
 
 func _index(f: Array) -> int:
 	var now: Variant = Settings.data[f[0]]
@@ -1497,10 +1943,18 @@ func _theme() -> Theme:
 		s.set_border_width_all(2 if line.a > 0.0 else 0)
 		return s
 	var none := Color(0, 0, 0, 0)
-	_th.set_stylebox("normal", "Button", flat.call(Color(0.35, 0.7, 1.0, 0.07), none))
-	_th.set_stylebox("hover", "Button", flat.call(Color(0.35, 0.7, 1.0, 0.2), none))
-	_th.set_stylebox("pressed", "Button", flat.call(Color(0.35, 0.7, 1.0, 0.4), none))
-	_th.set_stylebox("focus", "Button", flat.call(Color(0.35, 0.7, 1.0, 0.18), Color(0.5, 0.8, 1.0, 0.95)))
+	_th.set_stylebox("normal", "Button", flat.call(Color(0.065, 0.135, 0.21, 0.6), none)) # dark enough to read over anything
+	_th.set_stylebox("hover", "Button", flat.call(Color(0.09, 0.19, 0.3, 0.75), none))
+	_th.set_stylebox("pressed", "Button", flat.call(Color(0.16, 0.34, 0.52, 0.85), none))
+	_th.set_stylebox("focus", "Button", flat.call(Color(0.09, 0.2, 0.32, 0.55), Color(0.5, 0.8, 1.0, 0.95)))
+	for k: Array in [["scroll", Color(0.35, 0.7, 1.0, 0.1)], ["grabber", Color(0.5, 0.8, 1.0, 0.45)], ["grabber_highlight", Color(0.5, 0.8, 1.0, 0.7)], ["grabber_pressed", Color(0.5, 0.8, 1.0, 0.9)]]:
+		var bar := StyleBoxFlat.new()
+		bar.bg_color = k[1]
+		bar.set_corner_radius_all(3)
+		bar.content_margin_left = 3
+		bar.content_margin_right = 3
+		_th.set_stylebox(k[0], "VScrollBar", bar)
+	_th.set_constant("line_spacing", "Label", -3)
 	_th.set_color("font_color", "Button", Color(0.92, 0.97, 1.0))
 	_th.set_color("font_focus_color", "Button", Color.WHITE)
 	_th.set_color("font_hover_color", "Button", Color.WHITE)

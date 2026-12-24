@@ -26,6 +26,8 @@ var _close_up := false # a closer look at the picture on the side
 var _near := 0.0
 var _look := Vector3.ZERO
 var _things := {}
+var _ash: Cat # on the floor, and again on the shelf: he goes where you look
+var _ash_too: Cat
 
 func _ready() -> void:
 	camera = Camera3D.new()
@@ -40,6 +42,7 @@ func _ready() -> void:
 	_pad()
 	_park()
 	_make_shelf()
+	_let_in_cats()
 
 func show_ship() -> void:
 	var f := campaign.fit()
@@ -87,6 +90,16 @@ func _process(dt: float) -> void:
 		var n: Node3D = _things[id]
 		var mine: bool = _at_shelf and _spots[id].is_equal_approx(_look)
 		n.rotation.y = lerp_angle(n.rotation.y, -PI * 0.5 + (sin(_t * 0.6) * 0.5 + _turn if mine else 0.0), 1.0 - exp(-4.0 * dt))
+	_ash.visible = _pose < 0.5
+	_ash_too.visible = not _ash.visible
+	if _pose > 0.0:
+		var seat := _look + Vector3(0.5, 0.0, 0.82)
+		var way := seat - _ash_too.position
+		if _pose < 0.2 or absf(way.y) > 0.5:
+			_ash_too.position = seat
+		else: # he hops along as you look at the next thing
+			_ash_too.position += way * (1.0 - exp(-4.0 * dt))
+			_ash_too.position.y = seat.y + absf(sin(_t * 9.0)) * minf(absf(way.z) * 0.25, 0.14)
 	ship.position = SPOT + Vector3(0, sin(_t * 0.8) * 0.12, 0)
 	ship.rotation = Vector3(0, _now - 0.9, sin(_t * 0.5) * 0.015)
 
@@ -133,6 +146,31 @@ func _park() -> void:
 		for s in [-1.0, 1.0]:
 			var leg := _block(n.position + n.basis * Vector3(s * 1.1, -1.9, 0.6), Vector3(0.3, 3.4, 0.5), dark)
 			leg.rotation = n.rotation
+			var foot := _block(Vector3(leg.position.x, FLOOR + 0.1, leg.position.z), Vector3(0.9, 0.2, 1.2), dark)
+			foot.rotation = n.rotation
+
+## The ship's cats. Ash is always there, because the others are; the rest come and go.
+func _let_in_cats() -> void:
+	_ash = _cat("ash", "sit", Vector3(-3.4, FLOOR, -70.6), 1.35)
+	_ash_too = _cat("ash", "sit", SHELF, 0.62)
+	_ash_too.visible = false
+	var others := ["margot", "magnus", "chip", "alice"]
+	others.shuffle()
+	for who: String in others:
+		match who:
+			"margot": _cat(who, "sit", Vector3(-9.0, FLOOR, -67.4), 1.35)
+			"magnus": _cat(who, "chase", Vector3(-12.5, FLOOR, -71.5), 1.35)
+			"chip": _cat(who, "roll", Vector3(-3.7, FLOOR, -76.6), 1.35).rotation.y = 0.7
+			"alice": _cat(who, "sit", [SHELF + Vector3(0.1, 2.3, -3.2), Vector3(-15.0, FLOOR, -78.0)].pick_random(), 1.2)
+
+func _cat(who: String, pose: String, at: Vector3, big: float) -> Cat:
+	var c := Cat.make(who, pose)
+	c.mind = camera
+	c.scale = Vector3.ONE * big
+	c.rotation.y = -PI * 0.5 + randf_range(-0.5, 0.5)
+	add_child(c)
+	c.position = at
+	return c
 
 func _make_shelf() -> void:
 	var all := campaign.all_keeps()

@@ -58,23 +58,26 @@ void fragment() {
 		float mu = dot(dir, l);
 		float phase = mix(0.6 + 0.4 * mu * mu, min(0.36 / pow(1.36 - 1.2 * mu, 1.5), 2.2), 0.4);
 		float jit = fract(52.9829189 * fract(dot(FRAGCOORD.xy + 5.588 * mod(float(frame), 32.0), vec2(0.06711056, 0.00583715))));
-		float t = a + 14.0 * jit;
+		float t = a + 1.0;
 		float was = -1.0; float leap = 0.0; // height above the cloud a step ago, and how long that step was
-		for (int i = 0; i < steps; i++) {
-			if (t > b || clear < 0.02) break;
+		float spent = 0.0; // looking at open air costs far less than looking into cloud, so there may be more of it
+		for (int i = 0; i < steps * 3; i++) {
+			if (t > b || clear < 0.02 || spent >= float(steps)) break;
 			vec3 p = from + dir * t;
 			float len = max(18.0, t * near_step);
 			float above = p.y - crest(p.xz);
 			if (above > 0.0) { // open air: go on as far as is safe
-				leap = max(len, above * 0.85); was = above;
+				leap = max(len * 0.6, above * 0.4); was = above; // short enough not to jump through a tower
+				spent += 0.4;
 				t += leap;
 				continue;
 			}
 			if (was > 0.0) { // just went in: back to the edge, so that it is drawn sharp
-				t += leap * above / (was - above) + len * 0.6 * jit;
+				t += leap * above / (was - above) + len * (0.12 + 0.1 * jit);
 				was = -1.0;
 				continue;
 			}
+			spent += 1.0;
 			float d = dense(p, t < 5200.0);
 			if (d > 0.004) {
 				float up = dense(p + l * 32.0, true) * 50.0;

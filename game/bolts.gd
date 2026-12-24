@@ -30,11 +30,16 @@ func _ready() -> void:
 
 func shoot(by: Target, from: Vector3, dir: Vector3, damage: float, size := 1.0, gunner: Friend = null, helper := false) -> void:
 	if _b.size() >= MAX:
-		return
+		var old := -1
+		if by == battle.player: # in the thick of it your own shot still leaves the gun, and the oldest one of somebody else goes
+			old = _b.find_custom(func(b: Dictionary) -> bool: return b.by != battle.player)
+		if old < 0:
+			return
+		_b.remove_at(old)
 	var c := Color(0.12, 0.5, 1.0) if by.team == 0 else Color(1.0, 0.14, 0.03)
 	if gunner:
 		c = Color(1.0, 0.62, 0.08)
-	_b.append({at = from, dir = dir, left = LIFE, damage = damage, by = by, team = by.team, color = c, size = size, mine = by == battle.player and not helper, gunner = gunner})
+	_b.append({tape = battle.tape.shot(from, dir, c, size), at = from, dir = dir, left = LIFE, damage = damage, by = by, team = by.team, color = c, size = size, mine = by == battle.player and not helper, gunner = gunner})
 	battle.fx.muzzle(from + dir * 1.5, c, size if by != battle.player or not battle.player.cockpit else 0.5)
 	if helper:
 		Sound.at("laser_far", from, -9.0, randf_range(1.5, 1.7))
@@ -91,9 +96,12 @@ func _physics_process(dt: float) -> void:
 				else:
 					battle.stats.hits += 1
 					battle.hit_mark = 1.0
-				Sound.play("tick", -8.0, randf_range(0.95, 1.05))
-				battle.kill_check(who, b.damage)
+				_ring(who)
+			var had := who.shield
 			who.take_hit(b.damage, a.lerp(z, minf(best, 1.0)), by)
+			if b.mine and had > 0.0 and who.shield <= 0.0 and who.alive: # and now it hurts them
+				battle.fx.shock(who.global_position, who.radius * 3.0)
+				Sound.play("shield_hit", -11.0, 1.7)
 			if b.gunner and not who.alive:
 				battle.stats.gunner = int(battle.stats.get("gunner", 0)) + 1
 		elif b.team == 1 and not b.get("passed", false): # a near miss
@@ -103,9 +111,22 @@ func _physics_process(dt: float) -> void:
 				b.passed = true
 				Sound.play("whiz", -9.0 if b.size < 2.0 else -3.0, randf_range(0.85, 1.2) if b.size < 2.0 else 0.6)
 		if gone:
+			if b.tape:
+				(b.tape as Tape.Shot).flew = LIFE - b.left - dt * (1.0 - minf(best, 1.0))
 			_b.remove_at(i)
 		else:
 			b.at = z
+
+## What a hit of yours sounds like: a flat click where a warden takes the sting out of it, a light ring on a shield, a knock on the hull.
+func _ring(who: Target) -> void:
+	var p := randf_range(0.95, 1.05)
+	if who is Ship and (who as Ship).guarded:
+		Sound.play("click", -9.0, 0.7 * p)
+	elif who.shield > 0.0:
+		Sound.play("tick", -8.0, 1.5 * p)
+	else:
+		Sound.play("tick", -7.0, 0.85 * p)
+		Sound.play("hull_hit", -20.0, 1.5 * p)
 
 func _process(_dt: float) -> void:
 	var lead := Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second * SPEED - SPEED / Engine.physics_ticks_per_second

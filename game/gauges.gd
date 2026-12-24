@@ -21,7 +21,7 @@ static func shields(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> voi
 	_text(c, f, Vector2(x, y + 16 * k), "Shield", int(18 * k), INK)
 	_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % ceili(p.shield), int(20 * k), Hud.BLUE, true)
 	_bar(c, Rect2(x, y + 23 * k, r.size.x, 8 * k), p.shield / p.shield_max, Hud.BLUE)
-	var low := p.hull < 35.0
+	var low := p.hull < p.hull_max * 0.35
 	_text(c, f, Vector2(x, y + 53 * k), "Hull", int(18 * k), Hud.FOE if low else INK)
 	_text(c, b, Vector2(r.end.x, y + 53 * k), "%d" % ceili(maxf(p.hull, 0)), int(20 * k), Hud.FOE if low else INK, true)
 	_bar(c, Rect2(x, y + 60 * k, r.size.x, 8 * k), p.hull / p.hull_max, Hud.FOE if low else Color(0.82, 0.9, 0.96))
@@ -37,9 +37,9 @@ static func flight(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> void
 			_bar(c, Rect2(x + i * wide, y + 26 * k, wide - 6 * k, 8 * k), 1.0 - maxf(p.seat.broken[i], 0.0) / GunSeat.MEND, Hud.GOLD if i == p.seat.seat else Color(INK, 0.6) if p.seat.broken[i] <= 0.0 else Hud.FOE)
 	else:
 		_text(c, f, Vector2(x, y + 16 * k), "Speed", int(18 * k), INK)
-		_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % int(p.vel.length()), int(20 * k), INK, true)
+		_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % _steady(p.vel.length()), int(20 * k), INK, true)
 		_bar(c, Rect2(x, y + 23 * k, r.size.x, 6 * k), p.speed * p.ride / float(p.kind.boost), INK)
-		_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD)
+		_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD if not p.winded else Color(Hud.FOE, 0.55 + 0.45 * sin(Time.get_ticks_msec() * 0.012)))
 	_text(c, f, Vector2(x, y + 53 * k), "Darts", int(18 * k), INK)
 	var step := minf(15 * k, (r.size.x - 56 * k) / p.darts_max)
 	for i in p.darts_max:
@@ -48,6 +48,17 @@ static func flight(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> void
 	# what only this ship can do, filling up
 	var ready := p.power >= 1.0 or p.special_left > 0.0
 	_bar(c, Rect2(x, y + 63 * k, r.size.x, 7 * k), p.power if p.special_left <= 0.0 else 1.0, TEAL if ready else Color(TEAL, 0.45))
+
+static var _speed := 0
+static var _until := 0
+
+## A number that changes on every frame can't be read, so this one changes a few times a second.
+static func _steady(now: float) -> int:
+	var t := Time.get_ticks_msec()
+	if t >= _until or t < _until - 1000: # the upscaler needs a moment for every new number
+		_until = t + 350
+		_speed = roundi(now / 5.0) * 5
+	return _speed
 
 static func radar(c: CanvasItem, battle: Battle, mid: Vector2, r: float, back: bool) -> void:
 	var p := battle.player

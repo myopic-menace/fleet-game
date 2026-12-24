@@ -11,7 +11,7 @@ func run() -> void:
 	var leg := 1
 	var held := 0.0
 	var need: float = s.get("need", 5.0)
-	var left: float = s.get("seconds", 110.0)
+	var left: float = s.get("seconds", 110.0) * ease
 	var fast: float = s.get("speed", 128.0)
 	var t := 0.0
 	while held < need and not battle.over:
@@ -23,7 +23,7 @@ func run() -> void:
 		if h.position.distance_to(path[leg]) < 130.0:
 			leg = (leg + 1) % path.size()
 		var gap := p.position.distance_to(h.position)
-		var on := gap < 58.0 * (1.9 if soft else 1.0)
+		var on := gap < 58.0 * (1.9 if soft else ease)
 		held = clampf(held + (dt if on else -dt * 0.35), 0.0, need)
 		if on:
 			hear("beside")

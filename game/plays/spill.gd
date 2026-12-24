@@ -4,7 +4,7 @@ extends Play
 func run() -> void:
 	Sound.music("race")
 	var path := points()
-	var left: float = s.get("seconds", 30.0)
+	var left: float = s.get("seconds", 30.0) * ease
 	var cup := 1.0
 	var slosh := Vector2.ZERO
 	var wave := Vector2.ZERO
@@ -35,6 +35,6 @@ func run() -> void:
 				battle._fail("Out of time")
 		if battle.over:
 			return
-		left += s.get("back", 5.0)
+		left += float(s.get("back", 5.0)) * ease
 		Sound.play("beacon", -6.0)
 	battle.gain("Percent still in the cup", roundi(cup * 100.0))

@@ -18,6 +18,8 @@ func _ready() -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--flags="):
 				c.state.flags.append_array(a.get_slice("=", 1).split(","))
+			elif a.begins_with("--words="): # the size of the words in flight
+				Settings.data.words = float(a.get_slice("=", 1))
 			elif a.begins_with("--nose="): # the picture on the ship
 				Records.data.nose = a.get_slice("=", 1)
 		var words := spec[k].split("-") # fly-reef-12c-race:reef: a mode, after so many seconds, c for cockpit
@@ -112,6 +114,15 @@ func _ready() -> void:
 					await get_tree().process_frame
 		match words[0]:
 			"settings": m.settings(m.title)
+			"controls": # controls: with a mouse, controls-pad, controls-pad-ask: waiting for the button for the special trick
+				Controls.pad = words.size() > 1
+				m.controls(m.title, "special")
+				await get_tree().process_frame
+				await get_tree().process_frame
+				Controls.pad = words.size() > 1
+				m._name_buttons()
+				if words.size() > 2:
+					m._ask_for("special")
 			"wheel": # after fly-...: the orders, spoken to the frigates
 				m.battle.player.choosing = true
 				m.battle.player.to_fleet = true
@@ -122,6 +133,22 @@ func _ready() -> void:
 				Records.data.foes = {"Zero": {met = 2, beat = 1, lost = 0, fled = 1, last = "fled"}}
 				m.sim.open()
 			"setup": m.sim.setup(words[1], words[2] if words.size() > 2 else "go")
+			"saves": # three saves; saves-title: the title with more than one
+				for i in [3, 2, 1]:
+					Saves.take(i)
+					var one := Campaign.new()
+					for j in i * 4:
+						if one.state.asked != "":
+							one.answer(0)
+						one.finish(one.open()[0])
+					one.save()
+				if words.size() > 1 and words[1] == "title":
+					m.title()
+				elif words.size() > 1:
+					m._erase(2)
+				else:
+					m.title()
+					m.saves()
 			"faces":
 				m._close()
 				var wall := Control.new()
@@ -129,7 +156,7 @@ func _ready() -> void:
 				wall.draw.connect(func() -> void:
 					var i := 0
 					for w: String in Faces.PEOPLE:
-						Faces.call_screen(wall, Rect2(20 + (i % 6) * 208, 20 + (i / 6) * 192, 200, 184), w, 1.0 + i * 0.3, 0.5 * (i % 2), m.get_theme_default_font() if m is Control else ThemeDB.fallback_font, 14)
+						Faces.call_screen(wall, Rect2(10 + (i % 10) * 126, 10 + (i / 10) * 156, 122, 152), w, 1.0 + i * 0.3, 0.5 * (i % 2), m.get_theme_default_font() if m is Control else ThemeDB.fallback_font, 10)
 						i += 1)
 				m.ui.add_child(wall)
 			"tins":
@@ -308,6 +335,22 @@ func _ready() -> void:
 				c.state.ship = words[1]
 				m.hangar()
 			"hangar": m.hangar()
+			"crowded": # crowded, crowded-map, crowded-log, crowded-fleet: near the end, with everything there can be
+				while not c.open().is_empty() and c.state.done.size() < 60:
+					c.finish(c.open()[0])
+					while c.state.asked != "":
+						c.answer(0)
+				c.state.flags.append_array(Campaign.ENDS)
+				c.state.people = Campaign.WHO.keys()
+				c.state.ships = Campaign.SHIPS.keys()
+				c.state.healing = {c.state.people[3]: 1, c.state.people[4]: 2}
+				c.state.heard = []
+				Records.data.feats = Feats.ALL.keys()
+				match words[1] if words.size() > 1 else "":
+					"map": m.map()
+					"log": m.captains_log()
+					"again": m.again()
+					_: m.hangar()
 			"yard": # yard: the page, yard-bay: the row in the hangar
 				c.state.parts = 412
 				for id: String in ["clouds", "rivals", "letters"]:
@@ -338,6 +381,14 @@ func _ready() -> void:
 				var film: Film = m.find_children("*", "Film", true, false)[0]
 				film._process(0.0)
 				film._t = 4.0
+			"board": # the notice board; board-1 is the briefing of its second notice
+				c.state.done = Campaign.story().missions.keys().slice(0, 70)
+				c.state.flags = Campaign.ENDS.duplicate()
+				c.state.board = {up = ["job:Nell:0", "job:Hob Marrow:4", "job:+4:reef:none:5:6", "job:+14:storm:glass:5:7"], told = {"Hob Marrow": 4}, count = 12}
+				if words.size() > 1:
+					m.brief_mission(c.state.board.up[int(words[1])])
+				else:
+					m.board()
 			"log":
 				c.state.done = Campaign.story().missions.keys().slice(0, 16)
 				c.state.flags = ["wick_stayed", "core_given"]
@@ -358,6 +409,7 @@ func _ready() -> void:
 				else:
 					m._bay(h, "keeps")
 					h._pose = 1.0
+					h._look = h._spots[words[1]]
 			"foes":
 				for w: Dictionary in Grudge.all().slice(0, 6):
 					Records.data.foes[w.name] = {met = 2 + w.name.length() % 3, beat = w.name.length() % 4, lost = w.name.length() % 2, fled = 1, last = "fled"}

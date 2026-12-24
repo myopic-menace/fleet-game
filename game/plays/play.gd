@@ -55,6 +55,7 @@ var p: Player
 var s: Dictionary # the step
 var bot := false
 var soft := false # and is forgiven for steering less well than a person
+var ease := 1.0 # how much more time and room there is than usual
 static var strict := false # for tests: it is not
 static var clumsy := false # for tests: the robot breaks the rules, to see that they matter
 var _said := {}
@@ -69,6 +70,7 @@ static func make(b: Battle, step: Dictionary) -> Play:
 	one.s = step
 	one.bot = b.robot
 	one.soft = b.robot and not strict
+	one.ease = b.room()
 	b.player.kind = b.player.kind.duplicate()
 	one._plain = {speed = b.player.kind.speed, boost = b.player.kind.boost}
 	return one
@@ -78,8 +80,9 @@ func run() -> void:
 
 ## Everything as it was.
 func after() -> void:
-	for b in _aside:
-		_come_back(b)
+	for b: Variant in _aside: # one of them may have gone home hurt
+		if is_instance_valid(b):
+			_come_back(b)
 	p.kind.merge(_plain, true)
 	battle.creep = false
 	battle.extras.clear()
@@ -106,7 +109,7 @@ func points(key := "path") -> Array[Vector3]:
 	return found
 
 func near(at: Vector3, far: float) -> bool:
-	return p.position.distance_to(at) < far * (1.7 if soft else 1.0)
+	return p.position.distance_to(at) < far * (1.7 if soft else battle.reach(at))
 
 ## One of the step's own lines, but not again too soon. every 0 means only once.
 func hear(id: String, every := 0.0) -> void:
@@ -162,7 +165,7 @@ static func facing(way: Vector3) -> Basis:
 	return Basis.looking_at(w, Vector3.UP if absf(w.y) < 0.95 else Vector3.RIGHT)
 
 func model(name_: String, at: Vector3, size := 1.0, panels := [22.0, 5.0]) -> Node3D:
-	var n: Node3D = load("res://models/%s.glb" % name_).instantiate()
+	var n: Node3D = Stock.model(name_).instantiate()
 	ShipMaterials.dress(n, panels[0], panels[1])
 	n.position = at
 	n.scale = Vector3.ONE * size
@@ -208,8 +211,6 @@ func borrow(name_: String) -> void:
 					c.set_physics_process(false)
 
 func _come_back(b: Ship) -> void:
-	if not is_instance_valid(b):
-		return
 	b.visible = true
 	b.hittable = true
 	b.on_map = true

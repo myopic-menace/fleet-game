@@ -33,7 +33,7 @@ func run() -> void:
 				hear("mist")
 			if soft and not clumsy:
 				change *= 0.75
-			heat = clampf(heat + change * dt, 0.0, 1.0)
+			heat = clampf(heat + change * dt / (ease if change > 0.0 else 1.0), 0.0, 1.0)
 			if heat > 0.7 and not warned:
 				warned = true
 				Sound.play("alarm", -10.0, 1.2)

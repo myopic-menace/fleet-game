@@ -54,12 +54,11 @@ func _places() -> void:
 			l.text = War.NODES[id].name
 			l.add_theme_font_size_override("font_size", 18)
 			l.add_theme_color_override("font_color", Color(1.0, 0.62, 0.5, 0.75))
-			l.add_theme_color_override("font_outline_color", Color(0.0, 0.01, 0.025, 0.85)) # the lines of the map run behind it
-			l.add_theme_constant_override("outline_size", 8)
+			ground(l)
 			pills.add_child(l)
 			_names.append({node = l, at = at})
 	_carrier = preload("res://models/carrier.glb").instantiate()
-	_light(_carrier, Color(0.3, 0.68, 1.0))
+	holo(_carrier, Color(0.3, 0.68, 1.0))
 	_carrier.scale = Vector3.ONE * 0.0013
 	add_child(_carrier)
 	var last: String = war.s.own[-1]
@@ -73,14 +72,9 @@ static func where(id: String) -> Vector3:
 	var a: Array = War.NODES[id].at
 	return Vector3(a[0], a[2], a[1])
 
-func _light(n: Node3D, c: Color) -> void:
-	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-		m.material_override = ShipMaterials.glow(c, 0.55)
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
 func _frigate(at: Vector3) -> void:
 	var f: Node3D = preload("res://models/frigate.glb").instantiate()
-	_light(f, Color(0.4, 0.85, 1.0))
+	holo(f, Color(0.4, 0.85, 1.0))
 	f.scale = Vector3.ONE * 0.0021
 	f.position = at
 	f.rotation = Vector3(0.0, -1.1, 0.0)

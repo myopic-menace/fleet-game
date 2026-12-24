@@ -62,7 +62,7 @@ func run() -> void:
 					tin.take_hit(20.0, tin.position, p)
 			if p.unseen():
 				most = 0.0
-			known = clampf(known + (dt * (0.12 + most * 0.75) if most > 0.0 else -dt * 0.08), 0.0, 1.0)
+			known = clampf(known + (dt / ease * (0.12 + most * 0.75) if most > 0.0 else -dt * 0.08), 0.0, 1.0)
 			mark(known)
 			if most > 0.0:
 				hear("near", 16.0)

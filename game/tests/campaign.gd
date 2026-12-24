@@ -1,6 +1,6 @@
-extends SceneTree
+extends Node
 ## Random players take the campaign from start to end, saving and loading as they go.
-## godot --headless --path game -s res://tests/campaign.gd
+## godot --headless --path game res://tests/campaign.tscn
 
 var bad := 0
 
@@ -9,7 +9,7 @@ func check(ok: bool, what: String) -> void:
 		bad += 1
 		print("WRONG ", what)
 
-func _init() -> void:
+func _ready() -> void:
 	var file := "user://campaign_test.json"
 	var story := Campaign.story()
 	for id: String in story.missions:
@@ -135,7 +135,39 @@ func _init() -> void:
 					check(false, "%s can be picked up at step %d" % [id, i])
 	t.keep_place("pods", 1, {}, 100.0)
 	t.state.place.of = 999
-	check(t.place().is_empty(), "a mission that an update changed starts from its beginning")
+	check(t.place("pods").is_empty(), "a mission that an update changed starts from its beginning")
+	# two missions halfway at once
+	var two := Campaign.new()
+	for id: String in ["morning", "battery"]:
+		two.finish(id)
+	var stop := func(id: String) -> int: return range(1, Campaign.mission(id).steps.size()).filter(func(i: int) -> bool: return Campaign.mission(id).steps[i].get("check", false))[0]
+	two.keep_place("haulers", stop.call("haulers"), {kills = 7, time = 12.5}, 90.0)
+	two.keep_place("battery", stop.call("battery"), {kills = 2, twist = "glass"}, 80.0)
+	two.save(file)
+	two = Campaign.read(file)
+	check(two.place("haulers").stats.kills is int and two.place("haulers").stats.kills == 7 and two.place("battery").stats.twist == "glass", "flying an old mission again keeps the checkpoint of the new one")
+	check(two.place().id == "haulers", "and the story carries on with the new one")
+	two.drop_place("battery")
+	check(two.place("battery").is_empty() and two.place().id == "haulers", "each is dropped on its own")
+	two.keep_place("haulers", stop.call("haulers"), {}, 90.0)
+	check(two.state.aside.is_empty() or not two.state.aside.has("haulers"), "a mission has one checkpoint")
+	two.state.healing = {"Ines": 2}
+	two.finish("battery", ["Tobin"])
+	check(two.state.healing == {"Ines": 1}, "an old flight heals, and wounds nobody")
+	var worth: int = two.state.parts
+	check(two.twist("battery", "glass") and not two.twist("battery", "bare") and two.state.parts == worth + Campaign.TWIST_PARTS, "the first twist on a flight pays, once")
+	check(two.again().state.twisted == two.state.twisted, "and stays for another go at the story")
+	check(Campaign.twists("morning").is_empty() and Campaign.story().missions.keys().filter(func(id: String) -> bool: return not Campaign.twists(id).is_empty()).size() > 60, "twists are for flights with a fight in them")
+	var drones := func(plan: Dictionary) -> int:
+		var n := 0
+		for s: Dictionary in plan.steps:
+			for g: Dictionary in s.get("gather", []):
+				n += int(g.count) if g.get("kind", "") == "wasp" else 0
+		return n
+	for id: String in Campaign.story().missions:
+		if "swarm" in Campaign.twists(id):
+			var n: int = drones.call(Campaign.mission(id))
+			check(drones.call(Campaign.swarmed(Campaign.mission(id))) >= n * 1.4 and drones.call(Campaign.mission(id)) == n, "%s can have more drones" % id)
 	for p: String in Campaign.story().wingmates:
 		check(Campaign.WHO.has(p), p + " has something of their own")
 	var all := Campaign.new()
@@ -156,6 +188,35 @@ func _init() -> void:
 	check(second.state.ships == ["lark", "anvil"] and second.keeps().size() == all.keeps().size() and second.star_count() == 3, "with everything that was won")
 	var told := Campaign.mission("pods").ask.options as Array
 	check(second.said_before(told[1]) and not second.said_before(told[0]) and not "wick_home" in second.state.flags, "and remembers the answers without holding to them")
+	# the notice board
+	var poor := Campaign.new()
+	check(not Board.open(poor), "no notice board in the first chapter")
+	for who: String in Board.all().people:
+		check(Faces.known(who), who + " has a face")
+		check(Board.all().people[who].tale.size() == 5, who + " has five jobs to tell of")
+	for job: Dictionary in Board.all().more:
+		check(Modes.LEG_KINDS.has(job.kind) and Board.all().people.has(job.who), job.name + " is a job that somebody can post")
+	var paid: int = all.state.parts
+	var tales := 0
+	all.state.healing = {"Ines": 2}
+	for i in 70:
+		var up := Board.up(all).duplicate()
+		check(up.size() == Board.SPOTS and up.all(Board.known), "the board is full")
+		var names := up.map(func(id: String) -> String: return Board.notice(id).name)
+		check(names.all(func(n: String) -> bool: return names.count(n) == 1), "and nothing hangs there twice")
+		tales += int(not up[0].contains("+"))
+		Board.finish(all, up[0], [])
+		if i == 1:
+			check(all.state.healing.is_empty(), "whoever is healing gets well while others do jobs")
+		if i == 20:
+			all.save(file)
+			all = Campaign.read(file)
+	check(tales == 30 and Board.told(all) == 6 and all.state.board.count == 70, "every tale is told once")
+	check(all.state.parts > paid + 70 * 14, "and jobs are paid")
+	check(not all.state.done.any(Board.is_job) and Board.size(all) <= 9, "jobs are no part of the story")
+	var rest := Board.up(all).duplicate()
+	Board.shuffle(all)
+	check(Board.up(all) != rest, "other notices can be asked for")
 	# a broken save falls back to the one before
 	h.save(file)
 	h.save(file)
@@ -164,7 +225,7 @@ func _init() -> void:
 	for f in [file, file + ".old"]:
 		DirAccess.remove_absolute(f)
 	print("CAMPAIGN PASSED" if bad == 0 else "CAMPAIGN FAILED %d" % bad)
-	quit(bad)
+	get_tree().quit(bad)
 
 ## "all_cards" comes from finding every tin, not from the story.
 func known(w: String, story: Dictionary) -> bool:

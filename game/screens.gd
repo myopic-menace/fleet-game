@@ -20,7 +20,7 @@ class Panel_ extends Control:
 			1:
 				var r: Dictionary = battle.radio[0] if not battle.radio.is_empty() else {}
 				if not r.is_empty() and Faces.known(r.who):
-					Faces.call_screen(self, Rect2(Vector2.ZERO, size), r.who, _t, Faces.voice(), bold, 24, Faces.mood(r.line, not battle.theirs().is_empty()))
+					Faces.call_screen(self, Rect2(Vector2.ZERO, size), r.who, _t, Faces.mouth(r.line, Battle.reading_time(r.line) - r.left), bold, 24, Faces.mood(r.line, not battle.theirs().is_empty()))
 					Gauges.radar(self, battle, Vector2(52, 52), 42.0, true) # still there, small
 				else:
 					Gauges.radar(self, battle, size * 0.5, size.y * 0.45, false)
@@ -42,6 +42,7 @@ static func fit(battle: Battle) -> void:
 		var p := Panel_.new()
 		p.battle = battle
 		p.which = i
+		p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # for the faces
 		p.font = Hud.face(500)
 		p.bold = Hud.face(660)
 		p.size = v.size
@@ -49,6 +50,7 @@ static func fit(battle: Battle) -> void:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA # so that the upscaler takes each new number as it is, without a ghost of the last
 		mat.albedo_texture = v.get_texture()
 		mat.albedo_color = Color(1.25, 1.25, 1.25)
 		m.material_override = mat

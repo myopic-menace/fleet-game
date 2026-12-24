@@ -52,7 +52,7 @@ func run() -> void:
 				root.basis = Play.facing(way)
 				lit = lit or _sees(root.position, way, l.long)
 			lit = lit and not p.unseen()
-			known = clampf(known + (dt * (0.8 if not soft or clumsy else 0.12) if lit else -dt * 0.07) + (dt if p.firing() else 0.0), 0.0, 1.0)
+			known = clampf(known + (dt / ease * (0.8 if not soft or clumsy else 0.12) if lit else -dt * 0.07) + (dt if p.firing() else 0.0), 0.0, 1.0)
 			if lit:
 				Sound.play("deny", -14.0)
 				hear("lit", 15.0)

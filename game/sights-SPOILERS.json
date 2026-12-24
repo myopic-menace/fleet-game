@@ -4,16 +4,20 @@
  {"id": "busstop", "name": "The Bus Stop", "lines": [["Tobin", "There is a timetable. The next one is in two hundred and six years."], ["Ines", "Somebody left their case. They must have given up."], ["Tobin", "Or they are just early."]]}],
 "reef": [
  {"id": "anchor", "name": "The Anchor", "lines": [["Tobin", "That is an anchor. That is the biggest anchor I have ever seen."], ["Ines", "The chain is broken. So I have two questions, and the second one is, where is the boat?"]]},
- {"id": "table", "name": "Table for Nine", "lines": [["Ines", "It is laid for nine. There is a cake. The candles are lit, Tobin."], ["Tobin", "One chair is tipped over. Somebody left in a hurry, or laughing."]]}],
+ {"id": "table", "name": "Table for Nine", "lines": [["Ines", "It is laid for nine. There is a cake. The candles are lit, Tobin."], ["Tobin", "One chair is tipped over. Somebody left in a hurry, or laughing."]]},
+ {"id": "billboard", "name": "The Billboard", "lines": [["Tobin", "Next exit, four light years. It does not say what is there."], ["Ines", "They never do. That is how they get you."], ["Tobin", "Can we stop on the way back?"]]}],
 "ice": [
  {"id": "organ", "name": "The Ice Organ", "lines": [["Ines", "It is an organ. All of it is ice. I wonder what it sounds like."], ["Tobin", "Slippery."]]},
- {"id": "snowman", "name": "A Snowman", "lines": [["Tobin", "He has a hat, a scarf and a broom. He is better dressed than I am."], ["Ines", "Fly past slowly. It is only polite."]]}],
+ {"id": "snowman", "name": "A Snowman", "lines": [["Tobin", "He has a hat, a scarf and a broom. He is better dressed than I am."], ["Ines", "Fly past slowly. It is only polite."]]},
+ {"id": "hat", "name": "The Hat", "lines": [["Tobin", "It is a hat. From old Earth, by the look of it. It has foil on the inside."], ["Ines", "What is the foil for?"], ["Tobin", "So that nobody up here can listen to his thoughts."], ["Ines", "Then who has been humming?"]]}],
 "dusk": [
  {"id": "sundial", "name": "The Sundial", "lines": [["Ines", "A sundial, in the one place where the sun never moves."], ["Tobin", "It is always the same time here, then. What time is it?"], ["Ines", "Nearly supper."], ["Tobin", "I love it here."]]},
- {"id": "theatre", "name": "The Little Theatre", "lines": [["Tobin", "Every seat is empty, and there is one candle on the stage."], ["Ines", "They always leave one burning. So that the theatre knows somebody is coming back."]]}],
+ {"id": "theatre", "name": "The Little Theatre", "lines": [["Tobin", "Every seat is empty, and there is one candle on the stage."], ["Ines", "They always leave one burning. So that the theatre knows somebody is coming back."]]},
+ {"id": "innsign", "name": "The Inn Sign", "lines": [["Ines", "The Last Inn. There are rooms, it says, and one more for supper."], ["Tobin", "There is no inn, Ines. There is only the sign."], ["Ines", "There is a case at the door. Somebody found it."]]}],
 "quiet": [
  {"id": "bell", "name": "The Bell", "lines": [["Ines", "It must have been cast right here. It would not fit through any door I know."], ["Tobin", "I could fire one very small shot at it."], ["Ines", "Tobin. This is the Quiet Place."]]},
- {"id": "library", "name": "The Reading Room", "lines": [["Tobin", "One of the shelves is missing."], ["Ines", "Somebody borrowed it. Look how many books. Nobody has been here in a hundred years, and the lamp is still on."], ["Tobin", "Imagine what they owe."]]}],
+ {"id": "library", "name": "The Reading Room", "lines": [["Tobin", "One of the shelves is missing."], ["Ines", "Somebody borrowed it. Look how many books. Nobody has been here in a hundred years, and the lamp is still on."], ["Tobin", "Imagine what they owe."]]},
+ {"id": "roomkey", "name": "The Room Key", "lines": [["Ines", "It is a room key. The tag says that checkout is at eleven."], ["Tobin", "Eleven what?"], ["Ines", "Years, going by the dust."]]}],
 "storm": [
  {"id": "kite", "name": "The Kite", "lines": [["Tobin", "Who flies a kite in this?"], ["Ines", "Somebody who is not holding the other end any more."]]},
  {"id": "forks", "name": "The Tuning Forks", "lines": [["Ines", "Every time the lightning goes, they hum. Can you hear it? They are all in tune."], ["Tobin", "So somebody came out here and tuned a storm. Good for them."]]}],
@@ -34,5 +38,8 @@
  {"id": "wateringcan", "name": "The Watering Can", "lines": [["Ines", "It is still dripping."], ["Tobin", "Trees this size, you would need a proper can. I am only surprised that there is one."]]}],
 "comet": [
  {"id": "signpost", "name": "The Signpost", "lines": [["Tobin", "It has seven arms, and one of them says, home."], ["Ines", "Which way does it point?"], ["Tobin", "It turns. I think it is still making up its mind."]]},
- {"id": "telescope", "name": "The Stargazer", "lines": [["Ines", "A telescope, a stool and a cup. Somebody came here just to look."], ["Tobin", "What is it aimed at?"], ["Ines", "Us, right now. Wave."]]}]
+ {"id": "telescope", "name": "The Stargazer", "lines": [["Ines", "A telescope, a stool and a cup. Somebody came here just to look."], ["Tobin", "What is it aimed at?"], ["Ines", "Us, right now. Wave."]]}],
+"ocean": [
+ {"id": "pier", "name": "The End of the Pier", "up": 23, "aside": 125, "lines": [["Ines", "A pier. With no shore at either end of it."], ["Tobin", "The ticket booth says back in five minutes. I can wait."]]},
+ {"id": "duck", "name": "The Admiral", "up": 15, "aside": -115, "lines": [["Tobin", "That is a duck. That is a very large duck."], ["Ines", "It is wearing a hat. It outranks us."], ["Tobin", "I have already saluted."]]}]
 }

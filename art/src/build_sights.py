@@ -314,8 +314,104 @@ def telescope():
     p.cyl(W,(0,2.1,.95),.45,.45,.1,'Z',24); p.cyl(S,(0,2.1,1.04),.42,.4,.1,'Z',24); [post(p,W,(*[v*.7 for v in C(TAU_*k/3,.4)][:1],2.1+C(TAU_*k/3,.4)[1]*.7,.9),(C(TAU_*k/3,.55)[0],2.1+C(TAU_*k/3,.55)[1],0),.07) for k in range(3)]
     p.box(M(hull),(1.2,1.4,.12),(.7,.5,.06),rot=(0,0,.4)); p.cyl(T('2f5d8a'),(1.75,1.7,.2),.13,.16,.3,'Z',18)
     put(p,16,'telescope')
+def pier():
+    p=Part('p'); W,D,H,S,A,G,B=T('8a6a4c'),T('4a3626'),M(hull),M('sail'),M(warm),M('copper'),T('2f5d8a'); R=random.Random(9)
+    for x in(-2.6,0,2.6): # legs, crossed
+        for y in range(-4,6,2): post(p,D,(x,y,-4.2),(x,y,0),.26)
+    for y in range(-4,6,2): [post(p,D,(a,y,-2.6),(a+2.6,y,-.3),.1) for a in(-2.6,0)]
+    for x in(-2.6,2.6): [post(p,D,(x,y,-.4),(x,y+2,-2.4),.1) for y in range(-4,4,2)]; p.box(D,(x,.6,-.1),(.22,10.4,.24))
+    for k in range(52):
+        y=-4.6+k*.21
+        if y>5.2 and R.random()<.45: continue # where it broke off
+        p.box(W,(R.uniform(-.05,.05),y,.08),(6.1,.185,.09),rot=(0,0,R.uniform(-.012,.012)))
+    for x in(-2.95,2.95):
+        for k in range(10): p.box(H,(x,-4.5+k,.62),(.1,.1,1.05))
+        p.box(H,(x,.0,1.14),(.14,9.2,.08)); p.box(H,(x,0,.66),(.06,9.2,.06))
+    for k in range(6): p.box(H,(-2.9+k*1.16,-4.6,.62),(.1,.1,1.05))
+    p.box(H,(0,-4.6,1.14),(5.9,.14,.08))
+    for i in range(8): p.cyl(H if i%2 else T('a83a2a'),(1.1,1.7,.55+i*.62),1.15-.075*i,1.075-.075*i,.62,'Z',28) # the slide tower
+    p.cyl(B,(1.1,1.7,5.75),.85,.05,1.0,'Z',28); p.sph(G,(1.1,1.7,6.3),.12,seg=14); p.torus(H,(1.1,1.7,5.1),.72,.04,axis='Z',seg=32,ms=6)
+    q=[]
+    for i in range(61): a=-1.2+i*TAU_*2.4/60; f=i/60; r=.86+f*.72; q.append((1.1+math.cos(a)*r,1.7+math.sin(a)*r,4.75-4.45*f))
+    p.sweep(M('gold'),q,.42,.07); p.sweep(T('a83a2a'),[(1.1+(x-1.1)*(1+.24/math.hypot(x-1.1,y-1.7)),1.7+(y-1.7)*(1+.24/math.hypot(x-1.1,y-1.7)),z+.1) for x,y,z in q],.05,.2)
+    p.box(B,(-1.6,-1.2,1.05),(1.5,1.3,1.9)); p.box(S,(-1.6,-1.2,2.1),(1.9,1.7,.16)); p.cyl(S,(-1.6,-1.2,2.4),.95,.06,.5,'Z',4); p.box(A,(-1.6,-1.87,1.3),(.95,.04,.75)); p.box(H,(-1.6,-1.98,.88),(1.15,.3,.07)); p.box(H,(-1.25,-1.91,1.35),(.42,.02,.2)) # back in five minutes
+    p.cyl(G,(1.5,-3.7,.7),.14,.1,1.2,'Z',16); p.cyl(G,(1.5,-3.85,1.5),.2,.15,.75,'Y',20); p.box(G,(1.5,-3.6,1.24),(.24,.3,.2))
+    p.box(M('gold'),(-1.4,3.3,.5),(1.7,.5,.07)); p.box(M('gold'),(-1.4,3.55,.85),(1.7,.07,.32)); [p.box(D,(x,3.35,.3),(.07,.45,.38)) for x in(-2.1,-.7)]
+    for k in range(4): # lamps on strings from post to post
+        for s_ in(1,-1):
+            y=-4.4+k*2.9; post(p,D,(s_*2.95,y,.1),(s_*2.95,y,2.9),.09); p.sph(A,(s_*2.95,y,3.0),.15,seg=14)
+            if k<3: g=[(s_*2.95,y+2.9*t/10,2.85-.5*math.sin(math.pi*t/10)) for t in range(11)]; p.sweep(D,g,.025,.025); [p.sph(A,(x,yy,z-.07),.055,seg=8) for x,yy,z in g[1:-1:2]]
+    put(p,9,'pier')
+def duck():
+    p=Part('d'); Y,O,K,W,N,G=T('f0b41c'),T('d9621e'),M(dark),M(hull),T('1f3352'),M('gold')
+    b=p.bm(Y); q=bmesh.ops.create_uvsphere(b,u_segments=64,v_segments=40,radius=1)
+    for v in q['verts']: # a body that turns up at the tail
+        x,y,z=v.co; k=max(y,0); v.co=Vector((x*1.75*(1-.45*k*k),y*2.35,z*(1.2 if z>0 else .95)+k**3*1.35))
+    p.sph(Y,(0,-1.25,1.95),1.12,(1,1,.98),48); p.cyl(Y,(0,-1.12,1.1),1.12,.86,.7,'Z',40,False)
+    for s in(1,-1):
+        b=p.bm(Y); q=bmesh.ops.create_uvsphere(b,u_segments=36,v_segments=20,radius=1)
+        for v in q['verts']: x,y,z=v.co; k=max(y,0); v.co=Vector((s*(1.62-.35*k)+x*.3,.35+y*1.3,.28+z*.62*(1-.4*k)+k*k*.62))
+        p.sph(K,(s*.46,-2.16,2.3),.17,(1,.6,1.2),20); p.sph(W,(s*.5,-2.27,2.37),.055,seg=10)
+    p.sph(O,(0,-2.42,1.86),.5,(1.05,.95,.2),32); p.sph(O,(0,-2.3,1.7),.42,(1,.8,.17),32)
+    p.cyl(W,(0,-1.2,3.08),.74,.86,.36,'Z',36); p.cyl(W,(0,-1.2,3.3),.9,.8,.12,'Z',36); p.cyl(N,(0,-1.2,2.94),.76,.76,.2,'Z',36); p.sph(K,(0,-1.75,2.86),.62,(1,.62,.07),28); p.cyl(G,(0,-1.98,3.06),.15,.15,.05,'Y',20) # the captain
+    p.torus(T('a83a2a'),(0,-1.18,1.22),.98,.13,axis='Z',seg=48,ms=10); p.sph(G,(0,-2.2,1.12),.2,seg=20)
+    put(p,17,'duck')
+def words(p,m,text,at,size,depth=.05,fat=0.):
+    """raised letters that face the front"""
+    cu=bpy.data.curves.new('t','FONT'); cu.body=text; cu.size=size; cu.extrude=depth; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.offset=fat; cu.space_line=.95
+    cu.font=bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/fonts/Saira.ttf'),check_existing=True)
+    o=link(bpy.data.objects.new('t',cu)); bpy.context.view_layer.update(); me=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    me.transform(Matrix.Translation(at)@Matrix.Rotation(math.pi/2,4,'X')); p.bm(m).from_mesh(me); bpy.data.objects.remove(o)
+# four that wave at the other games
+def billboard():
+    p=Part('b'); D,W,G,A,V=M(dark),T('f1ead6'),T('1f6b4a'),M(warm),M('hull'); rock(p,(0,0,0),2.6,31)
+    for x in(-2.2,2.2): post(p,D,(x,.35,.1),(x,.35,7.2),.13); post(p,D,(x,2.0,.1),(x,.45,4.6),.08)
+    p.box(D,(0,.12,5.3),(7.6,.16,4.0)); p.box(W,(0,.0,5.3),(7.4,.12,3.8)); p.box(G,(0,-.05,5.3),(7.1,.1,3.5))
+    words(p,W,'NEXT EXIT',(-.0,-.12,6.05),1.35,fat=.02); words(p,W,'4 LIGHT YEARS',(-.75,-.12,4.55),.72,fat=.01)
+    p.box(W,(2.55,-.13,4.75),(.9,.07,.26)); [p.box(W,(2.8,-.13,4.75+s*.21),(.68,.07,.26),rot=(0,s*.8,0)) for s in(1,-1)]
+    p.box(D,(0,-.55,3.05),(7.0,.7,.07))
+    for x in(-2.7,-.9,.9,2.7): post(p,D,(x,.0,7.3),(x,-1.0,7.65),.05); p.cyl(V,(x,-1.05,7.6),.3,.12,.26,'Z',20); p.sph(A,(x,-1.05,7.46),.15,seg=14)
+    put(p,11,'billboard')
+def roomkey():
+    p=Part('k'); G,D,R,W,Y=M('gold'),M(dark),T('a8322b'),T('f6ecd2'),T('b98a34')
+    p.torus(Y,(0,0,3.1),1.25,.3,axis='Y',seg=64,ms=16); p.cyl(G,(0,0,1.55),.42,.42,.5,'Z',28); p.cyl(Y,(0,0,-1.6),.26,.26,6.2,'Z',28); p.cyl(G,(0,0,1.1),.4,.4,.16,'Z',28)
+    for z,w in((-4.2,1.25),(-3.55,.8),(-2.9,1.1)): p.box(Y,(w*.5+.1,0,z),(w,.26,.42))
+    p.torus(D,(-1.55,-.1,3.0),.75,.09,axis='Z',seg=48,ms=10)
+    q=[(-.95,0),(-.95,-3.6),(0,-4.5),(.95,-3.6),(.95,0),(.4,.55),(-.4,.55)]; b=p.bm(R); a=[b.verts.new((x-2.45,-.32,z+2.4)) for x,z in q]; c=[b.verts.new((x-2.45,-.02,z+2.4)) for x,z in q]
+    b.faces.new(a); b.faces.new(c[::-1]); [b.faces.new((a[i],a[(i+1)%7],c[(i+1)%7],c[i])) for i in range(7)]
+    words(p,W,'11',(-2.45,-.34,1.35),1.5,fat=.03); words(p,W,'CHECKOUT',(-2.45,-.34,.12),.4,fat=.01); words(p,W,'IS AT ELEVEN',(-2.45,-.34,-.4),.33,fat=.01)
+    put(p,11,'roomkey')
+def hat():
+    p=Part('h'); F,B,S,W=T('7a5636'),T('2a1c14'),T('d5dde6'),T('f6ecd2'); n=120; tip=Euler((-.38,.2,0)).to_matrix()
+    def felt(r,z,a,k=1.):
+        x,y=r*math.cos(a)*.88,r*math.sin(a)*1.08; up=max(0,min(1,(z-.6)/1.9))
+        x*=1-.2*math.exp(-((y+1.25)/.6)**2)*up; z-=.62*k*math.exp(-(x/.36)**2)*math.exp(-(y/1.5)**4)*up**3 # a pinch at the front, and the crease
+        if r>1.75: z+=(.3*(abs(x)/2.7)**2-.26*max(0,-y/3.2)**2)*(r-1.75)/1.3
+        return tip@Vector((x,y,z))
+    def shell(m,prof,wob=0.):
+        b=p.bm(m); rows=[[b.verts.new(felt(r*(1+wob*math.sin(k*TAU_*17/n+i*2.1)),z,TAU_*k/n)) for k in range(n)] for i,(r,z) in enumerate(prof)]
+        for u,v in zip(rows,rows[1:]): [b.faces.new((u[k],u[(k+1)%n],v[(k+1)%n],v[k])) for k in range(n)]
+        b.faces.new(rows[0]); b.faces.new(rows[-1])
+    out=[(.05,2.42),(.3,2.44),(.6,2.47),(.95,2.5),(1.2,2.46),(1.34,2.32),(1.41,2.05),(1.5,1.4),(1.6,.62),(1.68,.32),(1.85,.2),(2.5,.16),(3.0,.22),(3.1,.26)]; inn=[(3.1,.16),(3.0,.12),(2.5,.06),(1.85,.08),(1.56,.2),(1.48,.6),(1.38,1.4),(1.28,2.0),(1.1,2.3),(.6,2.34),(.05,2.3)]
+    shell(F,out+inn); shell(S,[(1.62,-.12),(1.55,.0),(1.5,.2),(1.42,.6),(1.32,1.4),(1.2,1.9),(.6,2.0),(.05,2.0),(.04,1.95),(.5,1.95),(1.15,1.85),(1.27,1.4),(1.36,.6),(1.44,.2),(1.5,-.02),(1.58,-.16)][:1]+[(1.55,.0),(1.5,.2),(1.42,.6),(1.32,1.4),(1.2,1.9),(.6,2.0),(.05,2.0)],.02)
+    b=p.bm(B); q=[[b.verts.new(felt(r,z,TAU_*k/n)) for k in range(n)] for r,z in((1.6,.34),(1.76,.34),(1.63,.95),(1.5,.95))]
+    for u,v in zip(q,q[1:]+q[:1]): [b.faces.new((u[k],u[(k+1)%n],v[(k+1)%n],v[k])) for k in range(n)]
+    at=tip@Vector((1.42,-1.0,1.0)); turn=(tip@Euler((0,-.12,-.62)).to_matrix()).to_euler(); p.box(W,at,(.06,.85,1.1),rot=turn) # a card in the band
+    for k in range(4): p.box(B,at+turn.to_matrix()@Vector((.03,.06*(k%2),.33-.17*k)),(.05,.6-.14*(k%2),.055),rot=turn)
+    put(p,17,'hat')
+def innsign():
+    p=Part('i'); D,W,A,L,O,X=M(dark),T('7a4c2c'),M(warm),M('paper'),T('3a2414'),M('copper'); rock(p,(0,0,0),2.3,17)
+    post(p,O,(-1.7,0,0),(-1.7,0,7.6),.2); p.box(O,(.15,0,7.0),(4.3,.24,.24)); post(p,O,(-1.6,0,5.7),(-.5,0,6.95),.11); p.sph(X,(-1.7,0,7.75),.24,seg=20)
+    for x in(-.55,1.55): post(p,D,(x,0,6.9),(x,0,6.35),.035)
+    p.box(O,(.5,0,5.05),(3.3,.22,2.6)); p.box(W,(.5,-.04,5.05),(3.05,.22,2.35)); words(p,M('paper'),'THE LAST',(.5,-.17,5.62),.62,fat=.01); words(p,M('paper'),'INN',(.5,-.17,4.85),1.05,fat=.02); words(p,L,'one more for supper',(.5,-.17,4.22),.31,fat=.01)
+    for x in(-.35,1.35): post(p,D,(x,0,3.8),(x,0,3.45),.025)
+    p.box(O,(.5,0,3.15),(2.3,.16,.62)); words(p,A,'ROOMS',(.5,-.1,3.15),.48,fat=.01)
+    p.torus(D,(2.15,0,6.55),.12,.03,axis='Y',seg=20,ms=8); p.cyl(X,(2.15,0,6.3),.12,.34,.24,'Z',20); p.sph(A,(2.15,0,5.98),.2,(1,1,1.25),16); p.cyl(X,(2.15,0,5.62),.3,.26,.12,'Z',20)
+    for k in range(6): x,y=C(TAU_*k/6,.27); p.box(D,(2.15+x,y,5.95),(.035,.035,.6))
+    p.box(O,(-.2,-1.0,.35),(.9,.5,.6)); p.box(X,(-.2,-1.27,.45),(.16,.05,.12)); p.box(O,(-.2,-1.0,.73),(.3,.08,.12)) # somebody's case, waiting
+    put(p,12,'innsign')
 if __name__=='__main__':
     want=sys.argv[1:]
-    for f in(lighthouse,busstop,anchor,table,organ,snowman,sundial,theatre,bell,library,kite,forks,carousel,bones,rowboat,windmill,chair,lanterns,clock,hourglass,birdhouse,wateringcan,signpost,telescope):
+    for f in(lighthouse,busstop,anchor,table,organ,snowman,sundial,theatre,bell,library,kite,forks,carousel,bones,rowboat,windmill,chair,lanterns,clock,hourglass,birdhouse,wateringcan,signpost,telescope,pier,duck,billboard,roomkey,hat,innsign):
         if want and f.__name__ not in want: continue
         clear(); f()

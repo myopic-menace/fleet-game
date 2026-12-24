@@ -127,6 +127,7 @@ const PLACES := {
 	"nowhere": {name = "Nowhere yet", sun = Vector3(0.5, 0.3, -0.7), turn = Vector2(0.62, 0.62), planet = Vector3(21000, 6000, -16000), radius = 1500.0, spin = Vector3(0.3, 1.0, 0.2), look = "slate", seed = 141, rocks = 14, dim = 0.6, hidden = true, alone = true,
 		drifts = [[Vector3(0, 0, 0), Vector3(1600, 300, 1600)]]},
 	"canyon": {name = "Canyon World", sun = Vector3(0.75, 0.42, -0.5), turn = Vector2(0.66, -0.1), warm = 0.45, ground = true, haze = Color(0.3, 0.42, 0.62)},
+	"ocean": {name = "The Long Water", sun = Vector3(-0.52, 0.17, -0.84), turn = Vector2(0.12, -0.2), warm = 0.62, ground = true, ocean = true, haze = Color(0.5, 0.42, 0.46)},
 	"shaft": {name = "Inside", sun = Vector3(0.2, 0.9, 0.3), turn = Vector2(0, 0), shaft = true, hidden = true}, # only used by the story
 }
 const LOOKS := { # sea, sea, land, land, cloud, air, cover
@@ -220,7 +221,7 @@ func let_it_rain(much: float) -> void:
 		sun.light_energy = 2.6 * (1.0 - k * 0.62)
 		if ground and not changed.get("green", false):
 			ground.mat.set_shader_parameter("green", k * 0.55)
-		env.fog_density = 0.00021 * (1.0 + k * 2.6)
+		env.fog_density = (0.00013 if ground is Ocean else 0.00021) * (1.0 + k * 2.6)
 		env.fog_light_color = haze.lerp(Color(0.34, 0.4, 0.47), k)
 		if absf(k - shown[0]) < 0.02 and k != much: # each change makes the sky's reflections anew, so not at every frame
 			return
@@ -255,6 +256,7 @@ func _settle() -> void:
 	_here = Node3D.new()
 	add_child(_here)
 	rocks.clear()
+	stir()
 	sun_dir = (p.sun as Vector3).normalized()
 	_sky_mat.set_shader_parameter("sun_dir", sun_dir)
 	_sky_mat.set_shader_parameter("turn", p.turn)
@@ -283,8 +285,14 @@ func _settle() -> void:
 		env.fog_sky_affect = 0.0
 		env.fog_aerial_perspective = 0.35
 		env.fog_sun_scatter = 0.25
-		ground = Ground.new()
-		ground.mat.set_shader_parameter("green", 1.0 if changed.get("green", false) else 0.0)
+		ground = Ocean.new() if p.has("ocean") else Ground.new()
+		sun.shadow_bias = 0.35 if p.has("ocean") else 0.1 # low light grazes the cliffs
+		if p.has("ocean"):
+			(ground as Ocean).sun_dir = sun_dir
+			env.fog_density = 0.00013
+			env.fog_aerial_perspective = 0.0 # with it, single points here come out white
+		else:
+			ground.mat.set_shader_parameter("green", 1.0 if changed.get("green", false) else 0.0)
 		_here.add_child(ground)
 		return
 	if p.has("shaft"):
@@ -517,7 +525,21 @@ func _quality() -> void:
 		sea.mat.set_shader_parameter("near_step", 1.9 / q.clouds)
 	if _rubble:
 		_rubble.visible_instance_count = int(500 * q.rocks)
-	sun.directional_shadow_max_distance = q.shadow_far
+	sun.directional_shadow_max_distance = 130.0 if _close else q.shadow_far
+
+var _close := false
+
+## In the hangar only the ships throw shadows. The sun would find its way through the thin walls of the hall and put a
+## pattern on them, and with nothing far off to draw, the shadow map is fine enough for clean edges.
+func close_up(on: bool) -> void:
+	if on != _close:
+		_close = on
+		sun.directional_shadow_max_distance = 130.0 if on else Settings.look().shadow_far
+		sun.light_angular_distance = 0.0 if on else 0.4
+		for m: MeshInstance3D in carrier.find_children("*", "MeshInstance3D", true, false):
+			if on:
+				m.set_meta("casts", m.cast_shadow)
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on else m.get_meta("casts")
 
 ## Rough distance from a point to the carrier's hull or ring. Negative means inside.
 static func carrier_distance(p: Vector3) -> float:
@@ -537,6 +559,27 @@ static func hull_distance(p: Vector3) -> float:
 	var ring := Vector2(flat_r, p.z - RING_Z).length() - 40.0
 	return minf(minf(hull, bay), ring)
 
+const CELL := 180.0
+const REACH := 120.0
+var _cells := {} # box of space: the rocks that matter there. Looking at every rock for every ship is slow
+var _counted := 0
+
+func _rocks_by(q: Vector3) -> Array:
+	if rocks.size() != _counted:
+		_cells.clear()
+		_counted = rocks.size()
+	var key := Vector3i((q / CELL).floor())
+	if not _cells.has(key):
+		if _cells.size() > 6000:
+			_cells.clear()
+		var mid := (Vector3(key) + Vector3.ONE * 0.5) * CELL
+		_cells[key] = rocks.filter(func(r: Dictionary) -> bool: return mid.distance_to(r.at) < float(r.r) + REACH + CELL * 0.87)
+	return _cells[key]
+
+## Some of the rocks have moved.
+func stir() -> void:
+	_cells.clear()
+
 ## A push away from anything solid near p, for pilots: zero in open space, up to 1 long close by.
 func avoid(p: Vector3, ahead: Vector3, margin: float) -> Vector3:
 	var push := Vector3.ZERO
@@ -546,7 +589,7 @@ func avoid(p: Vector3, ahead: Vector3, margin: float) -> Vector3:
 			var e := 6.0
 			var g := Vector3(carrier_distance(q + Vector3(e, 0, 0)) - d, carrier_distance(q + Vector3(0, e, 0)) - d, carrier_distance(q + Vector3(0, 0, e)) - d)
 			push += g.normalized() * (1.0 - maxf(d, 0.0) / margin)
-		for r in rocks:
+		for r: Dictionary in (_rocks_by(q) if margin * 0.6 <= REACH else rocks):
 			var off: Vector3 = q - (r.at as Vector3)
 			var gap: float = off.length() - r.r
 			if gap < margin * 0.6:

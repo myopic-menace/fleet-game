@@ -26,6 +26,7 @@ var lead := Vector3.ZERO
 var robot: Pilot
 var hurt_from := Vector3.ZERO
 var hurt_glow := 0.0
+var _sore := 0.0 # when a wall hurts again
 var out := false # shot down
 var twin := 0
 var leech := 0
@@ -105,6 +106,12 @@ func _ready() -> void:
 
 ## An upgrade picked up in the simulator, on top of the ship as it is.
 func boon(id: String) -> void:
+	var was := kind.duplicate()
+	_boon(id)
+	for k: String in _plain: # a trick is changing this number just now, and puts the plain one back later
+		_plain[k] *= float(kind[k]) / float(was[k])
+
+func _boon(id: String) -> void:
 	match id:
 		"guns": kind.damage *= 1.2
 		"rate": kind.rate *= 0.85
@@ -171,7 +178,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		cursor = cursor.limit_length(1.0)
 	if not free or robot:
 		return
-	if e.is_action_pressed("orders") and not out:
+	if Controls.hit(e, "orders") and not out:
 		choosing = true
 		to_fleet = to_fleet and not battle.frigates().is_empty()
 		_push = Vector2.ZERO
@@ -184,20 +191,22 @@ func _unhandled_input(e: InputEvent) -> void:
 			battle.give_fleet_order(choice)
 		else:
 			battle.give_order(choice)
-	elif choosing and e.is_action_pressed("special"):
+	elif choosing and Controls.hit(e, "special"):
 		if not battle.frigates().is_empty():
 			to_fleet = not to_fleet
 			Sound.play("click", -10.0, 1.3)
-	elif e.is_action_pressed("view"):
+	elif choosing and e is InputEventJoypadButton and e.button_index in Controls.DPAD:
+		return # it picks an order
+	elif Controls.hit(e, "view"):
 		swap_view()
-	elif e.is_action_pressed("next_target"):
+	elif Controls.hit(e, "next_target"):
 		pick(true)
-	elif e.is_action_pressed("near_target"):
+	elif Controls.hit(e, "near_target"):
 		pick(false)
-	elif e.is_action_pressed("dart"):
+	elif Controls.hit(e, "dart"):
 		if not unarmed:
 			launch_dart()
-	elif e.is_action_pressed("special"):
+	elif Controls.hit(e, "special"):
 		use_special()
 
 func use_special() -> void:
@@ -341,6 +350,8 @@ func launch_dart() -> void:
 	Controls.rumble(0.3, 0.45, 0.16)
 
 func _physics_process(dt: float) -> void:
+	if choosing and (out or gliding or not free or not Input.is_action_pressed("orders")): # let go where nobody heard it
+		choosing = false
 	if out or gliding:
 		stick = Vector2.ZERO
 		return
@@ -356,7 +367,12 @@ func _physics_process(dt: float) -> void:
 		seat.man(dt)
 		return
 	var before := position
+	_slip_rest -= dt
+	body.rotation.z -= _turned # the ship leans into turns by itself, and the roll goes on top
 	fly(dt)
+	_slip = maxf(_slip - dt, 0.0)
+	_turned = -_slip_way * TAU * ease(1.0 - _slip / SLIP, -2.0) if _slip > 0.0 else 0.0
+	body.rotation.z += _turned
 	_bump(before)
 	if position.length() > 2900.0:
 		battle.stray(dt)
@@ -387,18 +403,84 @@ func _sticks(dt: float) -> void:
 		fire = false
 		return
 	var pad := Input.get_vector("steer_left", "steer_right", "steer_down", "steer_up")
-	pad *= pad.length() * float(Settings.data.stick) # gentle near the middle
+	pad = Player.answer(pad, float(Settings.data.stick)) * _steady()
 	var s := pad + Vector2(cursor.x, -cursor.y)
 	if Settings.data.invert_y:
 		s.y = -s.y
 	stick = s.limit_length(1.0)
 	cursor = cursor.lerp(Vector2.ZERO, 1.0 - exp(-0.55 * dt))
 	roll = Input.get_axis("roll_left", "roll_right")
+	_taps(dt)
 	throttle = clampf(throttle + Input.get_axis("slower", "faster") * dt * 0.9, 0.12, 1.0)
-	want_boost = Input.is_action_pressed("boost")
-	fire = not unarmed and Input.is_action_pressed("fire")
+	if not Settings.data.boost_once:
+		want_boost = Input.is_action_pressed("boost")
+	elif Input.is_action_just_pressed("boost"):
+		want_boost = not want_boost
+	elif winded:
+		want_boost = false
+	fire = not unarmed and (Input.is_action_pressed("fire") or Settings.data.self_fire and _on_target())
 	if want_boost and energy > 0.02:
 		Controls.rumble(0.16, 0.05, 0.1)
+
+## For whoever lets the guns fire by themselves: one of theirs is right in front of them, and nobody is trying to be quiet.
+func _on_target() -> bool:
+	if battle.creep or not is_instance_valid(target) or not target.alive or target.team == team or target.litter or in_cloud or special == "veil" and special_left > 0.0:
+		return false
+	var dist := position.distance_to(lead)
+	return dist < 850.0 and ahead().angle_to(lead - position) < 0.05 + target.radius / maxf(dist, 1.0)
+
+## What the ship makes of the stick: gentle near the middle, and pushed all the way always the tightest turn there is.
+static func answer(pad: Vector2, quick: float) -> Vector2:
+	var much := minf(pad.length(), 1.0)
+	return pad.normalized() * pow(much, 2.0 / quick) if much > 0.0 else Vector2.ZERO
+
+## With aim help, the nose moves a little more slowly while it passes over what you are after.
+func _steady() -> float:
+	if not Settings.data.aim_help or not is_instance_valid(target) or not target.alive or target.team == team:
+		return 1.0
+	var dist := position.distance_to(lead)
+	if dist > 1200.0:
+		return 1.0
+	return lerpf(0.62, 1.0, clampf(ahead().angle_to(lead - position) / (0.05 + target.radius / maxf(dist, 1.0)) - 0.6, 0.0, 1.0))
+
+# ------------------------------------------------------------------ slipping aside
+
+const SLIP := 0.55 # seconds
+const SLIP_COSTS := 0.12 # of the boost
+var _side := 0 # which way the ship was rolled last
+var _side_at := -1.0
+var _slip := 0.0 # what is left of it
+var _slip_way := 0
+var _slip_rest := 0.0
+var _turned := 0.0
+
+## Rolling the same way twice, quickly, throws the ship to that side.
+func _taps(dt: float) -> void:
+	_side_at -= dt
+	if absf(roll) < 0.35:
+		_side = 0
+	elif absf(roll) > 0.7 and _side != signi(int(signf(roll))):
+		_side = int(signf(roll))
+		if _side_at > 0.0 and _slip_way == _side:
+			_side_at = 0.0
+			slip(_side)
+		else:
+			_slip_way = _side
+			_side_at = 0.3
+
+func slip(way: int) -> void:
+	if _slip_rest > 0.0 or energy < SLIP_COSTS or out or not free:
+		return
+	energy -= SLIP_COSTS
+	_slip_rest = 0.9
+	_slip = SLIP
+	_slip_way = way
+	vel += basis.x * way * 210.0
+	battle.tape.mark(0.5)
+	battle.stats.slips = int(battle.stats.get("slips", 0)) + 1
+	Sound.play("whiz", -5.0, 0.75)
+	Sound.play("boost", -13.0, 1.5)
+	Controls.rumble(0.25, 0.4, 0.15)
 
 func _robot(dt: float) -> void:
 	if not is_instance_valid(target):
@@ -418,6 +500,8 @@ func _robot(dt: float) -> void:
 			battle.give_fleet_order(Battle.Order.ATTACK if battle.capitals.size() > battle.frigates().size() else Battle.Order.PROTECT)
 	if power >= 1.0 and not battle.creep and randf() < dt * 0.5 and battle.fighters().any(func(f: Ship) -> bool: return f.position.distance_to(position) < 300.0):
 		use_special()
+	if battle.clock - last_hit < 0.3 and randf() < dt * 2.0:
+		slip([-1, 1].pick_random())
 	if lock >= 1.0 and darts > 0 and not (target is Torpedo) and randf() < dt * 0.6:
 		launch_dart()
 
@@ -470,7 +554,8 @@ func _bump(before: Vector3) -> void:
 	if into > 0.0:
 		vel = vel.slide(n) * 0.92 + n * minf(into * 0.35, 30.0)
 		speed = maxf(speed * 0.72, 20.0)
-		if into > 14.0 and free and not robot:
+		if into > 14.0 and free and not robot and battle.clock >= _sore:
+			_sore = battle.clock + 0.5 # sliding along a wall is one knock, not sixty a second
 			take_hit(into * 0.22, position - n * 3.0, null)
 			battle.shake(clampf(into / 90.0, 0.2, 0.8))
 			Sound.play("thud", -4.0)
@@ -549,7 +634,7 @@ func _process(dt: float) -> void:
 	var jig := Vector3(randfn(0, 1), randfn(0, 1), 0) * _shake * _shake
 	if cockpit:
 		_look = now.basis.orthonormalized()
-		camera.global_transform = Transform3D(now.basis * Basis.from_euler(Vector3(_sway.y * 0.035 + jig.x * 0.01, -_sway.x * 0.045 + _behind * PI + jig.y * 0.01, 0)), now * Vector3(0, 0.9, -1.0))
+		camera.global_transform = Transform3D(now.basis * Basis.from_euler(Vector3(_sway.y * 0.035 + jig.x * 0.01, -_sway.x * 0.045 + _behind * PI + jig.y * 0.01, -_slip_way * 0.3 * sin(PI * _slip / SLIP))), now * Vector3(0, 0.9, -1.0))
 		cabin.position = Vector3(-_sway.x * 0.02, -_sway.y * 0.012 + 0.045, clampf((speed - 110.0) / 5000.0, -0.02, 0.03)) + jig * 0.004
 		cabin.rotation = Vector3(-_sway.y * 0.03, _sway.x * 0.04, 0)
 	else:

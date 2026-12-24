@@ -23,10 +23,14 @@ var _goal := ""
 var _shown_points := 0.0
 var _glass := []
 var _goal_fresh := 0.0
+var _low := 0.0 # how much further down the radio is, when the task needs more lines
+var _loose := false # drawing what floats about with the ships
+var watched: Variant = null # for tests: everything written, and where
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # the faces are a sixth of their size here
 	font = Hud.face(480)
 	bold = Hud.face(640)
 
@@ -60,36 +64,9 @@ func _known(tip: String) -> bool:
 	return battle.sortie != null and int(Records.data.get("taught", {}).get(tip, 0)) >= TAUGHT
 
 func _teach() -> void:
-	if hint_left > 0.0 or not battle.player.free or battle.robot or battle.over:
+	if hint_left > 0.0 or not battle.player.free or battle.robot or battle.over or (card != "" and _t < 6.0): # the name of the mission comes first
 		return
-	var k := Controls.names()
-	var story: bool = battle.sortie != null and battle.mode.is_empty()
-	var step := battle.sortie.task() if story else ""
-	var tips := [
-		["sneak", "Fly slowly, and hold your fire: the faster you go, the louder you are", step == "sneak"],
-		["hush", "Stay out of the red beams, and fly slowly when a watcher is close. A lamp in the hold shines", battle.mode.get("id", "") == "hush"],
-		["rescue", "Fly close to a pod to take it aboard. The marker shows the one with the least air", step == "rescue"],
-		["scan", "Come close to the light, slow down, and keep it in front of you", step == "scan"],
-		["escort", "Stay near them, and stop the ones that are shooting at them first", step == "escort"],
-		["skim", "Stay low, between the walls. Anything above the rim can be seen", step == "skim"],
-		["lamps", "Fly through each marker", step in ["lamps", "beacons"]],
-		["giant", "%s to target what is ahead of you: its guns, its shield posts, its engines" % k.near_target, step == "giant"],
-		["wings", "Hold %s to give your wingmates an order. Try: protect the carrier" % k.orders, story and battle.wings.size() > 0 and battle.theirs().size() > 2],
-		["friend", "Your gunner: a stick to aim    RT to fire    LT to patch the shield", battle.player.friend != null],
-		["seat", "%s to go to another gun    %s to fire" % [k.view, k.fire], battle.player.seat != null],
-		["steer", "%s to steer    %s to change speed" % [k.steer, k.speed], battle.stage == Battle.Stage.PATROL],
-		["boost", "Hold %s to boost    %s to roll" % [k.boost, k.roll], battle.stage == Battle.Stage.PATROL and _hints_shown.has("steer")],
-		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
-		["fire", "%s to fire    %s to target what is ahead of you" % [k.fire, k.near_target], battle.stage == Battle.Stage.SCOUTS and not battle.theirs().is_empty()],
-		["orders", "Hold %s to give your wingmates an order" % k.orders, battle.stage == Battle.Stage.WAVE and _hints_shown.has("fire")],
-		["stream", "The bright streams carry you along, and fill your boost", battle.world.well != null],
-		["fleet", "Hold %s, then press %s, to give the frigates an order" % [k.orders, k.special], not battle.frigates().is_empty() and not battle.theirs().is_empty()],
-		["special", "%s: %s. It fills up again" % [k.special, Campaign.SPECIALS[battle.player.special].name.to_lower()], not battle.fighters().is_empty() and battle.player.power >= 1.0 and battle.player.shield < battle.player.shield_max * 0.8],
-		["dart", "%s to launch a dart once the diamond closes" % k.dart, (battle.stage == Battle.Stage.WAVE or story) and battle.player.lock >= 1.0],
-	]
-	if step.begins_with("play_"):
-		tips.push_front([step, Play.TIPS.get(step.trim_prefix("play_"), ""), Play.TIPS.has(step.trim_prefix("play_"))])
-	for t in tips:
+	for t in tips(battle.sortie.task() if battle.sortie != null and battle.mode.is_empty() else ""):
 		if t[2] and not _hints_shown.has(t[0]) and not _known(t[0]):
 			_hints_shown[t[0]] = true
 			if battle.sortie and Records.data.has("taught"):
@@ -99,6 +76,41 @@ func _teach() -> void:
 			hint_left = 7.5
 			return
 
+## Every tip: its name, its words, and whether this is the moment for it.
+func tips(step: String) -> Array:
+	var k := Controls.names()
+	var story: bool = battle.sortie != null and battle.mode.is_empty()
+	var all := [
+		["sneak", "Fly slowly, and hold your fire: the faster you go, the louder you are", step == "sneak"],
+		["hush", "Stay out of the red beams, and fly slowly when a watcher is close. A lamp in the hold shines", battle.mode.get("id", "") == "hush"],
+		["rescue", "Fly close to a pod to take it aboard. The marker shows the one with the least air", step == "rescue"],
+		["scan", "Come close to the light, slow down, and keep it in front of you", step == "scan"],
+		["escort", "Stay near them, and stop the ones that are shooting at them first", step == "escort"],
+		["skim", "Stay low, between the walls. Anything above the rim can be seen", step == "skim"],
+		["hurry", "Hold %s to boost, most of all on the straights. It fills up again by itself" % k.boost if not Settings.data.boost_once else "%s to boost, and again to stop. It fills up again by itself" % k.boost, _against_time()],
+		["lamps", "Fly through each marker", step in ["lamps", "beacons"]],
+		["giant", "%s to target what is ahead of you: its guns, its shield posts, its engines" % k.near_target, step == "giant"],
+		["wings", "Hold %s to give your wingmates an order. Try: protect the carrier" % k.orders, story and battle.wings.size() > 0 and battle.theirs().size() > 2],
+		["friend", "Your gunner: a stick to aim    RT to fire    LT to patch the shield", battle.player.friend != null],
+		["seat", "%s to go to another gun    %s to fire" % [k.view, k.fire], battle.player.seat != null],
+		["steer", "%s to steer    %s to change speed" % [k.steer, k.speed], battle.stage == Battle.Stage.PATROL],
+		["boost", ("%s to boost    %s to roll" if Settings.data.boost_once else "Hold %s to boost    %s to roll") % [k.boost, k.roll], battle.stage == Battle.Stage.PATROL and _hints_shown.has("steer")],
+		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
+		["fire", "%s to fire    %s to target what is ahead of you" % [k.fire, k.near_target], battle.stage == Battle.Stage.SCOUTS and not battle.theirs().is_empty()],
+		["slip", "Roll the same way twice, quickly, to slip aside", battle.player.shield < battle.player.shield_max * 0.7 and not battle.theirs().is_empty() and battle.stage >= Battle.Stage.WAVE],
+		["orders", "Hold %s to give your wingmates an order" % k.orders, battle.stage == Battle.Stage.WAVE and _hints_shown.has("fire")],
+		["stream", "The bright streams carry you along, and fill your boost", battle.world.well != null],
+		["fleet", "Hold %s, then press %s, to give the frigates an order" % [k.orders, k.special], not battle.frigates().is_empty() and not battle.theirs().is_empty()],
+		["special", "%s: %s. It fills up again" % [k.special, Campaign.SPECIALS[battle.player.special].name.to_lower()], not battle.fighters().is_empty() and battle.player.power >= 1.0 and battle.player.shield < battle.player.shield_max * 0.8],
+		["dart", "%s to launch a dart once the diamond closes" % k.dart, (battle.stage == Battle.Stage.WAVE or story) and battle.player.lock >= 1.0],
+	]
+	if step.begins_with("play_"):
+		all.push_front([step, Play.TIPS.get(step.trim_prefix("play_"), ""), Play.TIPS.has(step.trim_prefix("play_"))])
+	return all
+
+func _against_time() -> bool:
+	return battle.sortie != null and battle.sortie.task() in ["beacons", "play_rivals"] and (battle.sortie.task() == "play_rivals" or battle.sortie.plan.steps[battle.sortie.at].has("seconds"))
+
 func text(at: Vector2, s: String, size_ := 20, c := INK, align := HORIZONTAL_ALIGNMENT_LEFT, f: Font = null, width := -1.0) -> void:
 	if f == null:
 		f = font
@@ -107,8 +119,28 @@ func text(at: Vector2, s: String, size_ := 20, c := INK, align := HORIZONTAL_ALI
 		at.x -= w * 0.5
 	elif align == HORIZONTAL_ALIGNMENT_RIGHT:
 		at.x -= w
-	draw_string_outline(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, width, size_, 5, Color(0, 0.02, 0.05, 0.55 * c.a))
+	if watched != null:
+		watched.append({words = s, at = Rect2(at - Vector2(0, f.get_ascent(size_) * 0.8), Vector2(w, f.get_ascent(size_) * 0.8 + 3.0)), loose = _loose})
+	draw_string_outline(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, width, size_, 6, Color(0, 0.02, 0.05, 0.72 * c.a))
 	draw_string(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, width, size_, c)
+
+## Breaks words into lines that are no wider than this. Gaps between numbers stay as they are.
+static func rows(s: String, size_: int, f: Font, limit: float) -> Array[String]:
+	var out: Array[String] = [""]
+	for w in s.split(" "):
+		var test := out[-1] + " " + w if out[-1] != "" else w
+		if out[-1] != "" and f.get_string_size(test, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x > limit:
+			out[-1] = out[-1].strip_edges()
+			out.append(w)
+		else:
+			out[-1] = test
+	return out
+
+static func widest(lines: Array[String], size_: int, f: Font) -> float:
+	var w := 0.0
+	for l in lines:
+		w = maxf(w, f.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x)
+	return w
 
 func bar(at: Vector2, w: float, h: float, much: float, c: Color) -> void:
 	draw_rect(Rect2(at, Vector2(w, h)), Color(0.02, 0.06, 0.12, 0.55))
@@ -126,6 +158,8 @@ static func where(t: Target) -> Vector3:
 
 func _draw() -> void:
 	var pl := battle.player
+	if watched != null:
+		watched.clear()
 	if not draws or pl == null or not is_instance_valid(pl):
 		return
 	var s := size
@@ -133,31 +167,39 @@ func _draw() -> void:
 	if not pl.out:
 		_edges(pl, s)
 		if not pl.gliding:
+			_loose = true
 			_marks(pl, s, mid)
+			_loose = false
 		if (not pl.cockpit or pl.seat) and not pl.gliding:
 			_gauges(pl, s)
 	_orders(s)
 	_card(s)
-	_radio(s)
-	if pl.choosing:
-		_wheel(pl, mid)
-	elif battle.order != Battle.Order.FREE and pl.free and not pl.out:
+	if pl.choosing: # the radio waits meanwhile, see battle.gd
+		_wheel(pl, Vector2(mid.x, maxf(mid.y, 330.0 + _low)))
+	else:
+		_radio(s)
+	if battle.order != Battle.Order.FREE and pl.free and not pl.out and not pl.choosing and not _card_up():
 		text(Vector2(34, s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130), "Larks: " + Battle.ORDER_NAMES[battle.order].to_lower(), 18, BLUE)
-	if battle.fleet_order != Battle.Order.FREE and pl.free and not pl.out and not pl.choosing and not battle.frigates().is_empty():
+	if battle.fleet_order != Battle.Order.FREE and pl.free and not pl.out and not pl.choosing and not _card_up() and not battle.frigates().is_empty():
 		text(Vector2(34, (s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130) - 26), "Frigates: " + Battle.FLEET_NAMES[battle.fleet_order].to_lower(), 18, BLUE)
-	if hint_left > 0.0:
+	if hint_left > 0.0 and not pl.choosing:
 		var a := minf(hint_left, 1.0)
-		var w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
-		var y := s.y * 0.66
-		draw_style_box(_pill(0.62 * a), Rect2(mid.x - w * 0.5, y - 27, w, 40))
-		text(Vector2(mid.x, y), hint, 21, Color(INK, a), HORIZONTAL_ALIGNMENT_CENTER)
+		var lines := Hud.rows(hint, 21, font, s.x - 160.0)
+		var w := Hud.widest(lines, 21, font) + 44
+		var y := s.y * 0.66 - 27.0 * (lines.size() - 1)
+		draw_style_box(_pill(0.62 * a), Rect2(mid.x - w * 0.5, y - 27, w, 13 + 27 * lines.size()))
+		for i in lines.size():
+			text(Vector2(mid.x, y + i * 27), lines[i], 21, Color(INK, a), HORIZONTAL_ALIGNMENT_CENTER)
 	if _told > 0.0:
-		text(Vector2(34, 104), "Checkpoint saved", 20, Color(GOLD, minf(_told, 1.0)))
+		text(Vector2(34, 104 if battle.above > 0.0 else 74), "Checkpoint saved", 20, Color(GOLD, minf(_told, 1.0)))
 	if battle.stray_time > 0.0:
 		text(Vector2(mid.x, s.y * 0.3), "Too far out. Turning you back", 24, FOE, HORIZONTAL_ALIGNMENT_CENTER, bold)
 
 func checkpoint() -> void:
 	_told = 4.0
+
+func _card_up() -> bool:
+	return card != "" and _t < 6.1
 
 ## The name of the mission, for its first few seconds.
 func _card(s: Vector2) -> void:
@@ -165,10 +207,13 @@ func _card(s: Vector2) -> void:
 	if card == "" or t < 0.0 or t > 5.2:
 		return
 	var a := clampf(t / 0.7, 0.0, 1.0) * clampf((5.2 - t) / 0.9, 0.0, 1.0)
-	var at := Vector2(74, s.y * 0.66)
-	var wide := bold.get_string_size(card, HORIZONTAL_ALIGNMENT_LEFT, -1, 52).x
+	var at := Vector2(74, s.y * 0.5) # clear of your ship below it, of the crosshair beside it and of the radio above it
+	var big := 52
+	while big > 30 and bold.get_string_size(card, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > s.x * 0.5 - 150.0:
+		big -= 2
+	var wide := bold.get_string_size(card, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 	draw_rect(Rect2(at + Vector2(0, 16), Vector2(wide * (1.0 - pow(1.0 - clampf(t / 1.3, 0.0, 1.0), 3.0)), 2.0)), Color(BLUE, a))
-	text(at + Vector2((1.0 - clampf(t / 0.7, 0.0, 1.0)) * -14.0, 0), card, 52, Color(INK, a), HORIZONTAL_ALIGNMENT_LEFT, bold)
+	text(at + Vector2((1.0 - clampf(t / 0.7, 0.0, 1.0)) * -14.0, 0), card, big, Color(INK, a), HORIZONTAL_ALIGNMENT_LEFT, bold)
 	text(at + Vector2(1, 46), card_note, 22, Color(GOLD, a))
 	if card_patch:
 		draw_texture_rect(card_patch, Rect2(at + Vector2(0, -186), Vector2(124, 124)), false, Color(1, 1, 1, a))
@@ -212,7 +257,7 @@ func _edges(pl: Player, s: Vector2) -> void:
 		draw_arc(s * 0.5, s.y * 0.3, d.angle() - 0.42, d.angle() + 0.42, 24, Color(c, pl.hurt_glow * 0.85), 7.0, true)
 	if pl.cockpit and not pl.seat and pl.hull < pl.hull_max * 0.6:
 		_cracks(s, 1.0 - pl.hull / (pl.hull_max * 0.6))
-	if pl.hull < 35.0:
+	if pl.hull < pl.hull_max * 0.35:
 		var a := (0.5 + 0.5 * sin(_t * 6.0)) * 0.22
 		for k in 6:
 			draw_rect(Rect2(Vector2.ONE * k * 9, s - Vector2.ONE * k * 18), Color(1, 0.1, 0.05, a * (1.0 - k / 6.0)), false, 9.0)
@@ -265,11 +310,14 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 	if nose != null:
 		var n: Vector2 = nose
 		var hot := battle.hit_mark
-		draw_arc(n, 15, 0, TAU, 40, Color(INK, 0.9), 1.8, true)
-		draw_circle(n, 2.0, INK)
+		var over: Variant = _spot(where(pl.target)) if is_instance_valid(pl.target) and pl.target.alive else null
+		_clear_view = move_toward(_clear_view, 0.32 if over != null and n.distance_to(over) < 46.0 else 1.0, 0.08) # not over what you are shooting at
+		draw_arc(n, 15, 0, TAU, 40, Color(INK, 0.9 * _clear_view), 1.8, true)
+		if _clear_view > 0.6:
+			draw_circle(n, 2.0, INK)
 		for k in 4:
 			var d := Vector2.from_angle(k * PI / 2)
-			draw_line(n + d * 15, n + d * 22, Color(INK, 0.9), 1.8, true)
+			draw_line(n + d * 15, n + d * 22, Color(INK, 0.9 * _clear_view), 1.8, true)
 		if hot > 0.0:
 			for k in 4:
 				var d := Vector2.from_angle(k * PI / 2 + PI / 4)
@@ -290,12 +338,14 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			continue
 		if t != pl.target:
 			_bracket(pl, t, s, mid, false)
+	var names: Array[Vector2] = [] # of two who fly close together, only the first is named
 	for w: Ship in battle.wings + battle.guests_flying():
 		var p: Variant = _spot(where(w) + pl.camera.global_basis.y * 9.0)
 		if p != null:
 			var q: Vector2 = p
 			draw_colored_polygon(PackedVector2Array([q + Vector2(-6, -8), q + Vector2(6, -8), q]), Color(BLUE, 0.85))
-			if pl.position.distance_to(w.position) < 420.0 and not _on_dash(pl, q, s):
+			if pl.position.distance_to(w.position) < 420.0 and not _on_dash(pl, q, s) and names.all(func(o: Vector2) -> bool: return absf(o.x - q.x) > 90.0 or absf(o.y - q.y) > 22.0):
+				names.append(q)
 				text(q + Vector2(0, -14), w.label, 19, Color(BLUE, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
 	for c in battle.capitals:
 		if c.team == 0 and c.alive:
@@ -331,13 +381,16 @@ func _on_dash(pl: Player, q: Vector2, s: Vector2) -> bool:
 
 func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> void:
 	var c := Color(1.0, 0.66, 0.2) if t is Torpedo else FOE
+	var leaves := battle.world.place == "orchard" # everything is that red there
+	if leaves:
+		c = c.lerp(Color.WHITE, 0.55)
 	var p := where(t)
 	var dist := pl.position.distance_to(p)
 	var at: Variant = _spot(p)
 	var inside: bool = at != null and Rect2(Vector2(26, 26), s - Vector2(52, 52)).has_point(at)
 	if not inside:
 		if main or dist < 900.0:
-			_arrow(p, Color(c, 1.0 if main else 0.5), s, mid, 1.0 if main else 0.7)
+			_arrow(p, Color(c, 1.0 if main else 0.8 if leaves else 0.5), s, mid, 1.0 if main else 0.7)
 		return
 	var q: Vector2 = at
 	var r := clampf(t.radius * 1.35 * s.y / (dist * 2.0 * tan(deg_to_rad(pl.camera.fov) * 0.5)), 13.0 if main else 8.0, 150.0)
@@ -346,14 +399,27 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 	for sx in [-1, 1]:
 		for sy in [-1, 1]:
 			var k := q + Vector2(sx, sy) * r
-			draw_polyline(PackedVector2Array([k + Vector2(-sx * r * 0.45, 0), k, k + Vector2(0, -sy * r * 0.45)]), Color(c, a), w, true)
+			var corner := PackedVector2Array([k + Vector2(-sx * r * 0.45, 0), k, k + Vector2(0, -sy * r * 0.45)])
+			if leaves:
+				draw_polyline(corner, Color(0, 0, 0, a * 0.55), w + 2.6, true)
+			draw_polyline(corner, Color(c, 0.9 if leaves else a), w, true)
 	if t is Ship and (t as Ship).marked_until > battle.clock:
 		var g := r + 9.0 + sin(battle.clock * 7.0) * 3.0
 		draw_polyline(PackedVector2Array([q + Vector2(0, -g), q + Vector2(g, 0), q + Vector2(0, g), q + Vector2(-g, 0), q + Vector2(0, -g)]), Color(GOLD, 0.95), 2.0, true)
 	if not main:
 		return
-	text(q + Vector2(r + 12, -r + 14), t.label + _state(t), 18, c, HORIZONTAL_ALIGNMENT_LEFT, bold)
-	text(q + Vector2(r + 12, -r + 34), "%d m" % int(dist), 17, Color(INK, 0.85))
+	var clear := r + 12.0 # beside the bracket, and beside the diamond of a dart as it closes
+	if pl.lock > 0.02 and pl.darts > 0:
+		clear = maxf(clear, 34.0 + (1.0 - pl.lock) * 46.0 + 8.0)
+	_beside = move_toward(_beside, clear, 4.0)
+	var side := maxf(_beside, r + 12.0)
+	var name_ := t.label + _state(t)
+	var way := HORIZONTAL_ALIGNMENT_LEFT
+	if q.x + side + bold.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > s.x - 12.0: # no room on this side
+		side = -side
+		way = HORIZONTAL_ALIGNMENT_RIGHT
+	text(q + Vector2(side, -4), name_, 18, c, way, bold)
+	text(q + Vector2(side, 16), "%d m" % int(dist), 17, Color(INK, 0.9), way)
 	if t.shield_max > 0.0:
 		bar(q + Vector2(-26, r + 9), 52, 3, t.shield / t.shield_max, BLUE)
 	bar(q + Vector2(-26, r + 14), 52, 4, t.hull / t.hull_max, c)
@@ -367,10 +433,14 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 		var g := 34.0 + (1.0 - pl.lock) * 46.0
 		var full := pl.lock >= 1.0
 		var dc := GOLD if full else Color(GOLD, 0.6)
-		var pts := PackedVector2Array()
-		for k in 5:
-			pts.append(q + Vector2.from_angle(k * PI / 2 + (0.0 if full else (1.0 - pl.lock) * 1.2)) * g)
-		draw_polyline(pts, dc, 2.6 if full else 1.6, true)
+		for k in 4: # only the corners, so that the ship can be seen between them
+			var turn := k * PI / 2 + (0.0 if full else (1.0 - pl.lock) * 1.2)
+			var tip := q + Vector2.from_angle(turn) * g
+			var ends := [q + Vector2.from_angle(turn - PI / 2) * g, q + Vector2.from_angle(turn + PI / 2) * g]
+			draw_polyline(PackedVector2Array([tip.lerp(ends[0], 0.27), tip, tip.lerp(ends[1], 0.27)]), dc, 2.6 if full else 1.6, true)
+
+var _beside := 20.0
+var _clear_view := 1.0 # how clearly the crosshair is drawn
 
 ## A word on how it is doing, if there is one.
 func _state(t: Target) -> String:
@@ -397,15 +467,24 @@ func _pointer(p: Vector3, c: Color, s: Vector2, mid: Vector2, note: String) -> v
 	text(q + Vector2(0, 34), note, 17, c, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _orders(s: Vector2) -> void:
+	_low = 0.0
 	if battle.goal != "":
 		var y := 46.0
+		var limit := s.x - 2.0 * 250.0 # the corners belong to the points and the carrier
+		var task := Hud.rows(battle.goal, 25, bold, limit)
+		var note := Hud.rows(battle.goal_note, 20, font, limit)
+		if battle.goal_note == "":
+			note.clear()
+		_low = (task.size() - 1) * 30.0 + maxi(note.size() - 1, 0) * 25.0
 		var glow := _goal_fresh / 3.0
 		if battle.player.cockpit and not battle.player.seat: # the canopy frame runs behind these words
-			var wide := maxf(bold.get_string_size(battle.goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x, font.get_string_size(battle.goal_note, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x) + 44
-			draw_style_box(_pill(0.5), Rect2(s.x * 0.5 - wide * 0.5, y - 29, wide, 68 if battle.goal_note != "" else 42))
-		text(Vector2(s.x * 0.5, y), battle.goal, 25, INK.lerp(GOLD, glow), HORIZONTAL_ALIGNMENT_CENTER, bold)
-		if battle.goal_note != "":
-			text(Vector2(s.x * 0.5, y + 28), battle.goal_note, 20, Color(GOLD, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
+			var wide := maxf(Hud.widest(task, 25, bold), Hud.widest(note, 20, font)) + 44
+			draw_style_box(_pill(0.5), Rect2(s.x * 0.5 - wide * 0.5, y - 29, wide, (68 if battle.goal_note != "" else 42) + _low))
+		for i in task.size():
+			text(Vector2(s.x * 0.5, y + i * 30), task[i], 25, INK.lerp(GOLD, glow), HORIZONTAL_ALIGNMENT_CENTER, bold)
+		y += (task.size() - 1) * 30.0 + 28.0
+		for i in note.size():
+			text(Vector2(s.x * 0.5, y + i * 25), note[i], 20, Color(GOLD, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
 	if battle.player.in_cloud and battle.player.alive:
 		text(Vector2(s.x * 0.5, s.y * 0.6), "Hidden in cloud" if battle.player.unseen() else "They heard you fire", 20, Color(INK if battle.player.unseen() else FOE, 0.85), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	if battle.scored():
@@ -425,7 +504,7 @@ func _orders(s: Vector2) -> void:
 		text(Vector2(s.x - 32, 42), "Carrier %d%%" % ceili(battle.carrier_hull), 19, INK, HORIZONTAL_ALIGNMENT_RIGHT)
 		bar(Vector2(s.x - 212, 52), 180, 6, battle.carrier_hull / 100.0, c)
 	if battle.gunship and is_instance_valid(battle.gunship) and battle.gunship.open and battle.gunship.dying < 0.0:
-		bar(Vector2(s.x * 0.5 - 170, 84), 340, 7, battle.gunship.hull / battle.gunship.hull_max, FOE)
+		bar(Vector2(s.x * 0.5 - 170, 84 + _low), 340, 7, battle.gunship.hull / battle.gunship.hull_max, FOE)
 
 func _points() -> void:
 	_shown_points = move_toward(_shown_points, battle.points, maxf((battle.points - _shown_points) * 0.12, 4.0))
@@ -439,28 +518,23 @@ func _radio(s: Vector2) -> void:
 		return
 	var r := battle.radio[0]
 	var a := clampf(minf(r.left * 3.0, 1.0), 0.0, 1.0)
-	var y := 128.0
-	var line: String = r.line
+	var y := 128.0 + _low
 	var size_ := 21
 	var limit := minf(s.x * 0.62, 860.0)
-	var words := line.split(" ")
-	var rows: Array[String] = [""]
-	for w in words:
-		var test := (rows[-1] + " " + w).strip_edges()
-		if font.get_string_size(test, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x > limit:
-			rows.append(w)
-		else:
-			rows[-1] = test
-	var wide := 0.0
-	for row in rows:
-		wide = maxf(wide, font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x)
+	var rows := Hud.rows(r.line, size_, font, limit)
+	var wide := Hud.widest(rows, size_, font)
 	var head := 27.0 if r.who != "" else 0.0
-	draw_style_box(_pill(0.5 * a), Rect2(s.x * 0.5 - wide * 0.5 - 24, y - 26, wide + 48, 18 + head + rows.size() * 27))
-	if Faces.known(r.who) and not battle.player.cockpit and not battle.player.seat: # from outside, a small card beside the words
-		var box := Rect2(s.x * 0.5 - wide * 0.5 - 24 - 104, y - 26, 94, 94)
-		draw_rect(box.grow(2), Color(FOE if r.who == "Raider leader" else BLUE, 0.7 * a))
-		if a > 0.6:
-			Faces.draw(self, box, r.who, _t, Faces.voice(), Faces.mood(r.line, not battle.theirs().is_empty()))
+	var high := 18 + head + rows.size() * 27
+	var card_ := Rect2(s.x * 0.5 - wide * 0.5 - 24, y - 26, wide + 48, high)
+	var face_: bool = Faces.known(r.who) and not battle.player.cockpit and not battle.player.seat # from outside, the face is on the same card as the words
+	if face_:
+		card_ = Rect2(card_.position - Vector2(98, 0), Vector2(card_.size.x + 98, maxf(high, 110.0)))
+		y += (card_.size.y - high) * 0.5
+	draw_style_box(_pill(0.5 * a), card_)
+	if face_:
+		var box := Rect2(card_.position + Vector2(12, 12), Vector2(86, 86))
+		draw_rect(box.grow(0.5), Color(FOE if r.who == "Raider leader" else BLUE, 0.6 * a), false, 1.0)
+		Faces.draw(self, box, r.who, _t, Faces.mouth(r.line, Battle.reading_time(r.line) - r.left), Faces.mood(r.line, not battle.theirs().is_empty()), a)
 	if r.who != "":
 		text(Vector2(s.x * 0.5, y), r.who, 18, Color(FOE if r.who == "Raider leader" else BLUE, a), HORIZONTAL_ALIGNMENT_CENTER, bold)
 	for k in rows.size():
@@ -469,7 +543,7 @@ func _radio(s: Vector2) -> void:
 func _gauges(pl: Player, s: Vector2) -> void:
 	var y := s.y - 40
 	for x in [18.0, s.x - 300.0]:
-		draw_style_box(_pill(0.42), Rect2(x, y - 72, 282, 94))
+		draw_style_box(_pill(0.52), Rect2(x, y - 72, 282, 94))
 	Gauges.shields(self, pl, Rect2(34, y - 62, 250, 74), font, bold)
 	Gauges.flight(self, pl, Rect2(s.x - 284, y - 62, 250, 74), font, bold)
 	Gauges.radar(self, battle, Vector2(s.x * 0.5, s.y - 92), 76.0, true)

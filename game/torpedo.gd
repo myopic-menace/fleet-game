@@ -3,6 +3,7 @@ extends Target
 ## Slow and heavy. Bombers let these go at the carrier; one good burst stops one.
 
 var goal := Vector3.ZERO
+var struck := false # it got through
 var _life := 0.0
 
 static func make(b: Battle, from: Vector3, v: Vector3, to: Vector3) -> Torpedo:
@@ -55,6 +56,7 @@ func _physics_process(dt: float) -> void:
 		look_at_from_position(position, position + vel, Vector3.UP if absf(vel.normalized().y) < 0.98 else Vector3.RIGHT)
 	if to.length() < 14.0 or World.carrier_distance(position) < 2.0 or _life > 40.0:
 		alive = false
+		struck = true
 		battle.fx.explode(position, 26.0, Vector3.ZERO)
 		Sound.at("boom", position, 4.0)
 		battle.carrier_hit(battle.torpedo_damage, position)
