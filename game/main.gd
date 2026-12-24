@@ -1667,7 +1667,9 @@ func _note(s: String) -> void:
 	var l := Label.new()
 	l.text = s
 	l.add_theme_font_size_override("font_size", 18)
-	l.modulate.a = 0.6
+	l.add_theme_color_override("font_color", Color(0.75, 0.8, 0.86)) # the picture behind can be bright there
+	l.add_theme_constant_override("outline_size", 7)
+	l.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.04, 0.8))
 	menu.add_child(l)
 	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 0)
 	l.position += Vector2(-40, -14)
