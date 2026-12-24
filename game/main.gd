@@ -80,6 +80,8 @@ func _ready() -> void:
 			_kept.sharp = float(a.get_slice("=", 1))
 		elif a == "--clumsy": # the robot does it wrong, to see that it matters
 			Play.clumsy = true
+		elif a == "--fate": # every so often somebody is shot down who was not meant to be, to see that nothing falls over
+			Battle.fate = true
 		elif a == "--strict": # it gets no more room than a person
 			Play.strict = true
 		elif a == "--friend": # the robot sits at the turret too
@@ -1375,6 +1377,17 @@ func retry() -> void:
 		keep.step = battle.sortie.checkpoint()
 	start(0 if battle.sortie else battle.stage, keep)
 
+## On to the next part, without having won this one. It costs the stars of this flight.
+func skip() -> void:
+	var s := battle.stats
+	s.retries += 1
+	var hull := maxf(battle.carrier_hull, 70.0)
+	if battle.sortie == null:
+		start(mini(battle.stage + 1, Battle.Stage.HOME), {stats = s, hull = hull})
+		return
+	s.get_or_add("skipped", {})[str(battle.sortie.at)] = true
+	start(0, {stats = s, hull = hull, step = battle.sortie.at + 1})
+
 func _lost(why: String) -> void:
 	if _robot:
 		if not mode.is_empty():
@@ -1404,6 +1417,8 @@ func _lost(why: String) -> void:
 		ways.append(["Try again, a little easier", func() -> void:
 			Settings.put("level", "normal" if Settings.data.level == "hard" else "easy")
 			retry()])
+	if battle.stats.retries >= 2 and not Board.is_job(flying): # nobody has to be good at everything to hear how the story goes on
+		ways.append(["Skip this part", skip])
 	_menu(why, "%s\nTry again starts %s." % [battle.stage_name(), from], ways + [["Settings", settings.bind(_lost.bind(why))], ["Leave the mission", leave]], Callable())
 
 func _won(_ok: bool) -> void:
@@ -1468,6 +1483,8 @@ func _won(_ok: bool) -> void:
 		if int(s.torpedoes) > 0:
 			lines.append(["Torpedoes stopped", str(int(s.torpedoes))])
 		lines.append_array([["Time", _clock(time)], ["Shots on target", "%d%%" % roundi(100.0 * s.hits / maxf(s.shots, 1.0))], ["Parts found" if not job else "Paid", str(campaign.state.parts - had)]])
+		if not s.get("skipped", {}).is_empty():
+			lines.append(["Parts skipped", "%d, so no stars this time" % s.skipped.size()])
 		if s.has("twist"):
 			lines.append(["With a twist", Modes.TWISTS[s.twist].name])
 		for i in (3 if not job else 0):

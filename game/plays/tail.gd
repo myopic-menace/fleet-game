@@ -47,7 +47,7 @@ func run() -> void:
 		var loud := gap < close or p.boosting and gap < 520.0 or p.fire and gap < 900.0
 		if p.unseen():
 			loud = false
-		known = clampf(known + (dt * (0.3 if gap > close * 0.5 else 0.8) if loud else -dt * 0.08), 0.0, 1.0)
+		known = clampf(known + (dt / ease * (0.3 if gap > close * 0.5 else 0.8) if loud else -dt * 0.08), 0.0, 1.0)
 		lost = clampf(lost + (dt * 0.12 if gap > FAR and met else -dt * 0.25), 0.0, 1.0)
 		battle.goal_point = lead.position
 		if bot:

@@ -28,6 +28,7 @@ func run() -> void:
 	var on := {}
 	var way := points("way")
 	var leg := 0
+	var sting := 0.0
 	battle._set_beacon(at + (to - at).normalized() * 60.0, to)
 	while not battle.over:
 		var dt: float = await tick()
@@ -49,8 +50,9 @@ func run() -> void:
 				battle.fx.bolt(a, c.at + Vector3(randfn(0, 1), randfn(0, 0.7), randfn(0, 1)).normalized() * c.r * 0.6)
 				if a.distance_to(p.position) < 700.0:
 					Sound.at("zap", a, 0.0, 0.7)
-			if p.position.distance_to(c.at) < float(c.r) * 0.8 and not bot and p.free:
-				p.take_hit(16.0 * dt, c.at, null)
+			if p.position.distance_to(c.at) < float(c.r) * 0.8 and not bot and p.free and battle.clock > sting:
+				sting = battle.clock + 0.5
+				p.take_hit(8.0, c.at, null)
 		if not going:
 			battle.goal_note = "%d waiting" % count
 			if near(at, 130.0):

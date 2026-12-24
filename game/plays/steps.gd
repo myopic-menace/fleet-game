@@ -41,7 +41,7 @@ func run() -> void:
 		for i in dots.size():
 			dots[i].visible = i + 3 > at
 		var bad := off > WIDE * (1.6 if soft else 1.0) and not p.unseen()
-		known = clampf(known + (dt * clampf(off / WIDE - 0.8, 0.2, 1.4) * 0.55 if bad else -dt * 0.1), 0.0, 1.0)
+		known = clampf(known + (dt / ease * clampf(off / WIDE - 0.8, 0.2, 1.4) * 0.55 if bad else -dt * 0.1), 0.0, 1.0)
 		if bad:
 			hear("off", 14.0)
 			if fmod(t, 0.4) < dt:

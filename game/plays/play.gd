@@ -55,6 +55,7 @@ var p: Player
 var s: Dictionary # the step
 var bot := false
 var soft := false # and is forgiven for steering less well than a person
+var ease := 1.0 # how much more time and room there is than usual
 static var strict := false # for tests: it is not
 static var clumsy := false # for tests: the robot breaks the rules, to see that they matter
 var _said := {}
@@ -69,6 +70,7 @@ static func make(b: Battle, step: Dictionary) -> Play:
 	one.s = step
 	one.bot = b.robot
 	one.soft = b.robot and not strict
+	one.ease = b.room()
 	b.player.kind = b.player.kind.duplicate()
 	one._plain = {speed = b.player.kind.speed, boost = b.player.kind.boost}
 	return one

@@ -36,7 +36,7 @@ func run() -> void:
 				p.kind.speed = 24.0 if state > 0 and not clumsy else 110.0
 			var fast := p.vel.length()
 			var bad := state == 2 and fast > CREEP and not p.unseen()
-			known = clampf(known + (dt * clampf((fast - CREEP) / 60.0, 0.25, 1.2) * 0.75 if bad else -dt * 0.05) + (dt * 1.5 if p.firing() else 0.0), 0.0, 1.0)
+			known = clampf(known + (dt / ease * clampf((fast - CREEP) / 60.0, 0.25, 1.2) * 0.75 if bad else -dt * 0.05) + (dt * 1.5 if p.firing() else 0.0), 0.0, 1.0)
 			mark(known)
 			battle.goal_note = words[state] + ("    Too fast" if bad else "") + ("    " + bars(known, 6) if known > 0.02 else "")
 			if known >= 1.0:

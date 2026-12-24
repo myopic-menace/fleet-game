@@ -8,7 +8,7 @@ func run() -> void:
 	var i := 0
 	for x: Variant in s.pods:
 		var d: Dictionary = x if x is Dictionary else {at = x}
-		pods.append({at = Sortie.v(d.at), vel = Sortie.v(d.get("vel", [0, 0, 0])), wait = late * i, air = float(s.seconds) * (0.8 + 0.4 * i / maxf(s.pods.size() - 1, 1.0)), boat = null})
+		pods.append({at = Sortie.v(d.at), vel = Sortie.v(d.get("vel", [0, 0, 0])), wait = late * i, air = float(s.seconds) * ease * (0.8 + 0.4 * i / maxf(s.pods.size() - 1, 1.0)), boat = null})
 		i += 1
 	var all := pods.size()
 	var wind := Sortie.v(s.get("wind", [0, 0, 0]))

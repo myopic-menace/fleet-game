@@ -188,10 +188,91 @@ func _ready() -> void:
 	m.title()
 	m._kept.erase("sortie")
 	await frames(30)
+	await shots()
+	await rounds()
 	await rooms()
 	await simulator()
 	print("HANDS ", "PASSED" if bad == 0 else "FAILED %d" % bad)
 	get_tree().quit(bad)
+
+## What the player hears and feels about a ship that goes down, and whose shots count.
+func shots() -> void:
+	m._kept.sortie = "battery"
+	m.start(0)
+	await frames(30)
+	var b: Battle = m.battle
+	var foe := func(at: Vector3) -> Ship:
+		var s := Ship.make("wasp", b, 1, "Drone")
+		s.position = at
+		b.add_child(s)
+		b.targets.append(s)
+		s.died.connect(b._foe_down)
+		return s
+	b.kill_mark = 0.0
+	foe.call(b.player.position + Vector3(0, 900, 0)).take_hit(500.0, Vector3.ZERO, b.wings[0])
+	check(b.kill_mark == 0.0, "a wingmate's shot is not the player's")
+	foe.call(b.player.position + Vector3(0, 900, 0)).take_hit(500.0, Vector3.ZERO, b.player)
+	check(b.kill_mark > 0.9, "a ship brought down gives a clear sign")
+	b.bolts.clear()
+	for i in Bolts.MAX:
+		b.bolts.shoot(b.wings[0], Vector3(0, 2000, 0), Vector3.UP, 1.0)
+	b.bolts.shoot(b.player, Vector3(0, 2000, 0), Vector3.UP, 1.0)
+	check(b.bolts._b.size() == Bolts.MAX and b.bolts._b[-1].by == b.player, "however many shots there are, the player's still leaves the gun")
+	b.bolts.clear()
+
+## Parts of a mission that are lost while something is under way, and a part that nobody can get past.
+func rounds() -> void:
+	for id: String in ["courier", "latecore"]: # somebody we look after is shot down in the middle of it
+		m._kept.sortie = id
+		var steps: Array = Campaign.mission(id).steps
+		m.start(0, {stats = {}, hull = 100.0, step = range(steps.size()).filter(func(i: int) -> bool: return steps[i].get("play", "") in ["tow", "bluff"])[0]})
+		for i in 200:
+			if m.battle.guests_flying().is_empty():
+				await frames(5)
+		await frames(10)
+		var all: Array[Ship] = m.battle.guests_flying()
+		var one: Ship = all[0]
+		for g in all:
+			if g.label == "Potatoes":
+				one = g
+		if id == "latecore":
+			one = (m.battle.sortie.get_parent().find_children("*", "Node", true, false).filter(func(n: Node) -> bool: return n is Play)[0])._real
+		one.take_hit(1.0e5, one.position, null)
+		await frames(20)
+		check(m.battle.over, "losing the ship that matters loses the mission: " + id)
+	m._kept.sortie = "slalom"
+	m.start(0)
+	await frames(30)
+	check(is_equal_approx(m.battle.room(), 1.0), "the first try is as it was meant")
+	var ways := func() -> Array: return m.menu.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+	for i in 3:
+		for k in 200:
+			if m.battle.sortie.task() != "play_poles":
+				await frames(5)
+		m.battle._fail("Out of time")
+		await frames(200)
+		check(("Skip this part" in ways.call()) == (i == 2), "try %d: %s" % [i + 1, ways.call()])
+		if i < 2:
+			await press(JOY_BUTTON_A)
+			await frames(30)
+	check(m.battle.room() > 1.15, "every try leaves a little more time")
+	var at: int = m.battle.sortie.at
+	_row("Skip this part")
+	await press(JOY_BUTTON_A)
+	await frames(60)
+	check(not m.battle.over and m.battle.sortie.at > at and m.battle.sortie.checkpoint() > at, "a part can be left out, and is not asked for again")
+	check(Campaign.earned("slalom", m.battle.stats, []) == [false, false, false], "that earns no stars")
+	var c := Campaign.new()
+	c.state.done = Campaign.story().missions.keys()
+	c.keep_place("slalom", at + 1, m.battle.stats, 100.0)
+	c.state = JSON.parse_string(JSON.stringify(c.state))
+	c._tidy()
+	check(not c.place("slalom").is_empty(), "and it is still left out tomorrow")
+	c.state.place.stats.erase("skipped")
+	check(c.place("slalom").is_empty() == not Campaign.mission("slalom").steps[at + 1].get("check", false), "a place that is no checkpoint is not one")
+	m.title()
+	m._kept.erase("sortie")
+	await frames(30)
 
 func mouse() -> void:
 	m.start(Battle.Stage.SCOUTS)

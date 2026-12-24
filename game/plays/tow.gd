@@ -9,6 +9,8 @@ func run() -> void:
 	h.hull_max = float(s.get("hull", 260.0))
 	h.hull = h.hull_max
 	guest(h)
+	var lost := [false]
+	h.died.connect(func(_who: Target) -> void: lost[0] = true) # it is gone before the next tick is over
 	var rope := MeshInstance3D.new()
 	var c := CylinderMesh.new()
 	c.top_radius = 0.35
@@ -25,8 +27,10 @@ func run() -> void:
 	var rest := 0.0
 	var leg := 0
 	var drift := h.vel * 0.2
-	while leg < path.size() and not battle.over and h.alive:
+	while leg < path.size() and not battle.over:
 		var dt: float = await tick()
+		if lost[0]:
+			break
 		rest -= dt
 		var gap := p.position.distance_to(h.position)
 		if on and (p.fire or gap > 210.0):
@@ -67,7 +71,7 @@ func run() -> void:
 		battle.goal_note = ("Pulling    %d m to go" % _left(path, leg, h.position) if on else "Off the line    %d m" % roundi(gap)) + "    hull %d%%" % ceili(100.0 * h.hull / h.hull_max)
 	if battle.over:
 		return
-	if not h.alive:
+	if lost[0]:
 		battle._fail("The %s was lost" % String(s.get("label", "Courier")).to_lower())
 		return
 	battle.fx.shock(h.position, 90.0)
