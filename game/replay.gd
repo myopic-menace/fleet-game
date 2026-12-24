@@ -191,7 +191,7 @@ func _film(c: Dictionary) -> void:
 			to = it + now.basis * Vector3(0, 0, 4.0)
 		"chase":
 			var late := tape.me.pose(_t - 0.3)
-			from = late.origin + late.basis * Vector3(4.0 * _side, 5.5, 21.0)
+			from = it + late.basis * Vector3(4.0 * _side, 5.0, 23.0)
 			to = it + now.basis * Vector3(0, 1.0, -60.0)
 		"close": # beside the one that is about to be hit, with the shooter behind it
 			var spot := who.pose(minf(_t, who.last() * Tape.STEP)).origin
@@ -205,15 +205,19 @@ func _film(c: Dictionary) -> void:
 			to = spot
 			fov = 60.0
 	if battle.is_inside_tree(): # not from inside a rock
-		var wall := battle.ray(to, from)
+		var seen := to if c.view == "close" else it
+		var wall := battle.ray(seen, from)
 		if wall:
-			from = (wall.position as Vector3) + (to - from).normalized() * 2.5
+			from = (wall.position as Vector3) + (seen - from).normalized() * 2.5
 	var dir := (to - from).normalized()
 	if dir.length() < 0.5:
 		return
 	var up := now.basis.y.lerp(Vector3.UP, 0.35) if c.view in ["wing", "chase"] else Vector3.UP
 	if absf(dir.dot(up.normalized())) > 0.98:
 		up = Vector3.RIGHT
-	_cam.global_transform = Transform3D(Basis.looking_at(dir, up), from)
+	var look := Basis.looking_at(dir, up)
+	if not loud and not fall: # beside the words, not behind them
+		look = look * Basis(Vector3.UP, deg_to_rad(fov) * 0.22)
+	_cam.global_transform = Transform3D(look, from)
 	_cam.fov = fov
 	battle.fx.dust(from, tape.me.pose(_t + 0.05).origin - tape.me.pose(_t - 0.05).origin if c.view != "pass" else Vector3.ZERO)

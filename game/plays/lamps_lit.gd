@@ -83,7 +83,7 @@ func run() -> void:
 		if bot:
 			p.robot.peace = out != null and was <= 2 and not clumsy
 		battle.goal_note = "%s    %s" % [Sortie.clock_text(left), "● ".repeat(was) + "○ ".repeat(lamps.size() - was)]
-		if dark > 9.0:
+		if dark > 9.0 * ease:
 			battle._fail("Every lamp went out")
 	battle.extras.clear()
 	if not battle.over:

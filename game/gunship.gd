@@ -31,8 +31,10 @@ class Part extends Target:
 	var post := false
 	var cool := 2.0
 	var ball: Node3D
-	func take_hit(damage: float, at: Vector3, from: Target) -> void:
-		super(damage * (3.0 if post and ship.gulp and ship.gulp.drinking > 0.0 else 1.0), at, from) # its lids are open then
+	func take_hit(damage: float, at: Vector3, from: Target) -> void: # friends only scratch the posts: they are yours to break
+		if post and ship.gulp and ship.gulp.drinking > 0.0: # its lids are open then
+			damage *= 3.0
+		super(damage * (0.4 if from is Ship and from.team == 0 and from != battle.player else 1.0), at, from)
 	func _die(_from: Target) -> void:
 		battle.fx.explode(global_position, 15.0, ship.vel)
 		Sound.at("boom", global_position, 0.0, 1.2)
@@ -100,7 +102,7 @@ func _ready() -> void:
 		cs.shape = sh
 		body.add_child(cs)
 	for at: Vector3 in _spots("posts", NODES):
-		var p := _part(shape.get("posts_are", "Shield post"), at, 9.0, shape.get("post_hull", 150.0))
+		var p := _part(shape.get("posts_are", "Shield post"), at, 9.0, shape.get("post_hull", 150.0) * battle.posts())
 		p.post = true
 		p.ball = preload("res://models/shield_node.glb").instantiate()
 		ShipMaterials.dress(p.ball, 20.0, 6.0)

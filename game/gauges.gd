@@ -39,7 +39,7 @@ static func flight(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> void
 		_text(c, f, Vector2(x, y + 16 * k), "Speed", int(18 * k), INK)
 		_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % _steady(p.vel.length()), int(20 * k), INK, true)
 		_bar(c, Rect2(x, y + 23 * k, r.size.x, 6 * k), p.speed * p.ride / maxf(float(p.kind.boost), 1.0), INK)
-		_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD)
+		_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD if not p.winded else Color(Hud.FOE, 0.55 + 0.45 * sin(Time.get_ticks_msec() * 0.012)))
 	_text(c, f, Vector2(x, y + 53 * k), "Darts", int(18 * k), INK)
 	var step := minf(15 * k, (r.size.x - 56 * k) / p.darts_max)
 	for i in p.darts_max:
@@ -55,9 +55,9 @@ static var _until := 0
 ## A number that changes on every frame can't be read, so this one changes a few times a second.
 static func _steady(now: float) -> int:
 	var t := Time.get_ticks_msec()
-	if t >= _until or t < _until - 1000:
-		_until = t + 140
-		_speed = int(now)
+	if t >= _until or t < _until - 1000: # the upscaler needs a moment for every new number
+		_until = t + 350
+		_speed = roundi(now / 5.0) * 5
 	return _speed
 
 static func radar(c: CanvasItem, battle: Battle, mid: Vector2, r: float, back: bool) -> void:

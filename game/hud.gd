@@ -87,13 +87,14 @@ func tips(step: String) -> Array:
 		["scan", "Come close to the light, slow down, and keep it in front of you", step == "scan"],
 		["escort", "Stay near them, and stop the ones that are shooting at them first", step == "escort"],
 		["skim", "Stay low, between the walls. Anything above the rim can be seen", step == "skim"],
+		["hurry", "Hold %s to boost, most of all on the straights. It fills up again by itself" % k.boost if not Settings.data.boost_once else "%s to boost, and again to stop. It fills up again by itself" % k.boost, _against_time()],
 		["lamps", "Fly through each marker", step in ["lamps", "beacons"]],
 		["giant", "%s to target what is ahead of you: its guns, its shield posts, its engines" % k.near_target, step == "giant"],
 		["wings", "Hold %s to give your wingmates an order. Try: protect the carrier" % k.orders, story and battle.wings.size() > 0 and battle.theirs().size() > 2],
 		["friend", "Your gunner: a stick to aim    RT to fire    LT to patch the shield", battle.player.friend != null],
 		["seat", "%s to go to another gun    %s to fire" % [k.view, k.fire], battle.player.seat != null],
 		["steer", "%s to steer    %s to change speed" % [k.steer, k.speed], battle.stage == Battle.Stage.PATROL],
-		["boost", "Hold %s to boost    %s to roll" % [k.boost, k.roll], battle.stage == Battle.Stage.PATROL and _hints_shown.has("steer")],
+		["boost", ("%s to boost    %s to roll" if Settings.data.boost_once else "Hold %s to boost    %s to roll") % [k.boost, k.roll], battle.stage == Battle.Stage.PATROL and _hints_shown.has("steer")],
 		["view", "%s to switch between cockpit and outside view" % k.view, battle.stage == Battle.Stage.PATROL and _hints_shown.has("boost")],
 		["fire", "%s to fire    %s to target what is ahead of you" % [k.fire, k.near_target], battle.stage == Battle.Stage.SCOUTS and not battle.theirs().is_empty()],
 		["slip", "Roll the same way twice, quickly, to slip aside", battle.player.shield < battle.player.shield_max * 0.7 and not battle.theirs().is_empty() and battle.stage >= Battle.Stage.WAVE],
@@ -106,6 +107,9 @@ func tips(step: String) -> Array:
 	if step.begins_with("play_"):
 		all.push_front([step, Play.TIPS.get(step.trim_prefix("play_"), ""), Play.TIPS.has(step.trim_prefix("play_"))])
 	return all
+
+func _against_time() -> bool:
+	return battle.sortie != null and battle.sortie.task() in ["beacons", "play_rivals"] and (battle.sortie.task() == "play_rivals" or battle.sortie.plan.steps[battle.sortie.at].has("seconds"))
 
 func text(at: Vector2, s: String, size_ := 20, c := INK, align := HORIZONTAL_ALIGNMENT_LEFT, f: Font = null, width := -1.0) -> void:
 	if f == null:
@@ -306,11 +310,14 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 	if nose != null:
 		var n: Vector2 = nose
 		var hot := battle.hit_mark
-		draw_arc(n, 15, 0, TAU, 40, Color(INK, 0.9), 1.8, true)
-		draw_circle(n, 2.0, INK)
+		var over: Variant = _spot(where(pl.target)) if is_instance_valid(pl.target) and pl.target.alive else null
+		_clear_view = move_toward(_clear_view, 0.32 if over != null and n.distance_to(over) < 46.0 else 1.0, 0.08) # not over what you are shooting at
+		draw_arc(n, 15, 0, TAU, 40, Color(INK, 0.9 * _clear_view), 1.8, true)
+		if _clear_view > 0.6:
+			draw_circle(n, 2.0, INK)
 		for k in 4:
 			var d := Vector2.from_angle(k * PI / 2)
-			draw_line(n + d * 15, n + d * 22, Color(INK, 0.9), 1.8, true)
+			draw_line(n + d * 15, n + d * 22, Color(INK, 0.9 * _clear_view), 1.8, true)
 		if hot > 0.0:
 			for k in 4:
 				var d := Vector2.from_angle(k * PI / 2 + PI / 4)
@@ -420,12 +427,14 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 		var g := 34.0 + (1.0 - pl.lock) * 46.0
 		var full := pl.lock >= 1.0
 		var dc := GOLD if full else Color(GOLD, 0.6)
-		var pts := PackedVector2Array()
-		for k in 5:
-			pts.append(q + Vector2.from_angle(k * PI / 2 + (0.0 if full else (1.0 - pl.lock) * 1.2)) * g)
-		draw_polyline(pts, dc, 2.6 if full else 1.6, true)
+		for k in 4: # only the corners, so that the ship can be seen between them
+			var turn := k * PI / 2 + (0.0 if full else (1.0 - pl.lock) * 1.2)
+			var tip := q + Vector2.from_angle(turn) * g
+			var ends := [q + Vector2.from_angle(turn - PI / 2) * g, q + Vector2.from_angle(turn + PI / 2) * g]
+			draw_polyline(PackedVector2Array([tip.lerp(ends[0], 0.27), tip, tip.lerp(ends[1], 0.27)]), dc, 2.6 if full else 1.6, true)
 
 var _beside := 20.0
+var _clear_view := 1.0 # how clearly the crosshair is drawn
 
 ## A word on how it is doing, if there is one.
 func _state(t: Target) -> String:

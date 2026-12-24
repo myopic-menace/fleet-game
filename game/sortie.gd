@@ -164,6 +164,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(battle.world):
 		for r in _solid:
 			battle.world.rocks.erase(r)
+		battle.world.stir()
 
 ## Turns points written in words into numbers, once the world is there.
 func _places(x: Variant) -> void:
@@ -221,6 +222,7 @@ func _piece(p: Dictionary) -> Node3D:
 			var one := {at = n.transform * Vector3(b[0], b[1], b[2]), r = float(b[3]) * n.scale.x}
 			_solid.append(one)
 			battle.world.rocks.append(one)
+			battle.world.stir()
 	return n
 
 ## A chain from point to point, with a small light every so often.
@@ -495,7 +497,7 @@ func _beacons(s: Dictionary) -> void:
 	for i in path.size():
 		var p := v(path[i])
 		battle._set_beacon(p, v(path[i + 1]) if i + 1 < path.size() else p + (p - (v(path[i - 1]) if i > 0 else battle.player.position)))
-		while not _near(p, 42.0) and not battle.over:
+		while not _near(p, 42.0 * (battle.room() if race else 1.0)) and not battle.over: # whoever has trouble with it need not be so exact
 			var dt: float = await _tick()
 			left -= dt
 			if thief:
@@ -811,6 +813,7 @@ func _moves(s: Dictionary, already := false) -> void:
 					battle.create_tween().tween_property(n, "position", by, s.move.seconds).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 				for r in near_:
 					r.at += by * (1.0 if already else 0.5)
+				battle.world.stir()
 	if s.has("come_up"):
 		for c: Dictionary in (s.come_up if s.come_up is Array else [s.come_up]):
 			var b: Drifter = _beasts[c.name]

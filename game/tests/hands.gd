@@ -267,7 +267,7 @@ func rounds() -> void:
 	m._kept.sortie = "slalom"
 	m.start(0)
 	await frames(30)
-	check(is_equal_approx(m.battle.room(), 1.0), "the first try is as it was meant")
+	check(is_equal_approx(m.battle.room(), Battle.LEVELS.normal.room), "the first try is as it was meant")
 	var ways := func() -> Array: return m.menu.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
 	for i in 3:
 		for k in 200:

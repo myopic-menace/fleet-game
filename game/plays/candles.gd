@@ -44,7 +44,7 @@ func run() -> void:
 	for k in many:
 		wax.multimesh.set_instance_transform(k, Transform3D(Basis.IDENTITY, at[k]))
 		fire.multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.22), at[k] + Vector3(0, 9, 0)))
-	var need := int(s.get("need", many * 3 / 4))
+	var need := roundi(int(s.get("need", many * 3 / 4)) / ease)
 	var left: float = s.get("seconds", 90.0) * ease
 	var count := 0
 	var row := 0
@@ -58,12 +58,12 @@ func run() -> void:
 			if lit.has(k):
 				continue
 			var gap := at[k].distance_to(p.position)
-			if gap < 40.0 * (1.5 if soft else 1.0):
+			if gap < 48.0 * (1.3 if soft else ease):
 				lit[k] = true
 				row = row + 1 if battle.clock - last < 1.6 else 1
 				last = battle.clock
 				count += 2 if row > 5 else 1
-				left += 0.35
+				left += 0.5
 				fire.multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.7), at[k] + Vector3(0, 11, 0)))
 				Sound.play("beacon", -13.0, 0.8 * pow(2.0, [0, 2, 4, 7, 9][row % 5] / 12.0) * (1.0 + 0.5 * mini(row / 5, 2)))
 				if row == 6:

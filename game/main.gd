@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.37.0"
+const VERSION := "0.38.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"], "Steam Deck is the lightest. High and Ultra want a graphics card of their own."],
 	["window", "Window", ["full", "window"], ["Full screen", "In a window"], "F11 changes this at any time."],
@@ -20,6 +20,8 @@ const HANDS := [ # the top of the controls page
 	["invert_y", "Flip up and down", [false, true], ["Off", "On"], "On: pull back to climb, like in an airplane."],
 	["stick", "Stick speed", [0.6, 0.8, 1.0, 1.25, 1.5], ["Slowest", "Slow", "Normal", "Fast", "Fastest"], "How quickly the ship answers the stick."],
 	["mouse", "Mouse speed", [0.5, 0.75, 1.0, 1.4, 1.9], ["Slowest", "Slow", "Normal", "Fast", "Fastest"], "How quickly the ship answers the mouse."],
+	["boost_once", "How to boost", [false, true], ["Hold", "Press once"], "Press once: it stays on until you press again, or it runs out."],
+	["self_fire", "Guns fire by themselves", [false, true], ["Off", "On"], "On: they fire while your target is in front of you. The button works as well."],
 	["rumble", "Controller rumble", [true, false], ["On", "Off"], "Feel hits, boosts and explosions in your hands."],
 ]
 
@@ -638,7 +640,7 @@ func again(at := "") -> void:
 		var s := campaign.stars(id)
 		var lines := []
 		for i in 3:
-			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.mission(id).get("par", 0)) if i == 2 else ""))
+			lines.append(("★ " if s[i] else "☆ ") + Campaign.STARS[i] + (" (%s)" % _clock(Campaign.par(id)) if i == 2 else ""))
 		rows.append({id = id, name = Campaign.mission(id).name, value = ("◆ " if campaign.state.twisted.has(id) else "") + "★".repeat(s.count(true)) + "☆".repeat(3 - s.count(true)), about = "    ".join(lines), act = brief_mission.bind(id, again.bind(id))})
 	list("Fly again", "Three stars to win on every flight. Each new one is worth %d parts, and a new ship comes at %d and at %d." % ([Campaign.STAR_PARTS] + Campaign.STAR_SHIPS.values()), rows, map, at)
 
@@ -1569,7 +1571,7 @@ func _won(_ok: bool) -> void:
 		if s.has("twist"):
 			lines.append(["With a twist", Modes.TWISTS[s.twist].name])
 		for i in (3 if not job else 0):
-			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.mission(flying).get("par", 0)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
+			lines.append([Campaign.STARS[i] + (", under " + _clock(Campaign.par(flying)) if i == 2 else ""), ("★ New" if not before[i] else "★") if got[i] else "☆"])
 		if campaign.state.ships.size() > ships:
 			lines.append(["New ship", "The %s is in your hangar" % Campaign.SHIPS[campaign.state.ships[-1]].name])
 		for p: String in battle.crew:

@@ -11,9 +11,9 @@ signal _taken
 enum Stage {PATROL, SCOUTS, WAVE, BOMBERS, GUNSHIP, ACE, HOME}
 const STAGE_NAMES := ["Patrol", "First contact", "The wave", "Bombers", "The gunship", "Their leader", "Home"]
 const LEVELS := {
-	"easy": {hurt = 0.55, foe_damage = 1.0, foe_rate = 0.75, skill = -0.2, hunters = 2, torpedo = 5.0, room = 1.35},
-	"normal": {hurt = 1.0, foe_damage = 1.0, foe_rate = 1.0, skill = 0.0, hunters = 3, torpedo = 8.0, room = 1.0},
-	"hard": {hurt = 1.35, foe_damage = 1.15, foe_rate = 1.3, skill = 0.2, hunters = 5, torpedo = 11.0, room = 1.0},
+	"easy": {hurt = 0.55, foe_damage = 1.0, foe_rate = 0.75, skill = -0.2, hunters = 2, torpedo = 5.0, room = 1.6, help = 1.0, bite = 1.3},
+	"normal": {hurt = 1.0, foe_damage = 1.0, foe_rate = 1.0, skill = 0.0, hunters = 3, torpedo = 8.0, room = 1.1, help = 0.8, bite = 1.3},
+	"hard": {hurt = 1.35, foe_damage = 1.15, foe_rate = 1.3, skill = 0.2, hunters = 5, torpedo = 11.0, room = 1.0, help = 0.7, bite = 1.15},
 }
 enum Order {FREE = -1, ATTACK, PROTECT, STAY, BACK}
 const ORDER_NAMES := ["Attack my target", "Protect the carrier", "Stay with me", "Fall back"]
@@ -213,6 +213,24 @@ func slow(seconds: float) -> void:
 ## every try at a mission that went wrong. The simulator keeps scores, so there it is always the same.
 func room() -> float:
 	return level.room * (1.0 + 0.1 * tries()) if mode.is_empty() else 1.0
+
+## How strong the working parts of the big ships are: less on the easiest level, and for whoever has tried before.
+func posts() -> float:
+	return (0.6 if level == LEVELS.easy else 1.0) * (1.0 - 0.08 * tries()) if mode.is_empty() else 1.0
+
+var _fired := 0.0 # when you last did
+
+## What a hit of ours on one of their fighters counts for. In the story your own guns bite harder, and friends wound more than
+## they finish, so that a fight is won by you.
+func bite(on: Ship, from: Target) -> float:
+	if not mode.is_empty() or from == null or not is_instance_valid(from) or from.team != 0:
+		return 1.0
+	if from == player:
+		return level.bite
+	if level.help >= 1.0 or tries() >= 3 or on.title == "bomber":
+		return 1.0
+	var idle := clock - _fired > 25.0 # nobody wins it for somebody who only watches
+	return level.help * (0.7 if on.hull < on.hull_max * 0.4 else 1.0) * (0.45 if idle else 1.0)
 
 ## How often this mission went wrong, as far as it makes things kinder. Whoever wants it hard gets it hard.
 func tries() -> int:
@@ -876,6 +894,8 @@ func pick_target(s: Ship) -> Target:
 			elif t is Capital: gap += 350.0
 		elif order == Order.PROTECT and (t is Ship or t is Torpedo):
 			gap = World.carrier_distance(t.global_position) - (900.0 if t is Torpedo else 0.0)
+		elif t is Gunship.Part and (t as Gunship.Part).post and t == player.target and order == Order.FREE: # what you are after
+			gap += 250.0
 		elif not (t is Ship):
 			continue
 		elif order == Order.STAY:
@@ -934,6 +954,8 @@ func _physics_process(dt: float) -> void:
 		combo = 0
 	if not over:
 		stats.time += dt
+		if player.firing():
+			_fired = clock
 	targets = _living(0) + _living(1)
 	if not theirs().is_empty():
 		if _quiet > 0.0:

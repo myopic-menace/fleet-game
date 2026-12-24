@@ -140,11 +140,15 @@ func chapter() -> int:
 const STARS := ["Everyone unhurt", "Hardly a scratch", "Quick"]
 const STAR_PARTS := 5 # for each star won for the first time
 
+## The time for the third star, in seconds: a little over what a good flight takes.
+static func par(id: String) -> int:
+	return ceili(float(mission(id).get("par", 0)) * 1.2 / 5.0) * 5
+
 ## Which of the three stars a flight earned.
 static func earned(id: String, stats: Dictionary, hurt: Array) -> Array:
 	if not stats.get("skipped", {}).is_empty():
 		return [false, false, false]
-	return [hurt.is_empty(), float(stats.hurt) < 220.0 and int(stats.retries) == 0, float(stats.time) <= float(mission(id).get("par", 0))]
+	return [hurt.is_empty(), float(stats.hurt) < 260.0 and int(stats.retries) == 0, float(stats.time) <= float(par(id))]
 
 func stars(id: String) -> Array:
 	return state.stars.get(id, [false, false, false])
