@@ -552,7 +552,7 @@ func _process(dt: float) -> void:
 		return
 	var now := get_global_transform_interpolated()
 	_behind = lerpf(_behind, 1.0 if free and not robot and Input.is_action_pressed("look_back") else 0.0, 1.0 - exp(-14.0 * dt))
-	var goal_fov := (68.0 if cockpit else 62.0) + clampf((speed - kind.speed) / (kind.boost - kind.speed), 0.0, 1.0) * 14.0 + maxf(ride - 1.0, 0.0) * 14.0
+	var goal_fov := (68.0 if cockpit else 62.0) + clampf((speed - kind.speed) / maxf(kind.boost - kind.speed, 1.0), 0.0, 1.0) * 14.0 + maxf(ride - 1.0, 0.0) * 14.0
 	_fov = lerpf(_fov, goal_fov, 1.0 - exp(-4.0 * dt))
 	camera.fov = _fov
 	_sway = _sway.lerp(stick if not out else Vector2.ZERO, 1.0 - exp(-5.0 * dt))

@@ -17436,21 +17436,22 @@
       "canyon:254:1:20"
      ],
      "at_once": 3,
+     "drink": 0.0062,
      "waves": [
       {
-       "when": 14,
+       "when": 16,
        "kind": "raider",
-       "count": 3,
+       "count": 2,
        "at": [200, 260, 1100],
        "sharp": 0.5,
        "label": "Bailiff"
       },
       {
-       "when": 34,
+       "when": 38,
        "kind": "raider",
        "count": 3,
        "at": [-300, 260, 1000],
-       "sharp": 0.52,
+       "sharp": 0.5,
        "label": "Bailiff"
       }
      ],
@@ -18009,8 +18010,9 @@
       "keep": 1,
       "label": "Book",
       "path": [
-       [300, 240, -900],
-       [1000, 320, -1000],
+       [-60, 220, -150],
+       [500, 300, -800],
+       [1100, 320, -900],
        [1500, 280, -200],
        [1200, 320, 600],
        [400, 300, 1100],
@@ -18018,7 +18020,7 @@
       ],
       "waves": [
        {
-        "when": 6,
+        "when": 10,
         "kind": "raider",
         "count": 4,
         "at": [1500, 400, -2000],
@@ -18351,7 +18353,7 @@
     {
      "goal": "Follow the footprints, before they dry",
      "play": "prints",
-     "seconds": 165,
+     "seconds": 135,
      "trail": [
       "canyon:226:0:-20",
       "canyon:232:0:-34",
@@ -18500,8 +18502,8 @@
       "canyon:238:30",
       "canyon:226:40"
      ],
-     "seconds": 40,
-     "back": 4.6,
+     "seconds": 50,
+     "back": 5.0,
      "waves": [
       {
        "when": 8,

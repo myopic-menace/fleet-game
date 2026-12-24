@@ -36,7 +36,8 @@ func run() -> void:
 		var to := trail[on + 1]
 		var flat := Vector2(p.position.x - to.x, p.position.z - to.z).length()
 		var low := p.position.y - battle.world.ground.height(p.position) < 95.0
-		if flat < 62.0 * (1.5 if soft else 1.0) and low:
+		var astray: bool = bot and clumsy and forks.has(on) and not forks[on].done
+		if flat < 62.0 * (1.5 if soft else 1.0) and low and not astray:
 			on += 1
 			off = 0.0
 			Sound.play("tick", -7.0, 0.9 + 0.03 * on)
@@ -57,7 +58,7 @@ func run() -> void:
 		off = 0.0 if _beside(trail, on, forks.get(on, {})) < 170.0 else off + dt
 		battle.goal_point = null
 		if bot:
-			battle.goal_point = (to if not (clumsy and forks.has(on) and not forks[on].done) else forks[on].at[-1]) + Vector3(0, 16, 0)
+			battle.goal_point = (forks[on].at[-1] if astray else to) + Vector3(0, 16, 0)
 		elif off > 7.0: # they can always be found again
 			battle.goal_point = trail[on] + Vector3(0, 25, 0)
 		battle.goal_note = "%d of %d    Dry in %s" % [on, trail.size() - 1, Sortie.clock_text(left)] + ("    You have lost them" if off > 7.0 else "" if low else "    Too high to see")

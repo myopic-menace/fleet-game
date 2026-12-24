@@ -10,6 +10,7 @@ var shelves := 1.0
 var _away := 0.0
 var _darts := 0
 var _told := 0
+var _thieves: Array[Pilot] = []
 
 func run() -> void:
 	hear("start")
@@ -60,15 +61,34 @@ func _physics_process(dt: float) -> void:
 	elif loud > 0.6 and was <= 0.6:
 		Sound.play("tick", -4.0, 0.6)
 		hear("hush", 40.0)
+	_send(at, room)
 	var there := 0
-	for f in battle.fighters():
-		if f.position.distance_to(at) < room * 0.62:
+	for c in _thieves:
+		if c.ship.position.distance_to(at) < room * 0.62:
 			there += 1
 	if there > 0:
-		shelves = maxf(shelves - dt * 0.006 * minf(there, 4), 0.0)
+		shelves = maxf(shelves - dt * 0.006 * there, 0.0)
 		if shelves < 0.5:
 			hear("half")
 	battle.extras.assign([{at = at, words = "Books %d%%" % ceili(shelves * 100.0), hot = there > 0}])
 	battle.goal_note += "    " + ("Your guns are on her desk for %d" % ceili(_away) if _away > 0.0 else ("Noise " + bars(loud) if inside else "Nobody can hear you out here"))
 	if shelves <= 0.0:
 		battle._fail("They have emptied the shelves")
+
+## Two of them at a time do not fight at all: they go round the library, and carry out what they can.
+func _send(at: Vector3, room: float) -> void:
+	_thieves.assign(_thieves.filter(func(c: Variant) -> bool: return is_instance_valid(c) and c.ship.alive))
+	if _thieves.size() >= 2:
+		return
+	for f in battle.fighters():
+		if f.kind.has("lance") or f.kind.get("speed", 0.0) <= 0.0:
+			continue
+		for c in f.get_children():
+			if c is Pilot and c not in _thieves and _thieves.size() < 2:
+				var turn := randf() * TAU
+				_thieves.append(c)
+				c.peace = true
+				c.target = null
+				c.hold_at = func() -> Vector3:
+					var a := turn + battle.clock * 0.42
+					return at + Vector3(cos(a) * room * 0.4, 70.0 + 25.0 * sin(a * 2.0), sin(a) * room * 0.4)

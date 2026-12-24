@@ -196,7 +196,7 @@ func fly(dt: float) -> void:
 	var goal: float = kind.boost if boosting else kind.speed * clampf(throttle, 0.0, 1.0)
 	speed = move_toward(speed, goal, dt * (190.0 if boosting else 80.0))
 	# ships turn best at middling speed
-	var ease: float = lerpf(1.0, 0.62, clampf((speed - kind.speed * 0.65) / (kind.boost - kind.speed * 0.65), 0.0, 1.0))
+	var ease: float = lerpf(1.0, 0.62, clampf((speed - kind.speed * 0.65) / maxf(kind.boost - kind.speed * 0.65, 1.0), 0.0, 1.0)) # a ship that is held still must not divide by nothing
 	var s := stick.limit_length(1.0)
 	var t: Vector3 = kind.turn
 	spin = spin.lerp(Vector3(s.y * t.x * ease, -s.x * t.y * ease, -clampf(roll, -1, 1) * t.z), 1.0 - exp(-6.0 * dt))
@@ -224,7 +224,7 @@ func _shoot() -> void:
 	battle.bolts.shoot(self, from, (to - from).normalized(), kind.damage * damage_scale)
 
 func _process(dt: float) -> void:
-	var push := clampf(speed / kind.speed, 0.15, 1.0) * 0.75 + (0.9 if boosting else 0.0)
+	var push := clampf(speed / maxf(kind.speed, 1.0), 0.15, 1.0) * 0.75 + (0.9 if boosting else 0.0)
 	for p in _plumes:
 		var now: float = p.get_meta("p", 0.5)
 		now = lerpf(now, push, 1.0 - exp(-8.0 * dt))

@@ -2,13 +2,23 @@ extends Node
 ## Pictures of the map, a briefing, a question, the hangar and a talk, for a made-up saved game.
 ## godot --rendering-driver vulkan res://tests/rooms.tscn -- --rooms=/tmp/out,map,brief,ask,hangar,talk,anvil,face
 
+var _game: Node
+
+## Drawing one picture can take minutes here, and the game takes that for a computer that has been asleep.
+func _process(_dt: float) -> void:
+	if _game:
+		_game._ticks = Time.get_ticks_msec()
+		_game._wall = Time.get_unix_time_from_system()
+
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var spec: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--rooms="):
 			spec = a.get_slice("=", 1).split(",")
 	var m: Node = load("res://main.tscn").instantiate()
 	add_child(m)
+	_game = m
 	for k in range(1, spec.size()):
 		var c := Campaign.new()
 		m.campaign = c

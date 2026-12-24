@@ -21,7 +21,6 @@ func run() -> void:
 	var silly := 0
 	p.kind.speed = 0.0
 	p.kind.boost = 0.0
-	var arms := [p.unarmed, p.darts]
 	var way := p.ahead().slide(Vector3.UP).normalized()
 	var stand := p.position + way * 95.0 + Vector3(0, 8, 0)
 	var light := ball(stand + Vector3(0, -24, 0), Color(1.0, 0.8, 0.5), 3.0, 4.0)
@@ -93,7 +92,7 @@ func run() -> void:
 			battle._fail("The tin is empty")
 		elif wanted - won > s.lots.filter(func(l: Dictionary) -> bool: return l.get("mine", false)).size() - int(s.get("keep", 1)):
 			battle._fail("Too many of our things went home with somebody else")
-	p.unarmed = arms[0]
+	battle.goal_point = null
 	if battle.over:
 		return
 	battle.gain("Things bought back", won, wanted)
