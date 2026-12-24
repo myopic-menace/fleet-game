@@ -152,6 +152,8 @@ func _station(task: Battle.Order) -> Variant:
 			if World.with_carrier:
 				var a := i * TAU / 3.0 + battle.clock * 0.02
 				return Vector3(cos(a) * 560.0, 60.0 + 30.0 * i, sin(a) * 640.0)
+			var ours := battle.guests_flying()
+			return (battle.player.position if ours.is_empty() else ours[0].position) + Vector3(240.0 * (1 if i % 2 else -1), 60.0 + 40.0 * i, 120.0 * i)
 		Battle.Order.STAY:
 			return battle.player.position + Vector3(260.0 * (1 if i % 2 else -1), -70.0 - 40.0 * i, 160.0 * i - 120.0)
 		Battle.Order.BACK:

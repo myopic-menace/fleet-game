@@ -90,7 +90,7 @@ func tips(step: String) -> Array:
 		["hurry", "Hold %s to boost, most of all on the straights. It fills up again by itself" % k.boost if not Settings.data.boost_once else "%s to boost, and again to stop. It fills up again by itself" % k.boost, _against_time()],
 		["lamps", "Fly through each marker", step in ["lamps", "beacons"]],
 		["giant", "%s to target what is ahead of you: its guns, its shield posts, its engines" % k.near_target, step == "giant"],
-		["wings", "Hold %s to give your wingmates an order. Try: protect the carrier" % k.orders, story and battle.wings.size() > 0 and battle.theirs().size() > 2],
+		["wings", "Hold %s to give your wingmates an order. Try: %s" % [k.orders, String(battle.order_names()[Battle.Order.PROTECT]).to_lower()], story and battle.wings.size() > 0 and battle.theirs().size() > 2],
 		["friend", "Your gunner: a stick to aim    RT to fire    LT to patch the shield", battle.player.friend != null],
 		["seat", "%s to go to another gun    %s to fire" % [k.view, k.fire], battle.player.seat != null],
 		["steer", "%s to steer    %s to change speed" % [k.steer, k.speed], battle.stage == Battle.Stage.PATROL],
@@ -179,9 +179,9 @@ func _draw() -> void:
 	else:
 		_radio(s)
 	if battle.order != Battle.Order.FREE and pl.free and not pl.out and not pl.choosing and not _card_up():
-		text(Vector2(34, s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130), "Larks: " + Battle.ORDER_NAMES[battle.order].to_lower(), 18, BLUE)
+		text(Vector2(34, s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130), "Larks: " + battle.order_names()[battle.order].to_lower(), 18, BLUE)
 	if battle.fleet_order != Battle.Order.FREE and pl.free and not pl.out and not pl.choosing and not _card_up() and not battle.frigates().is_empty():
-		text(Vector2(34, (s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130) - 26), "Frigates: " + Battle.FLEET_NAMES[battle.fleet_order].to_lower(), 18, BLUE)
+		text(Vector2(34, (s.y * 0.5 if pl.cockpit and not pl.seat else s.y - 130) - 26), "Frigates: " + battle.order_names(true)[battle.fleet_order].to_lower(), 18, BLUE)
 	if hint_left > 0.0 and not pl.choosing:
 		var a := minf(hint_left, 1.0)
 		var lines := Hud.rows(hint, 21, font, s.x - 160.0)
@@ -221,7 +221,7 @@ func _card(s: Vector2) -> void:
 func _wheel(pl: Player, mid: Vector2) -> void:
 	draw_circle(mid, 74, Color(0.015, 0.05, 0.1, 0.72), true, -1.0, true)
 	draw_arc(mid, 74, 0, TAU, 72, Color(BLUE, 0.7), 2.0, true)
-	var words: Array = Battle.FLEET_NAMES if pl.to_fleet else Battle.ORDER_NAMES
+	var words: Array = battle.order_names(pl.to_fleet)
 	if not battle.frigates().is_empty(): # two groups to speak to
 		var half := 92.0
 		var top := mid.y - 205.0

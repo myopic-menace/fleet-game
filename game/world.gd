@@ -580,12 +580,14 @@ func _rocks_by(q: Vector3) -> Array:
 func stir() -> void:
 	_cells.clear()
 
-## The same place, or the nearest one that is not inside a rock.
+## The same place, or the nearest one that is not inside a rock or under the ground.
 func beside(p: Vector3, gap: float) -> Vector3:
-	for r: Dictionary in _rocks_by(p):
+	for r: Dictionary in _rocks_by(p) + (ground.stones if ground else []):
 		var off: Vector3 = p - (r.at as Vector3)
 		if off.length() < float(r.r) + gap:
 			p = r.at + (off.normalized() if off.length() > 0.1 else Vector3.UP) * (float(r.r) + gap)
+	if ground:
+		p.y = maxf(p.y, ground.height(p) + gap)
 	return p
 
 ## A push away from anything solid near p, for pilots: zero in open space, up to 1 long close by.

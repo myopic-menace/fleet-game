@@ -25,6 +25,8 @@ A 3D space dogfight made with Godot 4.8. The first mission is an escort flight a
 
 **Before every release:** `tools/check_looks.sh` measures every page and every word in flight on four sizes of screen with small and large words, goes back from every page, tries every setting, and compares numbers shown in two places. GitHub runs it too. Look at real pictures as well (`tests/rooms.tscn -- --words=1.3 --rooms=...`), and open a save from an older version.
 
+**Nothing left behind:** `tests/clean.tscn` leaves every mission halfway and compares the world with how it was before (`--part=1/4` for a quarter of them).
+
 **Pressing anything:** `tests/monkey.tscn -- --seed=3 --presses=4000 --done=40` presses buttons at random on every page and in flight.
 
 **Pictures:** `game/art/` (title, places, patches, medals, nose art) and `game/faces/` (portraits; `-alarmed`, `-focused` and `-relieved` for looks) were painted by ChatGPT and picked by Everett. `game/art.gd` and `game/faces.gd` show them.

@@ -14,6 +14,7 @@ static var _made := {} # heights are worked out once and kept
 var mat := ShaderMaterial.new()
 var heights: PackedFloat32Array
 var canyon: Array[Vector3] = [] # points along the middle of the canyon, a closed loop
+var stones: Array[Dictionary] = [] # the arches and boulders, as {at, r}
 var level := WATER # where the water stands now
 var _river_top: MeshInstance3D
 var _spray: GPUParticles3D
@@ -219,6 +220,7 @@ func _rock(mesh: Mesh, at: Vector3, r: float, rng: RandomNumberGenerator, mat: M
 	n.position = at
 	n.basis = Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU).scaled(Vector3.ONE * r)
 	add_child(n)
+	stones.append({at = at, r = r})
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	body.position = at

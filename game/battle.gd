@@ -663,17 +663,33 @@ func give_order(which: int) -> void:
 				c.target = null
 				c.mode = Pilot.HUNT
 				c._rethink = 0.0
-	call_out("order%d" % which, 0.0)
+	call_out("order%d" % which + ("" if World.with_carrier or which != Order.PROTECT else "far"), 0.0)
 
 ## The same for the frigates.
 func give_fleet_order(which: int) -> void:
 	if over or which == fleet_order and which == Order.FREE:
 		return
 	fleet_order = which as Order
-	call_out("fleet%d" % which, 0.0)
+	call_out("fleet%d" % which + ("" if World.with_carrier or which != Order.PROTECT else "far"), 0.0)
 
 func frigates() -> Array[Capital]:
 	return capitals.filter(func(c: Capital) -> bool: return c.team == 0 and c.alive)
+
+## The orders as they stand on the wheel. Far from the carrier there is something else to protect.
+func order_names(frigates_ := false) -> Array:
+	var words: Array = (FLEET_NAMES if frigates_ else ORDER_NAMES).duplicate()
+	if not World.with_carrier:
+		words[Order.PROTECT] = "Protect the others" if not guests_flying().is_empty() else "Keep them off me"
+	return words
+
+## How far this is from what should be protected.
+func _from_ours(at: Vector3) -> float:
+	if World.with_carrier:
+		return World.carrier_distance(at)
+	var gap := INF
+	for g in guests_flying():
+		gap = minf(gap, g.position.distance_to(at))
+	return gap if gap < INF else player.position.distance_to(at)
 
 ## A short call over the radio, unless someone is already talking or the same kind was heard lately.
 func call_out(kind: String, every: float) -> void:
@@ -904,7 +920,7 @@ func pick_target(s: Ship) -> Target:
 			elif t is Gunship.Core: gap -= 200.0
 			elif t is Capital: gap += 350.0
 		elif order == Order.PROTECT and (t is Ship or t is Torpedo):
-			gap = World.carrier_distance(t.global_position) - (900.0 if t is Torpedo else 0.0)
+			gap = _from_ours(t.global_position) - (900.0 if t is Torpedo else 0.0)
 		elif t is Gunship.Part and (t as Gunship.Part).post and t == player.target and order == Order.FREE: # what you are after
 			gap += 250.0
 		elif not (t is Ship):

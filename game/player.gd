@@ -178,9 +178,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		cursor = cursor.limit_length(1.0)
 	if not free or robot:
 		return
-	if Controls.hit(e, "orders") and not out:
+	if Controls.hit(e, "orders") and not out and battle.wings.is_empty() and battle.frigates().is_empty():
+		_cannot("Nobody is flying with you")
+	elif Controls.hit(e, "orders") and not out:
 		choosing = true
-		to_fleet = to_fleet and not battle.frigates().is_empty()
+		to_fleet = (to_fleet or battle.wings.is_empty()) and not battle.frigates().is_empty()
 		_push = Vector2.ZERO
 		choice = -1
 		cursor = Vector2.ZERO
@@ -192,7 +194,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		else:
 			battle.give_order(choice)
 	elif choosing and Controls.hit(e, "special"):
-		if not battle.frigates().is_empty():
+		if not battle.frigates().is_empty() and not battle.wings.is_empty():
 			to_fleet = not to_fleet
 			Sound.play("click", -10.0, 1.3)
 	elif choosing and e is InputEventJoypadButton and e.button_index in Controls.DPAD:
@@ -204,14 +206,22 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif Controls.hit(e, "near_target"):
 		pick(false)
 	elif Controls.hit(e, "dart"):
-		if not unarmed:
+		if unarmed:
+			_cannot("No darts on this one")
+		else:
 			launch_dart()
 	elif Controls.hit(e, "special"):
 		use_special()
 
+## A button that has nothing to do just now says why, unless something else is written there.
+func _cannot(why: String) -> void:
+	Sound.play("deny", -10.0)
+	if battle.note_left <= 0.0 and free and not out and not battle.over and not robot:
+		battle.flash_note(why, false)
+
 func use_special() -> void:
 	if power < 1.0 or out or not free or battle.over:
-		Sound.play("deny", -10.0)
+		_cannot("Not ready yet")
 		return
 	power = 0.0
 	battle.stats.tricks = int(battle.stats.get("tricks", 0)) + 1
@@ -315,6 +325,8 @@ func pick(cycle: bool) -> void:
 	var foes := battle.theirs().filter(func(t: Target) -> bool: return t.on_map)
 	if foes.is_empty():
 		target = null
+		if not robot:
+			Sound.play("deny", -14.0)
 		return
 	if cycle and is_instance_valid(target) and target in foes:
 		target = foes[(foes.find(target) + 1) % foes.size()]
@@ -330,7 +342,10 @@ func pick(cycle: bool) -> void:
 	Sound.play("click", -10.0)
 
 func launch_dart() -> void:
-	if darts <= 0 or _dart_cool > 0.0:
+	if darts <= 0:
+		_cannot("No darts left")
+		return
+	if _dart_cool > 0.0:
 		return
 	if lock < 1.0:
 		Sound.play("deny", -10.0)

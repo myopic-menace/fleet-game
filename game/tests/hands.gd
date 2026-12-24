@@ -1120,6 +1120,33 @@ func friend() -> void:
 	m.sim.put("line", "fleet", "")
 	m.campaign = story
 
+## A button that can do nothing says why, and the orders fit the place.
+func alone() -> void:
+	m.sim._go("hare")
+	for k in 900:
+		if m.battle.player.free:
+			break
+		await frames(1)
+	var b: Battle = m.battle
+	var p: Player = b.player
+	check(b.wings.is_empty(), "nobody comes along on this one")
+	b.note_left = 0.0
+	await press(JOY_BUTTON_LEFT_SHOULDER)
+	check(not p.choosing and b.note == "Nobody is flying with you", "no wheel of orders for nobody")
+	p.darts = 0
+	p.unarmed = false
+	b.note_left = 0.0
+	p.launch_dart()
+	check(b.note == "No darts left", "an empty rack says so")
+	var was := World.with_carrier
+	World.with_carrier = false
+	check(b.order_names()[Battle.Order.PROTECT] == "Keep them off me", "without a carrier there is nothing else to protect")
+	World.with_carrier = true
+	check(b.order_names()[Battle.Order.PROTECT] == Battle.ORDER_NAMES[Battle.Order.PROTECT], "but there is at home")
+	World.with_carrier = was
+	m.title()
+	await frames(6)
+
 func pad(which: int, a: JoyAxis, v: float) -> void:
 	var e := InputEventJoypadMotion.new()
 	e.device = which
@@ -1378,6 +1405,7 @@ func simulator() -> void:
 			await frames(1)
 		check(m.menu != null and Records.medal("rung:0") == [0, 3][i], "a duel is " + ["lost", "won"][i])
 	await friend()
+	await alone()
 	Records.data.days.clear()
 	m.sim._go("daily")
 	m.battle.points = 0
