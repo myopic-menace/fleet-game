@@ -60,7 +60,7 @@ func _known(tip: String) -> bool:
 	return battle.sortie != null and int(Records.data.get("taught", {}).get(tip, 0)) >= TAUGHT
 
 func _teach() -> void:
-	if hint_left > 0.0 or not battle.player.free or battle.robot or battle.over:
+	if hint_left > 0.0 or not battle.player.free or battle.robot or battle.over or (card != "" and _t < 6.0): # the name of the mission comes first
 		return
 	var k := Controls.names()
 	var story: bool = battle.sortie != null and battle.mode.is_empty()
@@ -107,7 +107,7 @@ func text(at: Vector2, s: String, size_ := 20, c := INK, align := HORIZONTAL_ALI
 		at.x -= w * 0.5
 	elif align == HORIZONTAL_ALIGNMENT_RIGHT:
 		at.x -= w
-	draw_string_outline(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, width, size_, 5, Color(0, 0.02, 0.05, 0.55 * c.a))
+	draw_string_outline(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, width, size_, 6, Color(0, 0.02, 0.05, 0.72 * c.a))
 	draw_string(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, width, size_, c)
 
 func bar(at: Vector2, w: float, h: float, much: float, c: Color) -> void:
@@ -165,10 +165,13 @@ func _card(s: Vector2) -> void:
 	if card == "" or t < 0.0 or t > 5.2:
 		return
 	var a := clampf(t / 0.7, 0.0, 1.0) * clampf((5.2 - t) / 0.9, 0.0, 1.0)
-	var at := Vector2(74, s.y * 0.66)
-	var wide := bold.get_string_size(card, HORIZONTAL_ALIGNMENT_LEFT, -1, 52).x
+	var at := Vector2(74, s.y * 0.5) # clear of your ship below it, of the crosshair beside it and of the radio above it
+	var big := 52
+	while big > 30 and bold.get_string_size(card, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > s.x * 0.5 - 150.0:
+		big -= 2
+	var wide := bold.get_string_size(card, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 	draw_rect(Rect2(at + Vector2(0, 16), Vector2(wide * (1.0 - pow(1.0 - clampf(t / 1.3, 0.0, 1.0), 3.0)), 2.0)), Color(BLUE, a))
-	text(at + Vector2((1.0 - clampf(t / 0.7, 0.0, 1.0)) * -14.0, 0), card, 52, Color(INK, a), HORIZONTAL_ALIGNMENT_LEFT, bold)
+	text(at + Vector2((1.0 - clampf(t / 0.7, 0.0, 1.0)) * -14.0, 0), card, big, Color(INK, a), HORIZONTAL_ALIGNMENT_LEFT, bold)
 	text(at + Vector2(1, 46), card_note, 22, Color(GOLD, a))
 	if card_patch:
 		draw_texture_rect(card_patch, Rect2(at + Vector2(0, -186), Vector2(124, 124)), false, Color(1, 1, 1, a))
@@ -290,12 +293,14 @@ func _marks(pl: Player, s: Vector2, mid: Vector2) -> void:
 			continue
 		if t != pl.target:
 			_bracket(pl, t, s, mid, false)
+	var names: Array[Vector2] = [] # of two who fly close together, only the first is named
 	for w: Ship in battle.wings + battle.guests_flying():
 		var p: Variant = _spot(where(w) + pl.camera.global_basis.y * 9.0)
 		if p != null:
 			var q: Vector2 = p
 			draw_colored_polygon(PackedVector2Array([q + Vector2(-6, -8), q + Vector2(6, -8), q]), Color(BLUE, 0.85))
-			if pl.position.distance_to(w.position) < 420.0 and not _on_dash(pl, q, s):
+			if pl.position.distance_to(w.position) < 420.0 and not _on_dash(pl, q, s) and names.all(func(o: Vector2) -> bool: return absf(o.x - q.x) > 90.0 or absf(o.y - q.y) > 22.0):
+				names.append(q)
 				text(q + Vector2(0, -14), w.label, 19, Color(BLUE, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
 	for c in battle.capitals:
 		if c.team == 0 and c.alive:
@@ -352,8 +357,13 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 		draw_polyline(PackedVector2Array([q + Vector2(0, -g), q + Vector2(g, 0), q + Vector2(0, g), q + Vector2(-g, 0), q + Vector2(0, -g)]), Color(GOLD, 0.95), 2.0, true)
 	if not main:
 		return
-	text(q + Vector2(r + 12, -r + 14), t.label + _state(t), 18, c, HORIZONTAL_ALIGNMENT_LEFT, bold)
-	text(q + Vector2(r + 12, -r + 34), "%d m" % int(dist), 17, Color(INK, 0.85))
+	var clear := r + 12.0 # beside the bracket, and beside the diamond of a dart as it closes
+	if pl.lock > 0.02 and pl.darts > 0:
+		clear = maxf(clear, 34.0 + (1.0 - pl.lock) * 46.0 + 8.0)
+	_beside = move_toward(_beside, clear, 4.0)
+	var side := maxf(_beside, r + 12.0)
+	text(q + Vector2(side, -4), t.label + _state(t), 18, c, HORIZONTAL_ALIGNMENT_LEFT, bold)
+	text(q + Vector2(side, 16), "%d m" % int(dist), 17, Color(INK, 0.9))
 	if t.shield_max > 0.0:
 		bar(q + Vector2(-26, r + 9), 52, 3, t.shield / t.shield_max, BLUE)
 	bar(q + Vector2(-26, r + 14), 52, 4, t.hull / t.hull_max, c)
@@ -371,6 +381,8 @@ func _bracket(pl: Player, t: Target, s: Vector2, mid: Vector2, main: bool) -> vo
 		for k in 5:
 			pts.append(q + Vector2.from_angle(k * PI / 2 + (0.0 if full else (1.0 - pl.lock) * 1.2)) * g)
 		draw_polyline(pts, dc, 2.6 if full else 1.6, true)
+
+var _beside := 20.0
 
 ## A word on how it is doing, if there is one.
 func _state(t: Target) -> String:
@@ -455,10 +467,16 @@ func _radio(s: Vector2) -> void:
 	for row in rows:
 		wide = maxf(wide, font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x)
 	var head := 27.0 if r.who != "" else 0.0
-	draw_style_box(_pill(0.5 * a), Rect2(s.x * 0.5 - wide * 0.5 - 24, y - 26, wide + 48, 18 + head + rows.size() * 27))
-	if Faces.known(r.who) and not battle.player.cockpit and not battle.player.seat: # from outside, a small card beside the words
-		var box := Rect2(s.x * 0.5 - wide * 0.5 - 24 - 104, y - 26, 94, 94)
-		draw_rect(box.grow(2), Color(FOE if r.who == "Raider leader" else BLUE, 0.7 * a))
+	var high := 18 + head + rows.size() * 27
+	var card_ := Rect2(s.x * 0.5 - wide * 0.5 - 24, y - 26, wide + 48, high)
+	var face_: bool = Faces.known(r.who) and not battle.player.cockpit and not battle.player.seat # from outside, the face is on the same card as the words
+	if face_:
+		card_ = Rect2(card_.position - Vector2(98, 0), Vector2(card_.size.x + 98, maxf(high, 110.0)))
+		y += (card_.size.y - high) * 0.5
+	draw_style_box(_pill(0.5 * a), card_)
+	if face_:
+		var box := Rect2(card_.position + Vector2(12, 12), Vector2(86, 86))
+		draw_rect(box.grow(1), Color(FOE if r.who == "Raider leader" else BLUE, 0.6 * a))
 		if a > 0.6:
 			Faces.draw(self, box, r.who, _t, Faces.mouth(r.line, Battle.reading_time(r.line) - r.left), Faces.mood(r.line, not battle.theirs().is_empty()))
 	if r.who != "":
@@ -469,7 +487,7 @@ func _radio(s: Vector2) -> void:
 func _gauges(pl: Player, s: Vector2) -> void:
 	var y := s.y - 40
 	for x in [18.0, s.x - 300.0]:
-		draw_style_box(_pill(0.42), Rect2(x, y - 72, 282, 94))
+		draw_style_box(_pill(0.52), Rect2(x, y - 72, 282, 94))
 	Gauges.shields(self, pl, Rect2(34, y - 62, 250, 74), font, bold)
 	Gauges.flight(self, pl, Rect2(s.x - 284, y - 62, 250, 74), font, bold)
 	Gauges.radar(self, battle, Vector2(s.x * 0.5, s.y - 92), 76.0, true)

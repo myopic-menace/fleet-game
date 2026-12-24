@@ -37,7 +37,7 @@ static func flight(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> void
 			_bar(c, Rect2(x + i * wide, y + 26 * k, wide - 6 * k, 8 * k), 1.0 - maxf(p.seat.broken[i], 0.0) / GunSeat.MEND, Hud.GOLD if i == p.seat.seat else Color(INK, 0.6) if p.seat.broken[i] <= 0.0 else Hud.FOE)
 	else:
 		_text(c, f, Vector2(x, y + 16 * k), "Speed", int(18 * k), INK)
-		_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % int(p.vel.length()), int(20 * k), INK, true)
+		_text(c, b, Vector2(r.end.x, y + 16 * k), "%d" % _steady(p.vel.length()), int(20 * k), INK, true)
 		_bar(c, Rect2(x, y + 23 * k, r.size.x, 6 * k), p.speed * p.ride / float(p.kind.boost), INK)
 		_bar(c, Rect2(x, y + 31 * k, r.size.x, 5 * k), p.energy, Hud.GOLD)
 	_text(c, f, Vector2(x, y + 53 * k), "Darts", int(18 * k), INK)
@@ -48,6 +48,17 @@ static func flight(c: CanvasItem, p: Player, r: Rect2, f: Font, b: Font) -> void
 	# what only this ship can do, filling up
 	var ready := p.power >= 1.0 or p.special_left > 0.0
 	_bar(c, Rect2(x, y + 63 * k, r.size.x, 7 * k), p.power if p.special_left <= 0.0 else 1.0, TEAL if ready else Color(TEAL, 0.45))
+
+static var _speed := 0
+static var _until := 0
+
+## A number that changes on every frame can't be read, so this one changes a few times a second.
+static func _steady(now: float) -> int:
+	var t := Time.get_ticks_msec()
+	if t >= _until or t < _until - 1000:
+		_until = t + 140
+		_speed = int(now)
+	return _speed
 
 static func radar(c: CanvasItem, battle: Battle, mid: Vector2, r: float, back: bool) -> void:
 	var p := battle.player

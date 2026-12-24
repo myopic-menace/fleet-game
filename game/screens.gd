@@ -49,6 +49,7 @@ static func fit(battle: Battle) -> void:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA # so that the upscaler takes each new number as it is, without a ghost of the last
 		mat.albedo_texture = v.get_texture()
 		mat.albedo_color = Color(1.25, 1.25, 1.25)
 		m.material_override = mat

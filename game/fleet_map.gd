@@ -46,22 +46,30 @@ func _mesh(m: Mesh, mat: Material, at := Vector3.ZERO) -> MeshInstance3D:
 	add_child(n)
 	return n
 
-func _flat(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = c
-	if c.a < 1.0:
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return m
+## Names have a dark ground of their own, because the lines of the map run behind them.
+static func ground(n: Label) -> void:
+	var g := StyleBoxFlat.new()
+	g.bg_color = Color(0.004, 0.014, 0.03, 0.72)
+	g.set_corner_radius_all(6)
+	g.content_margin_left = 7
+	g.content_margin_right = 7
+	n.add_theme_stylebox_override("normal", g)
+
+## The same ship, made of light.
+static func holo(n: Node3D, c: Color) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/holo.gdshader")
+	m.set_shader_parameter("color", c)
+	for x: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		x.material_override = m
+		x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _table() -> void:
-	var top := BoxMesh.new()
-	top.size = Vector3(17, 0.3, 10.6)
-	_mesh(top, _flat(Color(0.006, 0.014, 0.028)), Vector3(0, -0.16, -0.2))
-	var edge := BoxMesh.new()
-	edge.size = Vector3(17.04, 0.03, 10.64)
-	_mesh(edge, _flat(Color(0.1, 0.075, 0.04)), Vector3(0, -0.03, -0.2)).scale = Vector3(1, 1, 1)
-	_mesh(top, _flat(Color(0.005, 0.012, 0.025)), Vector3(0, -0.145, -0.2)).scale = Vector3(0.995, 1, 0.99)
+	var top := PlaneMesh.new()
+	top.size = Vector2(17, 10.6)
+	var glass := ShaderMaterial.new()
+	glass.shader = preload("res://shaders/table.gdshader")
+	_mesh(top, glass, Vector3(0, -0.01, -0.2))
 	for i in 4:
 		var ring := TorusMesh.new()
 		var r: float = [4.75, 3.4, 2.2, 1.05][i]
@@ -131,17 +139,14 @@ func _places() -> void:
 			l.text = Campaign.mission(id).name + star_text(campaign.stars(id))
 			l.add_theme_font_size_override("font_size", 18)
 			l.add_theme_color_override("font_color", Color(0.62, 0.8, 0.94, 0.8))
-			l.add_theme_color_override("font_outline_color", Color(0.0, 0.01, 0.025, 0.85)) # the lines of the map run behind it
-			l.add_theme_constant_override("outline_size", 8)
+			ground(l)
 			pills.add_child(l)
 			_names.append({node = l, at = at})
 	for id: String in campaign.state.done:
 		if int(Campaign.mission(id).get("chapter", 1)) == campaign.chapter():
 			last = id
 	_carrier = preload("res://models/carrier.glb").instantiate()
-	for m: MeshInstance3D in _carrier.find_children("*", "MeshInstance3D", true, false):
-		m.material_override = ShipMaterials.glow(Color(0.3, 0.68, 1.0), 0.55)
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holo(_carrier, Color(0.3, 0.68, 1.0))
 	_carrier.scale = Vector3.ONE * 0.0013
 	add_child(_carrier)
 	_carrier.position = (spot(last) if last != "" else Vector3(-1.9, 0.5, 2.9)) + Vector3(-0.1, 0.42, 0.25)
@@ -152,24 +157,47 @@ func _process(dt: float) -> void:
 	_carrier.position.y += cos(_t * 0.9) * 0.02 * dt
 	if not is_instance_valid(pills) or not pills.is_inside_tree(): # a briefing covers the map
 		return
+	if _laid != pills.size:
+		_laid = pills.size
+		_lay_names()
+
+var _laid := Vector2.ZERO
+
+## Every name gets the nearest free place around its light: clear of other names and of the lights themselves. The table
+## stands still, so once is enough. A place flown long ago goes without a name where there is no room; the log has them all.
+func _lay_names() -> void:
 	var room := pills.size
-	var taken: Array[Rect2] = []
+	var lights: Array[Rect2] = []
+	for n in _names:
+		var q := camera.unproject_position(global_transform * (n.at as Vector3)) * room / get_viewport().get_visible_rect().size
+		n.q = q
+		lights.append(Rect2(q - Vector2(11, 11), Vector2(22, 22)))
+	var ship := camera.unproject_position(_carrier.global_position) * room / get_viewport().get_visible_rect().size
+	lights.append(Rect2(ship - Vector2(52, 34), Vector2(104, 68)))
+	var taken: Array[Rect2] = [Rect2(0, 0, 300, 124)] # the words at the top left
 	for n in _names:
 		var c: Control = n.node
-		var q := camera.unproject_position(global_transform * (n.at as Vector3)) * room / get_viewport().get_visible_rect().size
 		c.reset_size()
-		var r := Rect2(q + Vector2(-c.size.x * 0.5, 16), c.size)
-		if c is Button: # places to fly sit above their light, places flown below
-			r.position.y = q.y - 22 - c.size.y
-		r.position = r.position.clamp(Vector2(16, 96), room - c.size - Vector2(16, 170))
-		for tries in 6: # move out of the way of names already placed, by the shortest way
-			var hit := taken.filter(func(o: Rect2) -> bool: return r.intersects(o.grow(3)))
-			if hit.is_empty():
-				break
-			var o: Rect2 = hit[0]
-			r.position.y = o.end.y + 5 if c is Label or r.get_center().y > o.get_center().y else o.position.y - r.size.y - 5
-		taken.append(r)
-		c.position = r.position
+		var half := c.size * 0.5
+		var best := Rect2(n.q - half, c.size)
+		var least := INF
+		var up := -1.0 if c is Button else 1.0 # places to fly are named above their light, places flown below
+		for ring in 5:
+			for way: Vector2 in [Vector2(0, up), Vector2(0, -up), Vector2(1, 0), Vector2(-1, 0), Vector2(0.75, up), Vector2(-0.75, up), Vector2(0.75, -up), Vector2(-0.75, -up)]:
+				var r := Rect2((n.q as Vector2) + way * (half + Vector2.ONE * (18 + ring * 17)) - half, c.size)
+				r.position = r.position.clamp(Vector2(16, 16), room - c.size - Vector2(16, 170))
+				var cost := ring * 40.0 + (0.0 if way.x == 0.0 else 12.0) + (0.0 if way.y == up else 6.0)
+				for o in taken:
+					cost += 0.0 if not r.intersects(o.grow(3)) else 400.0 + r.intersection(o.grow(3)).get_area()
+				for o in lights:
+					cost += 90.0 if r.intersects(o) else 0.0
+				if cost < least:
+					least = cost
+					best = r
+		c.position = best.position
+		c.visible = c is Button or least < 400.0
+		if c.visible:
+			taken.append(best)
 
 static func star_text(s: Array) -> String:
 	return " " + "★".repeat(s.count(true)) if s.count(true) > 0 else ""

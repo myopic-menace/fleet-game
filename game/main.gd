@@ -1,7 +1,7 @@
 extends Node3D
 ## Title, menus, and starting, pausing and ending the mission.
 
-const VERSION := "0.31.0"
+const VERSION := "0.33.0"
 const FIELDS := [
 	["look", "Picture", ["deck", "high", "ultra"], ["Steam Deck", "High", "Ultra"]],
 	["level", "Difficulty", ["easy", "normal", "hard"], ["Relaxed", "Normal", "Hard"]],
@@ -39,6 +39,7 @@ var _call: Call
 var sim := Simulator.new()
 var mode := {} # the simulator mode in the air, or nothing
 
+const WIDE := 520 # every page of words and rows
 const CHAPTERS := ["one", "two", "three", "four", "five", "six", "seven", "eight"]
 
 func _ready() -> void:
@@ -421,6 +422,7 @@ func _enter(r: Node3D) -> void:
 	_leave_room()
 	room = r
 	world.go("home")
+	world.close_up(r is Hangar)
 	add_child(room)
 	Sound.quiet()
 	Sound.music("tea")
@@ -435,6 +437,7 @@ func _leave_room() -> void:
 	if room:
 		room.queue_free()
 		room = null
+		world.close_up(false)
 
 func map() -> void:
 	flying = ""
@@ -513,8 +516,7 @@ func board(at := "") -> void:
 		board("other")})
 	campaign.save()
 	var done: int = campaign.state.board.count
-	var box := list("Notice board", "Small jobs, paid in parts. %s" % ("Everybody who is healing gets well meanwhile." if done == 0 else "%d done so far." % done), rows, map, at)
-	(box.get_meta("note") as Label).custom_minimum_size.y = 118
+	list("Notice board", "Small jobs, paid in parts. %s" % ("Everybody who is healing gets well meanwhile." if done == 0 else "%d done so far." % done), rows, map, at)
 
 ## Everything flown so far, to fly once more for its stars.
 func again() -> void:
@@ -543,8 +545,7 @@ func captains_log(at := "") -> void:
 		var chose := campaign.chose(id)
 		rows.append({id = id, name = x.name, value = "" if chose == "" else "◆", about = words if chose == "" else words + "  You chose: " + chose + ".", act = func() -> void: pass})
 	rows.append({id = "endstart", name = "The first evening", value = "▶", about = "See it again.", act = _again_film.bind("start", Campaign.story().opening)})
-	var box := list("The captain's log", "Every flight, newest first.", rows, map, at)
-	(box.get_meta("note") as Label).custom_minimum_size.y = 118
+	list("The captain's log", "Every flight, newest first.", rows, map, at)
 
 func _again_film(which: String, lines: Array) -> void:
 	battle_off()
@@ -576,6 +577,19 @@ func table_screen(m: FleetMap) -> void:
 	low.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	low.anchor_top = 1.0
 	low.offset_top = -190
+	var corner := TextureRect.new() # and the ones at the top left over the planet
+	var soft := GradientTexture2D.new()
+	soft.gradient = Gradient.new()
+	soft.gradient.colors = PackedColorArray([Color(0.004, 0.012, 0.025, 0.86), Color(0.004, 0.012, 0.025, 0.7), Color(0.004, 0.012, 0.025, 0.0)])
+	soft.gradient.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2.ZERO
+	soft.fill_to = Vector2(1, 0)
+	corner.texture = soft
+	corner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.size = Vector2(620, 290)
+	menu.add_child(corner)
 	menu.add_child(m.pills)
 	m.pills.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -653,8 +667,13 @@ func _ask() -> void:
 		items.append([q.options[i].name + ("   (last time)" if campaign.said_before(q.options[i]) else ""), _answer.bind(i)])
 	var box := _menu("", "", items, Callable())
 	box.add_theme_constant_override("separation", 12)
-	box.offset_top = 240
+	box.alignment = BoxContainer.ALIGNMENT_BEGIN
+	box.offset_top = _under_call()
 	_call = Call.open(menu, [q.say], true)
+
+## Where the answers start, right below the words of a question.
+func _under_call() -> float:
+	return get_viewport().get_visible_rect().size.y * 0.5 - 300.0 + 196.0 + 20.0
 
 ## The last words, over the lights of the Reach, and then the names of everybody who flew.
 func _ending(which: int) -> void:
@@ -708,16 +727,19 @@ func _bay(h: Hangar, at: String) -> void:
 	menu.add_child(side)
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 4)
 	side.add_child(box)
-	var parts := _corner(Vector2.ZERO, "", 20, Hud.GOLD)
+	var parts := _corner(Vector2.ZERO, "", 22, Hud.GOLD)
 	var what := _corner(Vector2.ZERO, "", 19, Color(0.78, 0.89, 0.97))
 	var head := _corner(Vector2.ZERO, "The hangar", 32)
-	for l: Label in [head, parts, what]:
-		l.reparent(box)
+	head.reparent(box)
+	parts.reparent(head) # on the same line, at the right
+	parts.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parts.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	parts.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	what.reparent(box)
 	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	what.custom_minimum_size.y = 78
+	var most := [84.0] # room for the longest of these, so that the rows stay where they are
 	var rows := {}
 	var again := func(id: String) -> void: _bay(h, id)
 	var add := func(id: String, words: String, value: String, about: String, act: Callable, turn := Callable()) -> void:
@@ -745,6 +767,7 @@ func _bay(h: Hangar, at: String) -> void:
 						turn.call(way[1]))
 		box.add_child(b)
 		rows[id] = b
+		most[0] = maxf(most[0], _tall(about, 19, 384.0))
 	var ships: Array = campaign.state.ships
 	var other := func(by: int) -> void:
 		campaign.pick_ship(ships[wrapi(ships.find(campaign.state.ship) + by, 0, ships.size())])
@@ -838,9 +861,13 @@ func _bay(h: Hangar, at: String) -> void:
 		box.add_child(l)
 	box.add_child(_gap(6))
 	add.call("map", "To the map", "", "Turn your ship with the right stick, or drag it", map)
-	if rows.size() > 11: # everything stays on the screen
-		for b: Button in rows.values():
-			b.custom_minimum_size.y = 37
+	what.custom_minimum_size.y = most[0]
+	var tall: float = (720.0 - 50.0 - float(most[0]) - 24.0 - 32.0 * campaign.state.healing.size()) / rows.size() - 4.0 # everything stays on the panel
+	for b: Button in rows.values():
+		b.custom_minimum_size.y = clampf(tall, 28.0, 44.0)
+		if tall < 40.0:
+			b.add_theme_font_size_override("font_size", 21 if tall > 35.0 else 18)
+			(b.get_child(0) as Label).add_theme_font_size_override("font_size", 19 if tall > 35.0 else 17)
 	parts.text = "%d parts" % campaign.state.parts
 	(rows.get(at, rows.ship) as Button).grab_focus.call_deferred()
 
@@ -1293,7 +1320,8 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 	var dim := TextureRect.new()
 	var g := GradientTexture2D.new()
 	g.gradient = Gradient.new()
-	g.gradient.colors = PackedColorArray([Color(0.005, 0.015, 0.035, 0.92), Color(0.005, 0.015, 0.035, 0.74), Color(0.005, 0.015, 0.035, 0.0)])
+	var deep := 0.9 if battle else 0.74 # the cockpit has bright screens of its own
+	g.gradient.colors = PackedColorArray([Color(0.005, 0.015, 0.035, 0.94), Color(0.005, 0.015, 0.035, deep), Color(0.005, 0.015, 0.035, 0.0)])
 	g.gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
 	dim.texture = g
 	dim.stretch_mode = TextureRect.STRETCH_SCALE
@@ -1304,16 +1332,18 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 	var box := VBoxContainer.new()
 	box.anchor_bottom = 1.0
 	box.offset_left = 84
-	box.offset_right = 84 + 520
+	box.offset_right = 84 + WIDE
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 8)
 	menu.add_child(box)
 	var h := Label.new()
 	h.text = head
 	h.add_theme_font_override("font", Hud.face(560))
-	h.add_theme_font_size_override("font_size", 64 if head.length() < 12 else 46)
+	h.add_theme_font_size_override("font_size", _fit(head))
+	h.add_theme_constant_override("line_spacing", -14) # two lines of one heading stay together
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(h)
+	if head != "":
+		box.add_child(h)
 	if sub != "":
 		var l := Label.new()
 		l.text = sub
@@ -1360,6 +1390,17 @@ func _menu(head: String, sub: String, items: Array, back: Callable, lines := [])
 		first.grab_focus.call_deferred()
 	return box
 
+## The largest size a heading can have on one line.
+func _fit(head: String) -> int:
+	for big: int in [64, 46] if head.length() < 12 else [46, 40]:
+		if Hud.face(560).get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x <= WIDE:
+			return big
+	return 46
+
+## How high a text stands once it is broken into lines.
+func _tall(words: String, big: int, wide := WIDE) -> float:
+	return _theme().default_font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, wide, big).y + 2.0 if words != "" else 0.0
+
 ## A page of rows with a value on the right. rows: {id, name, value, about, act, optional turn}.
 ## big shows each row's about under its name, for choices that need reading.
 func list(head: String, sub: String, rows: Array, back: Callable, at := "", lines := [], big := false) -> Control:
@@ -1367,15 +1408,21 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 	box.add_theme_constant_override("separation", 6)
 	var note := Label.new()
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.y = 62
+	var most := 62.0 # room for the longest of them, so that nothing moves while you choose
+	for r: Dictionary in rows:
+		most = maxf(most, _tall(r.about, 20))
+	note.custom_minimum_size.y = most
 	box.set_meta("note", note)
 	note.add_theme_font_size_override("font_size", 20)
 	note.add_theme_color_override("font_color", Color(0.68, 0.82, 0.93))
 	var first: Button = null
 	var into := box
-	if rows.size() > 9: # a long list scrolls with the choice
+	var rest := 780.0 - 6.0 * 7 - _tall(head, _fit(head)) - _tall(sub, 24) - 20.0 # what the words around the rows leave free
+	rest -= (0.0 if big else most + 4.0) + (46.0 if back.is_valid() else 0.0) + (lines.size() * 36.0 + 28.0 if not lines.is_empty() else 0.0)
+	var fits := clampi(floori((rest + 6.0) / 52.0), 4, 9)
+	if not big and rows.size() > fits: # a long list scrolls with the choice
 		var pane := ScrollContainer.new()
-		pane.custom_minimum_size = Vector2(540, 410)
+		pane.custom_minimum_size = Vector2(WIDE + 20, fits * 52 - 6)
 		pane.follow_focus = true
 		pane.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		box.add_child(pane)
@@ -1385,7 +1432,8 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 	for r: Dictionary in rows:
 		var b := _button(r.name, r.act)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(520, 74 if big else 46)
+		b.custom_minimum_size = Vector2(WIDE, 74 if big else 46)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		if big:
 			b.text = ""
 			for i in 2:
@@ -1422,7 +1470,8 @@ func list(head: String, sub: String, rows: Array, back: Callable, at := "", line
 	if back.is_valid():
 		var b := _button("Back", back)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(520, 46)
+		b.custom_minimum_size = Vector2(WIDE, 46)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.focus_entered.connect(func() -> void: note.text = "")
 		box.add_child(b)
 	if not big:
@@ -1449,6 +1498,8 @@ func _note(s: String) -> void:
 func settings(back: Callable) -> void:
 	var box := _menu("Settings", "", [], back)
 	box.add_theme_constant_override("separation", 2)
+	(box.get_child(0) as Label).add_theme_font_size_override("font_size", 46) # the longest page there is
+	(box.get_child(1) as Control).custom_minimum_size.y = 4
 	var first: Button = null
 	for f in FIELDS:
 		var b := Button.new()
@@ -1518,10 +1569,18 @@ func _theme() -> Theme:
 		s.set_border_width_all(2 if line.a > 0.0 else 0)
 		return s
 	var none := Color(0, 0, 0, 0)
-	_th.set_stylebox("normal", "Button", flat.call(Color(0.35, 0.7, 1.0, 0.07), none))
-	_th.set_stylebox("hover", "Button", flat.call(Color(0.35, 0.7, 1.0, 0.2), none))
-	_th.set_stylebox("pressed", "Button", flat.call(Color(0.35, 0.7, 1.0, 0.4), none))
-	_th.set_stylebox("focus", "Button", flat.call(Color(0.35, 0.7, 1.0, 0.18), Color(0.5, 0.8, 1.0, 0.95)))
+	_th.set_stylebox("normal", "Button", flat.call(Color(0.065, 0.135, 0.21, 0.6), none)) # dark enough to read over anything
+	_th.set_stylebox("hover", "Button", flat.call(Color(0.09, 0.19, 0.3, 0.75), none))
+	_th.set_stylebox("pressed", "Button", flat.call(Color(0.16, 0.34, 0.52, 0.85), none))
+	_th.set_stylebox("focus", "Button", flat.call(Color(0.09, 0.2, 0.32, 0.55), Color(0.5, 0.8, 1.0, 0.95)))
+	for k: Array in [["scroll", Color(0.35, 0.7, 1.0, 0.1)], ["grabber", Color(0.5, 0.8, 1.0, 0.45)], ["grabber_highlight", Color(0.5, 0.8, 1.0, 0.7)], ["grabber_pressed", Color(0.5, 0.8, 1.0, 0.9)]]:
+		var bar := StyleBoxFlat.new()
+		bar.bg_color = k[1]
+		bar.set_corner_radius_all(3)
+		bar.content_margin_left = 3
+		bar.content_margin_right = 3
+		_th.set_stylebox(k[0], "VScrollBar", bar)
+	_th.set_constant("line_spacing", "Label", -3)
 	_th.set_color("font_color", "Button", Color(0.92, 0.97, 1.0))
 	_th.set_color("font_focus_color", "Button", Color.WHITE)
 	_th.set_color("font_hover_color", "Button", Color.WHITE)
