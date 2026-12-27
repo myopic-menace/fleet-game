@@ -1249,7 +1249,7 @@ func pause() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
 	var again := "Start again" if not mode.is_empty() or _step() == 0 else "Back to the checkpoint"
-	_menu("Paused", battle.stage_name() + _safe_here(), [["Resume", resume], ["What was said", said.bind(pause)], ["Take a picture", photo], [again, retry], ["Buttons", buttons.bind(pause)], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
+	_menu("Paused", battle.stage_name() + _safe_here() + _now(), [["Resume", resume], ["What was said", said.bind(pause)], ["Take a picture", photo], [again, retry], ["Buttons", buttons.bind(pause)], ["Settings", settings.bind(pause)], ["Leave the mission", leave]], resume)
 
 ## What every button does, at a glance.
 func buttons(back: Callable) -> void:
@@ -1297,6 +1297,13 @@ func said(back: Callable) -> void:
 	await get_tree().process_frame
 	if is_instance_valid(pane):
 		pane.scroll_vertical = 1000000
+
+## What there is to do, and how it is done, for whoever has lost the thread.
+func _now() -> String:
+	var how := hud.how()
+	var what := battle.goal if battle.goal != "" and mode.is_empty() else ""
+	var lines := [what, how].filter(func(w: String) -> bool: return w != "").map(func(w: String) -> String: return w if w.right(1) in [".", "!"] else w + ".")
+	return "" if lines.is_empty() else "\n" + " ".join(lines)
 
 ## Where trying again starts: a step of the mission, or a stage of the first one.
 func _step() -> int:

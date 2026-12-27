@@ -52,6 +52,37 @@ static func held() -> bool:
 			return true
 	return false
 
+## A worn stick rests a little off the middle, and would turn the ship for ever. A thumb is never quite still: a stick that
+## leans a little, and has not moved at all for eight seconds, has nobody on it, and is let go until it moves again.
+## Holding one right over is never stopped, however long it goes on, and neither is a key.
+const RESTING := 8.0
+const LEANS := 0.65
+const STICKS := ["steer_left", "steer_right", "steer_up", "steer_down", "roll_left", "roll_right", "faster", "slower"]
+static var _sat := {} # controller and stick: where it was, and for how long exactly there
+
+static func settle(dt: float) -> void:
+	var i := mine()
+	var idle := [false, false]
+	for k in 2:
+		var at := Vector2(Input.get_joy_axis(i, JOY_AXIS_RIGHT_X), Input.get_joy_axis(i, JOY_AXIS_RIGHT_Y)) if k else Vector2(Input.get_joy_axis(i, JOY_AXIS_LEFT_X), Input.get_joy_axis(i, JOY_AXIS_LEFT_Y))
+		var was: Array = _sat.get_or_add(Vector2i(i, k), [at, 0.0])
+		if at.distance_to(was[0]) > (0.015 if was[1] < RESTING else 0.12):
+			was[0] = at
+			was[1] = 0.0
+		else:
+			was[1] += dt
+		idle[k] = was[1] >= RESTING and at.length() < LEANS
+	if i < 0 or not (idle[0] or idle[1]):
+		return
+	for n: String in STICKS:
+		if not Input.is_action_pressed(n):
+			continue
+		var events := InputMap.action_get_events(n)
+		if events.any(func(e: InputEvent) -> bool: return e is InputEventKey and Input.is_physical_key_pressed(e.physical_keycode) or e is InputEventMouseButton and Input.is_mouse_button_pressed(e.button_index)):
+			continue
+		if events.any(func(e: InputEvent) -> bool: return e is InputEventJoypadMotion and e.axis <= JOY_AXIS_RIGHT_Y and idle[1 if e.axis >= JOY_AXIS_RIGHT_X else 0]):
+			Input.action_release(n)
+
 ## Which way a page is being pushed on the pilot's controller, or nothing. Keys repeat by themselves.
 static func leaning() -> String:
 	var i := mine()

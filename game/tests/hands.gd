@@ -917,6 +917,7 @@ func comforts() -> void:
 		await frames(1)
 	var line: String = m.battle.heard[-1][1]
 	await press(JOY_BUTTON_START)
+	check(_says(Modes.KINDS.siege.what), "the pause says what this is about")
 	_row("What was said")
 	await press(JOY_BUTTON_A)
 	await frames(4)
@@ -945,6 +946,68 @@ func comforts() -> void:
 	await key(KEY_F11)
 	check(Settings.data.window == "full" and m._hint().contains("Enter  choose"), "and changes it back")
 	Controls.pad = true
+
+func _says(words: String) -> bool:
+	return m.menu.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains(words.trim_suffix(".")))
+
+## Whoever lost the thread, and a stick that nobody holds.
+func thread() -> void:
+	m.campaign = Campaign.new()
+	m.launch("battery")
+	await frames(60)
+	for i in 200:
+		if not m.battle.player.free:
+			await frames(5)
+	var p: Player = m.battle.player
+	Controls.pretend = [0] as Array[int]
+	p.set_physics_process(false)
+	for way: Array in [[0.4, false], [1.0, true]]:
+		await axis(JOY_AXIS_RIGHT_X, way[0])
+		for i in 70:
+			Controls.settle(0.1)
+		check(Input.is_action_pressed("steer_right"), "a stick at %s steers for as long as anybody would hold it" % way[0])
+		for i in 3000:
+			Controls.settle(0.1)
+		check(Input.is_action_pressed("steer_right") == way[1], "and after five minutes without a tremble %s" % ("still does" if way[1] else "it is let go"))
+	await axis(JOY_AXIS_RIGHT_X, 0.4)
+	for i in 100:
+		Controls.settle(0.1)
+	await axis(JOY_AXIS_RIGHT_X, 0.6)
+	Controls.settle(0.1)
+	check(Input.is_action_pressed("steer_right"), "and it steers again the moment somebody moves it")
+	await axis(JOY_AXIS_RIGHT_X, 0.0)
+	Controls.pretend = []
+	m.pause()
+	check(not m._now().is_empty() or m.battle.goal == "", "the pause says what there is to do")
+	var s: Sortie = m.battle.sortie
+	var kept := [s.plan, s.at, s.campaign]
+	s.campaign = null # or it would leave out what these answers don't allow
+	var silent := []
+	for id: String in Campaign.story().missions:
+		var goal := ""
+		s.plan = Campaign.mission(id)
+		for i: int in s.plan.get("steps", []).size():
+			s.at = i
+			goal = s.plan.steps[i].get("goal", goal)
+			var fight: bool = ["clear", "gather", "hold"].any(func(k: String) -> bool: return s.plan.steps[i].has(k))
+			m.battle.goal = goal
+			if goal != "" and Sortie.doing(s.plan.steps[i]) and not fight and m.hud.how() == "":
+				silent.append("%s %d" % [id, i])
+	check(silent.is_empty(), "and how it is done, whatever it is %s" % [silent])
+	s.plan = kept[0]
+	s.at = kept[1]
+	s.campaign = kept[2]
+	m.leave()
+	await frames(4)
+	for met in [false, true]: # words that depend on what has been flown
+		m.campaign = Campaign.new()
+		if met:
+			m.campaign.state.done.append("shy")
+		m.launch("bees")
+		await frames(4)
+		check(JSON.stringify(m.battle.sortie.plan.steps).contains("Biscuit. After") and m.battle.sortie.plan.steps.any(func(x: Dictionary) -> bool: return x.has("say") and x.say[1].contains("the other Biscuit")) == met, "a line %s the one before it" % ("knows about" if met else "doesn't mention"))
+		m.leave()
+		await frames(4)
 
 ## Buttons of your own: changing one on the page, what happens to the one that had it, flying with it, and going back.
 func buttons() -> void:
@@ -1454,6 +1517,7 @@ func simulator() -> void:
 		if two.size() != 2 or two[0] == two[1] or big.legs.size() != 5 or not World.PLACES.has(big.place):
 			check(false, "week %d" % i)
 	await small_job()
+	await thread()
 	await deck()
 	await pages()
 	await several()

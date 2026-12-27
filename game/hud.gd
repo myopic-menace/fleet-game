@@ -108,6 +108,33 @@ func tips(step: String) -> Array:
 		all.push_front([step, Play.TIPS.get(step.trim_prefix("play_"), ""), Play.TIPS.has(step.trim_prefix("play_"))])
 	return all
 
+## How the thing that is asked for now is done, in a sentence or two. For the pause: here it is always told, also to whoever knows it.
+func how() -> String:
+	if not battle.mode.is_empty():
+		return Modes.KINDS.get(battle.mode.get("id", ""), {what = ""}).what.trim_suffix(".")
+	if battle.goal == "" or battle.over:
+		return ""
+	var k := Controls.names()
+	var fight := "%s targets what is ahead of you, %s fires, and %s launches a dart once the diamond closes" % [k.near_target, k.fire, k.dart]
+	if battle.sortie == null:
+		return "%s to steer, %s to change speed" % [k.steer, k.speed] if battle.stage in [Battle.Stage.PATROL, Battle.Stage.HOME] else fight
+	var step: String = battle.sortie.task()
+	if step != "":
+		for t in tips(step):
+			if t[2] and (t[0] == step or t[0] == "lamps" and step == "beacons"):
+				return t[1]
+	var s: Dictionary = battle.sortie.plan.steps[battle.sortie.at] if battle.sortie.at < battle.sortie.plan.steps.size() else {}
+	for w: String in HOW:
+		if s.has(w):
+			return HOW[w]
+	return fight if not battle.theirs().is_empty() else ""
+
+const HOW := {
+	"lead": "Stay close, go gently, and hold your fire. If it falls behind, go back for it",
+	"follow": "Stay beside it, and match its speed",
+	"through": "Follow the marker, and mind the walls",
+}
+
 func _against_time() -> bool:
 	return battle.sortie != null and battle.sortie.task() in ["beacons", "play_rivals"] and (battle.sortie.task() == "play_rivals" or battle.sortie.plan.steps[battle.sortie.at].has("seconds"))
 

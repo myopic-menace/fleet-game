@@ -33,6 +33,8 @@ extends Node
 ##   play name: a way to play that only a few missions have. Each is a file in plays/, with what it needs written at its top
 ## "goal" on a step is what the screen says. "check" marks a place to start again from.
 ## "if" is a list of campaign rules; the step is skipped unless all hold.
+## "or" {if, ...}: what this step has instead when those rules hold, such as other words. The number of steps must stay as it
+## is, because a kept checkpoint is the number of its step.
 
 ## "scene" on the plan lists set pieces {model, at, turn, size, balls}. A point may also be written as
 ## "canyon:20:40" (place along the canyon, metres above the water) or "shaft:35", or "canyon:20:5:80" (80 m beside the river, 5 m above the ground there).
@@ -100,6 +102,11 @@ static func part(steps: Array, step: int) -> Array:
 ## Called before anything moves.
 func prepare() -> void:
 	plan = plan.duplicate(true)
+	for s: Dictionary in plan.steps:
+		if campaign and s.has("or") and campaign.allows(s.or.if):
+			for k: String in s.or:
+				if k != "if":
+					s[k] = s[k].merged(s.or[k], true) if s.get(k) is Dictionary else s.or[k]
 	_places(plan)
 	if at > 0 and battle.world.ground: # starting again far down the canyon: from where the last part ended
 		var been := []

@@ -1102,7 +1102,8 @@
    "chapter": 2,
    "place": "storm",
    "needs": [
-    "letters|medicine"
+    "letters|medicine",
+    "rivals"
    ],
    "parts": 25,
    "people": "Sefa",
@@ -2115,7 +2116,7 @@
      "clear": 0
     },
     {
-     "say": ["The Lamplighter", "Two hundred years, and the first one through is onions. I will write it in the book. Onions. Good."],
+     "say": ["The Lamplighter", "A hundred and fifty years, and the first one through is onions. I will write it in the book. Onions. Good."],
      "wait": 8,
      "check": true
     },
@@ -2451,7 +2452,7 @@
     }
    ],
    "log": ["Captain Adeyemi", "Lost property, recovered. The piano has no owner. The kettle has, and the note was uncalled for."],
-   "done": "The crates are back with the people who own them. That includes the piano.",
+   "done": "The crates are on their way to the people who own them. Nobody has owned up to the piano.",
    "par": 200
   },
   "pudding": {
@@ -2575,7 +2576,7 @@
    "chapter": 2,
    "place": "quiet",
    "needs": [
-    "clouds"
+    "rivals"
    ],
    "flags": "bond_ines",
    "at": [2.7, 0.1, 0.8],
@@ -2684,7 +2685,8 @@
    "chapter": 2,
    "place": "ice",
    "needs": [
-    "letters|medicine"
+    "letters|medicine",
+    "rivals"
    ],
    "flags": "bond_tobin",
    "at": [-3.4, 0.2, 1.3],
@@ -2796,7 +2798,7 @@
      "home": true
     }
    ],
-   "log": ["Captain Adeyemi", "Eight cousins, one tug, and one cake. I have asked for the red button to be covered."],
+   "log": ["Captain Adeyemi", "Seven pods, one tug, and one cake. I have asked for the red button to be covered."],
    "done": "Tobin's family and friends are safe, and so is Toby.",
    "par": 190
   },
@@ -2923,8 +2925,8 @@
     }
    ],
    "hushed": true,
-   "log": ["Captain Adeyemi", "Wick gave back a bell. I have seen medals given out with less courage."],
-   "done": "Sefa has her bell back.",
+   "log": ["Captain Adeyemi", "Wick went back in there for a bell. I have seen medals given out for less courage than that."],
+   "done": "Wick got the bell out of the hideout, and their list as well.",
    "par": 250
   },
   "patience": {
@@ -3089,7 +3091,7 @@
    ],
    "log": ["Captain Adeyemi", "The Long Patience is out of the storm. Sefa kissed the hull. She has a cold mouth now, and she says that it was worth it."],
    "fleet": true,
-   "done": "The Long Patience is home after all these years.",
+   "done": "The Long Patience is home, and the kettle is on.",
    "par": 230
   },
   "lesson": {
@@ -5458,6 +5460,7 @@
      ]
     },
     {
+     "or": {"if": ["bees"], "say": ["Tobin", "It hid behind me the whole time! Me! I am calling it Biscuit. Yes, I know that we have a Biscuit. Now we have two."]},
      "check": true,
      "music": "drift",
      "say": ["Tobin", "It hid behind me the whole time! Me! I am calling it Biscuit, and nobody can stop me."],
@@ -5513,7 +5516,7 @@
     },
     {
      "check": true,
-     "say": ["Captain Adeyemi", "I have been out here for thirty years. I thought I had seen everything there was to see. Thank you, Lark One."],
+     "say": ["Captain Adeyemi", "I have been out here for forty years. I thought I had seen everything there was to see. Thank you, Lark One."],
      "wait": 8
     },
     {
@@ -8276,7 +8279,7 @@
      "home": true
     }
    ],
-   "log": ["Captain Adeyemi", "We have won a pie. I have been in the service for thirty years, and nobody has ever won us a pie before."],
+   "log": ["Captain Adeyemi", "We have won a pie. I have been in the service for forty years, and nobody has ever won us a pie before."],
    "done": "You won the pie. It is plum.",
    "par": 200
   },
@@ -9865,6 +9868,7 @@
      "wait": 7.5
     },
     {
+     "or": {"if": ["!post"], "scan": {"lines": [["Tobin", "A piano! It is a whole piano! Who loses a piano?"], ["Ines", "A kettle. It says: property of the captain. I think that we had better not say where we found it."], ["Tobin", "My sandwich. This is my sandwich! It still has the one bite out of it! I told you all!"], ["Ines", "A ring, with a name inside. Moss, it says Moss."]]}},
      "goal": "Look in the loose nets",
      "music": "well",
      "scan": {
@@ -10219,6 +10223,7 @@
      "wait": 7.5
     },
     {
+     "or": {"if": ["shy"], "say": ["Tobin", "One of the little ones is still following me. It is not shooting. It just looks at me. Captain, I am calling it Biscuit. After the other Biscuit."]},
      "say": ["Tobin", "One of the little ones is still following me. It is not shooting. It just looks at me. Captain, I am calling it Biscuit."],
      "wait": 7
     },
@@ -12107,7 +12112,7 @@
    "kind": "explore",
    "chapter": 2,
    "place": "reef",
-   "needs": ["letters|medicine", "wick_stayed"],
+   "needs": ["letters|medicine", "rivals", "wick_stayed"],
    "at": [0.66, -0.6, 0.5],
    "about": "Four raiders want to talk to Wick. They will not say why, and Wick is pretending not to be worried.",
    "steps": [
@@ -12369,7 +12374,7 @@
    "kind": "hold",
    "chapter": 2,
    "place": "dusk",
-   "needs": ["letters|medicine", "core_given"],
+   "needs": ["letters|medicine", "rivals", "core_given"],
    "at": [0.0, 2.4, 0.5],
    "about": "They are fitting the core that you gave them. For one hour, Hollow Station will be dark, and everybody knows it.",
    "scene": [
@@ -12491,7 +12496,7 @@
    "kind": "escort",
    "chapter": 2,
    "place": "dusk",
-   "needs": ["letters|medicine", "core_kept"],
+   "needs": ["letters|medicine", "rivals", "core_kept"],
    "at": [0.0, 2.4, 0.5],
    "about": "You kept the core, and reported it, and waited. The answer has come. It is a no. The captain has read it, and has lost it.",
    "scene": [
@@ -12815,6 +12820,7 @@
      "wait": 5
     },
     {
+     "or": {"if": ["!marigold"], "say": ["Sefa", "Then somebody ought to tell it that my husband was on a ship called the Marigold. Not to be cruel. I would only like it to know."]},
      "say": ["Sefa", "Then somebody ought to tell it that my husband was on the Marigold. Not to be cruel. I would only like it to know."],
      "wait": 7.5
     },
@@ -13202,7 +13208,7 @@
      "wait": 5
     },
     {
-     "say": ["Juniper Vale", "Look at them all. Every nose in that town is flat against the glass. I drew that animal eighty years ago, and they told me to get my eyes seen to."],
+     "say": ["Juniper Vale", "Look at them all. Every nose in that town is flat against the glass. I drew that animal forty years ago, and they told me to get my eyes seen to."],
      "wait": 8.5
     },
     {
@@ -15036,6 +15042,7 @@
      "wait": 7
     },
     {
+     "or": {"if": ["!marigold"], "lines": [["Tobin", "This one is Gerald."], ["Ember", "Good morning, Gerald! That is easy. He is next to the one with the crooked tail."], ["Ines", "This one has not got a name yet."], ["Ember", "Then it is called Hesper. Because it is old, and it is not in the least bit tired."], ["Pell", "May I have one? Not to keep! I would only like one to be called something nice. Like Tuesday!"], ["Ember", "Gerald, crooked tail, Hesper, Tuesday. Left at Tuesday. I can do this."], ["Rook", "The third year would like that one to be called Fish. There was a vote. I am sorry."], ["Sefa", "Patience. If nobody minds. I think that one looks like a Patience."], ["Ines", "No. Nobody minds."], ["Ember", "Nine hundred years, and I am the first one of us who has ever learned a new star. Do you know what? They are not hard. They are only new."]]},
      "music": "tail",
      "goal": "Visit the new lamps with Ember",
      "lamps": [
@@ -16424,7 +16431,7 @@
    ],
    "log": ["Captain Adeyemi", "Two hauler captains are shouting at each other in my kitchen. I am told that this is what happiness sounds like."],
    "at": [-0.88, 2.4, 0.5],
-   "done": "Dit and what is left of the Short Fuse are safe, and there are eggs.",
+   "done": "Dita and what is left of the Short Fuse are safe, and there are eggs.",
    "par": 247
   },
   "leftbehind": {
@@ -17584,6 +17591,7 @@
      }
     },
     {
+     "or": {"if": ["vault"], "scan": {"lines": [["Ines", "It is chained to a desk. The first page. It says: Nine lamps. Lent to anybody who is lost."], ["Tobin", "One bakery! No, wait. One bag of flour, to a woman who said that she could bake. That is where the bakery came from!"], ["Wick", "It has got everybody in it. Sefa. The school. One small lamp, for a boy of five, who did not like the dark. That is me. It was lost for years, and I have only just got it back."]]}},
      "check": true,
      "goal": "Read the book",
      "scan": {
@@ -17595,7 +17603,7 @@
       "lines": [
        ["Ines", "It is chained to a desk. The first page. It says: Nine lamps. Lent to anybody who is lost."],
        ["Tobin", "One bakery! No, wait. One bag of flour, to a woman who said that she could bake. That is where the bakery came from!"],
-       ["Wick", "It has got everybody in it. Sefa. The school. One small lamp, for a boy of five, who did not like the dark. That is me. I have still got it."]
+       ["Wick", "It has got everybody in it. Sefa. The school. One small lamp, for a boy of five, who did not like the dark. That is me. I lost it, years ago. I have never stopped looking for it."]
       ]
      }
     },
@@ -19982,7 +19990,7 @@
     "latecore"
    ],
    "lines": [
-    ["Captain Adeyemi", "I have been a captain for thirty years, and the thing that I am proudest of is losing one letter."],
+    ["Captain Adeyemi", "I have been a captain for forty years, and the thing that I am proudest of is losing one letter."],
     ["Ines", "Sir, I found it. It was in the potatoes."],
     ["Captain Adeyemi", "Then it was very well lost. Put it back."]
    ]

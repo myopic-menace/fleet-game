@@ -370,6 +370,8 @@ func _physics_process(dt: float) -> void:
 	if out or gliding:
 		stick = Vector2.ZERO
 		return
+	if free and not robot:
+		Controls.settle(dt)
 	if free and seat == null:
 		if robot:
 			_robot(dt)

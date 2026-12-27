@@ -532,6 +532,20 @@ func flight(on: String) -> void:
 			b.player.choosing = false
 			(b.capitals.pop_back() as Capital).free()
 		b.process_mode = Node.PROCESS_MODE_PAUSABLE
+		if v[0] == "battery": # the most that the pause ever has to say about what there is to do
+			b.sortie.campaign = null
+			var most := ["", {}, 0, ""]
+			for id: String in Campaign.story().missions:
+				b.sortie.plan = Campaign.mission(id)
+				b.goal = ""
+				for i: int in b.sortie.plan.get("steps", []).size():
+					b.sortie.at = i
+					b.goal = b.sortie.plan.steps[i].get("goal", b.goal)
+					if m._now().length() > most[0].length():
+						most = [m._now(), b.sortie.plan, i, b.goal]
+			b.sortie.plan = most[1]
+			b.sortie.at = most[2]
+			b.goal = most[3]
 		m.pause()
 		await look(what + ", paused")
 		m.said(m.pause)
