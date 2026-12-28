@@ -27,6 +27,13 @@ jobs:
           export HOME=$(mktemp -d)
           bash release/install-fleet.sh --native --no-steam "$PWD"/build/Fleet-*-Linux.zip
           test -x "$HOME/Games/Fleet/Fleet.x86_64"
+          # the Update link, which asks GitHub
+          bash "$HOME/Games/Fleet/update-fleet.sh" --native --no-steam | tee update.log
+          grep -q "Looking for a newer version" update.log
+          if grep -q "couldn't be reached" update.log; then exit 1; fi
+          test -x "$HOME/Games/Fleet/Fleet.x86_64"
+          # updaters from before it asked GitHub read on from this byte (see "Room" in the file)
+          [ "$(tail -c +6554 release/install-fleet.sh | head -c 1)" = "#" ]
   missions: # a fifth of the story's missions, another one every time. Fly all of them with tools/fly_sorties.sh before opening a pull request
     runs-on: ubuntu-latest
     timeout-minutes: 25
